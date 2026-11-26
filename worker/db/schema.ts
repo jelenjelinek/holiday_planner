@@ -40,7 +40,8 @@ export const participants = sqliteTable(
     arrive: text('arrive'),
     depart: text('depart'), // day code or "own"
     activities: jsonList('activities').notNull().default(sql`'[]'`),
-    skipass: bool('skipass'),
+    skipass: bool('skipass'), // legacy yes/no, replaced by skipass_days; kept so migrations stay additive
+    skipassDays: integer('skipass_days'), // ski pass from MapTiler: 0, 1 or 2 days
     homePlace: text('home_place'),
     homeLon: real('home_lon'),
     homeLat: real('home_lat'),
@@ -107,7 +108,13 @@ export const meals = sqliteTable(
     slot: text('slot').notNull(), // Breakfast | Lunch | Dinner | Clean
     time: text('time').notNull(),
     cleanTime: text('clean_time').notNull(),
-    dish: text('dish').notNull(),
+    dish: text('dish').notNull(), // planned dish from the template (managers, shopping list)
+    // The chef's menu, blank until the chef writes it. A chef's edit is flagged for the managers, who sort out the
+    // ingredients with the chef and mark it synced (ingredients are never regenerated from the menu).
+    menu: text('menu').notNull().default(''),
+    menuChangedBy: text('menu_changed_by'),
+    menuChangedAt: text('menu_changed_at'),
+    menuSyncedAt: text('menu_synced_at'),
     needCook: integer('need_cook').notNull(),
     needClean: integer('need_clean').notNull(),
     baseServings: integer('base_servings').notNull(),

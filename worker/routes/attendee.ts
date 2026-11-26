@@ -3,9 +3,10 @@ import { and, eq, inArray, isNull, ne, or } from 'drizzle-orm';
 import { Hono } from 'hono';
 import * as t from '../db/schema';
 import type { AppEnv, Db } from '../env';
-import { bedSchema, gearSchema, participantPatchSchema, roommatesSchema, shiftsSchema } from '../../shared/schema';
-import { byMealTime } from '../../shared/constants';
-import type { BedTaken, Me, People, Trip } from '../../shared/types';
+import { bedSchema, gearSchema, menuSchema, participantPatchSchema, roommatesSchema, shiftsSchema } from '../../shared/schema';
+import { byMealTime, isEverybodyMeal } from '../../shared/constants';
+import { groupStarts } from '../../shared/startPlaces';
+import type { BedTaken, Me, People, StartGroupCount, Trip } from '../../shared/types';
 import { buildKitchen } from '../services/kitchen';
 import { hasRequiredShifts, releaseEverything, saveParticipant, validateShifts } from '../services/participation';
 import { ensureTrip, places, registrationState } from '../services/trip';
@@ -63,6 +64,16 @@ attendee.get('/people', async (c) => {
   for (const e of emps) names[e.email] = `${e.firstName} ${e.lastName}`.trim();
   for (const p of people) names[p.email] = p.nickname || names[p.email] || p.email.split('@')[0]!;
   return c.json(names);
+});
+
+/** Pickup groups with the number of people going in each, so attendees see who starts near them. */
+attendee.get('/start-groups', async (c) => {
+  const db = c.get('db');
+  const trip = await ensureTrip(db);
+  const rows = await db.select({ going: t.participants.going, homePlace: t.participants.homePlace, homeLon: t.participants.homeLon, homeLat: t.participants.homeLat })
+    .from(t.participants).where(eq(t.participants.tripId, trip.id));
+  const groups = groupStarts(rows.filter((r) => r.going === 'yes'), places);
+  return c.json(groups.map((g): StartGroupCount => ({ key: g.key, name: g.name, count: g.members.length })));
 });
 
 /** Kitchen crews per meal, so attendees can see which shifts still need people. */
@@ -193,6 +204,29 @@ attendee.put('/me/shifts', zValidator('json', shiftsSchema), async (c) => {
       : []),
   ]);
   return c.json(requested);
+});
+
+/** The chef of a meal (or a manager) writes its menu. */
+attendee.put('/meals/:id/menu', zValidator('json', menuSchema), async (c) => {
+  const db = c.get('db');
+  const user = c.get('user');
+  const { trip, ok } = await editable(db, user.isManager);
+  if (!ok) return c.json({ error: 'registration_closed' }, 409);
+  const mealId = c.req.param('id');
+  const where = and(eq(t.meals.tripId, trip.id), eq(t.meals.id, mealId));
+  const [meal] = await db.select().from(t.meals).where(where);
+  if (!meal || isEverybodyMeal(meal)) return c.json({ error: 'not_found' }, 404);
+  if (!user.isManager) {
+    const chef = await db.select().from(t.shifts)
+      .where(and(eq(t.shifts.tripId, trip.id), eq(t.shifts.mealId, mealId), eq(t.shifts.email, user.email), eq(t.shifts.role, 'chef')));
+    if (!chef.length) return c.json({ error: 'not_chef' }, 403);
+  }
+  const { menu } = c.req.valid('json');
+  if (menu === meal.menu) return c.json({ id: mealId, menu });
+  const now = new Date().toISOString();
+  // A manager's edit counts as synced; a chef's edit waits for the managers (ingredients are not regenerated).
+  await db.update(t.meals).set(user.isManager ? { menu, menuSyncedAt: now } : { menu, menuChangedBy: user.email, menuChangedAt: now }).where(where);
+  return c.json({ id: mealId, menu });
 });
 
 attendee.put('/me/bed', zValidator('json', bedSchema), async (c) => {

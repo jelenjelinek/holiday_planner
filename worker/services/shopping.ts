@@ -1,4 +1,4 @@
-import { dayIndex } from '../../shared/constants';
+import { arrivalIndex, dayIndex } from '../../shared/constants';
 import type { ShoppingRow } from '../../shared/types';
 
 interface MealIn { id: string; day: string; baseServings: number }
@@ -11,7 +11,7 @@ export function servingsFor(meal: MealIn, people: PersonIn[]): number {
   const d = dayIndex(meal.day);
   return people.filter((p) => {
     if (p.going !== 'yes') return false;
-    const a = dayIndex(p.arrive ?? 'Sat');
+    const a = arrivalIndex(p.arrive);
     const leave = p.depart && p.depart !== 'own' ? dayIndex(p.depart) : Number.POSITIVE_INFINITY;
     return a <= d && d <= leave;
   }).length;

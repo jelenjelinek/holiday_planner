@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import { Alert, Badge, Button, Card, Form, Stack } from 'react-bootstrap';
 import { useTranslation } from 'react-i18next';
-import { ACTIVITIES, DAYS } from '../../shared/constants';
+import { ACTIVITIES, ARRIVE, GOING, SKIPASS_DAYS } from '../../shared/constants';
 import type { ParticipantPatch } from '../../shared/schema';
 import { useMe, useMyParticipant, usePeople, useSaveParticipant, useStartOver, useSubmit, useTrip } from '../api/hooks';
-import { Choice } from './questionnaire/fields';
+import { Choice, dayAnswer, skipassAnswer } from './questionnaire/fields';
 import { FoodStep } from './questionnaire/FoodStep';
 import { GearStep } from './questionnaire/GearStep';
 import { ReviewStep } from './questionnaire/ReviewStep';
@@ -86,9 +86,9 @@ export function Questionnaire() {
         <fieldset disabled={locked}>
           {STEPS[current] === 'attend' ? (
             <Stack gap={3}>
-              <Choice label={t('q.going')} value={p.going} options={(['yes', 'maybe', 'no'] as const).map((v) => [v, t(`q.${v}`)])} onChange={(going) => set({ going: going as 'yes' })} />
-              <Choice label={t('q.arrive')} value={p.arrive} options={DAYS.slice(0, 3).map((d) => [d, t(`days.${d}`)])} onChange={(arrive) => set({ arrive: arrive as 'Sat' })} />
-              <Choice label={t('q.depart')} value={p.depart} options={[['Wed', t('days.Wed')], ['own', t('q.departOwn')]]} onChange={(depart) => set({ depart: depart as 'Wed' })} />
+              <Choice label={t('q.going')} value={p.going} options={GOING.map((v) => [v, t(`q.${v}`)])} onChange={(going) => set({ going: going as typeof GOING[number] })} />
+              <Choice label={t('q.arrive')} value={p.arrive} options={ARRIVE.map((v) => [v, dayAnswer(t, v)])} onChange={(arrive) => set({ arrive: arrive as typeof ARRIVE[number] })} />
+              <Choice label={t('q.depart')} value={p.depart} options={['Wed', 'own'].map((v) => [v, dayAnswer(t, v)])} onChange={(depart) => set({ depart: depart as 'Wed' | 'own' })} />
               <Form.Group>
                 <Form.Label className="fw-semibold">{t('q.activities')}</Form.Label>
                 <div className="d-flex gap-3 flex-wrap">
@@ -101,7 +101,9 @@ export function Questionnaire() {
                   ))}
                 </div>
               </Form.Group>
-              <Form.Check type="switch" id="skipass" label={t('q.skipass')} checked={!!p.skipass} onChange={(e) => set({ skipass: e.target.checked })} />
+              <Choice label={t('q.skipass')} value={p.skipassDays == null ? null : String(p.skipassDays)}
+                options={[1, 2, 0].map((d) => [String(d), skipassAnswer(t, d)])}
+                onChange={(d) => set({ skipassDays: Number(d) as typeof SKIPASS_DAYS[number] })} />
             </Stack>
           ) : STEPS[current] === 'travel' ? (
             <TravelStep p={p} trip={trip.data} save={set} />

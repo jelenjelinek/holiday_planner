@@ -1,0 +1,65 @@
+import { Badge, Card, Stack, Table } from 'react-bootstrap';
+import { useTranslation } from 'react-i18next';
+import type { TransportPerson } from '../../../shared/types';
+import { useTransport } from '../../api/hooks';
+
+/** People going, grouped by where they start: who needs a lift, who brings a car (and seats), who can drive a van. */
+export function Transport() {
+  const { t } = useTranslation();
+  const tr = useTransport();
+  if (!tr.data) return null;
+  const { groups, noStart } = tr.data;
+  return (
+    <Stack gap={3}>
+      <h1 className="h3">{t('m.nav.transport')}</h1>
+      <p className="mb-0">{t('m.trLead')}</p>
+      {groups.length === 0 && noStart.length === 0 && <Card body>{t('m.trEmpty')}</Card>}
+      {groups.map((g) => {
+        const lift = g.members.filter((m) => m.travelMode !== 'car').length;
+        const cars = g.members.filter((m) => m.travelMode === 'car');
+        const freeSeats = cars.reduce((n, m) => n + (m.carSeats ?? 4) - 1, 0);
+        const vanDrivers = g.members.filter((m) => m.vanDriver).length;
+        return (
+          <Card key={g.key} className="transport-group">
+            <Card.Header>
+              <h2 className="h5">{g.name}</h2>
+              <span className="small">{t('m.trSummary', { people: g.members.length, lift, cars: cars.length, seats: freeSeats, vans: vanDrivers })}</span>
+            </Card.Header>
+            <People people={g.members} />
+          </Card>
+        );
+      })}
+      {noStart.length > 0 && (
+        <Card className="transport-group">
+          <Card.Header><h2 className="h5">{t('m.trNoStart')}</h2></Card.Header>
+          <People people={noStart} />
+        </Card>
+      )}
+    </Stack>
+  );
+}
+
+function People({ people }: { people: TransportPerson[] }) {
+  const { t } = useTranslation();
+  return (
+    <Table className="mb-0 align-middle" size="sm">
+      <thead><tr><th>{t('m.name')}</th><th>{t('m.trFrom')}</th><th>{t('m.trHow')}</th><th>{t('m.trLicence')}</th></tr></thead>
+      <tbody>
+        {people.map((m) => (
+          <tr key={m.email}>
+            <td>{m.name}</td>
+            <td>{m.homePlace || '—'}</td>
+            <td>
+              {m.travelMode === 'car' ? `${t('m.trCar')} · ${t('m.trSeats', { seats: m.carSeats ?? 4 })}${m.roofBox ? ` · ${t('m.trRoofBox')}` : ''}`
+                : m.travelMode === 'ride' ? t('m.trLift') : '—'}
+            </td>
+            <td>
+              {m.licence == null ? '—' : m.licence ? t('q.yes') : t('q.no')}
+              {m.vanDriver && <Badge bg="primary" className="ms-2">{t('m.trVan')}</Badge>}
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </Table>
+  );
+}

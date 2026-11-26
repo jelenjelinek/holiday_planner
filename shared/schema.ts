@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { ACTIVITIES, DAYS, DIETS, DRINKS, GOING, SHIFT_ROLES, TRAVEL_MODES } from './constants';
+import { ACTIVITIES, ARRIVE, DAYS, DIET_NONE, DIETS, DRINKS, GOING, SHIFT_ROLES, SKIPASS_DAYS, TRAVEL_MODES } from './constants';
 
 const email = z.string().trim().toLowerCase().email().max(200);
 
@@ -8,10 +8,10 @@ export const participantPatchSchema = z
   .object({
     nickname: z.string().trim().max(60).nullable(),
     going: z.enum(GOING).nullable(),
-    arrive: z.enum(DAYS).nullable(),
+    arrive: z.enum(ARRIVE).nullable(),
     depart: z.union([z.enum(DAYS), z.literal('own')]).nullable(),
     activities: z.array(z.enum(ACTIVITIES)).max(ACTIVITIES.length),
-    skipass: z.boolean().nullable(),
+    skipassDays: z.union(SKIPASS_DAYS.map((d) => z.literal(d)) as [z.ZodLiteral<0>, z.ZodLiteral<1>, z.ZodLiteral<2>]).nullable(),
     homePlace: z.string().trim().max(120).nullable(),
     homeLon: z.number().min(-180).max(180).nullable(),
     homeLat: z.number().min(-90).max(90).nullable(),
@@ -20,7 +20,8 @@ export const participantPatchSchema = z
     roofBox: z.boolean(),
     licence: z.boolean().nullable(),
     vanDriver: z.boolean(),
-    diet: z.array(z.enum(DIETS)).max(DIETS.length),
+    diet: z.array(z.enum([...DIETS, DIET_NONE])).max(DIETS.length)
+      .refine((d) => !(d.includes(DIET_NONE) && d.length > 1), 'Without restrictions excludes other diets'),
     allergy: z.string().trim().max(200),
     drinks: z.array(z.enum(DRINKS)).max(DRINKS.length),
     ladiesRoom: z.boolean().nullable(),
@@ -31,6 +32,9 @@ export const participantPatchSchema = z
   .partial()
   .strict();
 export type ParticipantPatch = z.infer<typeof participantPatchSchema>;
+
+/** The chef's menu for their meal. */
+export const menuSchema = z.object({ menu: z.string().trim().max(200) });
 
 export const shiftsSchema = z.object({
   shifts: z.array(z.object({ mealId: z.string().max(40), role: z.enum(SHIFT_ROLES) })).max(10),

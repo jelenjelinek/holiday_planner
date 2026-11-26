@@ -15,11 +15,11 @@ export interface Me {
 export interface Participant {
   email: string;
   nickname: string | null;
-  going: 'yes' | 'maybe' | 'no' | null;
+  going: 'yes' | 'no' | 'maybe' | null; // "maybe" only on older registrations
   arrive: string | null;
   depart: string | null;
   activities: string[];
-  skipass: boolean | null;
+  skipassDays: 0 | 1 | 2 | null; // ski pass from MapTiler, days (0 = none)
   homePlace: string | null;
   homeLon: number | null;
   homeLat: number | null;
@@ -43,7 +43,12 @@ export interface Room { id: string; name: string; building: string; floor: strin
 export interface Meal {
   id: string; day: string; slot: string; time: string; cleanTime: string; dish: string;
   needCook: number; needClean: number; baseServings: number; vegetarianOption: boolean; veganOption: boolean;
+  /** The chef's menu (blank until written). A chef's change waits for a manager to sync the ingredients. */
+  menu?: string; menuChangedBy?: string | null; menuChangedAt?: string | null; menuSyncedAt?: string | null;
 }
+
+/** A chef's menu change the managers still have to sync (ingredients are not regenerated automatically). */
+export interface MenuChange { mealId: string; day: string; slot: string; menu: string; changedBy: string; changedAt: string }
 export interface Vehicle { id: string; kind: 'van' | 'car'; name: string; seats: number; ownerEmail: string | null; fromPlace: string; departTo: string; departBack: string }
 export interface GearItem { id: string; name: string; source: 'brno' | 'swiss'; carrierEmail: string | null }
 export interface Place { name: string; lon: number; lat: number }
@@ -78,6 +83,7 @@ export interface Overview {
   missingShifts: number;
   withoutBed: number;
   withoutSeat: number;
+  menuChanges: MenuChange[];
 }
 
 export interface KitchenSlot extends Meal { chef: string[]; cooks: string[]; cleaners: string[] }
@@ -89,3 +95,14 @@ export type People = Record<string, string>;
 export interface BedTaken { roomId: string; bedIndex: number; email: string }
 
 export interface EmployeeRow { email: string; firstName: string; lastName: string; active: boolean; registered: boolean }
+
+/** How many people going start in each pickup group (no names: attendees see counts only). */
+export interface StartGroupCount { key: string; name: string; count: number }
+
+/** One person going, as the transport planner needs them. */
+export interface TransportPerson {
+  email: string; name: string; homePlace: string | null; travelMode: 'ride' | 'car' | null;
+  carSeats: number | null; roofBox: boolean; licence: boolean | null; vanDriver: boolean;
+}
+export interface TransportGroup { key: string; name: string; lon: number | null; lat: number | null; members: TransportPerson[] }
+export interface Transport { groups: TransportGroup[]; noStart: TransportPerson[] }

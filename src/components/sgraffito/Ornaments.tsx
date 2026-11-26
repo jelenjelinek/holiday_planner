@@ -130,7 +130,7 @@ export function SgSpinner({ label }: { label: string }) {
 
 /**
  * Scherenschnitt frieze: an alpine procession (Alpaufzug) cut from paper, mirrored around an Engadine house.
- * Herdsmen and belled cows walk towards the house from both sides between fir trees and hearts.
+ * Herdsmen and belled cows walk towards the house from both sides; ibexes stand on rocks between fir trees and hearts.
  */
 export function AlpFrieze({ className }: { className?: string }) {
   const id = useId().replace(/:/g, '');
@@ -138,16 +138,24 @@ export function AlpFrieze({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 1200 72" className={`sg-frieze ${className ?? ''}`} aria-hidden fill="currentColor" preserveAspectRatio="xMidYMax meet">
       <defs>
+        {/* Cow facing right (64 × 40): dipped back, horned head, dewlap with a bell, udder, tufted tail, hooves at y 40. */}
         <g id={`${id}-cow`}>
-          <rect x={6} y={10} width={38} height={17} rx={7} />
-          <path d="M40 13L50 6L57 9L58 14L54 16L46 21Z" />
-          <path d="M49 7L45 1L52 5ZM54 7L57 1L57 8Z" />
-          <rect x={9} y={24} width={4} height={14} /><rect x={16} y={24} width={4} height={14} />
-          <rect x={33} y={24} width={4} height={14} /><rect x={39} y={24} width={4} height={14} />
-          <path d="M7 12Q0 18 3 29L5.5 29Q3 19 9 14Z" />
-          <path d="M43 20L48 20L49.5 26L41.5 26Z" />
-          <ellipse cx={26} cy={27} rx={4} ry={3} />
+          <path d="M8 12C14 9 30 11 40 9C44 8 48 9 51 12L54 11C56 11 57.5 12 58.5 13.5L63 20C64.4 21.6 64 24 61.5 25L58 25.4C56.5 25.4 55 24.5 54 23.2C52 24.6 50 26 47.5 27L46.3 30L46.8 39.6H43.6L43 31.5L41 31.5L41 39.6H37.8L38 29.4C33 31 26 31 22.4 30.4C21.6 33.4 19.4 34.4 18 30.6L17.2 30.6L17.2 39.6H14L13.8 31.4L12.8 31.4L12 39.6H8.8L9.4 27C7.4 24 7.2 18 8 12Z" />
+          <path d="M53.4 11.4C53 7.4 55.6 5 59.4 5.6C56.6 6.8 55.4 8.8 55.6 11.2Z" />
+          <path d="M52.6 13.6L47.4 12.4L51.4 15.6Z" />
+          <path d="M8.6 13C5 16 4.4 22 5 29H3.6C3 22 3.6 15 7.6 12Z" />
+          <path d="M4.3 28C2 31 3 34 4.3 35.4C5.6 34 6.6 31 4.3 28Z" />
+          <path d="M49 25.6H53.4L54.4 30.6H48Z" />
         </g>
+        {/* Alpine ibex facing right (about 58 × 43): swept-back ridged horns, beard, slim legs; Graubünden's emblem. */}
+        <g id={`${id}-ibex`}>
+          <path d="M10 20C16 17 30 18 38 17C42 16 45 12 47 9L50 7C52 7 54 8.6 55 9.6L57.4 11.4C57.8 12.6 57 13.6 55.6 13.8L53 14L52 19.4L50.4 14.6C48.8 16.4 46.6 18.6 44.4 20.2L43 24L43.6 42H41.4L40.8 27.6H40L39.6 42H37.4L37.8 26C30 28 22 28 17 27L16.2 42H14L14.4 28.6H13.4L11.2 42H9L9.8 26.4C8.2 24.4 8.4 21.4 10 20Z" />
+          <path d="M47.6 8.6C44 0.4 34.4 -1.4 27.6 4.2C34.2 1.8 41.4 3 45.8 9.6Z" />
+          <circle cx={44.2} cy={3.4} r={1.1} /><circle cx={40.4} cy={1.3} r={1.1} /><circle cx={36} cy={0.6} r={1.1} /><circle cx={31.6} cy={1.6} r={1} />
+          <path d="M48.2 9.4L44.6 11.6L48.6 11.4Z" />
+          <path d="M10.4 20.4L6.6 17.6L8.6 22Z" />
+        </g>
+        <path id={`${id}-rock`} d="M0 16L6 8L14 6L22 2L34 3L42 8L48 16Z" />
         <g id={`${id}-senn`}>
           <circle cx={9} cy={8} r={4} />
           <path d="M2 4.5h14v1.6H2ZM5 4.5Q9 -1 13 4.5Z" />
@@ -160,16 +168,19 @@ export function AlpFrieze({ className }: { className?: string }) {
         <path id={`${id}-heart`} d="M6 11L1 5.5A3 3 0 0 1 6 2A3 3 0 0 1 11 5.5Z" />
         <path id={`${id}-bird`} d="M0 4Q4 0 8 3Q12 0 16 4Q12 2.5 8 6Q4 2.5 0 4Z" />
         <g id={`${id}-half`}>
-          <use href={ref('fir')} x={18} y={30} /><use href={ref('fir')} x={44} y={22} />
-          <use href={ref('heart')} x={84} y={44} />
-          <use href={ref('senn')} x={110} y={30} /><use href={ref('cow')} x={136} y={30} /><use href={ref('cow')} x={198} y={30} />
-          <use href={ref('fir')} x={262} y={30} />
-          <use href={ref('bird')} x={300} y={12} />
-          <use href={ref('heart')} x={296} y={44} />
-          <use href={ref('senn')} x={322} y={30} /><use href={ref('cow')} x={348} y={30} /><use href={ref('cow')} x={410} y={30} />
-          <use href={ref('fir')} x={474} y={22} /><use href={ref('fir')} x={500} y={30} />
-          <use href={ref('heart')} x={530} y={44} />
-          <use href={ref('bird')} x={516} y={4} />
+          <use href={ref('fir')} x={14} y={30} /><use href={ref('fir')} x={38} y={22} />
+          <use href={ref('heart')} x={66} y={44} />
+          <use href={ref('rock')} x={82} y={52} /><use href={ref('ibex')} x={86} y={13} />
+          <use href={ref('fir')} x={142} y={30} />
+          <use href={ref('senn')} x={168} y={30} /><use href={ref('cow')} x={190} y={28} /><use href={ref('cow')} x={258} y={28} />
+          <use href={ref('bird')} x={236} y={8} />
+          <use href={ref('heart')} x={328} y={44} />
+          <use href={ref('rock')} x={346} y={52} /><use href={ref('ibex')} x={350} y={13} />
+          <use href={ref('fir')} x={414} y={30} /><use href={ref('fir')} x={438} y={22} />
+          <use href={ref('bird')} x={470} y={4} />
+          <use href={ref('heart')} x={468} y={44} />
+          <use href={ref('fir')} x={494} y={30} />
+          <use href={ref('heart')} x={528} y={44} />
         </g>
       </defs>
       <use href={ref('half')} />

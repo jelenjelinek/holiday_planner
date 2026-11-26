@@ -2,32 +2,14 @@ import { Form, Stack } from 'react-bootstrap';
 import { useTranslation } from 'react-i18next';
 import type { ParticipantPatch } from '../../../shared/schema';
 import type { Participant, Trip } from '../../../shared/types';
-import { BlurText, Choice } from './fields';
-
-/** Places people usually start from (template), minus the destination and transit-only points. */
-const NOT_HOME = new Set(['scuol', 'landeck', 'innsbruck', 'linz', 'salzburg', 'munchen', 'chur']);
+import { Choice } from './fields';
+import { StartPlaceField } from './StartPlaceField';
 
 export function TravelStep({ p, trip, save }: { p: Participant; trip: Trip; save: (patch: ParticipantPatch) => void }) {
   const { t } = useTranslation();
-  const homes = Object.entries(trip.places).filter(([k]) => !NOT_HOME.has(k)).sort((a, b) => a[1].name.localeCompare(b[1].name));
-  const known = homes.find(([, pl]) => pl.name === p.homePlace);
-  const other = p.homePlace != null && !known;
   return (
     <Stack gap={3}>
-      <Form.Group controlId="home">
-        <Form.Label className="fw-semibold">{t('q.home')}</Form.Label>
-        <Form.Select style={{ maxWidth: 360 }} value={known ? known[0] : other ? '__other' : ''}
-          onChange={(e) => {
-            const v = e.target.value;
-            if (v === '__other') save({ homePlace: '', homeLon: null, homeLat: null });
-            else if (v) { const pl = trip.places[v]!; save({ homePlace: pl.name, homeLon: pl.lon, homeLat: pl.lat }); }
-          }}>
-          <option value="" disabled>—</option>
-          {homes.map(([k, pl]) => <option key={k} value={k}>{pl.name}</option>)}
-          <option value="__other">{t('q.homeOther')}</option>
-        </Form.Select>
-      </Form.Group>
-      {other && <BlurText id="home-other" label={t('q.homeOther')} placeholder={t('q.homeOtherPlaceholder')} value={p.homePlace ?? ''} onSave={(v) => save({ homePlace: v })} />}
+      <StartPlaceField p={p} trip={trip} save={save} />
 
       <Choice label={t('q.travelMode')} value={p.travelMode} options={[['ride', t('q.modeRide')], ['car', t('q.modeCar')]]} onChange={(v) => save({ travelMode: v as 'ride' | 'car' })} />
       {p.travelMode === 'car' && (

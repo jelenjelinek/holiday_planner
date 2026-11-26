@@ -8,12 +8,27 @@ export const dayIndex = (d: string) => DAYS.indexOf(d as Day);
 export const byMealTime = (a: { day: string; time: string }, b: { day: string; time: string }) =>
   dayIndex(a.day) - dayIndex(b.day) || a.time.localeCompare(b.time);
 
-export const GOING = ['yes', 'maybe', 'no'] as const;
+/** Answers to "Are you coming?". Older registrations may still hold "maybe", which is no longer offered. */
+export const GOING = ['yes', 'no'] as const;
+/** Arrival: a day, or "own" (travelling on your own; counted as there from the first day). */
+export const ARRIVE = ['Sat', 'Sun', 'own'] as const;
+/** Day index a person is there from, for meals and kitchen shifts. Unknown or "own" counts as the first day. */
+export const arrivalIndex = (arrive: string | null) => (arrive && arrive !== 'own' ? Math.max(0, dayIndex(arrive)) : 0);
+/** Ski pass from MapTiler: number of days (0 = no ski pass). */
+export const SKIPASS_DAYS = [0, 1, 2] as const;
+export type SkipassDays = (typeof SKIPASS_DAYS)[number];
 export const TRAVEL_MODES = ['ride', 'car'] as const;
-export const ACTIVITIES = ['ski', 'board', 'tour', 'sledge', 'wellness', 'cosy'] as const;
+export const ACTIVITIES = ['ski', 'board', 'tour', 'xc', 'skate', 'sledge', 'walk', 'wellness', 'cosy'] as const;
 export const DIETS = ['vegetarian', 'vegan', 'nodairy', 'gluten', 'nopork', 'nofish'] as const;
+/** Optional explicit answer "Without restrictions". Excludes the diets above; leaving the question empty is also fine. */
+export const DIET_NONE = 'none';
 export const DRINKS = ['beer', 'white', 'red', 'none'] as const;
 export const SHIFT_ROLES = ['chef', 'cook', 'clean'] as const;
+/** The whole-house clean-up (slot "Clean") is done by everybody: nobody signs up and it is not anyone's cleaning shift. */
+/** True while a chef's menu change has not been synced by a manager. */
+export const menuNeedsSync = (m: { menuChangedAt?: string | null; menuSyncedAt?: string | null }) =>
+  !!m.menuChangedAt && (!m.menuSyncedAt || m.menuSyncedAt < m.menuChangedAt);
+export const isEverybodyMeal = (m: { slot?: string }) => m.slot === 'Clean';
 export type ShiftRole = (typeof SHIFT_ROLES)[number];
 export const SHOPS = ['CZ', 'CH', 'Asia shop', 'Turkish shop', 'Lidl'] as const;
 export const GEAR_SOURCES = ['brno', 'swiss'] as const;

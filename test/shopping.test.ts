@@ -14,6 +14,9 @@ describe('shopping list', () => {
     expect(servingsFor(meals[0]!, people)).toBe(2);
     expect(servingsFor(meals[1]!, people)).toBe(2);
   });
+  it('counts people arriving on their own from the first day', () => {
+    expect(servingsFor(meals[0]!, [yes('own'), yes('Sun')])).toBe(1);
+  });
   it('scales ingredients to the head count and merges the same item', () => {
     const people = Array.from({ length: 5 }, () => yes('Sat'));
     const list = buildShoppingList(meals, ings, people, [{ item: 'onions', qty: 0.5, unit: 'kg', shop: 'CH' }]);

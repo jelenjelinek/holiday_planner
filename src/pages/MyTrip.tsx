@@ -6,6 +6,7 @@ import { lazy, Suspense } from 'react';
 import { ChunkBoundary } from '../components/ChunkBoundary';
 import type { MapPoint } from '../components/TripMap';
 import { BaroqueWindow, ScrollCorners } from '../components/sgraffito/Baroque';
+import { dayAnswer } from './questionnaire/fields';
 import { DateLine, Plaque } from '../components/sgraffito/Ornaments';
 
 // The map library is large; load it only when this page shows a map.
@@ -47,8 +48,8 @@ export function MyTrip() {
           <h1 className="h3">{t('trip.title')}</h1>
           <dl className="row mb-0">
             <dt className="col-5">{t('q.going')}</dt><dd className="col-7">{t(`q.${p.going}`)}</dd>
-            <dt className="col-5">{t('q.arrive')}</dt><dd className="col-7">{p.arrive ? t(`days.${p.arrive}`) : '—'}</dd>
-            <dt className="col-5">{t('q.depart')}</dt><dd className="col-7">{p.depart === 'own' ? t('q.departOwn') : p.depart ? t(`days.${p.depart}`) : '—'}</dd>
+            <dt className="col-5">{t('q.arrive')}</dt><dd className="col-7">{dayAnswer(t, p.arrive)}</dd>
+            <dt className="col-5">{t('q.depart')}</dt><dd className="col-7">{dayAnswer(t, p.depart)}</dd>
             <dt className="col-5">{t('q.activities')}</dt><dd className="col-7">{p.activities.map((a) => t(`activities.${a}`)).join(', ') || '—'}</dd>
           </dl>
         </Card>

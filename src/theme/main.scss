@@ -79,7 +79,27 @@ body { min-width: 1200px; }
 .bed.bed-mine { border: 1px solid $sg-ink-dark; background: $sg-ink-dark; color: $p-white; font-weight: 600; }
 .bed:disabled:not(.bed-taken):not(.bed-mine) { opacity: 0.45; cursor: not-allowed; }
 .shift-table td { border-color: $sg-line; }
+// Each day gets its own band: every other day on a light grey background, a firmer line where a day starts.
+.shift-table tr.shift-day-alt > td { --bs-table-bg: #{$p-mist}; }
+.shift-table tr.shift-day-start > td { border-top: 1.5px solid $sg-border; }
+.shift-table .dish-box-readonly { background: rgba($p-white, 0.6); color: $sg-slate; cursor: default; }
+// No colour highlight while typing in the menu box: it keeps its plain border and background.
+.shift-table .dish-box:focus { border-color: $sg-border; box-shadow: none; background-color: $p-white; }
+.shift-table .dish-box-readonly:focus { background: rgba($p-white, 0.6); }
+.shift-everybody { pointer-events: none; }
+// The menu cell takes the free width but never grows past it, so the chef's note stays on one line.
+.shift-table td.dish-cell { width: 100%; max-width: 0; }
+.shift-table td.day-cell { white-space: nowrap; padding-right: 16px; }
+.shift-table .dish-note { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .review-list dt { font-weight: 600; color: $sg-graphite; }
+.start-place-list {
+  position: absolute; z-index: 20; top: calc(100% + 4px); left: 0; right: 0; max-height: 260px; overflow: auto;
+  box-shadow: $mt-shadow-sm; font-size: 14px;
+}
+.start-analysis { display: flex; align-items: center; gap: 8px; margin-top: 8px; font-size: 13px; color: $sg-slate; }
+.start-analysis .sg-ornament { color: $sg-larch; }
+.transport-group .card-header { display: flex; align-items: baseline; gap: 12px; background: $sg-lime; }
+.transport-group .card-header h2 { margin: 0; }
 
 // Engadin sgraffito ornaments (see docs/design.md)
 @import './sgraffito';

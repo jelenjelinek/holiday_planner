@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { ParticipantPatch } from '../../shared/schema';
 import type { ShiftRole } from '../../shared/constants';
-import type { BedTaken, EmployeeRow, Kitchen, Me, Overview, Participant, People, ShoppingRow, Trip } from '../../shared/types';
+import type { BedTaken, EmployeeRow, Kitchen, Me, Overview, Participant, People, ShoppingRow, StartGroupCount, Transport, Trip } from '../../shared/types';
 import { api, ApiError } from './client';
 
 const noRetryOnAuth = (n: number, e: unknown) => !(e instanceof ApiError && [401, 403].includes(e.status)) && n < 2;
@@ -55,6 +55,7 @@ export function useStartOver() {
 
 export const useOverview = () => useQuery({ queryKey: ['m', 'overview'], queryFn: () => api<Overview>('/manager/overview') });
 export const useKitchen = () => useQuery({ queryKey: ['m', 'kitchen'], queryFn: () => api<Kitchen>('/manager/kitchen') });
+export const useTransport = () => useQuery({ queryKey: ['m', 'transport'], queryFn: () => api<Transport>('/manager/transport') });
 export const useShopping = () => useQuery({ queryKey: ['m', 'shopping'], queryFn: () => api<ShoppingRow[]>('/manager/shopping') });
 export const useEmployees = () => useQuery({ queryKey: ['m', 'employees'], queryFn: () => api<EmployeeRow[]>('/manager/employees') });
 
@@ -84,6 +85,8 @@ export async function logout(accessMode: boolean) {
 // ---- Questionnaire steps 2-6 ----
 
 export const usePeople = () => useQuery({ queryKey: ['people'], queryFn: () => api<People>('/people') });
+/** People going per pickup group. Refetched when my start place changes (the key includes it). */
+export const useStartGroups = (mine: string) => useQuery({ queryKey: ['startGroups', mine], queryFn: () => api<StartGroupCount[]>('/start-groups') });
 export const useKitchenCrews = () => useQuery({ queryKey: ['kitchen'], queryFn: () => api<Kitchen>('/kitchen') });
 export const useBeds = () => useQuery({ queryKey: ['beds'], queryFn: () => api<BedTaken[]>('/beds') });
 export const useMyShifts = () => useQuery({ queryKey: ['myShifts'], queryFn: () => api<{ mealId: string; role: ShiftRole }[]>('/me/shifts') });
@@ -95,6 +98,10 @@ function useWrite<V, R>(fn: (v: V) => Promise<R>, refresh: string[][]) {
   return useMutation({ mutationFn: fn, onSettled: () => Promise.all(refresh.map((queryKey) => qc.invalidateQueries({ queryKey }))) });
 }
 
+export const useMenuSynced = () =>
+  useWrite((mealId: string) => api(`/manager/meals/${mealId}/synced`, { method: 'POST' }), [['m', 'overview'], ['m', 'kitchen']]);
+export const useSetMenu = () =>
+  useWrite(({ mealId, menu }: { mealId: string; menu: string }) => api(`/meals/${mealId}/menu`, { method: 'PUT', body: { menu } }), [['kitchen'], ['trip'], ['m', 'kitchen'], ['m', 'overview']]);
 export const useSetShifts = () =>
   useWrite((shifts: { mealId: string; role: ShiftRole }[]) => api('/me/shifts', { method: 'PUT', body: { shifts } }), [['myShifts'], ['kitchen'], ['participant']]);
 export const useSetBed = () =>

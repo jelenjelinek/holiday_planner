@@ -13,6 +13,7 @@ import { Overview } from './pages/manager/Overview';
 import { Employees } from './pages/manager/Employees';
 import { Kitchen } from './pages/manager/Kitchen';
 import { Shopping } from './pages/manager/Shopping';
+import { Transport } from './pages/manager/Transport';
 import { Planned } from './pages/manager/Planned';
 
 export function App() {
@@ -35,7 +36,7 @@ export function App() {
             <Route path="kitchen" element={<Kitchen />} />
             <Route path="shopping" element={<Shopping />} />
             <Route path="attendees" element={<Planned what="attendees" />} />
-            <Route path="transport" element={<Planned what="transport" />} />
+            <Route path="transport" element={<Transport />} />
             <Route path="rooms" element={<Planned what="rooms" />} />
             <Route path="activities" element={<Planned what="activities" />} />
           </Route>

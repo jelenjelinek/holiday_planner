@@ -1,7 +1,7 @@
 // Rules that keep a person's registration consistent. Used by attendee routes and by managers filling in for someone.
 import { and, eq, inArray } from 'drizzle-orm';
 import type { BatchItem } from 'drizzle-orm/batch';
-import { dayIndex } from '../../shared/constants';
+import { arrivalIndex, dayIndex, isEverybodyMeal } from '../../shared/constants';
 import type { ShiftRole } from '../../shared/constants';
 import * as t from '../db/schema';
 import type { Db } from '../env';
@@ -10,9 +10,9 @@ import type { ParticipantPatch } from '../../shared/schema';
 /** Error codes returned as `{ error: code }`; the client translates them (src/i18n, `errors.*`). */
 export type RuleError =
   | 'registration_closed' | 'going_required' | 'shifts_required' | 'shift_role_invalid' | 'shift_full'
-  | 'chef_taken' | 'shift_before_arrival' | 'not_going' | 'bed_invalid' | 'bed_ladies_only' | 'bed_taken' | 'gear_taken';
+  | 'chef_taken' | 'shift_before_arrival' | 'not_going' | 'not_chef' | 'bed_invalid' | 'bed_ladies_only' | 'bed_taken' | 'gear_taken';
 
-interface MealCap { id: string; day: string; needCook: number; needClean: number }
+interface MealCap { id: string; day: string; slot?: string; needCook: number; needClean: number }
 interface ShiftIn { mealId: string; role: ShiftRole }
 
 /** Everyone going needs one cooking shift (chef or cook) and one cleaning shift. */
@@ -26,10 +26,10 @@ export const hasRequiredShifts = (shifts: { role: string }[]) =>
 export function validateShifts(requested: ShiftIn[], meals: MealCap[], others: { mealId: string; role: string }[], arrive: string | null): RuleError | null {
   for (const s of requested) {
     const meal = meals.find((m) => m.id === s.mealId);
-    if (!meal) return 'shift_role_invalid';
+    if (!meal || isEverybodyMeal(meal)) return 'shift_role_invalid';
     const cooking = s.role === 'chef' || s.role === 'cook';
     if ((cooking && meal.needCook <= 0) || (s.role === 'clean' && meal.needClean <= 0)) return 'shift_role_invalid';
-    if (dayIndex(meal.day) < dayIndex(arrive ?? 'Sat')) return 'shift_before_arrival';
+    if (dayIndex(meal.day) < arrivalIndex(arrive)) return 'shift_before_arrival';
     const here = others.filter((o) => o.mealId === meal.id);
     if (s.role === 'chef' && here.some((o) => o.role === 'chef')) return 'chef_taken';
     const taken = here.filter((o) => (cooking ? o.role === 'chef' || o.role === 'cook' : o.role === 'clean')).length;
@@ -63,7 +63,7 @@ export const carId = (email: string) => `car:${email}`;
 /**
  * Saves a participant patch plus its side effects in one transaction:
  * - changing "going" withdraws the submitted registration (it must be submitted again);
- * - not going ("maybe" or "no") releases bed, shifts, seats and own car so others can take them;
+ * - not going ("no", or "maybe" on older registrations) releases bed, shifts, seats and own car so others can take them;
  * - leaving the ladies-room choice frees a bed in a ladies-only room;
  * - "coming with my own car" keeps a vehicle row in sync (seats, start place); giving it up removes the car and
  *   frees its passengers.

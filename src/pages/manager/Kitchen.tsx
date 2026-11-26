@@ -1,5 +1,6 @@
 import { Badge, Button, Card, Stack, Table } from 'react-bootstrap';
 import { useTranslation } from 'react-i18next';
+import { isEverybodyMeal, menuNeedsSync } from '../../../shared/constants';
 import { useKitchen } from '../../api/hooks';
 import { downloadXlsx } from '../../lib/xlsx';
 
@@ -9,8 +10,8 @@ export function Kitchen() {
   if (!k.data) return null;
   const slots = k.data.slots;
   const exportShifts = () =>
-    downloadXlsx('kitchen-shifts.xlsx', [t('m.meal'), t('m.time'), t('m.dish'), t('m.chef'), t('m.cooks'), t('m.cleaners')],
-      slots.map((s) => [`${t(`days.${s.day}`)} ${s.slot}`, s.time, s.dish, s.chef.join(', '), s.cooks.join(', '), s.cleaners.join(', ')]));
+    downloadXlsx('kitchen-shifts.xlsx', [t('m.meal'), t('m.time'), t('m.dish'), t('m.menu'), t('m.chef'), t('m.cooks'), t('m.cleaners')],
+      slots.map((s) => [`${t(`days.${s.day}`)} ${s.slot}`, s.time, s.dish, s.menu ?? '', s.chef.join(', '), s.cooks.join(', '), s.cleaners.join(', ')]));
   return (
     <Stack gap={3}>
       <div className="d-flex align-items-center">
@@ -23,10 +24,11 @@ export function Kitchen() {
           <tbody>
             {slots.map((s) => (
               <tr key={s.id}>
-                <td><div className="fw-semibold">{t(`days.${s.day}`)} · {s.slot} {s.time}</div><div className="small">{s.dish}</div></td>
+                <td><div className="fw-semibold">{t(`days.${s.day}`)} · {s.slot} {s.time}</div><div className="small">{t('m.plannedDish')}: {s.dish}</div>
+                  {s.menu && <div className="small">{t('m.menu')}: {s.menu}{menuNeedsSync(s) && <Badge bg="warning" className="ms-2">{t('m.menuChanged')}</Badge>}</div>}</td>
                 <td>{s.chef.join(', ') || '—'}</td>
                 <td>{s.cooks.length}/{s.needCook} <span className="small">{s.cooks.join(', ')}</span></td>
-                <td>{s.cleaners.length}/{s.needClean} <span className="small">{s.cleaners.join(', ')}</span></td>
+                <td>{isEverybodyMeal(s) ? t('q.everybody') : <>{s.cleaners.length}/{s.needClean} <span className="small">{s.cleaners.join(', ')}</span></>}</td>
               </tr>
             ))}
           </tbody>

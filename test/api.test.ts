@@ -52,6 +52,56 @@ describe('questionnaire', () => {
     const extra = await call('/me/participant', { as: ATTENDEE, method: 'PATCH', body: { submittedAt: 'x' } });
     expect(extra.status).toBe(400);
   });
+  it('takes the attendance answers: yes/no, arrival day or on my own, ski pass days', async () => {
+    await call('/manager/trip', { as: MANAGER, method: 'PATCH', body: { registrationOverride: 'open' } });
+    const ok = await call('/me/participant', { as: ATTENDEE, method: 'PATCH', body: { going: 'yes', arrive: 'own', activities: ['xc', 'skate'], skipassDays: 2 } });
+    expect(ok.status).toBe(200);
+    expect(ok.json).toMatchObject({ arrive: 'own', activities: ['xc', 'skate'], skipassDays: 2 });
+    expect(ok.json).not.toHaveProperty('skipass');
+    for (const body of [{ going: 'maybe' }, { arrive: 'Mon' }, { skipassDays: 3 }, { skipass: true }]) {
+      expect((await call('/me/participant', { as: ATTENDEE, method: 'PATCH', body })).status).toBe(400);
+    }
+  });
+  it('groups people going by start place: counts for attendees, people for managers', async () => {
+    await call('/manager/trip', { as: MANAGER, method: 'PATCH', body: { registrationOverride: 'open' } });
+    await call('/me/participant', { as: ATTENDEE, method: 'PATCH', body: { going: 'yes', homePlace: 'Brno-Líšeň', homeLon: 16.69, homeLat: 49.21, travelMode: 'ride' } });
+    const counts = await call('/start-groups', { as: ATTENDEE });
+    expect(counts.json).toContainEqual({ key: 'brno', name: 'Brno', count: 1 });
+    expect(JSON.stringify(counts.json)).not.toContain(ATTENDEE);
+    expect((await call('/manager/transport', { as: ATTENDEE })).status).toBe(403);
+    const tr = await call('/manager/transport', { as: MANAGER });
+    expect(tr.json.groups[0]).toMatchObject({ key: 'brno', members: [{ email: ATTENDEE, homePlace: 'Brno-Líšeň', travelMode: 'ride' }] });
+  });
+  it('lets only the chef of a meal (or a manager) write its menu', async () => {
+    await call('/manager/trip', { as: MANAGER, method: 'PATCH', body: { registrationOverride: 'open' } });
+    await call('/me/participant', { as: ATTENDEE, method: 'PATCH', body: { going: 'yes', arrive: 'Sat' } });
+    const menu = { menu: 'Risotto with mushrooms' };
+    expect((await call('/meals/tue-d/menu', { as: ATTENDEE, method: 'PUT', body: menu })).status).toBe(403);
+    await call('/me/shifts', { as: ATTENDEE, method: 'PUT', body: { shifts: [{ mealId: 'tue-d', role: 'chef' }] } });
+    expect((await call('/meals/tue-d/menu', { as: ATTENDEE, method: 'PUT', body: menu })).status).toBe(200);
+    const trip = await call('/trip', { as: ATTENDEE });
+    const meal = (id: string) => trip.json.meals.find((m: { id: string }) => m.id === id);
+    expect(meal('tue-d').menu).toBe(menu.menu);
+    expect(meal('mon-d').menu).toBe(''); // blank until a chef writes it; the template dish stays for planning
+    expect(meal('mon-d').dish).not.toBe('');
+    expect((await call('/meals/wed-c/menu', { as: MANAGER, method: 'PUT', body: menu })).status).toBe(404);
+    expect((await call('/meals/sat-d/menu', { as: MANAGER, method: 'PUT', body: { menu: 'Soup' } })).status).toBe(200);
+  });
+  it('flags a chef\'s menu change for the managers until they mark the ingredients synced', async () => {
+    await call('/manager/trip', { as: MANAGER, method: 'PATCH', body: { registrationOverride: 'open' } });
+    await call('/me/participant', { as: ATTENDEE, method: 'PATCH', body: { going: 'yes', arrive: 'Sat' } });
+    await call('/me/shifts', { as: ATTENDEE, method: 'PUT', body: { shifts: [{ mealId: 'mon-d', role: 'chef' }] } });
+    await call('/meals/mon-d/menu', { as: ATTENDEE, method: 'PUT', body: { menu: 'Svíčková' } });
+    const before = await call('/manager/overview', { as: MANAGER });
+    expect(before.json.menuChanges).toContainEqual(expect.objectContaining({ mealId: 'mon-d', menu: 'Svíčková' }));
+    expect((await call('/manager/meals/mon-d/synced', { as: ATTENDEE, method: 'POST' })).status).toBe(403);
+    expect((await call('/manager/meals/mon-d/synced', { as: MANAGER, method: 'POST' })).status).toBe(200);
+    const pending = (await call('/manager/overview', { as: MANAGER })).json.menuChanges.map((m: { mealId: string }) => m.mealId);
+    expect(pending).not.toContain('mon-d');
+    // A manager's own edit counts as synced (here it also settles the chef's earlier tue-d change).
+    await call('/meals/tue-d/menu', { as: MANAGER, method: 'PUT', body: { menu: 'Pasta' } });
+    expect((await call('/manager/overview', { as: MANAGER })).json.menuChanges).toEqual([]);
+  });
   it('requires a cooking and a cleaning shift to submit when going', async () => {
     await call('/manager/trip', { as: MANAGER, method: 'PATCH', body: { registrationOverride: 'open' } });
     await call('/me/participant', { as: ATTENDEE, method: 'PATCH', body: { going: 'yes' } });

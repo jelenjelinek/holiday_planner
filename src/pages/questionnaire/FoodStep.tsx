@@ -1,9 +1,10 @@
+import { useEffect, useState } from 'react';
 import { Alert, Badge, Button, Form, Stack, Table } from 'react-bootstrap';
 import { useTranslation } from 'react-i18next';
-import { DIETS, DRINKS, dayIndex, type ShiftRole } from '../../../shared/constants';
+import { DIET_NONE, DIETS, DRINKS, arrivalIndex, dayIndex, isEverybodyMeal, type ShiftRole } from '../../../shared/constants';
 import type { ParticipantPatch } from '../../../shared/schema';
 import type { Participant, People } from '../../../shared/types';
-import { useKitchenCrews, useMyShifts, useSetShifts } from '../../api/hooks';
+import { useKitchenCrews, useMyShifts, useSetMenu, useSetShifts } from '../../api/hooks';
 import { errorText } from '../../lib/errors';
 import { BlurText, toggle } from './fields';
 
@@ -18,8 +19,12 @@ export function FoodStep({ p, save, people, locked }: { p: Participant; save: Sa
         <div className="d-flex gap-3 flex-wrap">
           {DIETS.map((d) => (
             <Form.Check key={d} id={`diet-${d}`} label={t(`diets.${d}`)} checked={p.diet.includes(d)}
-              onChange={() => save((cur) => ({ diet: toggle(cur.diet, d) as typeof DIETS[number][] }))} />
+              onChange={() => save((cur) => ({ diet: toggle(cur.diet.filter((x) => x !== DIET_NONE), d) as typeof DIETS[number][] }))} />
           ))}
+          {/* Optional: "Without restrictions" is an explicit answer, not a default. It clears the diets above (and the
+              other way round); leaving everything empty is fine too. */}
+          <Form.Check id="diet-none" label={t('q.dietNone')} checked={p.diet.includes(DIET_NONE)}
+            onChange={() => save((cur) => ({ diet: cur.diet.includes(DIET_NONE) ? [] : [DIET_NONE] }))} />
         </div>
       </Form.Group>
       <BlurText id="allergy" label={t('q.allergy')} placeholder={t('q.allergyPlaceholder')} value={p.allergy} onSave={(allergy) => save({ allergy })} />
@@ -46,8 +51,12 @@ function ShiftPicker({ arrive, people, locked }: { arrive: string | null; people
   const crews = useKitchenCrews();
   const mine = useMyShifts();
   const setShifts = useSetShifts();
+  const setMenu = useSetMenu();
   if (!crews.data || !mine.data) return null;
-  const my = mine.data;
+  const slots = crews.data.slots;
+  const everybody = new Set(slots.filter(isEverybodyMeal).map((s) => s.id));
+  // The whole-house clean-up is everybody's, so it never counts as (or is sent as) a picked shift.
+  const my = mine.data.filter((s) => !everybody.has(s.mealId));
   const roleAt = (mealId: string) => my.find((s) => s.mealId === mealId)?.role;
   const cooking = my.filter((s) => s.role !== 'clean').length;
   const cleaning = my.filter((s) => s.role === 'clean').length;
@@ -56,37 +65,51 @@ function ShiftPicker({ arrive, people, locked }: { arrive: string | null; people
     setShifts.mutate(roleAt(mealId) === role ? rest : [...rest, { mealId, role }]);
   };
   const name = (e: string) => people[e] ?? e.split('@')[0];
+  const days = [...new Set(slots.map((s) => s.day))];
+  const error = setShifts.error ?? setMenu.error;
 
   return (
     <div>
       <h3 className="h5">{t('q.shifts')}</h3>
-      <p className="small mb-2">{t('q.shiftsHint')}</p>
+      <p className="mb-1">{t('q.shiftsHint')}</p>
+      <p className="mb-2">{t('q.shiftsChef')}</p>
       <div className="mb-2">
-        <Badge bg={cooking ? 'success' : 'warning'} className="me-2">{t('q.shiftsHave', { cook: cooking, clean: cleaning })}</Badge>
+        <Badge bg={cooking && cleaning ? 'success' : 'warning'} className="me-2">{t('q.shiftsHave', { cook: cooking, clean: cleaning })}</Badge>
       </div>
-      {setShifts.error && <Alert variant="warning">{errorText(t, setShifts.error)}</Alert>}
+      {error && <Alert variant="warning">{errorText(t, error)}</Alert>}
       <Table size="sm" className="align-middle shift-table">
         <tbody>
-          {crews.data.slots.map((s) => {
+          {slots.map((s) => {
             const mineHere = roleAt(s.id);
-            const before = dayIndex(s.day) < dayIndex(arrive ?? 'Sat');
+            const before = dayIndex(s.day) < arrivalIndex(arrive);
             const cooks = s.chef.length + s.cooks.length;
             const cookFull = cooks >= s.needCook && mineHere !== 'cook' && mineHere !== 'chef';
             const cleanFull = s.cleaners.length >= s.needClean && mineHere !== 'clean';
-            const btn = (role: ShiftRole, disabled: boolean, label: string) => (
+            const all = everybody.has(s.id);
+            // Who is already on the crew shows on hover over the role button.
+            const btn = (role: ShiftRole, disabled: boolean, label: string, who: string[]) => (
               <Button size="sm" variant={mineHere === role ? 'primary' : 'outline-primary'} disabled={locked || before || disabled || setShifts.isPending}
-                aria-pressed={mineHere === role} onClick={() => choose(s.id, role)}>{label}</Button>
+                title={who.length ? who.map(name).join(', ') : undefined} aria-pressed={mineHere === role} onClick={() => choose(s.id, role)}>{label}</Button>
             );
+            const dayAlt = days.indexOf(s.day) % 2 === 1;
+            const firstOfDay = slots.find((x) => x.day === s.day) === s;
             return (
-              <tr key={s.id} className={mineHere ? 'table-active' : undefined}>
-                <td style={{ width: 210 }}>
+              <tr key={s.id} className={[dayAlt ? 'shift-day-alt' : '', firstOfDay ? 'shift-day-start' : '', mineHere ? 'table-active' : ''].filter(Boolean).join(' ') || undefined}>
+                <td className="day-cell">
                   <div className="fw-semibold">{t(`days.${s.day}`)} · {t(`slots.${s.slot}`, { defaultValue: s.slot })}</div>
-                  <div className="small">{s.time}{before && <> · <em>{t('q.beforeArrival')}</em></>}</div>
+                  {before && <div className="small"><em>{t('q.beforeArrival')}</em></div>}
                 </td>
-                <td className="small">{s.dish}<div className="text-body-secondary">{[...s.chef, ...s.cooks, ...s.cleaners].map(name).join(', ')}</div></td>
+                <td className="small dish-cell">
+                  {all ? s.dish : (
+                    <MenuBox menu={s.menu ?? ''} canEdit={mineHere === 'chef' && !locked} saving={setMenu.isPending}
+                      onSave={(menu) => setMenu.mutate({ mealId: s.id, menu })} />
+                  )}
+                </td>
                 <td className="text-nowrap" style={{ width: 300 }}>
-                  {s.needCook > 0 && <>{btn('chef', s.chef.length > 0 && mineHere !== 'chef', t('q.chef'))}{' '}{btn('cook', cookFull, `${t('q.cook')} ${cooks}/${s.needCook}`)}{' '}</>}
-                  {s.needClean > 0 && btn('clean', cleanFull, `${t('q.clean')} ${s.cleaners.length}/${s.needClean}`)}
+                  {s.needCook > 0 && <>{btn('chef', s.chef.length > 0 && mineHere !== 'chef', t('q.chef'), s.chef)}{' '}{btn('cook', cookFull, `${t('q.cook')} ${cooks}/${s.needCook}`, s.cooks)}{' '}</>}
+                  {all
+                    ? <span className="btn btn-sm btn-primary shift-everybody" title={t('q.everybodyTitle')}>{t('q.everybody')}</span>
+                    : s.needClean > 0 && btn('clean', cleanFull, `${t('q.clean')} ${s.cleaners.length}/${s.needClean}`, s.cleaners)}
                 </td>
               </tr>
             );
@@ -94,5 +117,22 @@ function ShiftPicker({ arrive, people, locked }: { arrive: string | null; people
         </tbody>
       </Table>
     </div>
+  );
+}
+
+/** The meal's menu as a text box, blank until the chef of the meal writes it; everyone else reads it. */
+function MenuBox({ menu, canEdit, saving, onSave }: { menu: string; canEdit: boolean; saving: boolean; onSave: (menu: string) => void }) {
+  const { t } = useTranslation();
+  const [text, setText] = useState(menu);
+  useEffect(() => setText(menu), [menu]);
+  return (
+    <>
+      <Form.Control size="sm" value={text} maxLength={200} readOnly={!canEdit} disabled={saving && canEdit}
+        aria-label={t('q.dishLabel')} placeholder={t('q.dishPlaceholder')} title={canEdit ? undefined : t('q.dishChefOnly')}
+        className={canEdit ? 'dish-box' : 'dish-box dish-box-readonly'}
+        onChange={(e) => setText(e.target.value)} onBlur={() => { if (canEdit && text.trim() !== menu) onSave(text.trim()); }}
+        onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur(); }} />
+      {canEdit && <div className="small text-body-secondary mt-1 dish-note" title={t('q.dishSyncNote')}>{t('q.dishSyncNote')}</div>}
+    </>
   );
 }

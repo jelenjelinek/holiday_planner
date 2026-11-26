@@ -4,12 +4,14 @@ import { Hono } from 'hono';
 import * as t from '../db/schema';
 import type { AppEnv } from '../env';
 import { employeeImportSchema, participantPatchSchema, tripSettingsSchema } from '../../shared/schema';
-import type { EmployeeRow, Overview } from '../../shared/types';
+import { groupStarts, startGroup } from '../../shared/startPlaces';
+import type { EmployeeRow, Overview, Transport, TransportPerson } from '../../shared/types';
+import { byMealTime, menuNeedsSync } from '../../shared/constants';
 import { audit } from '../services/audit';
 import { buildKitchen } from '../services/kitchen';
 import { buildShoppingList } from '../services/shopping';
 import { saveParticipant } from '../services/participation';
-import { ensureTrip } from '../services/trip';
+import { ensureTrip, places } from '../services/trip';
 import { toParticipant } from './mappers';
 
 export const manager = new Hono<AppEnv>();
@@ -17,15 +19,21 @@ export const manager = new Hono<AppEnv>();
 manager.get('/overview', async (c) => {
   const db = c.get('db');
   const trip = await ensureTrip(db);
-  const [people, emps, shifts, beds, seats] = await Promise.all([
+  const [people, emps, shifts, beds, seats, meals] = await Promise.all([
     db.select().from(t.participants).where(eq(t.participants.tripId, trip.id)),
     db.select().from(t.employees).where(eq(t.employees.active, true)),
     db.select().from(t.shifts).where(eq(t.shifts.tripId, trip.id)),
     db.select().from(t.bedAssignments).where(eq(t.bedAssignments.tripId, trip.id)),
     db.select().from(t.seats).where(and(eq(t.seats.tripId, trip.id), eq(t.seats.direction, 'to'))),
+    db.select().from(t.meals).where(eq(t.meals.tripId, trip.id)),
   ]);
   const going = people.filter((p) => p.going === 'yes');
   const kitchen = buildKitchen([], shifts, going.map((p) => p.email));
+  const nameOf = (email: string) => {
+    const p = people.find((x) => x.email === email);
+    const e = emps.find((x) => x.email === email);
+    return p?.nickname || (e ? `${e.firstName} ${e.lastName}`.trim() : email.split('@')[0]!);
+  };
   const bedSet = new Set(beds.map((b) => b.email));
   const seatSet = new Set(seats.map((s) => s.email));
   const byEmail = new Set(people.map((p) => p.email));
@@ -38,6 +46,9 @@ manager.get('/overview', async (c) => {
     missingShifts: kitchen.missing.length,
     withoutBed: going.filter((p) => !bedSet.has(p.email)).length,
     withoutSeat: going.filter((p) => p.travelMode !== 'car' && !seatSet.has(p.email)).length,
+    menuChanges: meals.filter(menuNeedsSync).sort(byMealTime).map((m) => ({
+      mealId: m.id, day: m.day, slot: m.slot, menu: m.menu, changedBy: nameOf(m.menuChangedBy ?? ''), changedAt: m.menuChangedAt!,
+    })),
   };
   return c.json(o);
 });
@@ -134,4 +145,34 @@ manager.get('/shopping', async (c) => {
     db.select().from(t.shoppingExtras).where(eq(t.shoppingExtras.tripId, trip.id)),
   ]);
   return c.json(buildShoppingList(meals, ings, people, extras));
+});
+
+/** People going, grouped by where they start, with what they bring (own car, seats) and who can drive a van. */
+manager.get('/transport', async (c) => {
+  const db = c.get('db');
+  const trip = await ensureTrip(db);
+  const [people, emps] = await Promise.all([
+    db.select().from(t.participants).where(and(eq(t.participants.tripId, trip.id), eq(t.participants.going, 'yes'))),
+    db.select().from(t.employees),
+  ]);
+  const names = new Map(emps.map((e) => [e.email, `${e.firstName} ${e.lastName}`.trim()]));
+  const person = (p: (typeof people)[number]): TransportPerson => ({
+    email: p.email, name: p.nickname || names.get(p.email) || p.email.split('@')[0]!, homePlace: p.homePlace, travelMode: p.travelMode,
+    carSeats: p.carSeats, roofBox: p.roofBox, licence: p.licence, vanDriver: p.vanDriver,
+  });
+  const body: Transport = {
+    groups: groupStarts(people, places).map(({ km: _km, members, ...g }) => ({ ...g, members: members.map(person) })),
+    noStart: people.filter((p) => !startGroup(p, places)).map(person),
+  };
+  return c.json(body);
+});
+
+/** A manager has gone through a chef's new menu with the chef (ingredients updated by hand): clear the flag. */
+manager.post('/meals/:id/synced', async (c) => {
+  const db = c.get('db');
+  const trip = await ensureTrip(db);
+  const mealId = c.req.param('id');
+  await db.update(t.meals).set({ menuSyncedAt: new Date().toISOString() }).where(and(eq(t.meals.tripId, trip.id), eq(t.meals.id, mealId)));
+  await audit(db, c.get('user').email, 'meal.menu_synced', 'meal', mealId);
+  return c.json({ ok: true });
 });

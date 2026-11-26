@@ -22,8 +22,13 @@ describe('validateShifts', () => {
   it('allows one chef per meal', () => {
     expect(validateShifts([{ mealId: 'sat-d', role: 'chef' }], meals, [{ mealId: 'sat-d', role: 'chef' }], 'Sat')).toBe('chef_taken');
   });
+  it('does not let anyone sign up for the whole-house clean-up (everybody does it)', () => {
+    const cleanUp = [{ id: 'wed-c', day: 'Wed', slot: 'Clean', needCook: 0, needClean: 10 }];
+    expect(validateShifts([{ mealId: 'wed-c', role: 'clean' }], cleanUp, [], 'Sat')).toBe('shift_role_invalid');
+  });
   it('rejects shifts before the person arrives', () => {
     expect(validateShifts([{ mealId: 'sat-d', role: 'cook' }], meals, [], 'Sun')).toBe('shift_before_arrival');
+    expect(validateShifts([{ mealId: 'sat-d', role: 'cook' }], meals, [], 'own')).toBeNull();
   });
 });
 

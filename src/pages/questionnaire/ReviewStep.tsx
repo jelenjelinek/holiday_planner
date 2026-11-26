@@ -3,6 +3,7 @@ import { Alert } from 'react-bootstrap';
 import { useTranslation } from 'react-i18next';
 import type { Participant, People, Trip } from '../../../shared/types';
 import { useBeds, useMyRoommates, useMyShifts } from '../../api/hooks';
+import { dayAnswer, skipassAnswer } from './fields';
 
 /** Questions still unanswered, as i18n keys of the question text (empty = ready to submit). */
 export function missingAnswers(p: Participant, opts: { hasCook: boolean; hasClean: boolean; hasBed: boolean }): string[] {
@@ -34,14 +35,14 @@ export function ReviewStep({ p, trip, people }: { p: Participant; trip: Trip; pe
   const rows: [string, string][] = [
     [t('q.going'), p.going ? t(`q.${p.going}`) : '—'],
     ...(p.going === 'yes' ? ([
-      [t('q.arrive'), p.arrive ? t(`days.${p.arrive}`) : '—'],
-      [t('q.depart'), p.depart === 'own' ? t('q.departOwn') : p.depart ? t(`days.${p.depart}`) : '—'],
+      [t('q.arrive'), dayAnswer(t, p.arrive)],
+      [t('q.depart'), dayAnswer(t, p.depart)],
       [t('q.activities'), p.activities.map((a) => t(`activities.${a}`)).join(', ') || '—'],
-      [t('q.skipass'), yesNo(p.skipass)],
+      [t('q.skipass'), skipassAnswer(t, p.skipassDays)],
       [t('q.home'), p.homePlace || '—'],
       [t('q.travelMode'), p.travelMode === 'car' ? `${t('q.modeCar')} (${p.carSeats ?? 4})` : p.travelMode === 'ride' ? t('q.modeRide') : '—'],
       [t('q.licence'), yesNo(p.licence) + (p.vanDriver ? ` · ${t('q.vanDriver')}` : '')],
-      [t('q.diet'), [...p.diet.map((d) => t(`diets.${d}`)), p.allergy].filter(Boolean).join(', ') || t('q.dietNone')],
+      [t('q.diet'), [p.diet.map((d) => (d === 'none' ? t('q.dietNone') : t(`diets.${d}`))).join(', '), p.allergy].filter(Boolean).join(', ') || '—'],
       [t('q.drinks'), p.drinks.map((d) => t(`drinks.${d}`)).join(', ') || '—'],
       [t('q.shifts'), my.map((s) => { const m = meal(s.mealId); return m ? `${t(`days.${m.day}`)} ${t(`slots.${m.slot}`, { defaultValue: m.slot })} · ${t(`q.${s.role}`)}` : ''; }).filter(Boolean).join('; ') || '—'],
       [t('q.ladiesRoom'), yesNo(p.ladiesRoom)],

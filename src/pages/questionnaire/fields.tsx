@@ -1,4 +1,5 @@
 import { useEffect, useId, useState } from 'react';
+import type { TFunction } from 'i18next';
 import { ButtonGroup, Form, ToggleButton } from 'react-bootstrap';
 
 /** One-choice question as a row of toggle buttons. */
@@ -33,3 +34,9 @@ export function BlurText({ label, value, placeholder, onSave, as, id }: { label:
 
 /** Toggles an item in a list (used for multi-select answers). */
 export const toggle = <T,>(list: T[], item: T) => (list.includes(item) ? list.filter((x) => x !== item) : [...list, item]);
+
+/** "Saturday", "On my own" or "—" for an arrive/depart answer. */
+export const dayAnswer = (t: TFunction, v: string | null) => (v === 'own' ? t('q.own') : v ? t(`days.${v}`) : '—');
+
+/** "1 day", "2 days", "No" or "—" for the ski pass answer. */
+export const skipassAnswer = (t: TFunction, v: number | null) => (v == null ? '—' : t(`q.skipassDays.${v}`));

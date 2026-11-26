@@ -1,12 +1,13 @@
-import { Button, ButtonGroup, Card, Col, Row, Stack } from 'react-bootstrap';
+import { Button, ButtonGroup, Card, Col, Row, Stack, Table } from 'react-bootstrap';
 import { useTranslation } from 'react-i18next';
-import { useOverview, useTrip, useUpdateTrip } from '../../api/hooks';
+import { useMenuSynced, useOverview, useTrip, useUpdateTrip } from '../../api/hooks';
 
 export function Overview() {
   const { t, i18n } = useTranslation();
   const o = useOverview();
   const trip = useTrip();
   const update = useUpdateTrip();
+  const synced = useMenuSynced();
   if (!o.data || !trip.data) return null;
   const stats = [
     ['invited', o.data.invited], ['registered', o.data.registered], ['inProgress', o.data.inProgress], ['notStarted', o.data.notStarted],
@@ -21,6 +22,24 @@ export function Overview() {
           <Col md={3} key={k}><Card body className="sg-stat"><div className="stat">{v}</div><div className="stat-label">{t(`m.${k}`)}</div></Card></Col>
         ))}
       </Row>
+      {o.data.menuChanges.length > 0 && (
+        <Card body>
+          <h2 className="h5">{t('m.menuChanges')}</h2>
+          <p className="small">{t('m.menuChangesHint')}</p>
+          <Table size="sm" className="mb-0 align-middle">
+            <tbody>
+              {o.data.menuChanges.map((m) => (
+                <tr key={m.mealId}>
+                  <td className="fw-semibold text-nowrap">{t(`days.${m.day}`)} · {t(`slots.${m.slot}`, { defaultValue: m.slot })}</td>
+                  <td>{m.menu}</td>
+                  <td className="small text-nowrap">{t('m.menuBy', { name: m.changedBy, when: fmt(m.changedAt) })}</td>
+                  <td className="text-end"><Button size="sm" variant="outline-primary" disabled={synced.isPending} onClick={() => synced.mutate(m.mealId)}>{t('m.menuSynced')}</Button></td>
+                </tr>
+              ))}
+            </tbody>
+          </Table>
+        </Card>
+      )}
       <Card body>
         <h2 className="h5">{t('m.window')} · {t(`reg.${trip.data.registration}`)}</h2>
         <p className="mb-2">{t('m.opens')}: {fmt(trip.data.registrationOpens)} · {t('m.closes')}: {fmt(trip.data.registrationCloses)}</p>
