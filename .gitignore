@@ -1,0 +1,6 @@
+# Input data with personal information — keep local only
+*.xlsx
+~$*.xlsx
+
+# OS / editor
+.DS_Store

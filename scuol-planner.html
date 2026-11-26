@@ -1,0 +1,1141 @@
+<meta charset="utf-8">
+<title>Scuol Ski Holiday Planner</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Ubuntu:wght@400;500;700&display=swap">
+<style>
+/* Layout: MapTiler-editor shell (rail + panel + canvas) for the manager; maptiler.com-style pages (blue wave hero, white cards, road-trip progress) for attendees. Light theme only. */
+:root{
+  color-scheme:light;
+  --bg:#f4f5f8; --surface:#ffffff; --surface-2:#f7f8fb; --line:#e3e6ee; --line-2:#d3d8e4;
+  --ink:#2c2c52; --ink-2:#4b5070; --muted:#7a809a;
+  --accent:#2f6bf2; --accent-ink:#ffffff; --accent-soft:#e8efff; --navy:#2f2f55;
+  --sun:#ffbe2e; --rose:#f2475f; --violet:#7b45e3; --sky:#86c9f5;
+  --ok:#1f9d6b; --ok-soft:#e3f6ee; --warn:#b86f00; --warn-soft:#fff3dc; --bad:#d93a4a; --bad-soft:#fde8ea;
+  --map-water:#cfe6fb; --map-land:#f3f1ea; --map-alps:#e4e1d6;
+  --f-display:"Ubuntu","Segoe UI",system-ui,sans-serif; --f-ui:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --r:6px; --r-lg:10px;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font:14px/1.45 var(--f-ui);-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:var(--f-display);font-weight:500;text-wrap:balance;margin:0;letter-spacing:-.01em}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.num{font-variant-numeric:tabular-nums}
+.muted{color:var(--muted)}
+.small{font-size:12px}
+.eyebrow{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;min-height:52px;display:flex;align-items:center;gap:12px;background:var(--surface);border-bottom:1px solid var(--line);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));flex-wrap:wrap}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--surface)}
+.brand{display:flex;align-items:center;gap:8px;font:500 15px var(--f-display);white-space:nowrap}
+.tabs{display:flex;gap:2px;align-self:stretch;overflow-x:auto}
+.tab{border:0;background:transparent;padding:0 12px;font-size:13px;font-weight:500;color:var(--ink-2);border-bottom:2px solid transparent;white-space:nowrap;display:flex;align-items:center;gap:6px;min-height:50px}
+.tab[aria-current="page"]{color:var(--accent);border-bottom-color:var(--accent)}
+.spacer{flex:1}
+.me{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);min-width:0}
+.me b{color:var(--ink);font-weight:600}
+.me img{width:26px;height:26px;border-radius:50%}
+.me .av{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:700;color:#fff;flex:none}
+.seg{display:inline-flex;background:var(--surface-2);border:1px solid var(--line);border-radius:var(--r);padding:2px}
+.seg button{border:0;background:transparent;padding:4px 10px;border-radius:4px;font-size:12px;color:var(--ink-2);white-space:nowrap}
+.seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(20,20,60,.12);font-weight:600}
+.btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--surface);border-radius:var(--r);padding:7px 12px;font-size:13px;font-weight:500;white-space:nowrap;text-decoration:none}
+.btn:hover{border-color:var(--line-2);background:var(--surface-2)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
+.btn.primary:hover{filter:brightness(1.07)}
+.btn.ghost{border-color:transparent;background:transparent}
+.btn.sm{padding:4px 9px;font-size:12px}
+.btn.big{padding:12px 22px;font-size:14px;text-transform:uppercase;letter-spacing:.03em}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.icon{width:16px;height:16px;flex:none;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.banner{background:var(--warn-soft);color:var(--warn);font-size:13px;font-weight:500;display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding-block:8px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.banner.blue{background:var(--accent-soft);color:var(--accent)}
+.mgr{display:grid;grid-template-columns:48px 236px minmax(0,1fr);min-height:calc(100% - 52px)}
+.rail{background:var(--surface);border-right:1px solid var(--line);display:flex;flex-direction:column;align-items:center;padding-top:10px;gap:6px}
+.rail span{width:34px;height:34px;display:grid;place-items:center;border-radius:var(--r);color:var(--muted)}
+.rail span.on{background:var(--surface-2);color:var(--ink)}
+.panel{background:var(--surface);border-right:1px solid var(--line);padding:14px 12px;display:flex;flex-direction:column;gap:4px}
+.panel h2{font:500 15px var(--f-ui);color:var(--ink-2);padding:4px 6px 10px}
+.nav{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:var(--r);border:0;background:var(--surface-2);font-weight:600;font-size:13px;text-align:left;color:var(--ink)}
+.nav:hover{background:var(--accent-soft)}
+.nav.on{background:var(--line)}
+.nav .cnt{margin-left:auto;font-weight:500;font-size:11px;color:var(--muted)}
+.nav .cnt.alert{color:var(--bad)}
+.panel .foot{margin-top:auto;padding-top:14px;display:flex;flex-direction:column;gap:6px}
+.canvas{min-width:0;padding-block:22px 60px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.canvas-in{max-width:1180px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+.pagehead{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.pagehead h1{font-size:26px}
+.pagehead p{margin:4px 0 0;color:var(--muted);max-width:72ch}
+.pagehead .acts{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:16px;min-width:0}
+.card h3{font-size:15px;font-weight:500}
+.card-head{display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.card-head .acts{margin-left:auto;display:flex;gap:6px}
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:14px;display:flex;flex-direction:column;gap:6px;text-align:left;border-top:3px solid var(--line)}
+.kpi.ok{border-top-color:var(--ok)} .kpi.warn{border-top-color:var(--sun)} .kpi.bad{border-top-color:var(--bad)}
+.kpi b{font:500 26px var(--f-display);font-variant-numeric:tabular-nums}
+.kpi b span{font-size:16px;color:var(--muted)}
+.kpi small{color:var(--muted);font-size:12px}
+.bar{height:6px;background:var(--surface-2);border-radius:99px;overflow:hidden;border:1px solid var(--line)}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:99px}
+.pill{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:600;padding:2px 8px;border-radius:99px;background:var(--surface-2);color:var(--ink-2);border:1px solid var(--line);white-space:nowrap}
+.pill.ok{background:var(--ok-soft);color:var(--ok);border-color:transparent}
+.pill.warn{background:var(--warn-soft);color:var(--warn);border-color:transparent}
+.pill.bad{background:var(--bad-soft);color:var(--bad);border-color:transparent}
+.pill.blue{background:var(--accent-soft);color:var(--accent);border-color:transparent}
+.dot{width:8px;height:8px;border-radius:50%;background:currentColor;display:inline-block}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600;text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap;position:sticky;top:0;background:var(--surface);z-index:1}
+td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr:hover td{background:var(--surface-2)}
+.tbl{overflow:auto;max-height:640px;border:1px solid var(--line);border-radius:var(--r-lg);background:var(--surface)}
+.steps{display:inline-flex;gap:2px}
+.steps i{width:6px;height:8px;border-radius:1px;background:var(--line)}
+.steps i.on{background:var(--accent)}
+.steps.done i{background:var(--ok)}
+.field{display:grid;grid-template-columns:120px minmax(0,1fr);align-items:center;gap:8px;font-size:13px}
+.field label{color:var(--ink-2)}
+.inp{width:100%;background:var(--surface-2);border:1px solid var(--line);border-radius:var(--r);padding:7px 9px;font-size:13px}
+.inp:focus{border-color:var(--accent);outline:none}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.stack{display:flex;flex-direction:column;gap:10px}
+.list{display:flex;flex-direction:column}
+.list > div{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.list > div:last-child{border-bottom:0}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:3px 9px 3px 3px;border-radius:99px;border:1px solid var(--line);background:var(--surface);font-size:12px;font-weight:500;cursor:grab;user-select:none;white-space:nowrap;max-width:100%}
+.chip .av{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:10px;font-weight:700;color:#fff;flex:none}
+.chip.sel{outline:2px solid var(--accent);background:var(--accent-soft)}
+.chip.static{cursor:default}
+.chip small{color:var(--muted);font-weight:400}
+.pool{display:flex;flex-wrap:wrap;gap:6px;min-height:36px;padding:8px;border:1px dashed var(--line-2);border-radius:var(--r-lg);background:var(--surface-2)}
+.drop-on{outline:2px dashed var(--accent);outline-offset:2px;background:var(--accent-soft)!important}
+.veh{display:flex;flex-direction:column;gap:10px}
+.veh-top{display:flex;align-items:center;gap:10px}
+.veh-ico{width:34px;height:34px;border-radius:8px;display:grid;place-items:center;color:#fff;flex:none}
+.seats{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:6px}
+.seat{min-height:30px;border:1px dashed var(--line-2);border-radius:var(--r);display:flex;align-items:center;padding:3px;font-size:12px;color:var(--muted);background:var(--surface-2);min-width:0}
+.seat.driver{border-style:solid;background:var(--accent-soft);color:var(--accent);font-weight:600;padding-left:8px}
+.route{font-size:12px;color:var(--ink-2);display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.route b{font-weight:600}
+.mapbox{border:1px solid var(--line);border-radius:var(--r-lg);overflow:hidden;background:var(--map-water);position:relative}
+.mapbox svg{display:block;width:100%;height:auto}
+.mapbox .attr{position:absolute;right:6px;bottom:4px;font-size:10px;color:var(--muted)}
+.bldg{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.floor{border:1px solid var(--line);border-radius:var(--r-lg);padding:12px;background:var(--surface);display:flex;flex-direction:column;gap:10px}
+.floor > .eyebrow{display:flex;justify-content:space-between}
+.rooms{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
+.room{border:1px solid var(--line-2);border-radius:var(--r);padding:8px;background:var(--surface-2);display:flex;flex-direction:column;gap:5px}
+.room.matehit{border-color:var(--violet);box-shadow:0 0 0 2px rgba(123,69,227,.15)}
+.room-h{display:flex;align-items:center;gap:6px;font-weight:600;font-size:13px}
+.room-h small{margin-left:auto;font-weight:500;color:var(--muted)}
+.bed{display:flex;align-items:center;gap:6px;font-size:12px;min-height:28px;border-radius:5px;padding:2px 4px;border:1px dashed transparent;min-width:0;flex-wrap:wrap}
+.bed > span:first-child{width:18px;color:var(--muted);font-size:11px;text-align:right;flex:none}
+.bed.free{border-color:var(--line-2)}
+.bed.extra > span:first-child{color:var(--warn)}
+.bed.pick{cursor:pointer}
+.bed.pick:hover{background:var(--accent-soft)}
+.bed.mine{background:var(--accent-soft);border-color:var(--accent)}
+.bed.mate{color:var(--violet);font-weight:600}
+.bed.clash{background:var(--bad-soft)}
+.kt td{vertical-align:top}
+.kt .slot{display:flex;flex-wrap:wrap;gap:4px;min-height:30px;padding:4px;border:1px dashed var(--line-2);border-radius:var(--r);background:var(--surface-2)}
+.kt .need{font-size:11px;font-weight:600;margin-bottom:4px;display:block}
+.meal-pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.mp{border:1px solid var(--line-2);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:6px;background:var(--surface)}
+.mp.mine{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.mp .k{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.mp .d{font-size:13px;font-weight:500}
+.mp .rb{display:flex;gap:6px;flex-wrap:wrap}
+.rbtn{border:1.5px solid var(--line-2);background:var(--surface);border-radius:99px;padding:4px 10px;font-size:12px;font-weight:600;display:inline-flex;gap:4px;align-items:center}
+.rbtn[aria-pressed="true"]{border-color:var(--accent);background:var(--accent);color:#fff}
+.rbtn[disabled]{opacity:.4;cursor:not-allowed}
+.scrim{position:fixed;inset:0;background:rgba(15,17,36,.45);z-index:50;display:grid;place-items:center;padding:16px}
+.modal{background:var(--surface);border-radius:12px;width:min(720px,100%);max-height:88vh;display:flex;flex-direction:column;border:1px solid var(--line);box-shadow:0 20px 60px rgba(10,10,40,.3)}
+.modal header{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.modal header h3{font-size:16px}
+.modal .body{padding:16px;overflow:auto;display:flex;flex-direction:column;gap:10px}
+.modal textarea{width:100%;min-height:320px;font:12px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--surface-2);border:1px solid var(--line);border-radius:var(--r);padding:10px;resize:vertical}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--navy);color:#fff;padding:9px 16px;border-radius:99px;font-size:13px;z-index:60;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.att{min-height:calc(100% - 52px);background:var(--surface)}
+.hero{position:relative;overflow:hidden;background:var(--surface);border-bottom:1px solid var(--line)}
+.hero .wave{position:absolute;right:-120px;top:-260px;width:780px;height:640px;background:var(--accent);border-radius:0 0 46% 54% / 0 0 62% 58%;transform:rotate(-8deg)}
+.hero .peaks{position:absolute;right:0;bottom:0;width:min(640px,60%);height:auto}
+.hero-in{position:relative;max-width:1120px;margin:0 auto;padding-block:30px 24px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:12px}
+.hero h1{font-size:clamp(28px,4.4vw,44px);max-width:16ch;line-height:1.1}
+.hero p{margin:0;color:var(--ink-2);font-size:17px;max-width:46ch}
+.trip{position:relative;margin-top:12px;padding:18px 18px 12px;background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 30px rgba(40,50,120,.08)}
+.trip-top{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.trip-top b{font:500 18px var(--f-display)}
+.road{position:relative;height:76px}
+.road svg.line{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.stops{position:absolute;inset:0;display:grid;grid-template-columns:repeat(6,1fr)}
+.stop{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:1px;border:0;background:transparent;font-size:12px;color:var(--muted);min-width:0}
+.stop .pin{width:16px;height:16px;border-radius:50%;border:3px solid var(--line-2);background:var(--surface);margin-bottom:4px}
+.stop.done .pin{border-color:var(--ok);background:var(--ok)}
+.stop.cur .pin{border-color:var(--accent);box-shadow:0 0 0 5px var(--accent-soft)}
+.stop.cur{color:var(--ink);font-weight:600}
+.stop small{font-size:10px;letter-spacing:.06em;text-transform:uppercase}
+.van{position:absolute;top:-16px;width:54px;height:30px;transform:translateX(-50%);transition:left .7s cubic-bezier(.5,.1,.2,1)}
+@media (prefers-reduced-motion:reduce){.van{transition:none}}
+.att-body{max-width:1120px;margin:0 auto;padding-block:26px 70px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:26px;align-items:start}
+.sect{background:var(--surface);border-radius:12px;box-shadow:0 4px 24px rgba(40,50,120,.09);border:1px solid var(--line);padding:22px;display:flex;flex-direction:column;gap:18px;min-width:0}
+.sect-h{display:flex;align-items:center;gap:12px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.sect-h .ic{width:38px;height:38px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;flex:none}
+.sect-h h2{font-size:24px}
+.q{display:flex;flex-direction:column;gap:8px}
+.ql{font-weight:600;font-size:14px;display:flex;gap:8px;align-items:baseline}
+.ql .qn{font:600 11px var(--f-ui);color:var(--accent);background:var(--accent-soft);border-radius:99px;padding:2px 7px;flex:none}
+.ql .qn.ok{background:var(--ok-soft);color:var(--ok)}
+.q .hint{font-size:12px;color:var(--muted)}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opt{border:1.5px solid var(--line-2);background:var(--surface);border-radius:10px;padding:10px 14px;font-size:14px;text-align:left;display:flex;flex-direction:column;gap:2px;min-width:120px}
+.opt small{color:var(--muted);font-size:12px}
+.opt:hover{border-color:var(--accent)}
+.opt[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--accent)}
+.opt[aria-pressed="true"] small{color:var(--accent)}
+.opt[disabled]{opacity:.45;cursor:not-allowed}
+.range{display:flex;align-items:center;gap:14px;max-width:460px}
+.range input[type=range]{flex:1;accent-color:var(--accent)}
+.range output{min-width:60px;border:1px solid var(--line-2);border-radius:8px;padding:8px 10px;font-weight:600;text-align:center}
+.summary{position:sticky;top:72px;background:var(--surface);border-radius:12px;box-shadow:0 4px 24px rgba(40,50,120,.12);border:1px solid var(--line);overflow:hidden}
+.summary .s-in{padding:20px;display:flex;flex-direction:column;gap:12px}
+.summary h3{font-size:20px;text-align:center}
+.summary .big{font:500 34px var(--f-display);text-align:center;color:var(--ink-2)}
+.summary dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 12px;font-size:13px;border-top:1px solid var(--line);padding-top:12px}
+.summary dt{color:var(--ink-2);font-weight:600}
+.summary dd{margin:0;text-align:right;color:var(--ink-2)}
+.summary .s-reset{padding:10px;text-align:center;border-top:1px solid var(--line)}
+.btn.danger{background:#fdecec;color:#b42318;border-color:#f3b8b4}
+.summary .s-foot{background:var(--accent-soft);padding:12px;text-align:center;font-weight:600;color:var(--accent)}
+.navbtns{display:flex;gap:10px;justify-content:space-between;padding-top:8px;flex-wrap:wrap}
+.center{text-align:center;display:flex;flex-direction:column;gap:12px;align-items:center;padding:30px 10px}
+.dash{max-width:1120px;margin:0 auto;padding-block:26px 70px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:18px}
+.dcard{background:var(--surface);border-radius:12px;box-shadow:0 4px 24px rgba(40,50,120,.09);border:1px solid var(--line);padding:20px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.dcard h2{font-size:20px;display:flex;align-items:center;gap:10px}
+.dcard h2 .ic{width:32px;height:32px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;flex:none}
+.dcard .kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;font-size:13px;margin:0}
+.dcard .kv dt{color:var(--muted)}
+.dcard .kv dd{margin:0;font-weight:500}
+.signin{max-width:460px;margin:60px auto;background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 30px rgba(40,50,120,.1);padding:28px;display:flex;flex-direction:column;gap:14px}
+.signin h1{font-size:26px}
+canvas.snow{position:fixed;inset:0;pointer-events:none;z-index:40}
+@media (max-width:960px){
+  .mgr{grid-template-columns:1fr}
+  .rail{display:none}
+  .panel{border-right:0;border-bottom:1px solid var(--line);flex-direction:row;overflow-x:auto;padding:8px max(16px,env(safe-area-inset-right,0px)) 8px max(16px,env(safe-area-inset-left,0px));gap:6px}
+  .panel h2,.panel .foot{display:none}
+  .nav{white-space:nowrap}
+  .att-body{grid-template-columns:1fr}
+  .summary{position:static}
+  .hero .wave{opacity:.18}
+}
+@media (max-width:600px){
+  .me span{display:none}
+  .stop span{display:none}
+  .field{grid-template-columns:1fr}
+  .signin{margin:24px 16px}
+}
+</style>
+
+<div id="app"></div>
+
+<script>
+/* =================================================================
+   Scuol Ski Holiday Planner
+   Live mode (inside claude.ai): identity from the viewer's claude.ai
+   account (their maptiler.com email), shared data in the artifact db.
+   Example mode: in-memory sample data with a made-up crew (no real people).
+================================================================= */
+let LANG = 'en';
+try{ LANG = localStorage.getItem('scuol-lang') || ((navigator.language||'').startsWith('cs')?'cs':'en'); }catch(e){}
+const L = (en,cs) => LANG==='cs' ? cs : en;
+
+const DAYS = ['Sat','Sun','Mon','Tue','Wed'];
+const DAYN = {Sat:['Saturday','sobota','Sat','So'],Sun:['Sunday','neděle','Sun','Ne'],Mon:['Monday','pondělí','Mon','Po'],Tue:['Tuesday','úterý','Tue','Út'],Wed:['Wednesday','středa','Wed','St']};
+const dayLong = d => L(DAYN[d][0],DAYN[d][1]); const dayShort = d => L(DAYN[d][2],DAYN[d][3]);
+const SLOTN = {Breakfast:['Breakfast','Snídaně'],Lunch:['Lunch','Oběd'],Dinner:['Dinner','Večeře'],Clean:['House clean-up','Úklid chaty']};
+const slotName = s => L(SLOTN[s][0],SLOTN[s][1]);
+const ROLEN = {chef:['Chef','Šéfkuchař'],cook:['Cook','Vaření'],clean:['Clean','Úklid']};
+const roleName = r => L(ROLEN[r][0],ROLEN[r][1]);
+
+const CITIES = {
+  brno:['Brno',16.61,49.20], praha:['Praha',14.42,50.08], hk:['Hradec Králové',15.83,50.21], olomouc:['Olomouc',17.25,49.59],
+  jesenik:['Jeseník',17.20,50.23], plzen:['Plzeň',13.38,49.75], cb:['České Budějovice',14.47,48.97], jihlava:['Jihlava',15.59,49.40],
+  mikulov:['Mikulov',16.64,48.81], frydek:['Frýdek-Místek',18.35,49.68], vsetin:['Vsetín',17.99,49.34], ba:['Bratislava',17.11,48.15],
+  wien:['Wien',16.37,48.21], linz:['Linz',14.29,48.31], salzburg:['Salzburg',13.04,47.81], munchen:['München',11.58,48.14],
+  innsbruck:['Innsbruck',11.40,47.27], landeck:['Landeck',10.57,47.14], scuol:['Scuol',10.30,46.80], zrh:['Zürich Airport',8.56,47.45],
+  aegeri:['Unterägeri',8.58,47.14], chur:['Chur',9.53,46.85]
+};
+const HOME_CITIES = ['brno','praha','hk','olomouc','jesenik','plzen','cb','jihlava','mikulov','frydek','vsetin','ba','wien','zrh','aegeri'];
+const BASE_ROUTES = {
+  brno:['brno','mikulov','wien','linz','salzburg','innsbruck','landeck','scuol'],
+  praha:['praha','plzen','munchen','landeck','scuol'],
+  hk:['hk','praha','plzen','munchen','landeck','scuol'],
+  cb:['cb','linz','salzburg','innsbruck','landeck','scuol'],
+  ba:['ba','wien','linz','salzburg','innsbruck','landeck','scuol'],
+  zrh:['zrh','chur','scuol'], aegeri:['aegeri','chur','scuol']
+};
+function routeFrom(c){ if(BASE_ROUTES[c]) return BASE_ROUTES[c]; const lo=(CITIES[c]||[0,16])[1]; if(lo<10) return [c,'chur','scuol']; if(lo>=15.5) return [c,...BASE_ROUTES.brno]; return [c,...BASE_ROUTES.praha]; }
+const COLORS = ['#2f6bf2','#f2475f','#7b45e3','#e39a12','#1f9d6b','#0ea5b7','#c2418f','#5b6b8c','#9a6b2f','#3f51b5'];
+const STEPS = [
+  {en:'Attendance',cs:'Účast',stop:'Brno',ic:'cal',q:[1,5]},
+  {en:'Getting there',cs:'Cesta',stop:'Wien',ic:'van',q:[6,8]},
+  {en:'Food & kitchen',cs:'Jídlo a kuchyně',stop:'Linz',ic:'food',q:[9,11]},
+  {en:'Sleeping',cs:'Spaní',stop:'Salzburg',ic:'bed',q:[12,14]},
+  {en:'Gear',cs:'Vybavení',stop:'Innsbruck',ic:'box',q:[15,15]},
+  {en:'Review',cs:'Kontrola',stop:'Scuol',ic:'check',q:null}
+];
+const stepT = s => L(s.en,s.cs);
+const DIETS = [['vegetarian','Vegetarian','Vegetarián'],['vegan','Vegan','Vegan'],['nodairy','Non-dairy','Bez mléka'],['gluten','Gluten-free','Bezlepková'],['nopork','No pork','Bez vepřového'],['nofish','No fish','Bez ryb']];
+const dietName = k => { const d=DIETS.find(x=>x[0]===k); return d?L(d[1],d[2]):k; };
+const DRINKS = [['beer','Beer','Pivo'],['white','White wine','Bílé víno'],['red','Red wine','Červené víno'],['none','No beer or wine','Bez piva a vína']];
+const drinkName = k => { const d=DRINKS.find(x=>x[0]===k); return d?L(d[1],d[2]):k; };
+const ACTS = [['ski','Ski','Lyže'],['board','Snowboard','Snowboard'],['tour','Ski touring','Skialpy'],['sledge','Sledging','Sáňkování'],['wellness','Wellness','Wellness'],['cosy','Cosy day in','Pohodový den na chatě']];
+const SHOPS = ['CZ','CH','Asia shop','Turkish shop','Lidl'];
+const shopName = s => ({CZ:L('Czech supermarket','Český supermarket'),CH:L('Swiss shop (Scuol)','Švýcarský obchod (Scuol)'),'Asia shop':L('Asia shop','Asijský obchod'),'Turkish shop':L('Turkish shop','Turecký obchod'),Lidl:'Lidl'}[s]||s);
+
+/* the house in Scuol, as used in 2025 and 2026 */
+const ROOMS = [
+  ['manader','Manader','Neubau','ground',3,1,0],['uors','Uors','Neubau','up',3,0,0],['muantanella','Muantanella','Neubau','up',3,0,0],
+  ['tschiervi','Tschiervi','Neubau','up',3,0,0],['chamuotsch','Chamuotsch','Neubau','up',3,0,0],['capricorn','Capricorn','Neubau','up',5,0,1],
+  ['champatsch','Champatsch','Altbau','ground',8,2,0],['lavetscha','Lavetscha','Altbau','ground',2,0,0],['stuva','Stuva','Altbau','ground',2,0,0],
+  ['arina','Arina','Altbau','up',3,0,0],['jon','Jon','Altbau','up',1,0,0],['ajuz','Ajuz','Altbau','up',3,3,0],['lischana','Lischana','Altbau','up',4,0,1]
+].map(([id,name,building,floor,base,extra,ladies])=>({id,name,building,floor,base,size:base+extra,ladies:!!ladies}));
+const floorName = f => f==='ground'?L('Ground floor','Přízemí'):L('Upstairs','Patro');
+
+/* Demo crew for example mode. Names are invented and every attribute is generated by a seeded
+   random generator below, so nothing here comes from a real event or a real person. */
+const M='@example.com';
+const DEMO_NAMES = [['Alena','alena.hruba',1],['Arnošt','arnost.vitek',0],['Bedi','bedrich.vlk',0],['Bětka','alzbeta.kopecka',1],['Bohdan','bohdan.janda',0],
+ ['Boris','boris.kalina',0],['Bořek','borivoj.tuma',0],['Dana','dana.polakova',1],['Diego','diego.santos',0],['Erik','erik.lang',0],['Felix','felix.ammann',0],
+ ['Harry','harry.collins',0],['Hedvika','hedvika.ruzickova',1],['Hugo','hugo.stastny',0],['Igor','igor.dvornik',0],['Ioana','ioana.popescu',1],['Iva','iva.koubkova',1],
+ ['Juraj','juraj.mikula',0],['Kacper','kacper.nowicki',0],['Kamil','kamil.sedivy',0],['Kosťa','konstantin.mrazek',0],['Kryštof','krystof.mares',0],['Lada','ladislav.zima',0],
+ ['Lenka','lenka.nova',1],['Leoš','leos.kratochvil',0],['Liška','filip.liska',0],['Marco','marco.bernasconi',0],['Nick','nikolas.berger',0],['Ondra','ondrej.malina',0],
+ ['Ota','otakar.rybar',0],['Owen','owen.parker',0],['Pepa','josef.hron',0],['Prokop','prokop.vesely',0],['Radim','radim.sedlak',0],['Rosťa','rostislav.kral@example.org',0],
+ ['Rudo','rudolf.kmet',0],['Sam','samuel.wright',0],['Sova','emil.sova',0],['Šimon','simon.kadlec',0],['Teo','teodor.charvat',0],['Zuzka','zuzana.burianova',1],['Zorro','zbynek.orel',0]];
+function seeded(seed){ return ()=>{ seed=seed+0x6D2B79F5|0; let t=Math.imul(seed^seed>>>15,1|seed); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+const ROSTER = (()=>{ const r=seeded(2027), pick=a=>a[Math.floor(r()*a.length)];
+  const cities=['brno','brno','brno','brno','brno','brno','praha','praha','praha','hk','olomouc','plzen','cb','jihlava','wien','zrh','zrh','mikulov','vsetin','jesenik','frydek'];
+  return DEMO_NAMES.map(([nick,local,f])=>({nick,email:local.includes('@')?local:local+M,f:!!f,city:pick(cities),lic:r()<0.85,
+    diet:r()<0.14?pick(['vegetarian','vegan','nodairy','gluten','nopork']):'',drinks:r()<0.15?'none':['beer','white','red'].filter(()=>r()<0.55).join(','),
+    own:r()<0.1,arrive:r()<0.1?'Sun':'Sat'})); })();
+let DEMO_HINT={mgr:'',fresh:''};
+
+function ing(item,qty,unit,shop){ return {item,qty,unit,shop:shop||'CZ',bought:false}; }
+function BREAKFAST(){ return [ing('Butter portions',1,'box'),ing('Jam portions',1,'box'),ing('Sliced cheese',1,'kg'),ing('Sliced salami',0.5,'kg'),ing('Ham',0.5,'kg'),ing('White yogurt',2,'kg'),ing('Muesli',2,'kg'),ing('Tea, fruit + black',2,'pack'),ing('Milk',4,'l'),ing('Bread rolls',50,'pcs','CH'),ing('Bread',3,'loaves','CH')]; }
+function DEFAULTS(){
+  return {
+    settings:{
+      event:{code:'EV-7xx',name:'Company ski holiday 2027 Switzerland',start:'2027-01-09',place:'Scuol, Engadin'},
+      reg:{opens:'2026-11-20T09:00',closes:'2026-12-12T23:59',override:null},
+      managers:[], // real managers are stored in the database (Settings page); the artifact owner is always a manager
+      budget:{Travel:6000,Accommodation:6000,Meals:3000,'Ski passes & wellness':5000}, // example figures; set the real plan on the Settings page
+      van:{model:'Mercedes Vito 116 CDI, 9 seats, automatic',count:4,pickup:'2027-01-08',ret:'2027-01-14',status:{checked:false,reserved:false,abroad:false,chains:false,vignetteAT:false,vignetteCH:false,deposit:false},log:[]}
+    },
+    vehicles:[
+      {id:'v1',name:'Van 1',seats:9,from:'brno',departTo:'Sat 08:00 · Brno office',departBack:'Wed 10:00 · Scuol',note:''},
+      {id:'v2',name:'Van 2',seats:9,from:'brno',departTo:'Sat 08:00 · Brno office',departBack:'Wed 10:00 · Scuol',note:''},
+      {id:'v3',name:'Van 3',seats:9,from:'brno',departTo:'Sat 08:30 · Brno office',departBack:'Wed 10:00 · Scuol',note:''},
+      {id:'v4',name:'Van 4',seats:9,from:'hk',departTo:'Sat 07:00 · Hradec → Praha → Plzeň',departBack:'Wed 10:00 · Scuol',note:''}
+    ],
+    meals:[
+      {id:'sat-d',day:'Sat',slot:'Dinner',time:'19:30',cleanTime:'21:00',need:{cook:5,clean:5},dish:'Soup & salad, chicken wraps with a roasted-veg alternative',veg:true,vegan:false,base:45,ings:[ing('Onions',10,'kg','CH'),ing('Garlic',15,'bulbs','CH'),ing('Mixed peppers',10,'kg','CH'),ing('Cherry tomatoes',3,'kg','CH'),ing('Cucumber',8,'kg','CH'),ing('Carrots',3,'kg','CH'),ing('Walnuts',2,'kg','CH'),ing('Lemons',30,'pcs','CH'),ing('Greek yogurt',6,'kg','CH'),ing('Butternut squash',10,'kg','CH'),ing('Vegetable stock',20,'l','CH'),ing('Chicken thighs, boneless',10,'kg','Turkish shop'),ing('Flatbreads',50,'pcs','Turkish shop'),ing('Tahini',2,'jars','Turkish shop')]},
+      {id:'sun-b',day:'Sun',slot:'Breakfast',time:'08:00',cleanTime:'09:30',need:{cook:3,clean:3},dish:'General breakfast: pastry, muesli, spreads',veg:true,vegan:false,base:45,ings:BREAKFAST()},
+      {id:'sun-d',day:'Sun',slot:'Dinner',time:'19:00',cleanTime:'20:30',need:{cook:6,clean:5},dish:'Turkey Thai red curry with jasmine rice (veggie version)',veg:true,vegan:false,base:45,ings:[ing('Turkey breast',8,'kg'),ing('Garlic',0.8,'kg'),ing('Broccoli',6,'pcs'),ing('Onions',2,'kg'),ing('Jasmine rice',5,'kg','Asia shop'),ing('Coconut milk',10,'l','Asia shop'),ing('Red curry paste',1,'kg','Asia shop'),ing('Ginger',1,'kg','Asia shop'),ing('Bamboo shoots',2,'kg','Asia shop'),ing('Lemongrass',0.5,'kg','Asia shop'),ing('Fish sauce',1,'l','Asia shop'),ing('Limes',20,'pcs','Asia shop'),ing('Mangetout',2,'kg','Asia shop'),ing('Tofu',4,'pcs','Asia shop')]},
+      {id:'mon-b',day:'Mon',slot:'Breakfast',time:'08:00',cleanTime:'09:30',need:{cook:3,clean:3},dish:'General breakfast: pastry, muesli, spreads',veg:true,vegan:false,base:45,ings:BREAKFAST()},
+      {id:'mon-l',day:'Mon',slot:'Lunch',time:'13:00',cleanTime:'14:00',need:{cook:2,clean:2},dish:'Sausages and broth with noodles, for whoever is back from the slopes',veg:true,vegan:false,base:45,ings:[ing('Sausages',4,'kg'),ing('Veggie sausages',3,'pack','Lidl'),ing('Ketchup',2,'bottles'),ing('Mustard',2,'bottles'),ing('Meat on the bone for broth',2,'kg'),ing('Soup noodles',2,'kg'),ing('Bread rolls',40,'pcs','CH')]},
+      {id:'mon-d',day:'Mon',slot:'Dinner',time:'19:00',cleanTime:'20:30',need:{cook:6,clean:5},dish:'Turkey goulash with bread, vegan version',veg:true,vegan:true,base:45,ings:[ing('Turkey thigh, boneless',8,'kg'),ing('English bacon',1,'kg'),ing('Onions',5,'kg'),ing('Carrots',1,'kg'),ing('Red peppers',2,'kg'),ing('Sweet paprika',4,'pack'),ing('Goulash spice mix',4,'pack'),ing('Chicken stock cubes',10,'pcs'),ing('Rice flour',0.5,'kg'),ing('Lard',1,'kg'),ing('Soy chunks (vegan)',1,'pack','Lidl'),ing('Bread',3,'loaves','CH')]},
+      {id:'tue-b',day:'Tue',slot:'Breakfast',time:'08:00',cleanTime:'09:30',need:{cook:3,clean:3},dish:'Scrambled eggs, English-breakfast style',veg:true,vegan:false,base:45,ings:[ing('Eggs',200,'pcs'),ing('Sliced bacon',3,'kg'),ing('Eidam cheese',2,'kg'),ing('Butter',1,'kg'),ing('Milk',2,'l'),ing('Baked beans',8,'cans'),ing('Bread',3,'loaves','CH')]},
+      {id:'tue-d',day:'Tue',slot:'Dinner',time:'19:00',cleanTime:'20:30',need:{cook:6,clean:5},dish:'Lasagne, vegan lasagne too',veg:true,vegan:true,base:45,ings:[ing('Minced beef/pork 50:50',5.5,'kg'),ing('Onions',1.5,'kg'),ing('Carrots',2,'kg'),ing('Tomato paste',0.8,'kg'),ing('Red wine',2.2,'l'),ing('Mozzarella',2.5,'kg'),ing('Grana Padano',0.55,'kg'),ing('Lasagne sheets',3,'kg'),ing('Butter',0.5,'kg'),ing('Plain flour',1,'kg'),ing('Milk',6,'l'),ing('Vegan lasagne 800 g',2,'pack','Lidl')]},
+      {id:'wed-b',day:'Wed',slot:'Breakfast',time:'08:00',cleanTime:'09:00',need:{cook:3,clean:3},dish:'Leftovers breakfast before departure',veg:true,vegan:false,base:45,ings:[ing('Bread rolls',40,'pcs','CH'),ing('Milk',2,'l')]},
+      {id:'wed-c',day:'Wed',slot:'Clean',time:'09:00',cleanTime:'09:00',need:{cook:0,clean:10},dish:'Whole house: rooms, bathrooms, kitchen, bins',veg:true,vegan:true,base:45,ings:[]}
+    ],
+    gear:[
+      ['Projector + cable','Swiss office'],['Swiss extension cords ×3','Swiss office'],['CH plug adapters ×4','Swiss office'],['Darts','Swiss office'],['Fondue set','Swiss office'],
+      ['TP-Link router + 3 m Cat5e cable','Brno office'],['Extension cords ×6','Brno office'],['Brother label maker','Brno office'],['Board games','Brno office'],['Philips coffee machine','Brno office'],
+      ['Photo gear box','Brno office'],['Chromecast','Brno office'],['HDMI cable','Brno office'],['Jabra speaker','Brno office'],['USB-C extenders ×2','Brno office'],["De'Longhi coffee machine",'Brno office'],
+      ['Rechargeable batteries AA/AAA','Brno office'],['Mugs','Brno office'],['Polo shirts','Brno office'],['Blankets ×5','Brno office']
+    ].map(([name,source],i)=>({id:'g'+(i+1),name,source,there:false,back:false,unpacked:false})),
+    extras:[
+      {item:'Coffee',qty:6,unit:'kg',shop:'CZ',who:'',bought:false},{item:'Beer, Pilsner 0.5 l cans',qty:120,unit:'cans',shop:'CZ',who:'',bought:false},
+      {item:'Beer, IPA 0.5 l cans',qty:48,unit:'cans',shop:'CZ',who:'',bought:false},{item:'Wine, Vinné sklepy Maršovice',qty:42,unit:'bottles',shop:'CZ',who:'',bought:false},
+      {item:'Crisps, crackers, peanut puffs',qty:28,unit:'packs',shop:'CZ',who:'',bought:false},{item:'Opavia biscuits and wafers',qty:36,unit:'packs',shop:'CZ',who:'',bought:false},
+      {item:'Fruit syrups',qty:5,unit:'l',shop:'CZ',who:'',bought:false},{item:'Juice 100%',qty:24,unit:'l',shop:'CH',who:'',bought:false},
+      {item:'Still mineral water',qty:10,unit:'l',shop:'CH',who:'',bought:false},{item:'Toilet paper',qty:30,unit:'rolls',shop:'CH',who:'',bought:false},{item:'Scuol bin bags (official)',qty:1,unit:'pack',shop:'CH',who:'',bought:false}
+    ]
+  };
+}
+const PERSON_DEFAULT = {name:'',city:null,invited:true,uid:null,going:null,arrive:null,depart:null,acts:[],skipass:null,mode:null,carSeats:4,roof:false,license:null,vanOk:false,
+  dietSet:false,diet:[],allergy:'',drinks:[],shifts:[],ladies:null,snore:false,bedRoom:null,bedIdx:null,mates:[],matesSet:false,gear:[],gearNote:'',gearSet:false,
+  vehTo:null,vehBack:null,drvTo:false,drvBack:false,step:0,submitted:null,updated:null};
+function normPerson(d,email){ const p=Object.assign(JSON.parse(JSON.stringify(PERSON_DEFAULT)),JSON.parse(JSON.stringify(d||{}))); p.email=email; ['acts','diet','drinks','shifts','mates','gear'].forEach(k=>{if(!Array.isArray(p[k]))p[k]=[]}); return p; }
+
+/* example data: generated from the demo crew above; seats, beds, shifts, gear and shopping are all random */
+function exampleState(){
+  const D=DEFAULTS(); const people={}; const r=seeded(9), pick=a=>a[Math.floor(r()*a.length)];
+  const shuffle=a=>{ a=a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(r()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
+  const order=shuffle(ROSTER.map(x=>x.email));
+  const notStarted=new Set(order.slice(0,5)), partial=new Map(order.slice(5,9).map((e,i)=>[e,1+i%4]));
+  ROSTER.forEach((x,i)=>{
+    const p=normPerson({name:x.nick,city:x.city},x.email);
+    if(!notStarted.has(x.email)){
+      Object.assign(p,{going:'yes',arrive:x.arrive,depart:x.own?'own':'Wed',acts:r()<0.75?['ski']:[pick(['board','tour','sledge','wellness','cosy'])],skipass:r()<0.9,
+        mode:'ride',license:x.lic,vanOk:false,dietSet:true,diet:x.diet?[x.diet]:[],drinks:x.drinks?x.drinks.split(','):[],ladies:x.f&&r()<0.75,matesSet:true,gearSet:true});
+      const st=partial.get(x.email); if(st!=null){ p.step=st; } else { p.step=5; p.submitted='2026-11-2'+(i%6)+'T1'+(i%9)+':12:00Z'; }
+    }
+    people[x.email]=p;
+  });
+  const goers=shuffle(Object.values(people).filter(p=>p.going==='yes'));
+  goers.filter(p=>!p.diet.length)[0].allergy='Nuts'; goers.slice(-3).forEach(p=>p.snore=true);
+  const cars=goers.filter(p=>p.license).slice(0,3); cars.forEach((p,i)=>{ p.mode='car'; p.carSeats=[5,4,6][i]; p.roof=i===0; });
+  const vanDrivers=goers.filter(p=>p.license&&p.mode!=='car'&&p.depart!=='own').slice(0,4);
+  vanDrivers.forEach((d,i)=>{ const v='v'+(i+1); Object.assign(d,{vanOk:true,vehTo:v,drvTo:true,vehBack:v,drvBack:true}); });
+  const riders=goers.filter(p=>p.mode!=='car'&&!vanDrivers.includes(p)); let k=0;
+  const seat=(vid,p)=>{ p.vehTo=vid; if(p.depart!=='own') p.vehBack=vid; };
+  cars.forEach(d=>{ for(let s=1;s<d.carSeats-1&&k<riders.length;s++) seat('car:'+d.email,riders[k++]); });
+  for(let i=0;i<4;i++) for(let s=0;s<7&&k<riders.length-2;s++) seat('v'+(i+1),riders[k++]);
+  const ladies=goers.filter(p=>p.ladies), others=goers.filter(p=>!p.ladies);
+  ROOMS.forEach(rm=>{ const pool=rm.ladies?ladies:others; for(let b=0;b<rm.base&&pool.length>(rm.ladies?0:2);b++){ if(r()<0.1) continue; const p=pool.shift(); p.bedRoom=rm.id; p.bedIdx=b; } });
+  const byRoom={}; goers.forEach(p=>{ if(p.bedRoom) (byRoom[p.bedRoom]=byRoom[p.bedRoom]||[]).push(p); });
+  Object.values(byRoom).filter(a=>a.length>1).slice(0,3).forEach(a=>{ a[0].mates=[a[1].email]; });
+  const chefs=shuffle(goers.filter(p=>p.submitted)).slice(0,5);
+  ['sat-d','sun-b','mon-d','tue-b','tue-d'].forEach((m,i)=>chefs[i]&&chefs[i].shifts.push({m,r:'chef'}));
+  const S0={...D, people};
+  autoFill(S0, shuffle(Object.keys(people).filter(e=>people[e].submitted)).slice(0,30));
+  const carriers=shuffle(goers).slice(0,4); D.gear.slice(0,12).forEach((g,i)=>carriers[i%4].gear.push(g.id));
+  const buyers=shuffle(goers).slice(0,4); D.extras.forEach((x,i)=>x.who=buyers[i%4].name); D.extras[3].bought=true;
+  D.settings.van.status.checked=true;
+  const mgrs=shuffle(goers.filter(p=>p.submitted)).slice(0,2); D.settings.managers=mgrs.map(p=>p.email);
+  DEMO_HINT={mgr:mgrs[0].email,fresh:[...notStarted][0]};
+  return S0;
+}
+
+/* ---------------- state ---------------- */
+const MODE = {live:false, example:true, db:null, downloads:null, loading:true, slow:false};
+let LIVE=null, EX=null, S=null;
+let ME = {email:null,name:'',id:null,owner:false,avatar:''};
+const UI = {route:'', pick:null, dir:'to', mealSel:'sun-d', filter:'all', as:null, vehSel:null, dragFrom:null};
+function useState(){ S = MODE.example ? EX : LIVE; }
+
+const esc = s => String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const P = e => S.people[e];
+const nameOf = e => P(e)?.name || (e? String(e).split('@')[0] : '—');
+const allPeople = () => Object.values(S.people).sort((a,b)=>a.name.localeCompare(b.name));
+const going = () => allPeople().filter(p=>p.going==='yes');
+const city = k => CITIES[k]?.[0] || k || '—';
+const colorOf = e => { let h=0; for(const c of String(e)) h=(h*31+c.charCodeAt(0))|0; return COLORS[Math.abs(h)%COLORS.length]; };
+const initials = n => String(n).replace(/[^\p{L} ]/gu,'').split(' ').filter(Boolean).map(x=>x[0]).join('').slice(0,2).toUpperCase()||'?';
+const fmtQty = q => (Math.round(q*10)/10).toString();
+const dayIdx = d => DAYS.indexOf(d);
+function eventDate(i){ const d=new Date(S.settings.event.start+'T12:00'); d.setDate(d.getDate()+i); return d; }
+const LOC = () => LANG==='cs'?'cs-CZ':'en-GB';
+function fmtDate(d,o){ return d.toLocaleDateString(LOC(),o||{weekday:'short',day:'numeric',month:'short'}); }
+function presentAt(day){ const i=dayIdx(day); return going().filter(p=>dayIdx(p.arrive||'Sat')<=i); }
+function km(a,b){ if(!CITIES[a]||!CITIES[b]) return 999; const [,lo1,la1]=CITIES[a],[,lo2,la2]=CITIES[b]; const dl=(la2-la1)*Math.PI/180,dn=(lo2-lo1)*Math.PI/180; const x=Math.sin(dl/2)**2+Math.cos(la1*Math.PI/180)*Math.cos(la2*Math.PI/180)*Math.sin(dn/2)**2; return 12742*Math.asin(Math.sqrt(x)); }
+function regStatus(){ const r=S.settings.reg; if(r.override) return r.override; const n=Date.now(); if(n<+new Date(r.opens)) return 'scheduled'; if(n>+new Date(r.closes)) return 'closed'; return 'open'; }
+function countdown(to){ let s=Math.max(0,Math.floor((+new Date(to)-Date.now())/1000)); const d=Math.floor(s/86400); s%=86400; const h=Math.floor(s/3600); s%=3600; const m=Math.floor(s/60); return `${d}d ${String(h).padStart(2,'0')}h ${String(m).padStart(2,'0')}m ${String(s%60).padStart(2,'0')}s`; }
+const isManager = () => (!MODE.example||MODE.live) && ME.owner || S.settings.managers.map(x=>x.toLowerCase()).includes(ME.email||'~');
+const actor = () => (UI.as && isManager() && S.people[UI.as]) ? UI.as : ME.email;
+
+/* vehicles: rented vans + every attendee who brings a car */
+function vehicles(dir){
+  const k=dir==='to'?'vehTo':'vehBack', dk=dir==='to'?'drvTo':'drvBack';
+  const vans=S.vehicles.map(v=>({...v,type:'van',driver:going().find(p=>p[k]===v.id&&p[dk])?.email||null,depart:dir==='to'?v.departTo:v.departBack}));
+  const cars=going().filter(p=>p.mode==='car').map(p=>({id:'car:'+p.email,type:'car',name:L(`${p.name}'s car`,`Auto: ${p.name}`),seats:p.carSeats,from:p.city||'brno',driver:p.email,depart:dir==='to'?`${dayShort(p.arrive||'Sat')} · ${city(p.city)}`:`${dayShort('Wed')} · Scuol`,note:p.roof?L('Roof box','Střešní box'):''}));
+  return [...vans,...cars].map(v=>({...v,pax:going().filter(p=>p[k]===v.id && p.email!==v.driver).map(p=>p.email)}));
+}
+function vehOf(e,dir){ return vehicles(dir).find(v=>v.driver===e||v.pax.includes(e)); }
+function needsRide(dir){ const vs=vehicles(dir); return going().filter(p=>!vs.some(v=>v.driver===p.email||v.pax.includes(p.email)) && !(dir==='back'&&p.depart==='own')); }
+function detours(v){ const r=routeFrom(v.from); return v.pax.map(P).filter(p=>p&&p.city&&!r.includes(p.city)&&Math.min(...r.map(c=>km(c,p.city)))>40); }
+function occupant(room,i){ return going().filter(p=>p.bedRoom===room&&p.bedIdx===i).map(p=>p.email); }
+function bedOf(e){ const p=P(e); if(!p||!p.bedRoom) return null; const r=ROOMS.find(x=>x.id===p.bedRoom); return r?{r,i:p.bedIdx}:null; }
+function shiftsAt(m,role){ return going().filter(p=>p.shifts.some(s=>s.m===m&&s.r===role)).map(p=>p.email); }
+function hasRole(p,r){ return p.shifts.some(s=>s.r===r || (r==='cook'&&s.r==='chef')); }
+function mealServings(m){ const ps=presentAt(m.day); return {n:ps.length,veg:ps.filter(p=>p.diet.includes('vegetarian')).length,vegan:ps.filter(p=>p.diet.includes('vegan')).length,other:ps.filter(p=>p.diet.some(d=>!['vegetarian','vegan'].includes(d))||p.allergy)}; }
+function mealIssues(m){ const s=mealServings(m),out=[]; if(m.slot!=='Clean'&&!shiftsAt(m.id,'chef').length) out.push(L('No chef','Chybí šéfkuchař'));
+  const c=shiftsAt(m.id,'cook').length+shiftsAt(m.id,'chef').length, cl=shiftsAt(m.id,'clean').length;
+  if(m.need.cook && c<m.need.cook) out.push(L(`${m.need.cook-c} cooks short`,`chybí ${m.need.cook-c} na vaření`)); if(cl<m.need.clean) out.push(L(`${m.need.clean-cl} cleaners short`,`chybí ${m.need.clean-cl} na úklid`));
+  if(s.vegan&&!m.vegan&&m.slot!=='Clean') out.push(L('no vegan version','chybí veganská verze')); return out; }
+function missingShifts(){ return going().filter(p=>!hasRole(p,'cook')||!hasRole(p,'clean')); }
+
+/* 15 questions → answered flags (order = question numbers) */
+function answers(p){
+  const no=p.going==='no';
+  return [p.going!=null, no||!!p.arrive, no||!!p.depart, no||p.acts.length>0, no||p.skipass!=null,
+    no||!!p.city, no||!!p.mode, no||p.license!=null,
+    no||p.dietSet, no||p.drinks.length>0, no||(hasRole(p,'cook')&&hasRole(p,'clean')),
+    no||p.ladies!=null, no||p.matesSet||p.mates.length>0, no||!!p.bedRoom, no||p.gearSet];
+}
+const answeredCount = p => answers(p).filter(Boolean).length;
+
+/* kitchen auto-fill: everyone gets one cooking and one cleaning shift where help is most needed */
+function autoFill(st, only){
+  const changed=new Set();
+  const list=(only||Object.keys(st.people)).map(e=>st.people[e]).filter(p=>p&&p.going==='yes');
+  const count=(m,r)=>Object.values(st.people).filter(p=>p.going==='yes'&&p.shifts.some(s=>s.m===m.id&&(s.r===r||(r==='cook'&&s.r==='chef')))).length;
+  ['cook','clean'].forEach(role=>list.forEach(p=>{
+    if(hasRole(p,role)) return;
+    const c=st.meals.filter(m=>m.need[role]>0&&dayIdx(m.day)>=dayIdx(p.arrive||'Sat')&&!p.shifts.some(s=>s.m===m.id)).map(m=>({m,def:m.need[role]-count(m,role)})).sort((a,b)=>b.def-a.def);
+    if(c[0]){ p.shifts.push({m:c[0].m.id,r:role}); changed.add(p.email); }
+  }));
+  return [...changed];
+}
+
+/* ---------------- persistence ---------------- */
+const Q={};
+function write(path,fn){
+  Q[path]=(Q[path]||Promise.resolve()).then(fn).catch(e=>{
+    if(e&&e.code==='invalid_argument') toast(L('Your access is read-only, changes are not saved','Máte jen právo čtení, změny se neuloží'));
+    else if(e&&e.code==='quota_exceeded') toast(L('Storage is full. Tell the organiser.','Úložiště je plné. Dejte vědět organizátorovi.'));
+    else toast(L('Could not save. Try again.','Nepodařilo se uložit. Zkuste to znovu.'));
+    console.warn(path,e);
+  });
+}
+function savePerson(email,patch){
+  const p=S.people[email]; if(!p) return;
+  Object.assign(p,patch,{updated:new Date().toISOString()});
+  schedule();
+  if(MODE.live&&!MODE.example){ const body=JSON.parse(JSON.stringify(p)); delete body.email; write('people/'+email,()=>MODE.db.doc('people/'+email).set(body)); }
+}
+function savePlan(k){
+  schedule();
+  if(MODE.live&&!MODE.example){ const body=k==='settings'?JSON.parse(JSON.stringify(S.settings)):{list:JSON.parse(JSON.stringify(S[k]))}; write('plan/'+k,()=>MODE.db.doc('plan/'+k).set(body)); }
+}
+
+/* ---------------- icons ---------------- */
+const IC={
+  grid:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
+  users:'<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><circle cx="17" cy="9" r="2.4"/><path d="M16 14.6c2.8.2 5 2 5 5"/>',
+  van:'<path d="M2 16V8a2 2 0 0 1 2-2h11l4 4 3 1.5V16h-2"/><path d="M15 6v5h7"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/><path d="M9 17h6"/>',
+  food:'<path d="M5 3v8a2 2 0 0 0 4 0V3M7 3v18"/><path d="M17 21V3c-2 1-3 3.5-3 7s1 4 3 4"/>',
+  pot:'<path d="M4 10h16v6a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z"/><path d="M2 10h20M9 6c0-1 1-1 1-2M14 6c0-1 1-1 1-2"/>',
+  cart:'<circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2 3h3l2.6 12.2a1.5 1.5 0 0 0 1.5 1.2h8.6a1.5 1.5 0 0 0 1.4-1.1L21 8H6"/>',
+  bed:'<path d="M3 18V6M3 13h18v5M21 13v-2a3 3 0 0 0-3-3h-7v5"/><circle cx="7" cy="10" r="1.8"/>',
+  box:'<path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5z"/><path d="M3 7.5 12 12l9-4.5M12 12v9"/>',
+  cog:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/>',
+  cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+  check:'<path d="m5 12 5 5L20 7"/>', copy:'<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/>',
+  x:'<path d="M6 6l12 12M18 6 6 18"/>', clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', layers:'<path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/>',
+  sliders:'<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>',
+  wand:'<path d="m4 20 11-11M14 4l1 2 2 1-2 1-1 2-1-2-2-1 2-1zM19 11l.6 1.4L21 13l-1.4.6L19 15l-.6-1.4L17 13l1.4-.6z"/>',
+  export:'<path d="M12 3v12M7 8l5-5 5 5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/>',
+  phone:'<path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 12l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2"/>', bell:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10 21h4"/>',
+  form:'<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>', pin:'<path d="M12 21s-7-6.5-7-12a7 7 0 0 1 14 0c0 5.5-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/>',
+  chart:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>', mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>'
+};
+const ic=(n,s)=>`<svg class="icon" viewBox="0 0 24 24" ${s?`style="width:${s}px;height:${s}px"`:''} aria-hidden="true">${IC[n]||''}</svg>`;
+const LOGO=`<svg width="26" height="26" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2 4 14l12 16z" fill="#ffbe2e"/><path d="M16 2l12 12-12 16z" fill="#2f6bf2"/><path d="M4 14l12 4 12-4-12 16z" fill="#7b45e3"/><path d="M16 2 4 14l12 4z" fill="#f2475f"/></svg>`;
+const av=e=>`<span class="av" style="background:${colorOf(e)}">${esc(initials(nameOf(e)))}</span>`;
+const chip=(e,o)=>{ if(!P(e)) return ''; o=o||{}; return `<span class="chip${UI.pick===e?' sel':''}${o.static?' static':''}" ${o.static?'':`draggable="true" data-drag="${esc(e)}" data-a="pick" data-id="${esc(e)}"`} title="${esc(nameOf(e))} · ${esc(city(P(e).city))}">${av(e)}${esc(nameOf(e))}${o.sub?` <small>${esc(o.sub)}</small>`:''}</span>`; };
+const langSeg=()=>`<div class="seg" role="group" aria-label="Language / Jazyk"><button data-a="lang" data-v="cs" aria-pressed="${LANG==='cs'}">CZ</button><button data-a="lang" data-v="en" aria-pressed="${LANG==='en'}">EN</button></div>`;
+
+/* ---------------- top bar ---------------- */
+function topbar(){
+  const r=UI.route, mgr=isManager();
+  const tabs=[['questionnaire',ic('form')+L('Questionnaire','Dotazník')],['my-trip',ic('pin')+L('My trip','Moje cesta')]];
+  if(mgr) tabs.push(['m-overview',ic('chart')+L('Event manager','Správa akce')]);
+  return `<header class="top"><span class="brand">${LOGO}<span>Scuol ${String(S.settings.event.start).slice(0,4)}</span></span>
+   <nav class="tabs" aria-label="${L('Sections','Sekce')}">${tabs.map(([k,t])=>`<button class="tab" data-a="go" data-v="${k}" aria-current="${(r===k||(k==='m-overview'&&r.startsWith('m-')))?'page':'false'}">${t}</button>`).join('')}</nav>
+   <span class="spacer"></span>${langSeg()}
+   <div class="me">${ME.avatar?`<img src="${esc(ME.avatar)}" alt="">`:av(ME.email||'?')}<span><b>${esc(P(ME.email)?.name||ME.name||'')}</b><br>${esc(ME.email||'')}</span>${!MODE.live?`<button class="btn sm ghost" data-a="signout">${L('Switch','Přepnout')}</button>`:''}</div></header>
+   ${MODE.example?`<div class="banner">${ic('bell')}<span>${MODE.live?L('Example data shown. Nothing you do here is saved.','Zobrazena ukázková data. Nic se tu neukládá.'):L('Example mode with a made-up crew. Open this page in claude.ai for the shared, live registration.','Ukázkový režim s vymyšlenou partou. Sdílená živá registrace běží po otevření v claude.ai.')}</span>${MODE.live?`<button class="btn sm" data-a="example" data-v="0">${L('Back to live data','Zpět na živá data')}</button>`:''}</div>`:''}
+   ${UI.as&&isManager()&&UI.as!==ME.email&&!r.startsWith('m-')?`<div class="banner blue">${ic('users')}<span>${L('You are filling in for','Vyplňujete za')} <b>${esc(nameOf(UI.as))}</b></span><button class="btn sm" data-a="asme">${L('Back to my own','Zpět na sebe')}</button></div>`:''}
+   ${MODE.slow?`<div class="banner">${L('Live data can’t be reached yet. What you see may be out of date.','Živá data zatím nejsou dostupná. Zobrazený stav nemusí být aktuální.')}</div>`:''}`;
+}
+
+/* ================= SIGN-IN / IDENTITY ================= */
+function signInScreen(){
+  if(MODE.live){
+    if(!ME.id) return `<div class="signin">${LOGO}<h1>${L('Sign in to claude.ai','Přihlaste se do claude.ai')}</h1><p class="muted">${L('Open this page signed in with your maptiler.com account. Your email identifies you, no extra password.','Otevřete stránku přihlášení účtem maptiler.com. Identifikuje vás váš e-mail, žádné další heslo.')}</p></div>`;
+    if(ME.email) return `<div class="signin">${LOGO}<h1>${L('You are not on the list yet','Zatím nejste na seznamu')}</h1><p>${L('Signed in as','Přihlášen(a) jako')} <b>${esc(ME.email)}</b>.</p><p class="muted">${L('Add yourself and the organisers will see you in the registration.','Přidejte se a organizátoři vás uvidí v registraci.')}</p><label class="small" for="join-name">${L('Your nickname','Vaše přezdívka')}</label><input id="join-name" class="inp" value="${esc((ME.name||'').split(' ')[0])}"><button class="btn primary big" data-a="join">${L('Join the trip','Přidat se')}</button></div>`;
+    const open=allPeople().filter(p=>!p.uid);
+    return `<div class="signin">${LOGO}<h1>${L('Who are you?','Kdo jste?')}</h1><p class="muted">${L('claude.ai did not share your email with this page. Pick your name once; your account stays linked to it.','claude.ai této stránce nesdílel váš e-mail. Jednou vyberte své jméno, účet se s ním propojí.')}</p>
+     <select id="claim-sel" class="inp" aria-label="${L('Your name','Vaše jméno')}">${open.map(p=>`<option value="${esc(p.email)}">${esc(p.name)} · ${esc(p.email)}</option>`).join('')}</select><button class="btn primary big" data-a="claimme">${L('That’s me','To jsem já')}</button></div>`;
+  }
+  return `<div class="signin">${LOGO}<h1>${L('Sign in with your MapTiler email','Přihlaste se e-mailem MapTiler')}</h1>
+   <p class="muted small">${L('Example mode: the address is not verified here. In claude.ai it comes from your signed-in maptiler.com account.','Ukázkový režim: adresa se zde neověřuje. V claude.ai se bere z vašeho přihlášeného účtu maptiler.com.')}</p>
+   <label for="email" class="small">${L('Work email','Pracovní e-mail')}</label><input id="email" class="inp" type="email" list="emails" placeholder="name.surname@maptiler.com" style="padding:10px">
+   <datalist id="emails">${ROSTER.map(r=>`<option value="${esc(r.email)}">`).join('')}</datalist>
+   <button class="btn primary big" data-a="signin">${L('Continue','Pokračovat')}</button>
+   <div class="stack small muted">${L('Try:','Vyzkoušejte:')}<button class="btn sm" data-a="quick" data-v="${esc(DEMO_HINT.mgr)}">${esc(DEMO_HINT.mgr)} · ${L('event manager','správce akce')}</button><button class="btn sm" data-a="quick" data-v="${esc(DEMO_HINT.fresh)}">${esc(DEMO_HINT.fresh)} · ${L('not registered yet','zatím bez registrace')}</button></div></div>`;
+}
+
+/* ================= 1. QUESTIONNAIRE ================= */
+function questionnaire(){
+  const p=P(actor()); const st=regStatus(); const step=Math.min(p.step||0,5);
+  const done=answeredCount(p); const locked=st!=='open'&&!isManager();
+  const left=5-step;
+  const road=`<div class="trip"><div class="trip-top"><b>${p.submitted?L('You are registered','Jste zaregistrováni'):left===0?L('Last stop: Scuol','Poslední zastávka: Scuol'):L(`${left} stops to Scuol`,`${left} ${left>=5?'zastávek':'zastávky'} do Scuolu`)}</b>
+    <span class="muted">${L(`${done} of 15 questions answered`,`${done} z 15 otázek zodpovězeno`)}</span><span class="spacer"></span>
+    <span class="pill ${st==='open'?'ok':st==='closed'?'bad':'warn'}"><span class="dot"></span>${st==='open'?L('Closes in ','Uzávěrka za '):st==='closed'?L('Registration closed','Registrace uzavřena'):L('Opens in ','Otevírá se za ')}${st!=='closed'?`<span class="num" data-countdown="${st==='open'?S.settings.reg.closes:S.settings.reg.opens}">${countdown(st==='open'?S.settings.reg.closes:S.settings.reg.opens)}</span>`:''}</span></div>
+   <div class="road"><svg class="line" viewBox="0 0 600 76" preserveAspectRatio="none" aria-hidden="true"><path d="M50 50 L550 50" stroke="var(--line-2)" stroke-width="6" stroke-linecap="round"/><path d="M50 50 L${50+500*step/5} 50" stroke="var(--accent)" stroke-width="6" stroke-linecap="round"/><path d="M50 50 L550 50" stroke="#fff" stroke-width="1.5" stroke-dasharray="8 10"/></svg>
+    <div class="van" style="left:${(step+.5)/6*100}%"><svg viewBox="0 0 54 30" width="54" height="30" aria-hidden="true"><rect x="2" y="4" width="40" height="18" rx="4" fill="var(--accent)"/><path d="M42 9h5l5 6v7H42z" fill="var(--accent)"/><rect x="44" y="11" width="5" height="4" rx="1" fill="var(--sky)"/><rect x="7" y="8" width="8" height="5" rx="1" fill="var(--sky)"/><rect x="18" y="8" width="8" height="5" rx="1" fill="var(--sky)"/><rect x="29" y="8" width="8" height="5" rx="1" fill="var(--sky)"/><rect x="6" y="0" width="30" height="4" rx="1.5" fill="var(--rose)"/><circle cx="12" cy="23" r="4" fill="var(--navy)"/><circle cx="42" cy="23" r="4" fill="var(--navy)"/></svg></div>
+    <div class="stops">${STEPS.map((s,i)=>{ const ok=s.q?answers(p).slice(s.q[0]-1,s.q[1]).every(Boolean):!!p.submitted; return `<button class="stop ${ok?'done':''} ${i===step?'cur':''}" data-a="jump" data-v="${i}"><span class="pin"></span><span>${stepT(s)}</span><small>${s.stop}</small></button>`}).join('')}</div></div></div>`;
+  const hero=`<section class="hero"><div class="wave"></div>
+   <svg class="peaks" viewBox="0 0 640 200" aria-hidden="true"><path d="M0 200 L120 90 L170 130 L270 30 L350 120 L420 70 L520 150 L640 60 L640 200Z" fill="#ffffff" opacity=".92"/><path d="M270 30 l-28 34 l14 -4 l14 10 l12 -12 l16 6z" fill="var(--sky)"/><path d="M0 200 L90 150 L200 190 L330 130 L460 185 L560 140 L640 170 L640 200Z" fill="#ffffff"/></svg>
+   <div class="hero-in"><div class="eyebrow">${esc(S.settings.event.code)} · ${fmtDate(eventDate(0),{day:'numeric',month:'short'})} – ${fmtDate(eventDate(4),{day:'numeric',month:'short',year:'numeric'})}</div>
+   <h1>${L('Ski holiday in Scuol','Lyžovačka ve Scuolu')}</h1><p>${L('Five days in the Engadin with the whole team. 15 questions, about 5 minutes. Everyone cooks once and cleans once.','Pět dní v Engadinu s celým týmem. 15 otázek, asi 5 minut. Každý jednou vaří a jednou uklízí.')}</p>${road}</div></section>`;
+  let main;
+  if(locked&&!p.submitted) main=`<div class="sect"><div class="center">${ic('clock',34)}<h2>${st==='scheduled'?L('Registration opens soon','Registrace se brzy otevře'):L('Registration is closed','Registrace je uzavřena')}</h2>${st==='scheduled'?`<b style="font:500 36px var(--f-display)" class="num" data-countdown="${S.settings.reg.opens}">${countdown(S.settings.reg.opens)}</b>`:`<p class="muted">${L('Write to the organisers if you still want to join.','Pokud se chcete ještě přidat, napište organizátorům.')}</p>`}</div></div>`;
+  else main=[qAttend,qTravel,qFood,qSleep,qGear,qReview][step](p,locked);
+  return `<div class="att">${hero}<div class="att-body"><div class="stack" style="gap:18px;min-width:0">${main}</div>${summary(p)}</div></div>`;
+}
+const pressed=(cur,v)=>Array.isArray(cur)?cur.includes(v):cur===v;
+function opt(a,v,cur,t,sub,dis){ return `<button class="opt" data-a="${a}" data-v="${esc(v)}" aria-pressed="${pressed(cur,v)}" ${dis?'disabled':''}>${t}${sub?`<small>${sub}</small>`:''}</button>`; }
+const yn=b=>b==null?null:(b?'1':'0');
+function qh(n,p,text,hint){ const ok=answers(p)[n-1]; return `<div class="ql"><span class="qn ${ok?'ok':''}">${ok?'✓':n}</span><span>${text}</span></div>${hint?`<span class="hint">${hint}</span>`:''}`; }
+function sect(i,body,p,locked){
+  const s=STEPS[i];
+  return `<section class="sect"><div class="sect-h"><span class="ic">${ic(s.ic,20)}</span><div><div class="eyebrow">${L(`Step ${i+1} of 6`,`Krok ${i+1} ze 6`)} · ${L('questions','otázky')} ${s.q[0]}${s.q[1]>s.q[0]?'–'+s.q[1]:''}</div><h2>${stepT(s)}</h2></div></div>
+   <fieldset ${locked?'disabled':''} style="border:0;padding:0;margin:0;display:flex;flex-direction:column;gap:20px;min-width:0">${body}</fieldset>
+   <div class="navbtns">${i>0?`<button class="btn" data-a="prev">← ${L('Back','Zpět')}</button>`:'<span></span>'}<button class="btn primary big" data-a="next" ${i===0&&p.going==null?'disabled':''}>${L('Continue to','Pokračovat do')} ${STEPS[i+1].stop}</button></div></section>`;
+}
+function qAttend(p,locked){
+  return sect(0,`<div class="q">${qh(1,p,L('Are you coming?','Jedete?'))}<div class="opts">${opt('f:going','yes',p.going,L('Yes, count me in','Ano, počítejte se mnou'))}${opt('f:going','maybe',p.going,L('Maybe','Možná'),L('Decide before the deadline','Rozhodněte se do uzávěrky'))}${opt('f:going','no',p.going,L('Not this time','Tentokrát ne'))}</div></div>
+   ${p.going==='no'?`<p class="muted">${L('Sorry to miss you. Go to Review and submit so the organisers know.','Škoda! Přejděte na Kontrolu a odešlete, ať to organizátoři vědí.')}</p>`:`
+   <div class="q">${qh(2,p,L('When do you arrive?','Kdy přijedete?'))}<div class="opts">${opt('f:arrive','Sat',p.arrive,dayLong('Sat'),L('Dinner around 19:30','Večeře kolem 19:30'))}${opt('f:arrive','Sun',p.arrive,dayLong('Sun'),L('Join for Sunday dinner','Na nedělní večeři'))}</div></div>
+   <div class="q">${qh(3,p,L('How do you leave?','Jak odjedete?'))}<div class="opts">${opt('f:depart','Wed',p.depart,L('Wednesday with the group','Ve středu se skupinou'),L('After breakfast and the clean-up','Po snídani a úklidu'))}${opt('f:depart','own',p.depart,L('On my own','Po své ose'),L('Another day or direction','Jiný den nebo směr'))}</div></div>
+   <div class="q">${qh(4,p,L('What will you do up there?','Co tam budete dělat?'),L('Pick all you fancy.','Vyberte vše, na co máte chuť.'))}<div class="opts">${ACTS.map(a=>opt('t:acts',a[0],p.acts,L(a[1],a[2]))).join('')}</div></div>
+   <div class="q">${qh(5,p,L('Ski pass for Tuesday?','Skipas na úterý?'))}<div class="opts">${opt('f:skipass','1',yn(p.skipass),L('Yes please','Ano'),L('Paid by the company','Platí firma'))}${opt('f:skipass','0',yn(p.skipass),L('No, thanks','Ne, díky'))}</div></div>`}`,p,locked);
+}
+function qTravel(p,locked){
+  const myV=vehOf(p.email,'to');
+  const near=p.mode==='ride'&&p.city?vehicles('to').filter(v=>v.driver!==p.email).map(v=>({v,d:Math.min(...routeFrom(v.from).map(c=>km(c,p.city)))})).sort((a,b)=>a.d-b.d).slice(0,4):[];
+  return sect(1,`<div class="q">${qh(6,p,L('Where do you start from?','Odkud vyrážíte?'),L('Pickups used before: Brno office, Mikulov, Hradec → Praha → Plzeň, Bratislava, Zürich Airport.','Dříve používaná místa: kancelář Brno, Mikulov, Hradec → Praha → Plzeň, Bratislava, letiště Curych.'))}
+    <select class="inp" data-a="fsel" data-k="city" style="max-width:320px;padding:10px" aria-label="${L('City','Město')}"><option value="">${L('Choose a city','Vyberte město')}</option>${HOME_CITIES.map(k=>`<option value="${k}" ${p.city===k?'selected':''}>${CITIES[k][0]}</option>`).join('')}</select></div>
+   <div class="q">${qh(7,p,L('How do you want to travel?','Jak chcete cestovat?'))}<div class="opts">${opt('f:mode','ride',p.mode,L('I need a seat','Potřebuju místo'),L('Rented van or a colleague’s car','Půjčená dodávka nebo auto kolegy'))}${opt('f:mode','car',p.mode,L('I bring my car','Jedu svým autem'),L('And can take others','A vezmu další'))}</div>
+    ${p.mode==='car'?`<span class="hint">${L('Seats including you','Počet míst včetně vás')}</span><div class="range"><input type="range" min="2" max="9" value="${p.carSeats}" data-a="frange" data-k="carSeats" aria-label="${L('Seats','Místa')}"><output class="num">${p.carSeats}</output></div>
+     <div class="opts">${opt('f:roof','1',p.roof?'1':'0',L('Has a roof box','Má střešní box'))}${opt('f:roof','0',p.roof?'1':'0',L('No roof box','Bez boxu'),L('Skis inside take a seat','Lyže uvnitř zaberou místo'))}</div>`:''}
+    ${p.mode==='ride'&&p.city?`<span class="hint">${L('Closest rides from','Nejbližší spojení z')} ${esc(city(p.city))}. ${L('Your pick is a wish; the organiser confirms.','Vaše volba je přání, potvrdí organizátor.')}</span>
+     <div class="opts">${near.map(({v,d})=>{const free=v.seats-1-v.pax.length; const mine=myV&&myV.id===v.id; return `<button class="opt" data-a="joinveh" data-v="${esc(v.id)}" aria-pressed="${!!mine}" ${!free&&!mine?'disabled':''}><b>${esc(v.name)}</b><small>${esc(v.depart||'')} · ${d<5?L('passes your city','jede přes vaše město'):Math.round(d)+' km'} · ${free} ${L('free','volno')}</small></button>`}).join('')}</div>`:''}</div>
+   <div class="q">${qh(8,p,L('Driving licence','Řidičský průkaz'))}<div class="opts">${opt('f:license','1',yn(p.license),L('I have a licence','Mám řidičák'),L('Group B','Skupina B'))}${opt('f:license','0',yn(p.license),L('No licence','Nemám'))}</div>
+    ${p.license&&p.mode!=='car'?`<label class="row small"><input type="checkbox" data-a="fchk" data-k="vanOk" ${p.vanOk?'checked':''}> ${L('I can take turns driving a rented 9-seat van','Můžu se střídat v řízení půjčené 9místné dodávky')}</label>`:''}</div>`,p,locked);
+}
+function qFood(p,locked){
+  const meals=S.meals.filter(m=>p.going!=='yes'||dayIdx(m.day)>=dayIdx(p.arrive||'Sat'));
+  const cook=hasRole(p,'cook'), clean=hasRole(p,'clean');
+  return sect(2,`<div class="q">${qh(9,p,L('Any food restrictions?','Nějaká omezení v jídle?'))}<div class="opts">${opt('f:dietnone','1',p.dietSet&&!p.diet.length?'1':'0',L('I eat everything','Jím všechno'))}${DIETS.map(d=>opt('t:diet',d[0],p.diet,L(d[1],d[2]))).join('')}</div>
+    <input class="inp" value="${esc(p.allergy)}" placeholder="${L('Allergies or things you avoid, e.g. nuts','Alergie nebo co nejíte, např. ořechy')}" data-a="ftext" data-k="allergy" style="max-width:440px;padding:10px" aria-label="${L('Allergies','Alergie')}"></div>
+   <div class="q">${qh(10,p,L('What do you drink in the evening?','Co večer pijete?'),L('For the beer order and the Maršovice wine order.','Pro objednávku piva a vína z Maršovic.'))}<div class="opts">${DRINKS.map(d=>opt('t:drinks',d[0],p.drinks,L(d[1],d[2]))).join('')}</div></div>
+   <div class="q">${qh(11,p,L('Your kitchen shifts','Vaše služby v kuchyni'),L('Everybody helps: pick at least one cooking shift and one cleaning shift. Join a chef’s crew, or lead a meal as chef.','Pomáhá každý: vyberte aspoň jednu službu na vaření a jednu na úklid. Přidejte se k partě šéfkuchaře, nebo jídlo veďte sami.'))}
+    <div class="row"><span class="pill ${cook?'ok':'warn'}">${cook?'✓':'○'} ${L('Cooking','Vaření')}</span><span class="pill ${clean?'ok':'warn'}">${clean?'✓':'○'} ${L('Cleaning','Úklid')}</span></div>
+    <div class="meal-pick">${meals.map(m=>{ const chef=shiftsAt(m.id,'chef')[0]; const nc=shiftsAt(m.id,'cook').length+(chef?1:0), ncl=shiftsAt(m.id,'clean').length; const mine=p.shifts.find(s=>s.m===m.id)?.r;
+      return `<div class="mp ${mine?'mine':''}"><span class="k">${dayShort(m.day)} · ${slotName(m.slot)} · ${m.time}</span><span class="d">${esc(m.dish)}</span>
+      ${m.slot==='Clean'?'':`<span class="small muted">${chef?L('Chef','Šéf')+': '+esc(nameOf(chef)):`<b style="color:var(--warn)">${L('Needs a chef','Hledá se šéfkuchař')}</b>`}</span>`}
+      <div class="rb">${m.slot!=='Clean'&&(!chef||chef===p.email)?`<button class="rbtn" data-a="shift" data-m="${m.id}" data-r="chef" aria-pressed="${mine==='chef'}">${L('Chef','Šéf')}</button>`:''}
+       ${m.need.cook?`<button class="rbtn" data-a="shift" data-m="${m.id}" data-r="cook" aria-pressed="${mine==='cook'}" ${nc>=m.need.cook&&mine!=='cook'?'disabled':''}>${L('Cook','Vařit')} ${nc}/${m.need.cook}</button>`:''}
+       <button class="rbtn" data-a="shift" data-m="${m.id}" data-r="clean" aria-pressed="${mine==='clean'}" ${ncl>=m.need.clean&&mine!=='clean'?'disabled':''}>${L('Clean','Uklízet')} ${ncl}/${m.need.clean} · ${m.cleanTime}</button></div></div>`;}).join('')}</div></div>`,p,locked);
+}
+function roomsHTML(mode,p){
+  const mates=p?p.mates:[];
+  return ['Neubau','Altbau'].map(b=>`<div class="stack"><h3 style="font-size:16px">${b} · ${b==='Neubau'?L('new building','nová budova'):L('old building','stará budova')}</h3><div class="bldg">${['ground','up'].map(fl=>{ const rs=ROOMS.filter(r=>r.building===b&&r.floor===fl); if(!rs.length) return '';
+    const used=rs.reduce((a,r)=>a+Array.from({length:r.size},(_,i)=>occupant(r.id,i).length?1:0).reduce((x,y)=>x+y,0),0);
+    return `<div class="floor"><div class="eyebrow"><span>${floorName(fl)}</span><span>${used}/${rs.reduce((a,r)=>a+r.size,0)} ${L('beds','postelí')}</span></div><div class="rooms">${rs.map(r=>{
+      const occ=Array.from({length:r.size},(_,i)=>occupant(r.id,i)); const hit=occ.flat().some(e=>mates.includes(e));
+      return `<div class="room ${hit?'matehit':''}"><div class="room-h">${esc(r.name)}${r.ladies?`<span class="pill" style="padding:0 6px">${L('ladies','dámský')}</span>`:''}<small>${occ.filter(o=>o.length).length}/${r.base}${r.size>r.base?`+${r.size-r.base}`:''}</small></div>
+      ${occ.map((o,i)=>{ const extra=i>=r.base, mine=p&&o.includes(p.email), clash=o.length>1, e=o[0];
+        const canPick=mode==='pick'&&(!o.length||mine)&&!(r.ladies&&p&&!p.ladies);
+        const label=e?(mode==='pick'?`<span>${mine?`<b>${L('You','Vy')}</b>`:esc(nameOf(e))}${P(e)?.snore?` <small class="muted">${L('snores','chrápe')}</small>`:''}</span>`:o.map(x=>chip(x,{sub:P(x)?.snore?L('snores','chrápe'):''})).join('')):`<span class="muted">${extra?L('extra bed','přistýlka'):L('free','volno')}</span>`;
+        return `<div class="bed ${o.length?'':'free'} ${extra?'extra':''} ${mine?'mine':''} ${canPick?'pick':''} ${e&&mates.includes(e)?'mate':''} ${clash?'clash':''}" ${mode==='pick'?(canPick?`data-a="pickbed" data-r="${r.id}" data-i="${i}" role="button" tabindex="0"`:''):`data-drop="bed:${r.id}:${i}"`}><span>${extra?'+':i+1}</span>${label}</div>`}).join('')}</div>`}).join('')}</div></div>`;}).join('')}</div></div>`).join('');
+}
+function qSleep(p,locked){
+  const b=bedOf(p.email); const cands=allPeople().filter(x=>x.email!==p.email&&x.going!=='no');
+  return sect(3,`<div class="q">${qh(12,p,L('Room preference','Preference pokoje'))}<div class="opts">${opt('f:ladies','1',yn(p.ladies),L('Ladies-only room','Dámský pokoj'),'Capricorn, Lischana')}${opt('f:ladies','0',yn(p.ladies),L('Any room','Jakýkoli pokoj'))}</div>
+    <label class="row small"><input type="checkbox" data-a="fchk" data-k="snore" ${p.snore?'checked':''}> ${L('I snore, place me kindly','Chrápu, umístěte mě ohleduplně')}</label></div>
+   <div class="q">${qh(13,p,L('Who would you like to share a room with?','S kým chcete sdílet pokoj?'),L('Pick up to 4 colleagues. Their rooms light up in violet on the plan below.','Vyberte až 4 kolegy. Jejich pokoje se na plánku níže zvýrazní fialově.'))}
+    <div class="pool">${p.mates.map(e=>`<span class="chip static">${av(e)}${esc(nameOf(e))}<button class="btn sm ghost" style="padding:0 2px" data-a="unmate" data-v="${esc(e)}" aria-label="${L('Remove','Odebrat')}">${ic('x')}</button></span>`).join('')||`<span class="muted small">${p.matesSet?L('No preference','Je mi to jedno'):L('Nobody picked yet','Zatím nikdo')}</span>`}</div>
+    <div class="row"><select id="mate-sel" class="inp" style="max-width:280px" aria-label="${L('Colleague','Kolega')}"><option value="">${L('Add a colleague…','Přidat kolegu…')}</option>${cands.filter(x=>!p.mates.includes(x.email)).map(x=>`<option value="${esc(x.email)}">${esc(x.name)}</option>`).join('')}</select><button class="btn" data-a="addmate" ${p.mates.length>=4?'disabled':''}>${L('Add','Přidat')}</button>${!p.mates.length&&!p.matesSet?`<button class="btn ghost" data-a="nomates">${L('No preference','Je mi to jedno')}</button>`:''}</div></div>
+   <div class="q">${qh(14,p,L('Pick your bed','Vyberte si postel'),b?L(`You have bed ${b.i+1} in ${b.r.name}. Tap another free bed to move.`,`Máte postel ${b.i+1} v pokoji ${b.r.name}. Klepnutím na jinou volnou se přesunete.`):L('Tap any free bed. The organiser may move a few people to fit everyone.','Klepněte na volnou postel. Organizátor může pár lidí přesunout, aby se všichni vešli.'))}</div>
+   ${roomsHTML('pick',p)}`,p,locked);
+}
+function qGear(p,locked){
+  const carrier=g=>allPeople().find(x=>x.gear.includes(g.id));
+  return sect(4,`<div class="q">${qh(15,p,L('Can you carry something from the office?','Vezmete něco z kanceláře?'),L('Take it there and bring it back. Travelling light? Tap “Nothing from the office”.','Odvezte a zase přivezte zpět. Cestujete nalehko? Klepněte na „Nic z kanceláře“.'))}
+    <div class="opts">${S.gear.filter(g=>!carrier(g)||carrier(g).email===p.email).map(g=>opt('gclaim',g.id,p.gear,esc(g.name),g.source==='Swiss office'?L('Swiss office (Unterägeri)','Švýcarská kancelář (Unterägeri)'):L('Brno office','Kancelář Brno'))).join('')}</div>
+    ${!p.gear.length?`<button class="opt" data-a="gearnone" aria-pressed="${p.gearSet&&!p.gear.length}" style="align-self:flex-start">${L('Nothing from the office','Nic z kanceláře')}</button>`:''}
+    <input class="inp" value="${esc(p.gearNote)}" placeholder="${L('What you bring for yourself: skis, sledge, board game…','Co si vezete: lyže, sáňky, deskovku…')}" data-a="ftext" data-k="gearNote" style="max-width:520px;padding:10px" aria-label="${L('Own gear','Vlastní vybavení')}"></div>`,p,locked);
+}
+function qReview(p,locked){
+  const miss=answers(p).map((a,i)=>a?null:i+1).filter(Boolean); const shiftsOk=p.going!=='yes'||(hasRole(p,'cook')&&hasRole(p,'clean'));
+  return `<section class="sect"><div class="sect-h"><span class="ic">${ic('check',20)}</span><div><div class="eyebrow">${L('Step 6 of 6','Krok 6 ze 6')}</div><h2>${L('Review','Kontrola')}</h2></div></div>
+   ${miss.length?`<div class="pill warn" style="align-self:flex-start;white-space:normal">${L('Still open: questions','Ještě chybí otázky')} ${miss.join(', ')}</div>`:`<div class="pill ok" style="align-self:flex-start">${L('All 15 questions answered','Všech 15 otázek zodpovězeno')}</div>`}
+   ${reviewList(p)}
+   <div class="navbtns"><button class="btn" data-a="prev">← ${L('Back','Zpět')}</button><button class="btn primary big" data-a="submit" ${locked||p.going==null||!shiftsOk?'disabled':''}>${p.submitted?L('Save changes','Uložit změny'):L('Arrive in Scuol · Submit','Dorazit do Scuolu · Odeslat')}</button></div>
+   ${!shiftsOk?`<span class="hint">${L('Pick a cooking and a cleaning shift (question 11) to submit.','Pro odeslání vyberte službu na vaření a na úklid (otázka 11).')}</span>`:''}</section>`;
+}
+function myShiftText(p){ return p.shifts.map(s=>{const m=S.meals.find(x=>x.id===s.m); return m?`${dayShort(m.day)} ${slotName(m.slot).toLowerCase()} · ${roleName(s.r).toLowerCase()}`:''}).filter(Boolean).join(', '); }
+function reviewList(p){
+  const v=vehOf(p.email,'to'), b=bedOf(p.email), gear=S.gear.filter(g=>p.gear.includes(g.id));
+  const row=(k,val,i)=>`<div><span style="width:140px;color:var(--muted)">${k}</span><span style="flex:1;min-width:160px">${val}</span><button class="btn sm ghost" data-a="jump" data-v="${i}">${L('Edit','Upravit')}</button></div>`;
+  const gl={yes:L('Coming','Jedu'),maybe:L('Maybe','Možná'),no:L('Not coming','Nejedu')};
+  return `<div class="list">${row(L('Attendance','Účast'),p.going==='yes'?`${dayLong(p.arrive||'Sat')} → ${p.depart==='own'?L('own way','po své ose'):dayLong('Wed')}${p.skipass?L(' · ski pass Tue',' · skipas út'):''}`:esc(gl[p.going]||'—'),0)}
+   ${row(L('Travel','Cesta'),`${p.mode==='car'?L(`Own car, ${p.carSeats} seats`,`Vlastní auto, ${p.carSeats} míst`):p.mode==='ride'?L('Needs a seat','Potřebuje místo'):'—'} · ${esc(city(p.city))}${v?` · ${esc(v.name)}`:''}`,1)}
+   ${row(L('Food','Jídlo'),`${p.diet.length?p.diet.map(dietName).join(', '):p.dietSet?L('Eats everything','Jí všechno'):'—'}${p.allergy?' · '+esc(p.allergy):''} · ${p.drinks.map(drinkName).join(', ')||'—'}`,2)}
+   ${row(L('Kitchen','Kuchyně'),esc(myShiftText(p))||'—',2)}
+   ${row(L('Roommates','Spolubydlící'),p.mates.map(e=>esc(nameOf(e))).join(', ')||(p.matesSet?L('No preference','Je mi to jedno'):'—'),3)}
+   ${row(L('Bed','Postel'),b?`${esc(b.r.name)}, ${L('bed','postel')} ${b.i+1}`:'—',3)}
+   ${row(L('Gear','Vybavení'),gear.map(g=>esc(g.name)).join(', ')||(p.gearSet?L('Nothing from the office','Nic z kanceláře'):'—'),4)}</div>`;
+}
+function resetBtn(p){ if(answeredCount(p)===0&&!p.submitted) return ''; if(regStatus()!=='open'&&!isManager()) return '';
+  return `<button class="btn ${UI.resetArm?'danger':'ghost'} sm" data-a="resetme">${UI.resetArm?L('Click again to erase all answers','Klikněte znovu pro smazání všech odpovědí'):'↺ '+L('Start over','Začít znovu')}</button>`; }
+function summary(p){
+  const v=vehOf(p.email,'to'), b=bedOf(p.email), done=answeredCount(p);
+  return `<aside class="summary"><div class="s-in"><h3>${L('Your answers','Vaše odpovědi')}</h3><div class="big num">${done}<span style="font-size:18px" class="muted">/15</span></div><div class="bar"><i style="width:${done/15*100}%;background:${p.submitted?'var(--ok)':'var(--accent)'}"></i></div>
+   <dl><dt>${L('Dates','Termín')}</dt><dd>${p.going==='yes'?`${dayShort(p.arrive||'Sat')} → ${p.depart==='own'?L('own way','po své ose'):dayShort('Wed')}`:'—'}</dd>
+   <dt>${L('Ride','Jízda')}</dt><dd>${v?esc(v.name):'—'}</dd><dt>${L('From','Odkud')}</dt><dd>${esc(city(p.city))}</dd>
+   <dt>${L('Kitchen','Kuchyně')}</dt><dd>${esc(myShiftText(p))||'—'}</dd><dt>${L('Bed','Postel')}</dt><dd>${b?`${esc(b.r.name)} · ${b.i+1}`:'—'}</dd>
+   <dt>${L('Gear','Vybavení')}</dt><dd>${p.gear.length}</dd></dl></div>
+   <div class="s-foot">${p.submitted?L('Registered','Zaregistrováno'):L(`${15-done} questions left`,`Zbývá ${15-done} otázek`)}</div>${resetBtn(p)?`<div class="s-reset">${resetBtn(p)}</div>`:''}</aside>`;
+}
+
+/* ================= 2. MY TRIP (attendee dashboard) ================= */
+function myTrip(){
+  const p=P(actor()); const st=regStatus();
+  if(!p.submitted&&answeredCount(p)<3) return `<div class="att"><div class="signin" style="max-width:520px">${ic('form',30)}<h1>${L('Fill in the questionnaire first','Nejdřív vyplňte dotazník')}</h1><p class="muted">${L('This page shows your ride, room and kitchen shifts once you answer the questions.','Tady uvidíte svou jízdu, pokoj a služby v kuchyni, jakmile odpovíte na otázky.')}</p><button class="btn primary big" data-a="go" data-v="questionnaire">${L('Start the questionnaire','Začít dotazník')}</button></div></div>`;
+  const to=vehOf(p.email,'to'), back=vehOf(p.email,'back'), b=bedOf(p.email);
+  const dep=eventDate(p.arrive==='Sun'?1:0); dep.setHours(8,0,0,0);
+  const vCard=(v,dir)=>{ if(!v) return `<p class="muted">${dir==='back'&&p.depart==='own'?L('You travel back on your own.','Zpět jedete po své ose.'):L('Not assigned yet. The organiser will place you in a vehicle.','Zatím nepřiřazeno. Organizátor vás zařadí do auta.')}</p>`;
+    const drv=v.driver; return `<dl class="kv"><dt>${L('Vehicle','Vozidlo')}</dt><dd>${esc(v.name)}${v.type==='van'?' · Mercedes Vito':''}</dd><dt>${L('Driver','Řidič')}</dt><dd>${drv?(drv===p.email?`<b>${L('You','Vy')}</b>`:esc(nameOf(drv))):L('to be decided','bude upřesněno')}</dd>
+     <dt>${L('Departs','Odjezd')}</dt><dd>${esc(v.depart||'—')}</dd><dt>${L('Route','Trasa')}</dt><dd>${(dir==='back'?[...routeFrom(v.from)].reverse():routeFrom(v.from)).map(city).join(' → ')}</dd>
+     <dt>${L('Travelling with','Spolucestující')}</dt><dd>${[drv,...v.pax].filter(e=>e&&e!==p.email).map(e=>`${esc(nameOf(e))} <span class="muted">(${esc(city(P(e)?.city))})</span>`).join(', ')||'—'}</dd></dl>`; };
+  const roommates=b?Array.from({length:b.r.size},(_,i)=>occupant(b.r.id,i)).flat().filter(e=>e!==p.email):[];
+  const myGear=S.gear.filter(g=>p.gear.includes(g.id));
+  return `<div class="att"><section class="hero"><div class="wave"></div><div class="hero-in">
+    <div class="eyebrow">${L('My trip','Moje cesta')} · ${esc(S.settings.event.place)} · ${fmtDate(eventDate(0),{day:'numeric',month:'short'})} – ${fmtDate(eventDate(4),{day:'numeric',month:'short'})}</div><h1>${L('Hi','Ahoj')} ${esc(p.name)}!</h1>
+    <p>${p.going==='no'?L('You are not coming this time.','Tentokrát nejedete.'):`${L('Departure in','Odjezd za')} <b class="num" data-countdown="${dep.toISOString()}">${countdown(dep)}</b>`}</p>
+    <div class="row">${p.submitted?`<span class="pill ok">${L('Registered','Zaregistrováno')}</span>`:`<span class="pill warn">${L(`${15-answeredCount(p)} questions left`,`Zbývá ${15-answeredCount(p)} otázek`)}</span>`}${st==='open'||isManager()?`<button class="btn" data-a="go" data-v="questionnaire">${L('Edit my answers','Upravit odpovědi')}</button>`:''}${resetBtn(p)}</div></div></section>
+   <div class="dash">
+    <div class="dcard"><h2><span class="ic">${ic('van',18)}</span>${L('Getting there','Cesta tam')} · ${dayShort(p.arrive||'Sat')}</h2>${vCard(to,'to')}<div class="mapbox">${mapSVG(to?[to]:[],to?.id,[p])}</div></div>
+    <div class="dcard"><h2><span class="ic">${ic('van',18)}</span>${L('Way back','Cesta zpět')} · ${dayShort('Wed')}</h2>${vCard(back,'back')}</div>
+    <div class="dcard"><h2><span class="ic">${ic('bed',18)}</span>${L('Where I sleep','Kde spím')}</h2>${b?`<dl class="kv"><dt>${L('Room','Pokoj')}</dt><dd>${esc(b.r.name)} · ${b.r.building}, ${floorName(b.r.floor).toLowerCase()}</dd><dt>${L('Bed','Postel')}</dt><dd>${b.i<b.r.base?b.i+1:L('extra bed','přistýlka')}</dd><dt>${L('Roommates','Spolubydlící')}</dt><dd>${roommates.map(e=>esc(nameOf(e))).join(', ')||'—'}</dd></dl>`:`<p class="muted">${L('No bed yet.','Zatím bez postele.')}</p>`}
+     ${p.mates.length?`<span class="small muted">${L('You asked for','Přáli jste si')}: ${p.mates.map(e=>`${esc(nameOf(e))}${roommates.includes(e)?' ✓':''}`).join(', ')}</span>`:''}</div>
+    <div class="dcard"><h2><span class="ic">${ic('pot',18)}</span>${L('My kitchen shifts','Moje služby v kuchyni')}</h2>
+     ${p.shifts.length?`<div class="list">${p.shifts.map(s=>{const m=S.meals.find(x=>x.id===s.m); if(!m) return ''; const chef=shiftsAt(m.id,'chef')[0]; const team=[...(s.r!=='clean'&&chef?[chef]:[]),...shiftsAt(m.id,s.r==='clean'?'clean':'cook')].filter(e=>e!==p.email);
+       return `<div><span class="pill ${s.r==='clean'?'blue':'ok'}">${roleName(s.r)}</span><span style="flex:1;min-width:160px"><b>${dayLong(m.day)}, ${s.r==='clean'?m.cleanTime:m.time}</b> · ${slotName(m.slot)}<br><span class="small muted">${esc(m.dish)}</span><br><span class="small">${L('With','S')} ${team.map(e=>esc(nameOf(e))).join(', ')||'—'}</span></span></div>`}).join('')}</div>`:`<p class="muted">${L('No shifts yet. Everybody cooks once and cleans once.','Zatím žádné služby. Každý jednou vaří a jednou uklízí.')}</p>`}
+     ${p.going==='yes'&&!(hasRole(p,'cook')&&hasRole(p,'clean'))?`<button class="btn primary" data-a="jump" data-v="2" style="align-self:flex-start">${L('Pick my shifts','Vybrat služby')}</button>`:''}</div>
+    <div class="dcard"><h2><span class="ic">${ic('box',18)}</span>${L('What I bring','Co vezu')}</h2>${myGear.length?`<ul style="margin:0;padding-left:18px">${myGear.map(g=>`<li>${esc(g.name)} <span class="muted small">· ${g.source==='Swiss office'?L('Swiss office','švýcarská kancelář'):L('Brno office','kancelář Brno')}</span></li>`).join('')}</ul>`:`<p class="muted">${L('Nothing from the office.','Nic z kanceláře.')}</p>`}${p.gearNote?`<span class="small">${L('Own gear','Vlastní')}: ${esc(p.gearNote)}</span>`:''}</div>
+    <div class="dcard"><h2><span class="ic">${ic('food',18)}</span>${L('Food & drinks','Jídlo a pití')}</h2><dl class="kv"><dt>${L('Diet','Strava')}</dt><dd>${p.diet.length?p.diet.map(dietName).join(', '):L('Everything','Vše')}${p.allergy?' · '+esc(p.allergy):''}</dd><dt>${L('Drinks','Pití')}</dt><dd>${p.drinks.map(drinkName).join(', ')||'—'}</dd><dt>${L('Ski pass Tue','Skipas út')}</dt><dd>${p.skipass?L('Yes','Ano'):L('No','Ne')}</dd></dl></div>
+   </div></div>`;
+}
+
+/* ================= 3. EVENT MANAGER ================= */
+const PAGES=[['m-overview',['Overview','Přehled'],'grid'],['m-attendees',['Attendees','Účastníci'],'users'],['m-transport',['Transport','Doprava'],'van'],['m-kitchen',['Kitchen & shifts','Kuchyně a služby'],'pot'],
+  ['m-shopping',['Shopping','Nákupy'],'cart'],['m-rooms',['Rooms','Pokoje'],'bed'],['m-equipment',['Equipment','Vybavení'],'box'],['m-settings',['Registration & event','Registrace a akce'],'cog']];
+function manager(page){
+  const nr=needsRide('to').length, mi=missingShifts().length, nb=going().filter(p=>!p.bedRoom).length;
+  const cnt={'m-attendees':`<span class="cnt">${allPeople().filter(p=>!p.submitted).length} ${L('open','otevřeno')}</span>`,'m-transport':nr?`<span class="cnt alert">${nr}</span>`:'','m-kitchen':mi?`<span class="cnt alert">${mi}</span>`:'','m-rooms':nb?`<span class="cnt alert">${nb}</span>`:''};
+  const nav=PAGES.map(([k,t,i])=>`<button class="nav ${page===k?'on':''}" data-a="go" data-v="${k}">${ic(i)}${L(t[0],t[1])}${cnt[k]||''}</button>`).join('');
+  const body=({'m-overview':pgOverview,'m-attendees':pgAttendees,'m-transport':pgTransport,'m-kitchen':pgKitchen,'m-shopping':pgShopping,'m-rooms':pgRooms,'m-equipment':pgEquipment,'m-settings':pgSettings}[page]||pgOverview)();
+  return `<div class="mgr"><div class="rail"><span class="on">${ic('layers')}</span><span>${ic('sliders')}</span><span>${ic('bell')}</span></div>
+   <aside class="panel"><h2>${L('Planner','Plánovač')}</h2>${nav}<div class="foot"><button class="btn sm" data-a="export" data-v="all">${ic('export')}${L('Export everything','Exportovat vše')}</button>${MODE.live?`<button class="btn sm ghost" data-a="example" data-v="${MODE.example?0:1}">${MODE.example?L('Back to live data','Zpět na živá data'):L('Preview with example data','Náhled s ukázkovými daty')}</button>`:`<button class="btn sm ghost" data-a="reset">${L('Reset example data','Obnovit ukázková data')}</button>`}</div></aside>
+   <main class="canvas"><div class="canvas-in">${body}</div></main></div>`;
+}
+function regCard(){
+  const st=regStatus(); const lab={open:['ok',L('Registration open','Registrace otevřena')],closed:['bad',L('Registration closed','Registrace uzavřena')],scheduled:['warn',L('Opens soon','Brzy se otevře')]}[st];
+  const r=S.settings.reg, target=st==='scheduled'?r.opens:r.closes;
+  return `<div class="card"><div class="card-head"><h3>${L('Registration window','Okno registrace')}</h3><span class="pill ${lab[0]}"><span class="dot"></span>${lab[1]}${r.override?L(' · manual',' · ručně'):''}</span></div><div class="stack">
+   ${st!=='closed'?`<div><div class="eyebrow">${st==='scheduled'?L('Opens in','Otevře se za'):L('Closes in','Uzavře se za')}</div><div style="font:500 24px var(--f-display)" class="num" data-countdown="${target}">${countdown(target)}</div></div>`:`<div class="muted">${L('Attendees can see their trip but not change answers.','Účastníci vidí svou cestu, ale nemohou měnit odpovědi.')}</div>`}
+   <div class="field"><label for="reg-open">${L('Opens','Otevření')}</label><input id="reg-open" class="inp" type="datetime-local" value="${r.opens}" data-a="regset" data-k="opens"></div>
+   <div class="field"><label for="reg-close">${L('Closes','Uzávěrka')}</label><input id="reg-close" class="inp" type="datetime-local" value="${r.closes}" data-a="regset" data-k="closes"></div>
+   <div class="row"><button class="btn sm" data-a="regov" data-v="open">${L('Open now','Otevřít hned')}</button><button class="btn sm" data-a="regov" data-v="closed">${L('Close now','Uzavřít hned')}</button><button class="btn sm" data-a="regext">+3 ${L('days','dny')}</button>${r.override?`<button class="btn sm ghost" data-a="regov" data-v="">${L('Back to schedule','Podle plánu')}</button>`:''}</div></div></div>`;
+}
+function kpi(cls,page,label,val,of,pct,sub){ return `<button class="kpi ${cls}" data-a="go" data-v="${page}"><span class="eyebrow">${label}</span><b>${val}${of!=null?`<span> / ${of}</span>`:''}</b><div class="bar"><i style="width:${Math.min(100,(pct||0)*100)}%"></i></div><small>${sub}</small></button>`; }
+function pgOverview(){
+  const ppl=allPeople(), g=going(), sub=ppl.filter(p=>p.submitted).length, prog=ppl.filter(p=>!p.submitted&&answeredCount(p)>0).length, none=ppl.length-sub-prog;
+  const vs=vehicles('to'), seats=vs.reduce((a,v)=>a+v.seats,0), seated=vs.reduce((a,v)=>a+(v.driver?1:0)+v.pax.length,0), nr=needsRide('to').length;
+  const beds=ROOMS.reduce((a,r)=>a+r.size,0), bedded=g.filter(p=>p.bedRoom).length;
+  const ms=missingShifts().length, mealsOk=S.meals.filter(m=>!mealIssues(m).length).length;
+  const gearOk=S.gear.filter(x=>ppl.some(p=>p.gear.includes(x.id))).length;
+  const diets={}; g.forEach(p=>{p.diet.forEach(d=>diets[dietName(d)]=(diets[dietName(d)]||0)+1); if(p.allergy) diets[p.allergy]=(diets[p.allergy]||0)+1;});
+  const qStats=Array.from({length:15},(_,i)=>ppl.filter(p=>answers(p)[i]).length);
+  const todo=[];
+  needsRide('to').forEach(p=>todo.push(['bad',L(`${p.name} has no seat to Scuol`,`${p.name} nemá místo do Scuolu`),'m-transport']));
+  vs.filter(v=>v.type==='van'&&!v.driver&&v.pax.length).forEach(v=>todo.push(['bad',L(`${v.name} has no driver`,`${v.name} nemá řidiče`),'m-transport']));
+  if(ms) todo.push(['warn',L(`${ms} people without both a cooking and a cleaning shift`,`${ms} lidí bez služby na vaření i úklid`),'m-kitchen']);
+  S.meals.forEach(m=>mealIssues(m).forEach(t=>todo.push(['warn',`${dayShort(m.day)} ${slotName(m.slot).toLowerCase()}: ${t}`,'m-kitchen'])));
+  g.filter(p=>!p.bedRoom).forEach(p=>todo.push(['warn',L(`${p.name} has no bed`,`${p.name} nemá postel`),'m-rooms']));
+  const vanOpen=Object.values(S.settings.van.status).filter(v=>!v).length; if(vanOpen) todo.push(['warn',L(`Van rental: ${vanOpen} checklist items open`,`Půjčení dodávek: ${vanOpen} bodů otevřených`),'m-transport']);
+  const budget=Object.entries(S.settings.budget), bTot=budget.reduce((a,[,v])=>a+v,0)||1;
+  const dep=eventDate(0); dep.setHours(8,0,0,0);
+  const QSHORT=[L('Coming','Účast'),L('Arrival','Příjezd'),L('Departure','Odjezd'),L('Activities','Aktivity'),L('Ski pass','Skipas'),L('Start city','Odkud'),L('Travel mode','Doprava'),L('Licence','Řidičák'),L('Diet','Strava'),L('Drinks','Pití'),L('Kitchen shifts','Služby'),L('Room pref.','Preference'),L('Roommates','Spolubydlící'),L('Bed','Postel'),L('Gear','Vybavení')];
+  return `<div class="pagehead"><div><div class="eyebrow">${fmtDate(eventDate(0))} – ${fmtDate(eventDate(4),{weekday:'short',day:'numeric',month:'short',year:'numeric'})} · ${esc(S.settings.event.place)}</div><h1>${L('Overview','Přehled')}</h1><p>${L('Departure from Brno in','Odjezd z Brna za')} <b class="num" data-countdown="${dep.toISOString()}">${countdown(dep)}</b>.</p></div>
+   <div class="acts"><button class="btn" data-a="export" data-v="remind">${ic('mail')}${L('Reminder text','Text připomínky')}</button><button class="btn primary" data-a="export" data-v="all">${ic('export')}Export</button></div></div>
+  <div class="kpis">
+   ${kpi(sub/Math.max(1,ppl.length)>.85?'ok':'warn','m-attendees',L('Registered','Registrováno'),sub,ppl.length,sub/Math.max(1,ppl.length),L(`${prog} in progress · ${none} not started`,`${prog} rozpracováno · ${none} nezačalo`))}
+   ${kpi(nr?'bad':'ok','m-transport',L('Seats to Scuol','Místa do Scuolu'),seated,seats,seated/Math.max(1,seats),L(`${nr} without a seat · ${vs.length} vehicles`,`${nr} bez místa · ${vs.length} vozidel`))}
+   ${kpi(bedded<g.length?'warn':'ok','m-rooms',L('Beds','Postele'),bedded,beds,bedded/beds,L(`${g.length-bedded} going without a bed`,`${g.length-bedded} bez postele`))}
+   ${kpi(ms?'warn':'ok','m-kitchen',L('Kitchen shifts','Služby v kuchyni'),g.length-ms,g.length,(g.length-ms)/Math.max(1,g.length),L(`${mealsOk}/${S.meals.length} slots fully staffed`,`${mealsOk}/${S.meals.length} slotů obsazeno`))}
+   ${kpi(gearOk<S.gear.length?'warn':'ok','m-equipment',L('Gear claimed','Vybavení rozebráno'),gearOk,S.gear.length,gearOk/S.gear.length,L('Brno + Swiss office','Brno + švýcarská kancelář'))}
+  </div>
+  <div class="grid g2">
+   <div class="card"><div class="card-head"><h3>${L('Answers per question','Odpovědi podle otázek')}</h3><span class="muted small">${ppl.length} ${L('invited','pozváno')}</span></div>
+    <div class="stack" style="gap:6px">${qStats.map((n,i)=>`<div class="row" style="flex-wrap:nowrap;font-size:12px"><span class="num muted" style="width:18px">${i+1}</span><span style="width:110px;flex:none">${QSHORT[i]}</span><div class="bar" style="flex:1"><i style="width:${n/Math.max(1,ppl.length)*100}%"></i></div><span class="num" style="width:26px;text-align:right">${n}</span></div>`).join('')}</div></div>
+   <div class="stack">${regCard()}
+    <div class="card"><div class="card-head"><h3>${L('Needs attention','Vyžaduje pozornost')}</h3><span class="pill ${todo.length?'warn':'ok'}">${todo.length}</span></div>
+     <div class="list">${todo.slice(0,8).map(([s,t,pg])=>`<div><span class="pill ${s}"><span class="dot"></span></span><span style="flex:1">${esc(t)}</span><button class="btn sm ghost" data-a="go" data-v="${pg}">${L('Fix','Vyřešit')}</button></div>`).join('')||`<div class="muted">${L('All clear.','Vše v pořádku.')}</div>`}${todo.length>8?`<div class="muted small">+ ${todo.length-8}</div>`:''}</div></div></div>
+  </div>
+  <div class="grid g2">
+   <div class="card"><div class="card-head"><h3>${L('Not registered yet','Ještě nezaregistrováni')}</h3><div class="acts"><button class="btn sm" data-a="export" data-v="remind">${ic('copy')}${L('Reminder','Připomínka')}</button></div></div>
+    <div class="list">${ppl.filter(p=>!p.submitted).map(p=>`<div>${chip(p.email,{static:true})}<span class="steps">${answers(p).map(a=>`<i class="${a?'on':''}"></i>`).join('')}</span><span class="muted small" style="margin-left:auto">${answeredCount(p)}/15</span><button class="btn sm ghost" data-a="viewas" data-id="${esc(p.email)}">${L('Fill in','Vyplnit')}</button></div>`).join('')||`<div class="muted">${L('Everyone is registered.','Všichni jsou zaregistrováni.')}</div>`}</div></div>
+   <div class="stack">
+    <div class="card"><div class="card-head"><h3>${L('Diets and allergies','Diety a alergie')}</h3><button class="btn sm" data-a="export" data-v="diets">${ic('copy')}${L('Chef sheet','Pro kuchaře')}</button></div>
+     <div class="row">${Object.entries(diets).map(([k,v])=>`<span class="pill blue">${esc(k)} · ${v}</span>`).join('')||`<span class="muted">${L('None reported.','Nic nenahlášeno.')}</span>`}</div></div>
+    <div class="card"><div class="card-head"><h3>${L('Budget plan','Plán rozpočtu')}</h3><span class="num muted">CHF ${bTot.toLocaleString(LOC())}</span></div>
+     <div class="stack">${budget.map(([k,v])=>`<div><div class="row" style="justify-content:space-between;font-size:13px"><span>${esc(k)}</span><span class="num">CHF ${v.toLocaleString(LOC())} · ${g.length?Math.round(v/g.length):0}/${L('person','os.')}</span></div><div class="bar" style="margin-top:4px"><i style="width:${v/bTot*100}%;background:var(--violet)"></i></div></div>`).join('')}</div></div></div>
+  </div>`;
+}
+function pgAttendees(){
+  const f=UI.filter;
+  const rows=allPeople().filter(p=>f==='all'||(f==='done'&&p.submitted)||(f==='open'&&!p.submitted)||(f==='diet'&&(p.diet.length||p.allergy))||(f==='drivers'&&(p.mode==='car'||p.vanOk))||(f==='noshift'&&p.going==='yes'&&!(hasRole(p,'cook')&&hasRole(p,'clean'))));
+  return `<div class="pagehead"><div><h1>${L('Attendees','Účastníci')}</h1><p>${L('Everything people answered. “Fill in” opens the questionnaire for that person, e.g. for guests without a MapTiler account.','Vše, co lidé vyplnili. „Vyplnit“ otevře dotazník za daného člověka, např. pro hosty bez účtu MapTiler.')}</p></div>
+   <div class="acts"><div class="seg">${[['all',L('All','Vše')],['done',L('Submitted','Odesláno')],['open',L('Open','Otevřené')],['drivers',L('Drivers','Řidiči')],['diet',L('Diets','Diety')],['noshift',L('No shifts','Bez služeb')]].map(([k,t])=>`<button data-a="filter" data-v="${k}" aria-pressed="${f===k}">${t}</button>`).join('')}</div><button class="btn primary" data-a="export" data-v="attendees">${ic('export')}CSV</button></div></div>
+  <div class="tbl"><table><thead><tr><th>${L('Name','Jméno')}</th><th>Email</th><th>${L('Answers','Odpovědi')}</th><th>${L('From','Odkud')}</th><th>${L('Days','Dny')}</th><th>${L('Travel','Cesta')}</th><th>${L('Ride','Jízda')}</th><th>${L('Bed','Postel')}</th><th>${L('Shifts','Služby')}</th><th>${L('Diet','Strava')}</th><th></th></tr></thead><tbody>
+  ${rows.map(p=>{const v=vehOf(p.email,'to'),b=bedOf(p.email); return `<tr><td>${chip(p.email,{static:true})}</td><td class="small muted">${esc(p.email)}</td><td><span class="steps ${p.submitted?'done':''}">${answers(p).map(a=>`<i class="${a?'on':''}"></i>`).join('')}</span></td>
+   <td>${esc(city(p.city))}</td><td class="num">${p.going==='yes'?`${dayShort(p.arrive||'Sat')}–${p.depart==='own'?L('own','vlastní'):dayShort('Wed')}`:`<span class="muted">${esc(p.going||'–')}</span>`}</td>
+   <td>${p.mode==='car'?`<span class="pill blue">${L('Car','Auto')} · ${p.carSeats}</span>`:p.vanOk?`<span class="pill">${L('Van driver','Řidič dodávky')}</span>`:p.mode==='ride'?L('Passenger','Spolujezdec'):''}</td>
+   <td>${v?esc(v.name):p.going==='yes'?`<span class="pill bad">${L('None','Nic')}</span>`:''}</td><td>${b?esc(b.r.name):p.going==='yes'?`<span class="pill warn">${L('None','Nic')}</span>`:''}</td>
+   <td class="small">${esc(myShiftText(p))||(p.going==='yes'?`<span class="pill warn">${L('None','Nic')}</span>`:'')}</td><td class="small">${esc([...p.diet.map(dietName),p.allergy].filter(Boolean).join(', '))}</td>
+   <td><button class="btn sm ghost" data-a="viewas" data-id="${esc(p.email)}">${L('Fill in','Vyplnit')}</button></td></tr>`}).join('')}
+  </tbody></table></div>
+  <div class="card"><div class="row"><input id="new-email" class="inp" type="email" placeholder="name@maptiler.com" style="flex:2;min-width:200px" aria-label="Email"><input id="new-name" class="inp" placeholder="${L('Nickname','Přezdívka')}" style="flex:1;min-width:120px" aria-label="${L('Nickname','Přezdívka')}"><button class="btn" data-a="invite">${L('Add to invite list','Přidat na seznam')}</button></div></div>`;
+}
+
+/* ---- transport ---- */
+const VANCHECK={checked:['Availability checked','Dostupnost ověřena'],reserved:['Reservation confirmed','Rezervace potvrzena'],abroad:['Trip to AT + CH reported to the rental','Cesta do AT + CH nahlášena půjčovně'],chains:['Snow chains added','Sněhové řetězy přidány'],vignetteAT:['Austrian vignette bought','Rakouská dálniční známka koupena'],vignetteCH:['Swiss vignette bought','Švýcarská dálniční známka koupena'],deposit:['Deposit ready (paid at handover)','Kauce připravena (platí se při předání)']};
+function mapSVG(vs,highlight,people){
+  const W=690,H=400,X=lo=>(lo-8.2)*66,Y=la=>(50.5-la)*100; const pt=k=>[X(CITIES[k][1]),Y(CITIES[k][2])];
+  const used=new Set(['scuol']); vs.forEach(v=>routeFrom(v.from).forEach(c=>used.add(c))); (people||[]).forEach(p=>p&&p.city&&used.add(p.city));
+  const lines=vs.map(v=>{ const on=v.id===highlight; return `<polyline points="${routeFrom(v.from).filter(c=>CITIES[c]).map(pt).map(([x,y])=>x.toFixed(1)+','+y.toFixed(1)).join(' ')}" fill="none" stroke="${colorOf(v.id)}" stroke-width="${on?5:2.5}" stroke-opacity="${on?1:.45}" stroke-linejoin="round" stroke-linecap="round"/>`; }).join('');
+  const hv=vs.find(v=>v.id===highlight); const pc={}; (hv?hv.pax:[]).forEach(e=>{const c=P(e)?.city; if(c) pc[c]=(pc[c]||0)+1;});
+  const dots=[...used].filter(k=>CITIES[k]).map(k=>{ const [x,y]=pt(k); const big=k==='scuol'||k==='brno'; const left=k==='zrh'||k==='aegeri';
+    return `<g><circle cx="${x}" cy="${y}" r="${big?7:4}" fill="${k==='scuol'?'var(--rose)':big?'var(--accent)':'#fff'}" stroke="var(--ink)" stroke-width="${big?2:1.3}"/>${pc[k]?`<circle cx="${x+9}" cy="${y-9}" r="8" fill="${colorOf(highlight)}"/><text x="${x+9}" y="${y-5.5}" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">${pc[k]}</text>`:''}
+    <text x="${x+(left?-8:8)}" y="${y+(k==='aegeri'?14:-7)}" text-anchor="${left?'end':'start'}" font-size="${big?13:10.5}" font-weight="${big?700:500}" fill="var(--ink)" paint-order="stroke" stroke="var(--map-land)" stroke-width="3">${esc(CITIES[k][0])}</text></g>`;}).join('');
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${L('Routes to Scuol','Trasy do Scuolu')}"><rect width="${W}" height="${H}" fill="var(--map-land)"/>
+   <path d="M0 ${Y(47.6)} C 120 ${Y(47.9)}, 260 ${Y(47.2)}, 360 ${Y(47.45)} S 560 ${Y(47.9)}, ${W} ${Y(47.7)} L ${W} ${H} L 0 ${H} Z" fill="var(--map-alps)"/>
+   <path d="M${X(12.6)} ${Y(48.6)} C ${X(14)} ${Y(48.25)}, ${X(15.5)} ${Y(48.45)}, ${X(17.2)} ${Y(48.0)}" fill="none" stroke="var(--map-water)" stroke-width="5" stroke-linecap="round"/>
+   ${[47,48,49,50].map(la=>`<line x1="0" x2="${W}" y1="${Y(la)}" y2="${Y(la)}" stroke="var(--line)" stroke-dasharray="2 4"/>`).join('')}${[9,11,13,15,17].map(lo=>`<line y1="0" y2="${H}" x1="${X(lo)}" x2="${X(lo)}" stroke="var(--line)" stroke-dasharray="2 4"/>`).join('')}
+   <text x="${X(9.3)}" y="${Y(46.62)}" font-size="10" fill="var(--muted)" font-style="italic">Engadin · Vereina ${L('car train','autovlak')} Klosters ↔ Sagliains</text>${lines}${dots}</svg><span class="attr">${L('Schematic','Schéma')}</span>`;
+}
+function vehCard(v,dir){
+  const free=v.seats-1-v.pax.length, det=detours(v);
+  const slots=[]; for(let i=0;i<Math.max(v.seats-1,v.pax.length);i++){ const e=v.pax[i]; slots.push(`<div class="seat" data-drop="veh:${esc(v.id)}">${e?chip(e,{sub:P(e).city!==v.from?city(P(e).city):''}):L('free','volno')}</div>`); }
+  return `<div class="card veh" data-a="vehsel" data-id="${esc(v.id)}" style="${UI.vehSel===v.id?'outline:2px solid '+colorOf(v.id):''}">
+   <div class="veh-top"><div class="veh-ico" style="background:${colorOf(v.id)}">${ic('van',18)}</div><div style="min-width:0"><b>${esc(v.name)}</b><div class="muted small">${esc(v.depart||'')}</div></div>
+    <span class="pill ${free<0?'bad':free===0?'ok':'blue'}" style="margin-left:auto">${free<0?L(`${-free} over`,`${-free} navíc`):free===0?L('Full','Plno'):`${free} ${L('free','volno')}`}</span></div>
+   <div class="route">${(dir==='back'?[...routeFrom(v.from)].reverse():routeFrom(v.from)).map((c,i)=>`<span>${i?'→ ':''}<b>${esc(city(c))}</b></span>`).join(' ')}</div>
+   <div class="seats"><div class="seat driver" ${v.type==='van'?`data-drop="drv:${esc(v.id)}"`:''}>${v.driver?`${L('Driver','Řidič')}: ${esc(nameOf(v.driver))}`:L('Driver needed','Chybí řidič')}</div>${slots.join('')}</div>
+   ${det.length?`<span class="pill warn" style="white-space:normal">${L('Detour for','Objížďka pro')} ${det.map(p=>esc(p.name)+' ('+esc(city(p.city))+')').join(', ')}</span>`:''}
+   ${v.note?`<div class="muted small">${esc(v.note)}</div>`:''}</div>`;
+}
+function pgTransport(){
+  const dir=UI.dir, vs=vehicles(dir), pool=needsRide(dir), van=S.settings.van;
+  const done=Object.values(van.status).filter(Boolean).length; const days=Math.round((new Date(van.ret)-new Date(van.pickup))/864e5)+1; const rate=days>=8?1800:days>=4?1950:2100;
+  const drivers=going().filter(p=>p.vanOk&&p.mode!=='car');
+  return `<div class="pagehead"><div><h1>${L('Transport','Doprava')}</h1><p>${L('Rented vans plus every attendee who brings a car. Drag people between seats, or tap a person and then a seat. Drop someone on a van’s driver box to make them the driver.','Půjčené dodávky a auta účastníků. Přetahujte lidi mezi místy, nebo klepněte na člověka a pak na místo. Přetažením na pole řidiče dodávky z něj uděláte řidiče.')}</p></div>
+   <div class="acts"><div class="seg"><button data-a="dir" data-v="to" aria-pressed="${dir==='to'}">${L('To Scuol · Sat','Tam · so')}</button><button data-a="dir" data-v="back" aria-pressed="${dir==='back'}">${L('Back · Wed','Zpět · st')}</button></div>
+   <button class="btn" data-a="automatch">${ic('wand')}${L('Match riders','Rozdělit spolujezdce')}</button><button class="btn primary" data-a="export" data-v="cars">${ic('export')}${L('Car list','Seznam aut')}</button></div></div>
+  <div class="card"><div class="card-head"><h3>${L('Without a seat','Bez místa')}</h3><span class="pill ${pool.length?'bad':'ok'}">${pool.length}</span><span class="muted small">${L('Drop someone here to take them out of a vehicle','Přetažením sem člověka z auta vyřadíte')}</span></div>
+   <div class="pool" data-drop="pool">${pool.map(p=>chip(p.email,{sub:city(p.city)+(p.vanOk?' · '+L('can drive','řídí'):'')})).join('')||`<span class="muted">${L('Everyone has a seat.','Všichni mají místo.')}</span>`}</div>
+   ${drivers.length?`<div class="small muted" style="margin-top:8px">${L('Willing van drivers','Ochotní řidiči dodávek')}: ${drivers.map(p=>esc(p.name)).join(', ')}</div>`:''}</div>
+  <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(360px,1fr));align-items:start">
+   <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr))">${vs.map(v=>vehCard(v,dir)).join('')}</div>
+   <div class="stack">
+    <div class="mapbox">${mapSVG(vs,UI.vehSel,going())}</div>
+    <div class="card"><div class="card-head"><h3>${L('Van rental','Půjčení dodávek')} · Autopůjčovna Svoboda</h3><span class="pill ${done===7?'ok':'warn'}">${done}/7</span></div><div class="stack">
+     <div class="field"><label for="van-model">${L('Vehicle','Vozidlo')}</label><select id="van-model" class="inp" data-a="vanset" data-k="model">${['Mercedes Vito 116 CDI, 9 seats, automatic','Mercedes Vito 114 CDI, 8 seats, automatic','Mercedes Vito 114 CDI, 8 seats, manual'].map(m=>`<option ${van.model===m?'selected':''}>${m}</option>`).join('')}</select></div>
+     <div class="field"><label for="van-n">${L('Vans','Počet')}</label><input id="van-n" class="inp" type="number" min="1" max="6" value="${van.count}" data-a="vanset" data-k="count"></div>
+     <div class="field"><label for="van-p">${L('Pick up','Vyzvednutí')}</label><input id="van-p" class="inp" type="date" value="${van.pickup}" data-a="vanset" data-k="pickup"></div>
+     <div class="field"><label for="van-r">${L('Return','Vrácení')}</label><input id="van-r" class="inp" type="date" value="${van.ret}" data-a="vanset" data-k="ret"></div>
+     <div class="row" style="justify-content:space-between;background:var(--surface-2);border-radius:var(--r);padding:10px"><span>${days} ${L('days','dní')} × ${van.count} × <span class="num">${rate.toLocaleString('cs-CZ')}</span> Kč</span><b class="num">${(days*van.count*rate).toLocaleString('cs-CZ')} Kč</b></div>
+     <div class="muted small">${L('Day rate from the rental’s price list (1–3 / 4–7 / 8+ days). Refundable deposit at handover. Only a Czech vignette is included. Trips abroad must be reported in advance (otherwise a 10,000 CZK penalty).','Denní sazba z ceníku půjčovny (1–3 / 4–7 / 8+ dní). Vratná kauce při předání. V ceně jen česká dálniční známka. Cestu do zahraničí je nutné předem nahlásit (jinak pokuta 10 000 Kč).')}</div>
+     <div class="list">${Object.entries(VANCHECK).map(([k,t])=>`<div><input type="checkbox" id="vc-${k}" ${van.status[k]?'checked':''} data-a="vancheck" data-k="${k}"><label for="vc-${k}" style="flex:1">${L(t[0],t[1])}</label></div>`).join('')}</div>
+     <div class="row"><a class="btn" href="https://autopujcovnasvoboda.cz/" target="_blank" rel="noopener">${L('Check availability','Ověřit dostupnost')} ↗</a><button class="btn" data-a="export" data-v="inquiry">${ic('copy')}${L('Inquiry email','Poptávka e-mailem')}</button><span class="muted num small">${ic('phone')} +420 777 138 986</span></div>
+     <div class="stack" style="gap:4px">${van.log.map(l=>`<div class="small"><span class="muted num">${esc(l.t)}</span> · ${esc(l.m)}</div>`).join('')}<div class="row"><input id="van-log" class="inp" placeholder="${L('Add a note, e.g. reserved 4 vans by phone','Poznámka, např. rezervace 4 dodávek po telefonu')}" style="flex:1;min-width:180px" aria-label="${L('Note','Poznámka')}"><button class="btn sm" data-a="vanlog">${L('Add','Přidat')}</button></div></div>
+    </div></div></div></div>`;
+}
+
+/* ---- kitchen & shifts ---- */
+function pgKitchen(){
+  const sel=S.meals.find(m=>m.id===UI.mealSel)||S.meals[0]; const s=mealServings(sel), f=s.n/sel.base; const miss=missingShifts();
+  const cell=(m,role)=>{ const list=shiftsAt(m.id,role); const need=role==='chef'?(m.slot==='Clean'?0:1):m.need[role]; const have=list.length+(role==='cook'?shiftsAt(m.id,'chef').length:0);
+    if(!need&&!list.length) return '<td class="muted">—</td>';
+    return `<td><span class="need" style="color:${have>=need?'var(--ok)':'var(--warn)'}">${have}/${need}${role==='cook'&&shiftsAt(m.id,'chef').length?` <span class="muted">(${L('incl. chef','vč. šéfa')})</span>`:''}</span><div class="slot" data-drop="shift:${m.id}:${role}">${list.map(e=>chip(e)).join('')}</div></td>`; };
+  return `<div class="pagehead"><div><h1>${L('Kitchen & shifts','Kuchyně a služby')}</h1><p>${L('Every attendee cooks at least once and cleans at least once. Chefs lead a meal and choose the dish, crews cook with them, cleaners wash up after. Drag people between cells; drop them on the list below to remove a shift.','Každý účastník aspoň jednou vaří a jednou uklízí. Šéfkuchař vede jídlo a vybírá recept, parta s ním vaří, úklidová parta pak myje nádobí. Lidi přetahujte mezi buňkami; přetažením do seznamu níže službu odeberete.')}</p></div>
+   <div class="acts"><button class="btn" data-a="autofill">${ic('wand')}${L('Fill missing shifts','Doplnit chybějící služby')}</button><button class="btn" data-a="export" data-v="shifts">${ic('copy')}${L('Shift plan','Rozpis služeb')}</button><button class="btn primary" data-a="go" data-v="m-shopping">${ic('cart')}${L('Shopping lists','Nákupní seznamy')}</button></div></div>
+  <div class="card"><div class="card-head"><h3>${L('Without a full set of shifts','Bez kompletních služeb')}</h3><span class="pill ${miss.length?'warn':'ok'}">${miss.length}</span><span class="muted small">${L('Drag into a cell, or use “Fill missing shifts”','Přetáhněte do buňky, nebo použijte „Doplnit chybějící služby“')}</span></div>
+   <div class="pool" data-drop="unshift">${miss.map(p=>chip(p.email,{sub:[!hasRole(p,'cook')?L('cook','vaření'):'',!hasRole(p,'clean')?L('clean','úklid'):''].filter(Boolean).join(' + ')})).join('')||`<span class="muted">${L('Everyone cooks and cleans at least once.','Každý aspoň jednou vaří i uklízí.')}</span>`}</div></div>
+  <div class="tbl kt" style="max-height:none"><table><thead><tr><th>${L('Slot','Slot')}</th><th>${L('Chef','Šéfkuchař')}</th><th>${L('Cooking crew','Parta na vaření')}</th><th>${L('Cleaning crew','Úklidová parta')}</th></tr></thead><tbody>
+   ${S.meals.map(m=>`<tr style="${m.id===sel.id?'background:var(--accent-soft)':''}"><td style="min-width:200px"><button class="btn ghost" data-a="mealsel" data-id="${m.id}" style="padding:0;text-align:left;white-space:normal;display:block"><b>${dayShort(m.day)} · ${slotName(m.slot)}</b> <span class="muted num">${m.time}</span><br><span class="small muted">${esc(m.dish)}</span></button><div class="row" style="gap:4px;margin-top:4px">${mealIssues(m).map(t=>`<span class="pill warn">${esc(t)}</span>`).join('')}</div></td>${cell(m,'chef')}${cell(m,'cook')}${cell(m,'clean')}</tr>`).join('')}
+  </tbody></table></div>
+  ${sel.slot==='Clean'?'':`<div class="card"><div class="card-head"><h3>${dayLong(sel.day)} · ${slotName(sel.slot)} · ${fmtDate(eventDate(dayIdx(sel.day)))}</h3><span class="pill blue">${s.n} ${L('servings','porcí')}</span>${s.veg?`<span class="pill">${s.veg} ${L('vegetarian','vegetariánů')}</span>`:''}${s.vegan?`<span class="pill">${s.vegan} vegan</span>`:''}${s.other.map(p=>`<span class="pill warn">${esc(p.name)}: ${esc([...p.diet.map(dietName),p.allergy].filter(Boolean).join(', '))}</span>`).join('')}</div>
+   <div class="grid g2"><div class="stack">
+     <div class="field"><label for="m-dish">${L('Dish','Jídlo')}</label><input id="m-dish" class="inp" value="${esc(sel.dish)}" data-a="mealset" data-k="dish"></div>
+     <div class="field"><label for="m-time">${L('Time','Čas')}</label><div class="row"><input id="m-time" class="inp" value="${esc(sel.time)}" data-a="mealset" data-k="time" style="width:80px"><span class="muted small">${L('clean-up','úklid')}</span><input class="inp" value="${esc(sel.cleanTime)}" data-a="mealset" data-k="cleanTime" style="width:80px" aria-label="${L('Clean-up time','Čas úklidu')}"></div></div>
+     <div class="field"><label>${L('People needed','Potřeba lidí')}</label><div class="row"><span class="small">${L('cook','vaření')}</span><input class="inp" type="number" min="0" value="${sel.need.cook}" data-a="mealneed" data-k="cook" style="width:64px" aria-label="${L('Cooks needed','Potřeba na vaření')}"><span class="small">${L('clean','úklid')}</span><input class="inp" type="number" min="0" value="${sel.need.clean}" data-a="mealneed" data-k="clean" style="width:64px" aria-label="${L('Cleaners needed','Potřeba na úklid')}"></div></div>
+     <div class="field"><label>${L('Versions','Verze')}</label><div class="row"><label><input type="checkbox" data-a="mealset" data-k="veg" ${sel.veg?'checked':''}> ${L('Vegetarian','Vegetariánská')}</label><label><input type="checkbox" data-a="mealset" data-k="vegan" ${sel.vegan?'checked':''}> ${L('Vegan','Veganská')}</label></div></div>
+     <div class="field"><label for="m-base">${L('Recipe for','Recept pro')}</label><div class="row"><input id="m-base" class="inp" type="number" min="1" value="${sel.base}" data-a="mealset" data-k="base" style="width:80px"><span class="muted">${L('people → scaled','lidí → přepočet')} ×${f.toFixed(2)}</span></div></div>
+    </div>
+    <div class="stack"><div class="tbl" style="max-height:380px"><table><thead><tr><th></th><th>${L('Ingredient','Surovina')}</th><th>${L('To buy','Koupit')}</th><th>${L('Where','Kde')}</th><th></th></tr></thead><tbody>
+     ${sel.ings.map((g,i)=>`<tr><td><input type="checkbox" aria-label="${L('Bought','Koupeno')}" ${g.bought?'checked':''} data-a="ingbought" data-i="${i}"></td><td>${esc(g.item)}<br><span class="small muted">${fmtQty(g.qty)} ${esc(g.unit)} / ${sel.base}</span></td><td class="num"><b>${fmtQty(g.qty*f)}</b> ${esc(g.unit)}</td>
+      <td><select class="inp" style="padding:3px 6px" data-a="ingshop" data-i="${i}" aria-label="${L('Shop','Obchod')}">${SHOPS.map(x=>`<option value="${x}" ${g.shop===x?'selected':''}>${esc(shopName(x))}</option>`).join('')}</select></td><td><button class="btn sm ghost" aria-label="${L('Remove','Odebrat')}" data-a="ingdel" data-i="${i}">${ic('x')}</button></td></tr>`).join('')}
+     </tbody></table></div>
+     <div class="row"><input id="ing-item" class="inp" placeholder="${L('Ingredient','Surovina')}" style="flex:2;min-width:120px" aria-label="${L('Ingredient','Surovina')}"><input id="ing-qty" class="inp" type="number" step="0.1" placeholder="${L('Qty','Množ.')}" style="width:70px" aria-label="${L('Quantity','Množství')}"><input id="ing-unit" class="inp" placeholder="kg" style="width:60px" aria-label="${L('Unit','Jednotka')}"><button class="btn" data-a="ingadd">${L('Add','Přidat')}</button></div></div></div></div>`}`;
+}
+function shoppingRows(){
+  const rows=[];
+  S.meals.forEach(m=>{ const f=mealServings(m).n/m.base; const chef=shiftsAt(m.id,'chef')[0]; m.ings.forEach((g,i)=>rows.push({shop:g.shop,item:g.item,qty:g.qty*f,unit:g.unit,meal:`${dayShort(m.day)} ${slotName(m.slot)}`,who:chef?nameOf(chef):'',bought:g.bought,ref:`ing|${m.id}|${i}`})); });
+  S.extras.forEach((x,i)=>rows.push({shop:x.shop,item:x.item,qty:x.qty,unit:x.unit,meal:L('Snacks & drinks','Pochutiny a pití'),who:x.who,bought:x.bought,ref:`ext|${i}`}));
+  return rows;
+}
+function pgShopping(){
+  const rows=shoppingRows(), groups=SHOPS.map(s=>[s,rows.filter(r=>r.shop===s)]).filter(g=>g[1].length), done=rows.filter(r=>r.bought).length;
+  const beer=going().filter(p=>p.drinks.includes('beer')).length, wine=going().filter(p=>p.drinks.some(d=>d==='white'||d==='red')).length;
+  return `<div class="pagehead"><div><h1>${L('Shopping','Nákupy')}</h1><p>${L('Generated from the meal plan and scaled to who is present each day. Split by where it is bought, as in previous years.','Generováno z jídelníčku a přepočteno podle toho, kdo je daný den na místě. Rozděleno podle obchodu jako v minulých letech.')}</p></div>
+   <div class="acts"><span class="pill ${done===rows.length?'ok':'blue'}">${done}/${rows.length} ${L('bought','koupeno')}</span><button class="btn primary" data-a="export" data-v="shopping">${ic('export')}${L('Export lists','Exportovat seznamy')}</button></div></div>
+  <div class="kpis"><div class="kpi"><span class="eyebrow">${L('Beer drinkers','Pijáci piva')}</span><b>${beer}</b><small>${going().length} ${L('going','jede')}</small></div><div class="kpi"><span class="eyebrow">${L('Wine drinkers','Pijáci vína')}</span><b>${wine}</b><small>Maršovice: ${S.extras.find(x=>x.item.startsWith('Wine'))?.qty||0} ${L('bottles','lahví')}</small></div><div class="kpi"><span class="eyebrow">${L('No alcohol','Bez alkoholu')}</span><b>${going().filter(p=>p.drinks.includes('none')).length}</b><small>${L('Juice and syrups','Džusy a sirupy')}</small></div></div>
+  <div class="grid g2">${groups.map(([s,rs])=>`<div class="card"><div class="card-head"><h3>${esc(shopName(s))}</h3><span class="muted small">${rs.filter(r=>r.bought).length}/${rs.length}</span><div class="acts"><button class="btn sm" data-a="export" data-v="shop:${s}">${ic('copy')}${L('Copy','Kopírovat')}</button></div></div>
+   <div class="list">${rs.map(r=>`<div style="${r.bought?'opacity:.5;text-decoration:line-through;':''}flex-wrap:nowrap"><input type="checkbox" aria-label="${L('Bought','Koupeno')}" ${r.bought?'checked':''} data-a="buy" data-ref="${r.ref}"><span style="flex:1;min-width:0">${esc(r.item)}<br><small class="muted">${esc(r.meal)}${r.who?' · '+esc(r.who):''}</small></span><b class="num" style="white-space:nowrap">${fmtQty(r.qty)} ${esc(r.unit)}</b></div>`).join('')}</div></div>`).join('')}</div>`;
+}
+function pgRooms(){
+  const homeless=going().filter(p=>!p.bedRoom); const clashes=ROOMS.flatMap(r=>Array.from({length:r.size},(_,i)=>occupant(r.id,i)).filter(o=>o.length>1));
+  return `<div class="pagehead"><div><h1>${L('Rooms','Pokoje')}</h1><p>${L('The house in Scuol as used in 2025 and 2026. Extra beds (+) are mattresses or sofas. Drag people onto beds; roommate wishes are listed with ✓ when they came true.','Chata ve Scuolu jako v letech 2025 a 2026. Přistýlky (+) jsou matrace nebo gauče. Přetahujte lidi na postele; splněná přání spolubydlících mají ✓.')}</p></div>
+   <div class="acts"><button class="btn primary" data-a="export" data-v="rooms">${ic('export')}${L('Rooming list','Seznam pokojů')}</button></div></div>
+  ${clashes.length?`<div class="pill bad" style="align-self:flex-start;white-space:normal">${L('Two people on one bed','Dva lidé na jedné posteli')}: ${clashes.map(o=>o.map(nameOf).join(' + ')).join('; ')}</div>`:''}
+  <div class="card"><div class="card-head"><h3>${L('Without a bed','Bez postele')}</h3><span class="pill ${homeless.length?'warn':'ok'}">${homeless.length}</span></div><div class="pool" data-drop="unbed">${homeless.map(p=>chip(p.email,{sub:p.ladies?L('ladies','dámský'):''})).join('')||`<span class="muted">${L('Everyone has a bed.','Všichni mají postel.')}</span>`}</div>
+   ${going().filter(p=>p.mates.length).length?`<div class="list" style="margin-top:8px">${going().filter(p=>p.mates.length).map(p=>{ const b=bedOf(p.email); const ok=p.mates.filter(e=>{const mb=bedOf(e); return b&&mb&&mb.r.id===b.r.id;}); return `<div>${chip(p.email,{static:true})}<span class="small muted">${L('wants','chce')}: ${p.mates.map(e=>`${esc(nameOf(e))}${ok.includes(e)?' ✓':''}`).join(', ')}</span></div>`;}).join('')}</div>`:''}</div>
+  ${roomsHTML('mgr',null)}`;
+}
+function pgEquipment(){
+  const carrier=g=>allPeople().find(p=>p.gear.includes(g.id));
+  return `<div class="pagehead"><div><h1>${L('Equipment','Vybavení')}</h1><p>${L('Things that travel from the Brno office and the Swiss office (Unterägeri). Attendees claim items in question 15.','Věci, které jedou z kanceláře v Brně a ze švýcarské kanceláře (Unterägeri). Účastníci si je berou v otázce 15.')}</p></div>
+   <div class="acts"><button class="btn primary" data-a="export" data-v="gear">${ic('export')}${L('Packing list','Seznam k zabalení')}</button></div></div>
+  ${['Brno office','Swiss office'].map(s=>{ const items=S.gear.filter(g=>g.source===s); return `<div class="card"><div class="card-head"><h3>${s==='Brno office'?L('Brno office','Kancelář Brno'):L('Swiss office (Unterägeri)','Švýcarská kancelář (Unterägeri)')}</h3><span class="muted small">${items.filter(carrier).length}/${items.length} ${L('claimed','rozebráno')}</span></div>
+   <div class="tbl" style="max-height:none;border:0"><table><thead><tr><th>${L('Item','Položka')}</th><th>${L('Who brings it','Kdo veze')}</th><th>${L('Vehicle','Vozidlo')}</th><th>${L('Packed there','Zabaleno tam')}</th><th>${L('Packed back','Zabaleno zpět')}</th><th>${L('Unpacked','Vybaleno')}</th><th></th></tr></thead><tbody>
+   ${items.map(g=>{const c=carrier(g); const cv=c&&vehOf(c.email,'to'); return `<tr><td>${esc(g.name)}</td><td><select class="inp" style="padding:3px 6px" data-a="gearwho" data-id="${g.id}" aria-label="${L('Who','Kdo')}"><option value="">${L('Unclaimed','Nikdo')}</option>${allPeople().filter(p=>p.going!=='no').map(p=>`<option value="${esc(p.email)}" ${c&&c.email===p.email?'selected':''}>${esc(p.name)}</option>`).join('')}</select></td>
+    <td class="small">${cv?esc(cv.name):'—'}</td>${['there','back','unpacked'].map(k=>`<td><input type="checkbox" aria-label="${k}" ${g[k]?'checked':''} data-a="gearchk" data-id="${g.id}" data-k="${k}"></td>`).join('')}<td><button class="btn sm ghost" aria-label="${L('Remove','Odebrat')}" data-a="geardel" data-id="${g.id}">${ic('x')}</button></td></tr>`}).join('')}</tbody></table></div></div>`;}).join('')}
+  <div class="card"><div class="row"><input id="g-name" class="inp" placeholder="${L('New item, e.g. raclette grill','Nová položka, např. raclette gril')}" style="flex:2;min-width:160px" aria-label="${L('Item','Položka')}"><select id="g-src" class="inp" style="flex:1" aria-label="${L('From','Odkud')}"><option value="Brno office">${L('Brno office','Kancelář Brno')}</option><option value="Swiss office">${L('Swiss office','Švýcarská kancelář')}</option></select><button class="btn" data-a="gearadd">${L('Add item','Přidat')}</button></div></div>`;
+}
+function pgSettings(){
+  const e=S.settings.event;
+  return `<div class="pagehead"><div><h1>${L('Registration & event','Registrace a akce')}</h1><p>${L('Control when attendees can register, who manages the event, and the basics everyone sees.','Kdy se lze registrovat, kdo akci spravuje a základní údaje pro všechny.')}</p></div></div>
+  <div class="grid g2">${regCard()}
+   <div class="card"><div class="card-head"><h3>${L('Event','Akce')}</h3></div><div class="stack">
+    <div class="field"><label for="ev-code">${L('Code','Kód')}</label><input id="ev-code" class="inp" value="${esc(e.code)}" data-a="evset" data-k="code"></div>
+    <div class="field"><label for="ev-name">${L('Name','Název')}</label><input id="ev-name" class="inp" value="${esc(e.name)}" data-a="evset" data-k="name"></div>
+    <div class="field"><label for="ev-start">${L('Arrival (Sat)','Příjezd (so)')}</label><input id="ev-start" class="inp" type="date" value="${e.start}" data-a="evset" data-k="start"></div>
+    <div class="field"><label for="ev-place">${L('Place','Místo')}</label><input id="ev-place" class="inp" value="${esc(e.place)}" data-a="evset" data-k="place"></div></div></div>
+   <div class="card"><div class="card-head"><h3>${L('Event managers','Správci akce')}</h3></div><div class="stack">
+    <p class="muted small" style="margin:0">${L('People signed in with these emails see the Event manager section. The page owner always does.','Lidé přihlášení těmito e-maily vidí sekci Správa akce. Vlastník stránky vždy.')}</p>
+    <div class="list">${S.settings.managers.map(m=>`<div><span style="flex:1">${esc(m)}</span><button class="btn sm ghost" data-a="mgrdel" data-v="${esc(m)}" aria-label="${L('Remove','Odebrat')}">${ic('x')}</button></div>`).join('')}</div>
+    <div class="row"><input id="mgr-new" class="inp" type="email" placeholder="name@maptiler.com" style="flex:1;min-width:180px" aria-label="Email"><button class="btn" data-a="mgradd">${L('Add','Přidat')}</button></div></div></div>
+   <div class="card"><div class="card-head"><h3>${L('Budget plan (CHF)','Plán rozpočtu (CHF)')}</h3></div><div class="stack">${Object.entries(S.settings.budget).map(([k,v],i)=>`<div class="field"><label for="b-${i}">${esc(k)}</label><input id="b-${i}" class="inp num" type="number" value="${v}" data-a="budset" data-k="${esc(k)}"></div>`).join('')}</div></div>
+  </div>`;
+}
+
+/* ================= EXPORTS ================= */
+function exportText(kind){
+  const csv=rows=>rows.map(r=>r.map(c=>{c=String(c??''); return /[",\n;]/.test(c)?`"${c.replace(/"/g,'""')}"`:c}).join(',')).join('\n');
+  if(kind==='attendees') return [L('Attendees','Účastníci'),'attendees.csv',csv([['Name','Email','Status','Answered','From','Arrive','Depart','Licence','Own car seats','Roof box','Van driver','Ride to Scuol','Ride back','Bed','Shifts','Diet','Allergy','Drinks','Ski pass Tue','Activities','Roommate wishes','Gear'],...allPeople().map(p=>[p.name,p.email,p.submitted?'submitted':answeredCount(p)?'in progress':'not started',answeredCount(p)+'/15',city(p.city),p.arrive||'',p.depart||'',p.license?'yes':'no',p.mode==='car'?p.carSeats:'',p.roof?'yes':'',p.vanOk?'yes':'',vehOf(p.email,'to')?.name||'',vehOf(p.email,'back')?.name||'',bedOf(p.email)?`${bedOf(p.email).r.name} ${bedOf(p.email).i+1}`:'',myShiftText(p),p.diet.join(' / '),p.allergy,p.drinks.join(' / '),p.skipass?'yes':'no',p.acts.join(' / '),p.mates.map(nameOf).join(' / '),S.gear.filter(g=>p.gear.includes(g.id)).map(g=>g.name).join(' / ')])])];
+  if(kind==='cars') return [L('Car list','Seznam aut'),'cars.txt',['to','back'].map(d=>`${d==='to'?L('TO SCUOL','TAM'):L('BACK FROM SCUOL','ZPĚT')}\n`+vehicles(d).map(v=>`\n${v.name} (${v.seats}) — ${v.depart||''}\n  ${L('Route','Trasa')}: ${(d==='back'?[...routeFrom(v.from)].reverse():routeFrom(v.from)).map(city).join(' → ')}\n  ${L('Driver','Řidič')}: ${v.driver?nameOf(v.driver):'—'}\n${v.pax.map(e=>`  · ${nameOf(e)} (${city(P(e).city)})`).join('\n')}`).join('\n')+`\n\n${L('Without a seat','Bez místa')}: ${needsRide(d).map(p=>p.name).join(', ')||'—'}`).join('\n\n')];
+  if(kind==='rooms') return [L('Rooming list','Seznam pokojů'),'rooms.txt',ROOMS.map(r=>`${r.name} — ${r.building}, ${floorName(r.floor)}${r.ladies?L(' (ladies)',' (dámský)'):''}\n`+Array.from({length:r.size},(_,i)=>`  ${i<r.base?L('Bed','Postel')+' '+(i+1):L('Extra','Přistýlka')}: ${occupant(r.id,i).map(nameOf).join(' + ')||'—'}`).join('\n')).join('\n\n')];
+  if(kind==='gear') return [L('Packing list','Seznam k zabalení'),'packing.txt',['Brno office','Swiss office'].map(s=>`${s.toUpperCase()}\n`+S.gear.filter(x=>x.source===s).map(x=>{const c=allPeople().find(p=>p.gear.includes(x.id)); return `[${x.there?'x':' '}] ${x.name} — ${c?c.name:L('UNCLAIMED','NIKDO')}`;}).join('\n')).join('\n\n')];
+  if(kind==='shifts') return [L('Shift plan','Rozpis služeb'),'kitchen-shifts.txt',S.meals.map(m=>`${dayLong(m.day)} ${m.time} · ${slotName(m.slot)} — ${m.dish}\n  ${L('Chef','Šéf')}: ${shiftsAt(m.id,'chef').map(nameOf).join(', ')||'—'}\n  ${L('Cooks','Vaří')}: ${shiftsAt(m.id,'cook').map(nameOf).join(', ')||'—'}\n  ${L('Cleaning','Úklid')} ${m.cleanTime}: ${shiftsAt(m.id,'clean').map(nameOf).join(', ')||'—'}`).join('\n\n')];
+  if(kind==='diets') return [L('Chef sheet','Pro kuchaře'),'chef-sheet.txt',S.meals.filter(m=>m.slot!=='Clean').map(m=>{const s=mealServings(m); return `${dayLong(m.day)} ${slotName(m.slot)} — ${m.dish}\n  ${L('Chef','Šéf')}: ${shiftsAt(m.id,'chef').map(nameOf).join(', ')||'—'}\n  ${L('Servings','Porce')}: ${s.n} (veg ${s.veg}, vegan ${s.vegan})${s.other.length?`\n  ${L('Watch out','Pozor')}: ${s.other.map(p=>`${p.name} – ${[...p.diet.map(dietName),p.allergy].filter(Boolean).join(', ')}`).join('; ')}`:''}`}).join('\n\n')];
+  if(kind==='shopping'||kind.startsWith('shop:')){ const only=kind.split(':')[1]; const rows=shoppingRows().filter(r=>!only||r.shop===only);
+    return [L('Shopping list','Nákupní seznam')+(only?' · '+shopName(only):''),'shopping.txt',SHOPS.filter(s=>!only||s===only).map(s=>{const rs=rows.filter(r=>r.shop===s); if(!rs.length) return ''; const by={}; rs.forEach(r=>(by[r.meal]=by[r.meal]||[]).push(r)); return `=== ${shopName(s)} ===\n`+Object.entries(by).map(([m,list])=>`${m}\n`+list.map(r=>`  [${r.bought?'x':' '}] ${fmtQty(r.qty)} ${r.unit}  ${r.item}`).join('\n')).join('\n');}).filter(Boolean).join('\n\n')]; }
+  if(kind==='remind'){ const open=allPeople().filter(p=>!p.submitted); const cl=new Date(S.settings.reg.closes);
+    return [L('Reminder message','Text připomínky'),'reminder.txt',`${open.map(p=>p.email).join(', ')}\n\n`+(LANG==='cs'?`Ahoj!\n\nRegistrace na lyžovačku ve Scuolu (${fmtDate(eventDate(0))} – ${fmtDate(eventDate(4))}) se uzavírá ${cl.toLocaleString('cs-CZ',{weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})}.\n15 otázek, asi 5 minut: účast, cesta, jídlo a služby v kuchyni, postel, vybavení.\nOtevřete odkaz přihlášení do claude.ai svým e-mailem @maptiler.com.\n\nDíky!`:`Hi!\n\nRegistration for the ski holiday in Scuol (${fmtDate(eventDate(0))} – ${fmtDate(eventDate(4))}) closes on ${cl.toLocaleString('en-GB',{weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})}.\n15 questions, about 5 minutes: attendance, travel, food and kitchen shifts, bed, gear.\nOpen the link signed in to claude.ai with your @maptiler.com email.\n\nThanks!`)]; }
+  if(kind==='inquiry'){ const v=S.settings.van; return [L('Van inquiry (Czech)','Poptávka dodávek'),'van-inquiry.txt',`Dobrý den,\n\nrádi bychom si zapůjčili ${v.count}× ${v.model.replace(', automatic',', automat').replace(', manual',', manuál').replace('seats','míst')}\nod ${new Date(v.pickup).toLocaleDateString('cs-CZ')} (vyzvednutí v Brně) do ${new Date(v.ret).toLocaleDateString('cs-CZ')}.\n\nJedeme do Švýcarska (Scuol) přes Rakousko, předem tedy hlásíme cestu do zahraničí.\nProsíme také o sněhové řetězy ke každému vozu. Mají vozy zimní pneumatiky?\n\nMůžete prosím potvrdit dostupnost, celkovou cenu a výši kauce?\n\nDěkujeme a zdravíme,\n`]; }
+  if(kind==='all') return [L('Everything','Vše'),'scuol-plan.txt',['attendees','cars','rooms','shifts','diets','shopping','gear'].map(k=>{const [t,,b]=exportText(k); return `##### ${t}\n\n${b}`}).join('\n\n\n')];
+  return ['Export','export.txt',''];
+}
+function openExport(kind){
+  const [title,file,text]=exportText(kind);
+  const el=document.createElement('div'); el.className='scrim'; el.innerHTML=`<div class="modal" role="dialog" aria-label="${esc(title)}"><header><h3>${esc(title)}</h3><span class="spacer"></span>${MODE.downloads?`<button class="btn" data-a="dlx" data-v="${esc(file)}">${ic('export')}${L('Download','Stáhnout')}</button>`:''}<button class="btn primary" data-a="copyx">${ic('copy')}${L('Copy','Kopírovat')}</button><button class="btn ghost" data-a="closex" aria-label="${L('Close','Zavřít')}">${ic('x')}</button></header>
+   <div class="body"><span class="muted small">${L('Paste into Google Sheets, Slack or an email.','Vložte do Google Sheets, Slacku nebo e-mailu.')}</span><textarea id="xt" readonly aria-label="${esc(title)}"></textarea></div></div>`;
+  document.body.appendChild(el); el.querySelector('#xt').value=text;
+}
+function toast(t){ const el=document.createElement('div'); el.className='toast'; el.textContent=t; document.body.appendChild(el); setTimeout(()=>el.remove(),2200); }
+function snow(){
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const c=document.createElement('canvas'); c.className='snow'; document.body.appendChild(c); const x=c.getContext('2d'); c.width=innerWidth; c.height=innerHeight;
+  const cols=['#ffbe2e','#f2475f','#7b45e3','#2f6bf2','#86c9f5']; const fl=Array.from({length:160},()=>({x:Math.random()*c.width,y:-Math.random()*c.height*.6,r:2+Math.random()*4,v:1.5+Math.random()*3,s:Math.random()*6,c:cols[Math.floor(Math.random()*5)]}));
+  let t=0; (function f(){ x.clearRect(0,0,c.width,c.height); fl.forEach(p=>{p.y+=p.v; p.x+=Math.sin((t+p.s*20)/20); x.fillStyle=p.c; x.beginPath(); x.arc(p.x,p.y,p.r,0,7); x.fill();}); t++; if(t<220) requestAnimationFrame(f); else c.remove(); })();
+}
+
+/* ================= ROUTER + RENDER ================= */
+const VALID=['questionnaire','my-trip',...PAGES.map(p=>p[0])];
+function render(){
+  const app=document.getElementById('app');
+  document.documentElement.lang=LANG;
+  if(MODE.loading){ app.innerHTML=`<div class="signin">${LOGO}<h1>${L('Loading the trip…','Načítám výlet…')}</h1><div class="bar"><i style="width:40%"></i></div></div>`; return; }
+  useState();
+  if(!ME.email||!S.people[ME.email]){ app.innerHTML=`<header class="top"><span class="brand">${LOGO}<span>Scuol</span></span><span class="spacer"></span>${langSeg()}</header>`+signInScreen(); return; }
+  let r=(location.hash||'').replace('#','');
+  if(!VALID.includes(r)) r=isManager()?'m-overview':(P(ME.email).submitted?'my-trip':'questionnaire');
+  if(r.startsWith('m-')&&!isManager()) r='my-trip';
+  UI.route=r;
+  const y=window.scrollY;
+  app.innerHTML=topbar()+(r==='questionnaire'?questionnaire():r==='my-trip'?myTrip():manager(r));
+  window.scrollTo(0,y);
+}
+let pending=false;
+function schedule(){ const a=document.activeElement; if(a&&a.matches&&a.matches('input:not([type=checkbox]):not([type=range]),textarea')&&document.getElementById('app').contains(a)){ pending=true; return; } render(); }
+document.addEventListener('focusout',()=>{ if(pending){ pending=false; setTimeout(render,0);} });
+window.addEventListener('hashchange',()=>{ render(); window.scrollTo(0,0); });
+setInterval(()=>document.querySelectorAll('[data-countdown]').forEach(el=>el.textContent=countdown(el.dataset.countdown)),1000);
+
+/* ---------------- mutations ---------------- */
+function setVeh(e,dir,vid,driver){
+  const k=dir==='to'?'vehTo':'vehBack', d=dir==='to'?'drvTo':'drvBack';
+  if(driver){ const prev=going().find(p=>p[k]===vid&&p[d]&&p.email!==e); if(prev) savePerson(prev.email,{[d]:false}); }
+  savePerson(e,{[k]:vid,[d]:!!driver});
+}
+function placeInto(target,e){
+  const [kind,a,b]=target.split(':'); const p=P(e); if(!p) return;
+  if(kind==='veh'){ const v=vehicles(UI.dir).find(x=>x.id===a); if(!v||v.driver===e) return; if(p.mode==='car'){toast(L(`${p.name} drives their own car`,`${p.name} jede vlastním autem`));return;} if(v.pax.length>=v.seats-1&&!v.pax.includes(e)){toast(L(`${v.name} is full`,`${v.name} je plné`));return;} setVeh(e,UI.dir,a,false); }
+  else if(kind==='drv'){ if(p.mode==='car'){toast(L(`${p.name} drives their own car`,`${p.name} jede vlastním autem`));return;} setVeh(e,UI.dir,a,true); }
+  else if(kind==='pool'){ if(p.mode!=='car') setVeh(e,UI.dir,null,false); }
+  else if(kind==='bed'){ const r=ROOMS.find(x=>x.id===a); if(r.ladies&&!p.ladies){ toast(L(`${r.name} is a ladies-only room`,`${r.name} je dámský pokoj`)); return; } savePerson(e,{bedRoom:a,bedIdx:+b}); }
+  else if(kind==='unbed'){ savePerson(e,{bedRoom:null,bedIdx:null}); }
+  else if(kind==='unshift'){ if(UI.dragFrom&&UI.dragFrom.e===e) savePerson(e,{shifts:p.shifts.filter(s=>!(s.m===UI.dragFrom.m&&s.r===UI.dragFrom.r))}); }
+  else if(kind==='shift'){ const role=b; let sh=p.shifts.filter(s=>s.m!==a);
+    if(UI.dragFrom&&UI.dragFrom.e===e) sh=sh.filter(s=>!(s.m===UI.dragFrom.m&&s.r===UI.dragFrom.r));
+    if(role==='chef') shiftsAt(a,'chef').filter(x=>x!==e).forEach(x=>savePerson(x,{shifts:P(x).shifts.filter(s=>!(s.m===a&&s.r==='chef'))}));
+    sh.push({m:a,r:role}); savePerson(e,{shifts:sh}); }
+}
+function autoMatch(){ let n=0; const dir=UI.dir;
+  needsRide(dir).filter(p=>p.mode!=='car').forEach(p=>{ const opts=vehicles(dir).filter(v=>v.pax.length<v.seats-1).map(v=>({v,d:Math.min(...routeFrom(v.from).map(c=>km(c,p.city||'brno')))})).sort((a,b)=>a.d-b.d); if(opts[0]){ setVeh(p.email,dir,opts[0].v.id,false); n++; } });
+  return n; }
+
+document.addEventListener('click',async e=>{
+  const t=e.target.closest('[data-a]'); if(!t) return; if(t.tagName==='INPUT'||t.tagName==='SELECT') return;
+  const a=t.dataset.a, v=t.dataset.v, id=t.dataset.id;
+  const me=S&&ME.email&&S.people[ME.email]?P(actor()):null;
+  switch(a){
+    case 'go': location.hash=v; return;
+    case 'lang': LANG=v; try{localStorage.setItem('scuol-lang',v)}catch(_){} render(); return;
+    case 'signin': case 'quick': { const em=(a==='quick'?v:document.getElementById('email').value).trim().toLowerCase(); if(!EX.people[em]){ toast(L('This email is not on the invite list','Tento e-mail není na seznamu')); return; } ME.email=em; try{localStorage.setItem('scuol-demo-email',em)}catch(_){} history.replaceState(null,'',location.pathname+location.search); render(); return; }
+    case 'signout': ME.email=null; UI.as=null; try{localStorage.removeItem('scuol-demo-email')}catch(_){} render(); return;
+    case 'join': { const n=document.getElementById('join-name').value.trim()||ME.email.split('@')[0]; LIVE.people[ME.email]=normPerson({name:n,invited:false,uid:ME.id},ME.email); useState(); savePerson(ME.email,{}); return; }
+    case 'claimme': { const em=document.getElementById('claim-sel').value; if(!em) return; ME.email=em; useState(); savePerson(em,{uid:ME.id}); return; }
+    case 'example': MODE.example=v==='1'; if(MODE.example){ EX=exampleState(); if(!EX.people[ME.email]) EX.people[ME.email]=normPerson({name:ME.name||ME.email.split('@')[0]},ME.email); } render(); return;
+    case 'reset': EX=exampleState(); render(); toast(L('Example data restored','Ukázková data obnovena')); return;
+    case 'export': openExport(v); return;
+    case 'closex': t.closest('.scrim').remove(); return;
+    case 'copyx': { const ta=document.getElementById('xt'); navigator.clipboard.writeText(ta.value).then(()=>toast(L('Copied','Zkopírováno')),()=>{ta.focus();ta.select();toast(L('Press Ctrl/Cmd+C to copy','Zkopírujte pomocí Ctrl/Cmd+C'));}); return; }
+    case 'dlx': try{ await MODE.downloads.save({filename:v,data:document.getElementById('xt').value}); }catch(_){ toast(L('The file was not saved','Soubor se neuložil')); } return;
+    case 'filter': UI.filter=v; render(); return;
+    case 'dir': UI.dir=v; UI.pick=null; render(); return;
+    case 'vehsel': if(!e.target.closest('[data-drop],.chip')){ UI.vehSel=id; render(); } return;
+    case 'automatch': { const n=autoMatch(); toast(n?L(`Placed ${n} riders by distance`,`Rozděleno ${n} spolujezdců podle vzdálenosti`):L('Nobody could be placed','Nikoho nebylo kam zařadit')); return; }
+    case 'autofill': { const ch=autoFill(S); ch.forEach(em=>savePerson(em,{shifts:P(em).shifts})); toast(L(`Added shifts for ${ch.length} people`,`Přidány služby pro ${ch.length} lidí`)); return; }
+    case 'regov': S.settings.reg.override=v||null; savePlan('settings'); return;
+    case 'regext': { const d=new Date(S.settings.reg.closes); d.setDate(d.getDate()+3); const pad=n=>String(n).padStart(2,'0'); S.settings.reg.closes=`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`; S.settings.reg.override=null; savePlan('settings'); toast(L('Deadline moved by 3 days','Uzávěrka posunuta o 3 dny')); return; }
+    case 'mealsel': UI.mealSel=id; render(); return;
+    case 'ingdel': S.meals.find(m=>m.id===UI.mealSel).ings.splice(+t.dataset.i,1); savePlan('meals'); return;
+    case 'ingadd': { const it=document.getElementById('ing-item').value.trim(); if(!it) return; S.meals.find(m=>m.id===UI.mealSel).ings.push(ing(it,+document.getElementById('ing-qty').value||1,document.getElementById('ing-unit').value||'pcs')); savePlan('meals'); return; }
+    case 'gearadd': { const n=document.getElementById('g-name').value.trim(); if(!n) return; S.gear.push({id:'g'+Date.now().toString(36),name:n,source:document.getElementById('g-src').value,there:false,back:false,unpacked:false}); savePlan('gear'); return; }
+    case 'geardel': S.gear=S.gear.filter(g=>g.id!==id); savePlan('gear'); return;
+    case 'vanlog': { const m=document.getElementById('van-log').value.trim(); if(!m) return; S.settings.van.log.push({t:new Date().toISOString().slice(0,10),m}); savePlan('settings'); return; }
+    case 'mgradd': { const m=document.getElementById('mgr-new').value.trim().toLowerCase(); if(!m.includes('@')) return; if(!S.settings.managers.includes(m)) S.settings.managers.push(m); savePlan('settings'); return; }
+    case 'mgrdel': S.settings.managers=S.settings.managers.filter(x=>x!==v); savePlan('settings'); return;
+    case 'invite': { const em=document.getElementById('new-email').value.trim().toLowerCase(); const n=document.getElementById('new-name').value.trim(); if(!em.includes('@')||S.people[em]) return; S.people[em]=normPerson({name:n||em.split('@')[0]},em); savePerson(em,{}); return; }
+    case 'viewas': UI.as=id; location.hash='questionnaire'; render(); return;
+    case 'asme': UI.as=null; render(); return;
+    case 'pick': if(UI.route.startsWith('m-')){ e.stopPropagation(); UI.pick=UI.pick===id?null:id; render(); } return;
+  }
+  if(!me) return;
+  switch(a){
+    case 'next': savePerson(me.email,{step:Math.min(5,(me.step||0)+1)}); window.scrollTo({top:0,behavior:'smooth'}); return;
+    case 'prev': savePerson(me.email,{step:Math.max(0,(me.step||0)-1)}); return;
+    case 'jump': if(UI.route!=='questionnaire') location.hash='questionnaire'; savePerson(me.email,{step:+v}); return;
+    case 'resetme': {
+      if(!UI.resetArm){ UI.resetArm=true; render(); clearTimeout(UI.resetT); UI.resetT=setTimeout(()=>{UI.resetArm=false;render();},5000); return; }
+      UI.resetArm=false; clearTimeout(UI.resetT);
+      const car='car:'+me.email;
+      allPeople().forEach(o=>{ if(o.email===me.email) return; const pt={}; if(o.vehTo===car) pt.vehTo=null; if(o.vehBack===car) pt.vehBack=null; if(Object.keys(pt).length) savePerson(o.email,pt); });
+      const fresh=Object.assign(JSON.parse(JSON.stringify(PERSON_DEFAULT)),{name:me.name,invited:me.invited,uid:me.uid,city:null});
+      savePerson(me.email,fresh); if(UI.route!=='questionnaire') location.hash='questionnaire'; else render(); window.scrollTo({top:0,behavior:'smooth'}); return; }
+    case 'submit': savePerson(me.email,{submitted:new Date().toISOString()}); snow(); location.hash='my-trip'; return;
+    case 'joinveh': { const cur=me.vehTo===v; setVeh(me.email,'to',cur?null:v,false); if(me.depart!=='own') savePerson(me.email,{vehBack:cur?null:v}); return; }
+    case 'shift': { const m=t.dataset.m, r=t.dataset.r; const has=me.shifts.find(s=>s.m===m); const sh=me.shifts.filter(s=>s.m!==m); if(!(has&&has.r===r)) sh.push({m,r}); savePerson(me.email,{shifts:sh}); return; }
+    case 'pickbed': { const r=t.dataset.r, i=+t.dataset.i; if(me.bedRoom===r&&me.bedIdx===i) savePerson(me.email,{bedRoom:null,bedIdx:null}); else savePerson(me.email,{bedRoom:r,bedIdx:i}); return; }
+    case 'addmate': { const sel=document.getElementById('mate-sel').value; if(!sel||me.mates.includes(sel)||me.mates.length>=4) return; savePerson(me.email,{mates:[...me.mates,sel],matesSet:true}); return; }
+    case 'unmate': savePerson(me.email,{mates:me.mates.filter(x=>x!==v)}); return;
+    case 'nomates': savePerson(me.email,{matesSet:true}); return;
+    case 'gclaim': savePerson(me.email,{gear:me.gear.includes(v)?me.gear.filter(x=>x!==v):[...me.gear,v],gearSet:true}); return;
+    case 'gearnone': savePerson(me.email,{gear:[],gearSet:true}); return;
+  }
+  if(a.startsWith('f:')){ const k=a.slice(2); const patch={};
+    if(k==='dietnone'){ patch.diet=[]; patch.dietSet=true; }
+    else if(['skipass','roof','license','ladies'].includes(k)) patch[k]=v==='1'; else patch[k]=v;
+    if(k==='ladies'&&v==='0'){ const b=bedOf(me.email); if(b&&b.r.ladies){ patch.bedRoom=null; patch.bedIdx=null; } }
+    if(k==='mode'&&v==='car'){ patch.vehTo=null; patch.vehBack=null; patch.drvTo=false; patch.drvBack=false; }
+    savePerson(me.email,patch); return; }
+  if(a.startsWith('t:')){ const k=a.slice(2); let arr=[...me[k]]; const i=arr.indexOf(v); if(i>=0) arr.splice(i,1); else { if(k==='drinks'&&v==='none') arr=[]; if(k==='drinks'&&v!=='none') arr=arr.filter(x=>x!=='none'); arr.push(v);} const patch={[k]:arr}; if(k==='diet') patch.dietSet=true; savePerson(me.email,patch); }
+});
+/* tap-to-move for managers: tap a person, then a seat / bed / shift cell */
+document.addEventListener('click',e=>{ if(!UI.pick||!UI.route.startsWith('m-')) return; const d=e.target.closest('[data-drop]'); if(!d||e.target.closest('.chip')) return; const em=UI.pick; UI.pick=null; UI.dragFrom=null; placeInto(d.dataset.drop,em); });
+document.addEventListener('change',e=>{
+  const t=e.target, a=t.dataset.a; if(!a) return; const val=t.type==='checkbox'?t.checked:t.value;
+  const me=ME.email&&S.people[ME.email]?P(actor()):null; const sel=S.meals.find(m=>m.id===UI.mealSel);
+  switch(a){
+    case 'regset': S.settings.reg[t.dataset.k]=val; savePlan('settings'); break;
+    case 'evset': S.settings.event[t.dataset.k]=val; savePlan('settings'); break;
+    case 'budset': S.settings.budget[t.dataset.k]=+val; savePlan('settings'); break;
+    case 'vanset': S.settings.van[t.dataset.k]=t.dataset.k==='count'?Math.max(1,+val):val; savePlan('settings'); break;
+    case 'vancheck': S.settings.van.status[t.dataset.k]=val; savePlan('settings'); break;
+    case 'mealset': sel[t.dataset.k]=t.dataset.k==='base'?Math.max(1,+val):val; savePlan('meals'); break;
+    case 'mealneed': sel.need[t.dataset.k]=Math.max(0,+val); savePlan('meals'); break;
+    case 'ingbought': sel.ings[+t.dataset.i].bought=val; savePlan('meals'); break;
+    case 'ingshop': sel.ings[+t.dataset.i].shop=val; savePlan('meals'); break;
+    case 'buy': { const r=t.dataset.ref.split('|'); if(r[0]==='ing'){ S.meals.find(m=>m.id===r[1]).ings[+r[2]].bought=val; savePlan('meals'); } else { S.extras[+r[1]].bought=val; savePlan('extras'); } break; }
+    case 'gearwho': { const gid=t.dataset.id; allPeople().filter(p=>p.gear.includes(gid)).forEach(p=>savePerson(p.email,{gear:p.gear.filter(x=>x!==gid)})); if(val) savePerson(val,{gear:[...P(val).gear,gid],gearSet:true}); break; }
+    case 'gearchk': S.gear.find(g=>g.id===t.dataset.id)[t.dataset.k]=val; savePlan('gear'); break;
+    case 'fsel': if(me) savePerson(me.email,{[t.dataset.k]:val||null}); break;
+    case 'ftext': if(me) savePerson(me.email,{[t.dataset.k]:val}); break;
+    case 'fchk': if(me) savePerson(me.email,{[t.dataset.k]:val}); break;
+    case 'frange': if(me) savePerson(me.email,{[t.dataset.k]:+val}); break;
+  }
+});
+document.addEventListener('input',e=>{ const t=e.target; if(t.dataset.a==='frange'){ const o=t.parentElement.querySelector('output'); if(o) o.textContent=t.value; }});
+document.addEventListener('keydown',e=>{ const t=e.target; if((e.key==='Enter'||e.key===' ')&&t.dataset&&t.dataset.a==='pickbed'){ e.preventDefault(); t.click(); } if(e.key==='Escape') document.querySelector('.scrim')?.remove(); if(e.key==='Enter'&&t.id==='email') document.querySelector('[data-a="signin"]')?.click(); });
+
+/* drag & drop (manager) */
+let dragId=null;
+document.addEventListener('dragstart',e=>{ const c=e.target.closest('[data-drag]'); if(!c) return; dragId=c.dataset.drag; const slot=c.closest('[data-drop^="shift:"]'); UI.dragFrom=slot?(([,m,r])=>({e:dragId,m,r}))(slot.dataset.drop.split(':')):null; e.dataTransfer.setData('text/plain',dragId); e.dataTransfer.effectAllowed='move'; });
+document.addEventListener('dragover',e=>{ const d=e.target.closest('[data-drop]'); if(!d||!dragId) return; e.preventDefault(); document.querySelectorAll('.drop-on').forEach(x=>x!==d&&x.classList.remove('drop-on')); d.classList.add('drop-on'); });
+document.addEventListener('dragleave',e=>{ const d=e.target.closest('[data-drop]'); if(d&&!d.contains(e.relatedTarget)) d.classList.remove('drop-on'); });
+document.addEventListener('drop',e=>{ const d=e.target.closest('[data-drop]'); if(!d||!dragId) return; e.preventDefault(); const em=dragId; dragId=null; placeInto(d.dataset.drop,em); UI.dragFrom=null; });
+document.addEventListener('dragend',()=>{ dragId=null; document.querySelectorAll('.drop-on').forEach(x=>x.classList.remove('drop-on')); });
+
+/* ================= BOOT ================= */
+(async function boot(){
+  render();
+  const use=n=>(window.claude&&typeof window.claude.use==='function')?Promise.resolve(window.claude.use(n)).catch(()=>null):Promise.resolve(null);
+  const [db,user,dl]=await Promise.all([use('db'),use('user'),use('downloads')]);
+  MODE.downloads=dl;
+  if(db){
+    MODE.live=true; MODE.example=false; MODE.db=db;
+    const m=user?await user.me():null;
+    ME={email:(m&&m.email?m.email.toLowerCase():null),name:m?.name||'',id:m?.id||null,owner:!!m?.isOwner,avatar:m?.avatarUrl||''};
+    const D=DEFAULTS(); LIVE={settings:D.settings,vehicles:D.vehicles,meals:D.meals,gear:D.gear,extras:D.extras,people:{}};
+    const seen={}; const timer=setTimeout(()=>{ MODE.slow=true; MODE.loading=false; schedule(); },10000);
+    const ready=()=>{ if(seen.people&&seen.settings){ clearTimeout(timer); MODE.slow=false; MODE.loading=false; } };
+    db.collection('people').onSnapshot(s=>{ const ppl={}; s.docs.forEach(d=>ppl[d.id]=normPerson(d.data(),d.id)); LIVE.people=ppl;
+      if(!ME.email&&ME.id){ const mine=Object.values(ppl).find(p=>p.uid===ME.id); if(mine) ME.email=mine.email; }
+      if(!s.metadata.fromCache||s.size>0) seen.people=true; ready(); schedule(); }, ()=>{ MODE.loading=false; MODE.slow=true; schedule(); });
+    ['settings','vehicles','meals','gear','extras'].forEach(k=>db.doc('plan/'+k).onSnapshot(d=>{ if(d.exists){ const v=JSON.parse(JSON.stringify(d.data())); if(k==='settings') LIVE.settings=Object.assign(DEFAULTS().settings,v); else if(Array.isArray(v.list)) LIVE[k]=v.list; } seen[k]=true; ready(); schedule(); }, ()=>{ seen[k]=true; ready(); }));
+  } else {
+    MODE.live=false; MODE.example=true; EX=exampleState(); MODE.loading=false;
+    try{ const em=localStorage.getItem('scuol-demo-email'); if(em&&EX.people[em]) ME.email=em; }catch(_){}
+    render();
+  }
+})();
+</script>
