@@ -25,6 +25,9 @@ export function TripMap({ points, route }: { points: MapPoint[]; route?: [number
       language: i18n.language === 'cs' ? Language.CZECH : Language.ENGLISH,
       center: [10.3, 46.8],
       zoom: 5,
+      // Flat trip map: no globe sky. SDK 5.0.0's space background fails to compile its shader on some GPUs.
+      space: false,
+      halo: false,
     });
     map.current = m;
     m.on('load', () => {
