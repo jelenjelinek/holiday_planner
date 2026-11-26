@@ -75,11 +75,11 @@ and `$p-purple`.
 | Running wave band under the eaves | `.sg-band`, `$sg-wave` | header bottom edge, questionnaire progress bar (`.sg-progress`) |
 | Dentil cornice over windows and door | `$sg-dentil`, `.sg-cornice` | under page titles, on top of plaques |
 | Inscription tablet ("CHASA PLAN GROND") | `Plaque` | house card on *My trip*, the "Allegra!" greeting on the login page |
-| Carved date ("A◇D◇1◇6◇…") | `DateLine` | trip year on *My trip*, "SCUOL" on the login page |
+| Carved date ("A◎D◈1✺9✦7◎9", four signs in turn) | `DateLine` | trip year on *My trip*, "SCUOL" on the login page |
 | Painted corner stones (quoins) | `$sg-quoins` | login facade wall |
 | Window with larch shutters | `EngadinWindow` | login facade |
 | Arched door | `.sg-door` | the sign-in card is the lit front door |
-| Scherenschnitt Alpaufzug | `AlpFrieze` | footer on every signed-in page |
+| Scherenschnitt Alpaufzug: herdsmen with belled cows, Alpine ibexes (the emblem of Graubünden) | `AlpFrieze` | footer on every signed-in page |
 | Edelweiss | `Edelweiss` | empty states |
 | Baroque scroll surround, red shutters, bird on the crest | `BaroqueWindow` | house card on *My trip* |
 | Scrolled frame corners | `ScrollCorners` + `.sg-scrolled` | house card on *My trip* |

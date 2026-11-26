@@ -77,7 +77,31 @@ body { min-width: 1200px; }
 .bed.bed-extra { border-style: dotted; }
 .bed.bed-taken { border: 1px solid $sg-border; background: $sg-plaster; color: $sg-slate; cursor: default; }
 .bed.bed-mine { border: 1px solid $sg-ink-dark; background: $sg-ink-dark; color: $p-white; font-weight: 600; }
-.bed:disabled:not(.bed-taken):not(.bed-mine) { opacity: 0.45; cursor: not-allowed; }
+.bed.bed-held { border: 1px solid $p-green; background: $p-green-light; color: $sg-graphite; }
+.bed.bed-held:disabled { opacity: 1; cursor: default; }
+.bed-held-swatch { display: inline-block; width: 12px; height: 12px; vertical-align: -1px; border: 1px solid $p-green; background: $p-green-light; border-radius: 2px; }
+.bed:disabled:not(.bed-taken):not(.bed-mine):not(.bed-held) { opacity: 0.45; cursor: not-allowed; }
+.room-card.room-focus { outline: 2px solid $sg-ink-dark; outline-offset: 2px; }
+
+// Floor plans with clickable rooms (questionnaire, Sleeping step)
+.floor { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+.floor .room-grid { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); }
+.floor-plan { position: relative; width: 100%; border: 1px solid $sg-border; border-radius: $mt-radius-sm; background: $p-white; overflow: hidden; }
+.floor-plan img { display: block; width: 100%; height: 100%; }
+.plan-room {
+  position: absolute; display: grid; place-items: center; padding: 0; cursor: pointer;
+  border: 2px solid $sg-ink-dark; border-radius: 3px; background: rgba($p-blue, 0.1); color: $sg-graphite;
+  font: 600 11px/1.15 $mt-font-body; text-align: center; transition: background 0.15s;
+}
+.plan-room span { background: rgba($p-white, 0.92); padding: 1px 5px; border-radius: 3px; }
+.plan-room small { display: block; font-weight: 400; color: $sg-slate; }
+.plan-room:hover, .plan-room.plan-focus { background: rgba($p-blue, 0.28); }
+.plan-room.plan-mine { background: rgba($p-blue, 0.45); border-color: $p-blue-dark; }
+.plan-room.plan-wish { border-color: $sg-larch; background: rgba($p-purple, 0.18); }
+.plan-room.plan-ladies { border-color: $p-purple-soft; background: rgba($p-purple, 0.1); }
+.plan-room.plan-full { border-color: $sg-ink; border-style: dashed; background: rgba($p-ink, 0.12); }
+.plan-room:focus-visible { outline: 3px solid $sg-larch; outline-offset: 1px; }
+
 .shift-table td { border-color: $sg-line; }
 // Each day gets its own band: every other day on a light grey background, a firmer line where a day starts.
 .shift-table tr.shift-day-alt > td { --bs-table-bg: #{$p-mist}; }

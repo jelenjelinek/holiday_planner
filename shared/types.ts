@@ -93,6 +93,8 @@ export interface Kitchen { slots: KitchenSlot[]; missing: { email: string; needs
 export type People = Record<string, string>;
 
 export interface BedTaken { roomId: string; bedIndex: number; email: string }
+/** A free bed held for a wished roommate (forEmail) in the room of the person who wished for them (byEmail). */
+export interface BedHold { roomId: string; bedIndex: number; forEmail: string; byEmail: string }
 
 export interface EmployeeRow { email: string; firstName: string; lastName: string; active: boolean; registered: boolean }
 

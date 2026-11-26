@@ -2,6 +2,7 @@ import { Form, Stack } from 'react-bootstrap';
 import { useTranslation } from 'react-i18next';
 import type { ParticipantPatch } from '../../../shared/schema';
 import type { Participant, Trip } from '../../../shared/types';
+import { MAX_CAR_SEATS } from '../../../shared/constants';
 import { Choice } from './fields';
 import { StartPlaceField } from './StartPlaceField';
 
@@ -17,7 +18,7 @@ export function TravelStep({ p, trip, save }: { p: Participant; trip: Trip; save
           <Form.Group controlId="seats">
             <Form.Label className="fw-semibold">{t('q.carSeats')}</Form.Label>
             <Form.Select style={{ width: 120 }} value={p.carSeats ?? 4} onChange={(e) => save({ carSeats: Number(e.target.value) })}>
-              {[2, 3, 4, 5, 6, 7, 8, 9].map((n) => <option key={n} value={n}>{n}</option>)}
+              {Array.from({ length: MAX_CAR_SEATS - 1 }, (_, i) => i + 2).map((n) => <option key={n} value={n}>{n}</option>)}
             </Form.Select>
           </Form.Group>
           <Form.Check type="switch" id="roof" label={t('q.roofBox')} checked={p.roofBox} onChange={(e) => save({ roofBox: e.target.checked })} />

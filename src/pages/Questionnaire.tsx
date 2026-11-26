@@ -10,8 +10,9 @@ import { GearStep } from './questionnaire/GearStep';
 import { ReviewStep } from './questionnaire/ReviewStep';
 import { SleepStep } from './questionnaire/SleepStep';
 import { TravelStep } from './questionnaire/TravelStep';
-import { Bird, FlowerVase, SatorKnot } from '../components/sgraffito/Baroque';
+import { FlowerVase, SatorKnot } from '../components/sgraffito/Baroque';
 import { errorText } from '../lib/errors';
+import { tripYear } from '../lib/tripYear';
 import { DateLine, Hexafoil, Plaque, SunRosette } from '../components/sgraffito/Ornaments';
 
 const STEPS = ['attend', 'travel', 'food', 'sleep', 'gear', 'review'] as const;
@@ -24,6 +25,15 @@ export function Questionnaire() {
   const people = usePeople();
   const save = useSaveParticipant();
   const submit = useSubmit();
+  const [justSubmitted, setJustSubmitted] = useState(false);
+  // After submitting, glide up to the "Registered" banner that appears at the top (instantly if motion is reduced).
+  const submitAndShow = () => submit.mutate(undefined, {
+    onSuccess: () => {
+      setJustSubmitted(true);
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      requestAnimationFrame(() => requestAnimationFrame(() => window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' })));
+    },
+  });
   const startOver = useStartOver();
   const [step, setStep] = useState<number | null>(null);
   if (!me.data || !trip.data) return null;
@@ -40,7 +50,7 @@ export function Questionnaire() {
     <Stack gap={3}>
       <Card body>
         <div className="d-flex justify-content-between align-items-center mb-2">
-          <h1 className="h3 mb-0 sg-plain">{t('app.trip')}</h1>
+          <h1 className="h3 mb-0 sg-plain">{t('app.trip', { year: tripYear(trip.data.startDate) })}</h1>
           <Badge bg={trip.data.registration === 'open' ? 'success' : 'secondary'}>{t(`reg.${trip.data.registration}`)}</Badge>
         </div>
         <div className="sg-progress" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress)}>
@@ -70,14 +80,12 @@ export function Questionnaire() {
         </Alert>
       )}
       {p.submittedAt && (
-        <div className="sg-vine-frame sg-registered" role="status">
+        <div className={`sg-vine-frame sg-registered ${justSubmitted ? 'sg-registered-new' : ''}`} role="status">
+          {/* One row, every item centred on the banner's horizontal midline. */}
           <FlowerVase size={104} polychrome />
-          <div className="sg-registered-text">
-            <Plaque sub={t('deco.registeredSub')}>{t('deco.registered')}</Plaque>
-            <p className="mb-0">{t('q.submitted')}</p>
-          </div>
-          <Bird size={52} />
-          <DateLine text={`A${new Date(p.submittedAt).getFullYear()}`} />
+          <Plaque sub={t('deco.registeredSub')}>{t('deco.registered')}</Plaque>
+          <p className="sg-registered-text mb-0">{t('q.submitted')}</p>
+          <DateLine text={`AD${new Date(p.submittedAt).getFullYear()}`} />
         </div>
       )}
 
@@ -117,7 +125,9 @@ export function Questionnaire() {
             <>
               <figure className="sg-seal">
                 <SatorKnot size={280} />
-                <figcaption>{t('deco.satorCaption')}</figcaption>
+                <figcaption>
+                  {t('deco.satorWords')}<br />{t('deco.satorReads')}<br /><strong>{t('deco.satorCheck')}</strong>
+                </figcaption>
               </figure>
               <ReviewStep p={p} trip={trip.data} people={people.data ?? {}} />
             </>
@@ -127,7 +137,7 @@ export function Questionnaire() {
           <Button variant="outline-secondary" disabled={current === 0} onClick={() => go(current - 1)}>{t('q.back')}</Button>
           {current < STEPS.length - 1
             ? <Button onClick={() => go(current + 1)}>{t('q.next')}</Button>
-            : <Button variant="success" disabled={locked || submit.isPending} onClick={() => submit.mutate()}>{t('q.submit')}</Button>}
+            : <Button variant="success" disabled={locked || submit.isPending} onClick={submitAndShow}>{t('q.submit')}</Button>}
           <span className="ms-auto align-self-center small" role="status">{save.isError ? <span className="text-danger">{errorText(t, save.error)}</span> : save.isSuccess && t('q.saved')}</span>
           <Button variant="link" className="text-danger" disabled={locked} onClick={() => { if (confirm(t('q.startOverConfirm'))) { setStep(0); startOver.mutate(); } }}>
             {t('q.startOver')}

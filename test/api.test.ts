@@ -102,6 +102,20 @@ describe('questionnaire', () => {
     await call('/meals/tue-d/menu', { as: MANAGER, method: 'PUT', body: { menu: 'Pasta' } });
     expect((await call('/manager/overview', { as: MANAGER })).json.menuChanges).toEqual([]);
   });
+  it('holds a bed for a wished roommate, keeps others off it, and lets the roommate take it', async () => {
+    const mate = 'mate@maptiler.com', other = 'other@maptiler.com';
+    await call('/manager/trip', { as: MANAGER, method: 'PATCH', body: { registrationOverride: 'open' } });
+    for (const who of [ATTENDEE, mate, other]) await call('/me/participant', { as: who, method: 'PATCH', body: { going: 'yes', ladiesRoom: false } });
+    await call('/me/bed', { as: ATTENDEE, method: 'PUT', body: { roomId: 'uors', bedIndex: 0 } });
+    await call('/me/roommates', { as: ATTENDEE, method: 'PUT', body: { emails: [mate] } });
+    const holds = (await call('/bed-holds', { as: other })).json;
+    const hold = holds.find((h: { forEmail: string }) => h.forEmail === mate);
+    expect(hold).toMatchObject({ roomId: 'uors', byEmail: ATTENDEE });
+    const spot = { roomId: hold.roomId, bedIndex: hold.bedIndex };
+    expect((await call('/me/bed', { as: other, method: 'PUT', body: spot })).status).toBe(409);
+    expect((await call('/me/bed', { as: mate, method: 'PUT', body: spot })).status).toBe(200);
+    expect((await call('/bed-holds', { as: other })).json.some((h: { forEmail: string }) => h.forEmail === mate)).toBe(false);
+  });
   it('requires a cooking and a cleaning shift to submit when going', async () => {
     await call('/manager/trip', { as: MANAGER, method: 'PATCH', body: { registrationOverride: 'open' } });
     await call('/me/participant', { as: ATTENDEE, method: 'PATCH', body: { going: 'yes' } });

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Alert, Badge, Button, Form, Stack, Table } from 'react-bootstrap';
 import { useTranslation } from 'react-i18next';
-import { DIET_NONE, DIETS, DRINKS, arrivalIndex, dayIndex, isEverybodyMeal, type ShiftRole } from '../../../shared/constants';
+import { DIET_NONE, DIETS, withoutRestrictions, DRINKS, arrivalIndex, dayIndex, isEverybodyMeal, type ShiftRole } from '../../../shared/constants';
 import type { ParticipantPatch } from '../../../shared/schema';
 import type { Participant, People } from '../../../shared/types';
 import { useKitchenCrews, useMyShifts, useSetMenu, useSetShifts } from '../../api/hooks';
@@ -21,10 +21,10 @@ export function FoodStep({ p, save, people, locked }: { p: Participant; save: Sa
             <Form.Check key={d} id={`diet-${d}`} label={t(`diets.${d}`)} checked={p.diet.includes(d)}
               onChange={() => save((cur) => ({ diet: toggle(cur.diet.filter((x) => x !== DIET_NONE), d) as typeof DIETS[number][] }))} />
           ))}
-          {/* Optional: "Without restrictions" is an explicit answer, not a default. It clears the diets above (and the
-              other way round); leaving everything empty is fine too. */}
-          <Form.Check id="diet-none" label={t('q.dietNone')} checked={p.diet.includes(DIET_NONE)}
-            onChange={() => save((cur) => ({ diet: cur.diet.includes(DIET_NONE) ? [] : [DIET_NONE] }))} />
+          {/* "Without restrictions" is the default: ticked whenever no restriction is ticked. Ticking it clears the
+              restrictions; ticking a restriction unticks it. */}
+          <Form.Check id="diet-none" label={t('q.dietNone')} checked={withoutRestrictions(p.diet)}
+            onChange={() => { if (!withoutRestrictions(p.diet)) save({ diet: [] }); }} />
         </div>
       </Form.Group>
       <BlurText id="allergy" label={t('q.allergy')} placeholder={t('q.allergyPlaceholder')} value={p.allergy} onSave={(allergy) => save({ allergy })} />
@@ -71,7 +71,7 @@ function ShiftPicker({ arrive, people, locked }: { arrive: string | null; people
   return (
     <div>
       <h3 className="h5">{t('q.shifts')}</h3>
-      <p className="mb-1">{t('q.shiftsHint')}</p>
+      <p className="mb-1 fw-semibold">{t('q.shiftsHint')}</p>
       <p className="mb-2">{t('q.shiftsChef')}</p>
       <div className="mb-2">
         <Badge bg={cooking && cleaning ? 'success' : 'warning'} className="me-2">{t('q.shiftsHave', { cook: cooking, clean: cleaning })}</Badge>

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { participantPatchSchema } from '../shared/schema';
 
 describe('diet and activities answers', () => {
-  it('"Without restrictions" is optional and cannot be combined with a diet', () => {
+  it('accepts no diet, an older explicit "none", or diets, but not "none" mixed with a diet', () => {
     expect(participantPatchSchema.safeParse({ diet: [] }).success).toBe(true);
     expect(participantPatchSchema.safeParse({ diet: ['none'] }).success).toBe(true);
     expect(participantPatchSchema.safeParse({ diet: ['vegan', 'nofish'] }).success).toBe(true);
@@ -16,8 +16,33 @@ describe('diet and activities answers', () => {
 describe('roommate wishes', () => {
   it('accept colleague emails or typed names, up to 4', async () => {
     const { roommatesSchema } = await import('../shared/schema');
-    expect(roommatesSchema.parse({ emails: ['Eva.Test@MapTiler.com', '  Karel z Brna '] }).emails).toEqual(['eva.test@maptiler.com', 'Karel z Brna']);
+    expect(roommatesSchema.parse({ emails: ['Eva.Test@MapTiler.com', '  Colleague from Brno '] }).emails).toEqual(['eva.test@maptiler.com', 'Colleague from Brno']);
     expect(roommatesSchema.safeParse({ emails: ['a', 'b', 'c', 'd', 'e'] }).success).toBe(false);
     expect(roommatesSchema.safeParse({ emails: [''] }).success).toBe(false);
+  });
+});
+
+describe('food restrictions', () => {
+  it('counts nothing ticked (or an older explicit "none") as without restrictions', async () => {
+    const { withoutRestrictions } = await import('../shared/constants');
+    expect(withoutRestrictions([])).toBe(true);
+    expect(withoutRestrictions(['none'])).toBe(true);
+    expect(withoutRestrictions(['vegan'])).toBe(false);
+  });
+});
+
+describe('trip year in the title', () => {
+  it('uses the start date, or the coming winter before sign-in', async () => {
+    const { tripYear } = await import('../src/lib/tripYear');
+    expect(tripYear('2027-01-09')).toBe(2027);
+    expect(tripYear(null, new Date('2026-11-26'))).toBe(2027);
+    expect(tripYear(null, new Date('2027-01-05'))).toBe(2027);
+  });
+});
+
+describe('own car seats', () => {
+  it('allows at most 6 seats including the driver', () => {
+    expect(participantPatchSchema.safeParse({ carSeats: 6 }).success).toBe(true);
+    expect(participantPatchSchema.safeParse({ carSeats: 7 }).success).toBe(false);
   });
 });

@@ -1,6 +1,7 @@
 import { Fragment } from 'react';
 import { Alert } from 'react-bootstrap';
 import { useTranslation } from 'react-i18next';
+import { withoutRestrictions } from '../../../shared/constants';
 import type { Participant, People, Trip } from '../../../shared/types';
 import { useBeds, useMyRoommates, useMyShifts } from '../../api/hooks';
 import { dayAnswer, skipassAnswer } from './fields';
@@ -42,7 +43,7 @@ export function ReviewStep({ p, trip, people }: { p: Participant; trip: Trip; pe
       [t('q.home'), p.homePlace || '—'],
       [t('q.travelMode'), p.travelMode === 'car' ? `${t('q.modeCar')} (${p.carSeats ?? 4})` : p.travelMode === 'ride' ? t('q.modeRide') : '—'],
       [t('q.licence'), yesNo(p.licence) + (p.vanDriver ? ` · ${t('q.vanDriver')}` : '')],
-      [t('q.diet'), [p.diet.map((d) => (d === 'none' ? t('q.dietNone') : t(`diets.${d}`))).join(', '), p.allergy].filter(Boolean).join(', ') || '—'],
+      [t('q.diet'), [withoutRestrictions(p.diet) ? t('q.dietNone') : p.diet.filter((d) => d !== 'none').map((d) => t(`diets.${d}`)).join(', '), p.allergy].filter(Boolean).join(', ')],
       [t('q.drinks'), p.drinks.map((d) => t(`drinks.${d}`)).join(', ') || '—'],
       [t('q.shifts'), my.map((s) => { const m = meal(s.mealId); return m ? `${t(`days.${m.day}`)} ${t(`slots.${m.slot}`, { defaultValue: m.slot })} · ${t(`q.${s.role}`)}` : ''; }).filter(Boolean).join('; ') || '—'],
       [t('q.ladiesRoom'), yesNo(p.ladiesRoom)],

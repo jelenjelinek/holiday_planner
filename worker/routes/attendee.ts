@@ -7,6 +7,7 @@ import { bedSchema, gearSchema, menuSchema, participantPatchSchema, roommatesSch
 import { byMealTime, isEverybodyMeal } from '../../shared/constants';
 import { groupStarts } from '../../shared/startPlaces';
 import type { BedTaken, Me, People, StartGroupCount, Trip } from '../../shared/types';
+import { bedHolds } from '../services/beds';
 import { buildKitchen } from '../services/kitchen';
 import { hasRequiredShifts, releaseEverything, saveParticipant, validateShifts } from '../services/participation';
 import { ensureTrip, places, registrationState } from '../services/trip';
@@ -94,6 +95,24 @@ attendee.get('/beds', async (c) => {
   const trip = await ensureTrip(db);
   const rows = await db.select().from(t.bedAssignments).where(eq(t.bedAssignments.tripId, trip.id));
   return c.json(rows.map(({ roomId, bedIndex, email }): BedTaken => ({ roomId, bedIndex, email })));
+});
+
+/** Load everything needed to work out held beds for a trip. */
+async function holdsFor(db: Db, tripId: string) {
+  const [rooms, beds, wishes, people] = await Promise.all([
+    db.select().from(t.rooms).where(eq(t.rooms.tripId, tripId)),
+    db.select().from(t.bedAssignments).where(eq(t.bedAssignments.tripId, tripId)),
+    db.select().from(t.roommateWishes).where(eq(t.roommateWishes.tripId, tripId)),
+    db.select({ email: t.participants.email, going: t.participants.going, ladiesRoom: t.participants.ladiesRoom }).from(t.participants).where(eq(t.participants.tripId, tripId)),
+  ]);
+  return bedHolds(rooms, beds, wishes, people);
+}
+
+/** Beds held for the roommates people wished for (see services/beds.ts). */
+attendee.get('/bed-holds', async (c) => {
+  const db = c.get('db');
+  const trip = await ensureTrip(db);
+  return c.json(await holdsFor(db, trip.id));
 });
 
 attendee.get('/me/roommates', async (c) => {
@@ -248,6 +267,8 @@ attendee.put('/me/bed', zValidator('json', bedSchema), async (c) => {
   const taken = await db.select().from(t.bedAssignments)
     .where(and(eq(t.bedAssignments.tripId, trip.id), eq(t.bedAssignments.roomId, bed.roomId), eq(t.bedAssignments.bedIndex, bed.bedIndex)));
   if (taken[0] && taken[0].email !== user.email) return c.json({ error: 'bed_taken' }, 409);
+  const held = (await holdsFor(db, trip.id)).find((h) => h.roomId === bed.roomId && h.bedIndex === bed.bedIndex);
+  if (held && held.forEmail !== user.email) return c.json({ error: 'bed_held' }, 409);
   try {
     await db.batch([clear, db.insert(t.bedAssignments).values({ tripId: trip.id, roomId: bed.roomId, bedIndex: bed.bedIndex, email: user.email })]);
   } catch {

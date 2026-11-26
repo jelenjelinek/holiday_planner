@@ -6,9 +6,9 @@ import { polar, range } from './geometry';
 
 export interface OrnamentProps { size?: number; className?: string; title?: string }
 
-export function Svg({ size = 48, className, title, viewBox = '-50 -50 100 100', children }: OrnamentProps & { viewBox?: string; children: ReactNode }) {
+export function Svg({ size = 48, height, className, title, viewBox = '-50 -50 100 100', children }: OrnamentProps & { height?: number; viewBox?: string; children: ReactNode }) {
   return (
-    <svg width={size} height={size} viewBox={viewBox} className={`sg-ornament ${className ?? ''}`} role={title ? 'img' : undefined}
+    <svg width={size} height={height ?? size} viewBox={viewBox} className={`sg-ornament ${className ?? ''}`} role={title ? 'img' : undefined}
       aria-hidden={title ? undefined : true} fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinejoin="round">
       {title && <title>{title}</title>}
       {children}
@@ -89,7 +89,15 @@ export function EngadinWindow({ size = 96, className }: { size?: number; classNa
   );
 }
 
-/** Text carved like a facade date: "A◇D◇1◇6◇9◇7◇9". Every character is separated by a small ornament. */
+/** Four little signs between carved characters, in the order of the facade date "A◎D◈1✺9✦7◎9". */
+const DATE_SIGNS = [
+  <><circle r={4.6} /><circle r={1.6} fill="currentColor" /></>,
+  <path d="M0 -5L5 0L0 5L-5 0Z M0 -1.6L1.6 0L0 1.6L-1.6 0Z" />,
+  <><circle r={2.6} /><path d="M0 -5.4V-3.6M0 3.6V5.4M-5.4 0H-3.6M3.6 0H5.4M-3.8 -3.8L-2.6 -2.6M2.6 2.6L3.8 3.8M-3.8 3.8L-2.6 2.6M2.6 -2.6L3.8 -3.8" /><circle r={1} fill="currentColor" /></>,
+  <path d="M0 -5.4L1.3 -1.3L5.4 0L1.3 1.3L0 5.4L-1.3 1.3L-5.4 0L-1.3 -1.3Z" />,
+];
+
+/** Text carved like a facade date: "A◎D◈2✺0✦2◎6". Every character is separated by a small ornament. */
 export function DateLine({ text, className }: { text: string; className?: string }) {
   const chars = [...text.replace(/\s+/g, '')];
   return (
@@ -98,7 +106,7 @@ export function DateLine({ text, className }: { text: string; className?: string
         <Fragment key={i}>
           {i > 0 && (
             <svg width={12} height={12} viewBox="-6 -6 12 12" aria-hidden fill="none" stroke="currentColor" strokeWidth={1.1}>
-              {i % 2 ? <path d="M0 -5L5 0L0 5L-5 0Z M0 -1.6L1.6 0L0 1.6L-1.6 0Z" /> : <><circle r={4.6} /><circle r={1.6} fill="currentColor" /></>}
+              {DATE_SIGNS[(i - 1) % DATE_SIGNS.length]}
             </svg>
           )}
           <span aria-hidden>{c}</span>
@@ -130,7 +138,7 @@ export function SgSpinner({ label }: { label: string }) {
 
 /**
  * Scherenschnitt frieze: an alpine procession (Alpaufzug) cut from paper, mirrored around an Engadine house.
- * Herdsmen and belled cows walk towards the house from both sides; ibexes stand on rocks between fir trees and hearts.
+ * Herdsmen and belled cows walk towards the house from both sides; ibexes stand between fir trees and hearts.
  */
 export function AlpFrieze({ className }: { className?: string }) {
   const id = useId().replace(/:/g, '');
@@ -147,15 +155,16 @@ export function AlpFrieze({ className }: { className?: string }) {
           <path d="M4.3 28C2 31 3 34 4.3 35.4C5.6 34 6.6 31 4.3 28Z" />
           <path d="M49 25.6H53.4L54.4 30.6H48Z" />
         </g>
-        {/* Alpine ibex facing right (about 58 × 43): swept-back ridged horns, beard, slim legs; Graubünden's emblem. */}
+        {/* Alpine ibex facing right (about 56 × 43, hooves at y 38): stocky body, short neck, beard and thick
+            swept-back horns with ridges along the front edge. Graubünden's heraldic animal. */}
         <g id={`${id}-ibex`}>
-          <path d="M10 20C16 17 30 18 38 17C42 16 45 12 47 9L50 7C52 7 54 8.6 55 9.6L57.4 11.4C57.8 12.6 57 13.6 55.6 13.8L53 14L52 19.4L50.4 14.6C48.8 16.4 46.6 18.6 44.4 20.2L43 24L43.6 42H41.4L40.8 27.6H40L39.6 42H37.4L37.8 26C30 28 22 28 17 27L16.2 42H14L14.4 28.6H13.4L11.2 42H9L9.8 26.4C8.2 24.4 8.4 21.4 10 20Z" />
-          <path d="M47.6 8.6C44 0.4 34.4 -1.4 27.6 4.2C34.2 1.8 41.4 3 45.8 9.6Z" />
-          <circle cx={44.2} cy={3.4} r={1.1} /><circle cx={40.4} cy={1.3} r={1.1} /><circle cx={36} cy={0.6} r={1.1} /><circle cx={31.6} cy={1.6} r={1} />
-          <path d="M48.2 9.4L44.6 11.6L48.6 11.4Z" />
-          <path d="M10.4 20.4L6.6 17.6L8.6 22Z" />
+          <path d="M9 17C14 14 28 15 36 13C39 12 41 9 43 7L46 6C48 6 50 7.2 51 8.4L54.6 11C55 12.4 54.2 13.4 52.8 13.6L50.6 13.8L50 18L48.4 14.2C46.6 15.4 45 17 43.6 18.6L42.6 24L43 38H40.8L40 28H39.2L38.8 38H36.6L36.8 26.6C30 28.4 22 28.4 17.4 27L16.6 38H14.4L14.6 28.4H13.6L11.6 38H9.4L10.4 25.4C7.8 23 7.6 19.4 9 17Z" />
+          <path d="M44.4 7.6C42.6 -1.6 33.6 -5 25.8 2.6C33 -0.4 40.6 1.4 47.6 7Z" />
+          <circle cx={43.2} cy={3} r={1.1} /><circle cx={41.1} cy={0.4} r={1.1} /><circle cx={38.4} cy={-1.4} r={1.1} />
+          <circle cx={35.2} cy={-2.1} r={1} /><circle cx={31.8} cy={-1.7} r={0.9} />
+          <path d="M45.4 8.6L41.8 10.6L45.8 11Z" />
+          <path d="M9.4 17.4L5.8 14.6L7.8 19.4Z" />
         </g>
-        <path id={`${id}-rock`} d="M0 16L6 8L14 6L22 2L34 3L42 8L48 16Z" />
         <g id={`${id}-senn`}>
           <circle cx={9} cy={8} r={4} />
           <path d="M2 4.5h14v1.6H2ZM5 4.5Q9 -1 13 4.5Z" />
@@ -170,12 +179,12 @@ export function AlpFrieze({ className }: { className?: string }) {
         <g id={`${id}-half`}>
           <use href={ref('fir')} x={14} y={30} /><use href={ref('fir')} x={38} y={22} />
           <use href={ref('heart')} x={66} y={44} />
-          <use href={ref('rock')} x={82} y={52} /><use href={ref('ibex')} x={86} y={13} />
+          <use href={ref('ibex')} x={86} y={30} />
           <use href={ref('fir')} x={142} y={30} />
           <use href={ref('senn')} x={168} y={30} /><use href={ref('cow')} x={190} y={28} /><use href={ref('cow')} x={258} y={28} />
           <use href={ref('bird')} x={236} y={8} />
           <use href={ref('heart')} x={328} y={44} />
-          <use href={ref('rock')} x={346} y={52} /><use href={ref('ibex')} x={350} y={13} />
+          <use href={ref('ibex')} x={350} y={30} />
           <use href={ref('fir')} x={414} y={30} /><use href={ref('fir')} x={438} y={22} />
           <use href={ref('bird')} x={470} y={4} />
           <use href={ref('heart')} x={468} y={44} />

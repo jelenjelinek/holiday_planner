@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Alert, Button, Card, Form } from 'react-bootstrap';
 import { useTranslation } from 'react-i18next';
 import { API_BASE } from '../api/client';
+import { tripYear } from '../lib/tripYear';
 import { Bird } from './sgraffito/Baroque';
 import { DateLine, EngadinWindow, FacadeGable, Hexafoil, Plaque, WhirlRosette } from './sgraffito/Ornaments';
 
@@ -35,7 +36,7 @@ export function LoginPage() {
             <Hexafoil size={76} />
             <div className="sg-door">
               <Card className="text-center">
-                <h1 className="h3">{t('login.title')}</h1>
+                <h1 className="h3">{t('login.title', { year: tripYear() })}</h1>
                 <p>{t('login.lead')}</p>
                 {failed && <Alert variant="danger">{t('login.failed')}</Alert>}
                 <Button href={loginUrl} size="lg" className="w-100">{t('login.google')}</Button>

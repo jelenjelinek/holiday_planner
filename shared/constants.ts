@@ -18,10 +18,14 @@ export const arrivalIndex = (arrive: string | null) => (arrive && arrive !== 'ow
 export const SKIPASS_DAYS = [0, 1, 2] as const;
 export type SkipassDays = (typeof SKIPASS_DAYS)[number];
 export const TRAVEL_MODES = ['ride', 'car'] as const;
+/** Seats in an own car, including the driver. */
+export const MAX_CAR_SEATS = 6;
 export const ACTIVITIES = ['ski', 'board', 'tour', 'xc', 'skate', 'sledge', 'walk', 'wellness', 'cosy'] as const;
 export const DIETS = ['vegetarian', 'vegan', 'nodairy', 'gluten', 'nopork', 'nofish'] as const;
 /** Optional explicit answer "Without restrictions". Excludes the diets above; leaving the question empty is also fine. */
 export const DIET_NONE = 'none';
+/** No food restriction ticked (or an older explicit "none") counts as "Without restrictions". */
+export const withoutRestrictions = (diet: string[]) => diet.every((d) => d === DIET_NONE);
 export const DRINKS = ['beer', 'white', 'red', 'none'] as const;
 export const SHIFT_ROLES = ['chef', 'cook', 'clean'] as const;
 /** The whole-house clean-up (slot "Clean") is done by everybody: nobody signs up and it is not anyone's cleaning shift. */

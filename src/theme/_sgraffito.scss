@@ -190,12 +190,21 @@ h1.sg-plaque, h2.sg-plaque { margin-top: 18px; }
   background-size: 32px 16px, 32px 16px, 16px 32px, 16px 32px;
   border: 1.5px solid $sg-ink; outline: 1px solid $sg-ink; outline-offset: -26px; box-shadow: $mt-shadow-sm;
 }
-.sg-registered { display: flex; align-items: center; gap: 28px; }
-.sg-registered .sg-plaque { margin-top: 14px; }
-.sg-registered-text { flex: 1; }
+.sg-registered { display: flex; align-items: center; gap: 28px; padding-top: 38px; padding-bottom: 24px; }
+.sg-registered > * { flex: none; }
+// The plaque's cornice reaches 14px above its box and the sill 9px below: equal margins keep it on the midline.
+.sg-registered .sg-plaque { margin: 14px 0; }
+.sg-registered .sg-registered-text { flex: 1; }
+.sg-registered .sg-dateline { margin-right: 12px; }
+// Freshly submitted: the banner unrolls into place and the flowers bloom once.
+.sg-registered-new { animation: sg-banner-in 0.7s ease-out 0.25s both; }
+.sg-registered-new > .sg-ornament:first-child { animation: sg-bloom 0.6s ease-out 0.8s both; transform-origin: 50% 100%; }
+@keyframes sg-banner-in { from { opacity: 0; transform: translateY(-14px) scale(0.98); } to { opacity: 1; transform: none; } }
+@keyframes sg-bloom { from { opacity: 0; transform: scale(0.6); } 60% { opacity: 1; transform: scale(1.08); } to { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .sg-registered-new, .sg-registered-new > .sg-ornament:first-child { animation: none; } }
 
 // ---------- Review step: the SATOR seal ----------
-.sg-seal { display: flex; flex-direction: column; align-items: center; gap: 6px; margin: 4px 0 18px; text-align: center; }
+.sg-seal { display: flex; flex-direction: column; align-items: center; gap: 6px; margin: 0 0 18px; text-align: center; }
 .sg-seal figcaption { max-width: 520px; font-size: 13px; }
 .sg-house-card .sg-house-text { flex: 1; }
 

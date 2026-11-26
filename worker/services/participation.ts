@@ -10,7 +10,7 @@ import type { ParticipantPatch } from '../../shared/schema';
 /** Error codes returned as `{ error: code }`; the client translates them (src/i18n, `errors.*`). */
 export type RuleError =
   | 'registration_closed' | 'going_required' | 'shifts_required' | 'shift_role_invalid' | 'shift_full'
-  | 'chef_taken' | 'shift_before_arrival' | 'not_going' | 'not_chef' | 'bed_invalid' | 'bed_ladies_only' | 'bed_taken' | 'gear_taken';
+  | 'chef_taken' | 'shift_before_arrival' | 'not_going' | 'not_chef' | 'bed_invalid' | 'bed_ladies_only' | 'bed_taken' | 'bed_held' | 'gear_taken';
 
 interface MealCap { id: string; day: string; slot?: string; needCook: number; needClean: number }
 interface ShiftIn { mealId: string; role: ShiftRole }

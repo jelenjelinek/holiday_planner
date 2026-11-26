@@ -169,7 +169,8 @@ export function SatorKnot({ size = 240, className, title }: OrnamentProps) {
     </>
   );
   return (
-    <Svg size={size} viewBox="-140 -112 280 222" className={className} title={title}>
+    // Height follows the drawing (wider than tall), so no empty band above or below it.
+    <Svg size={size} height={Math.round((size * 214) / 280)} viewBox="-140 -106 280 214" className={className} title={title}>
       {vine}
       <g transform="scale(-1 1)">{vine}</g>
       {[[0, -62], [62, 0], [0, 62], [-62, 0]].map(([x, y], i) => <Fragment key={i}><Hollow d={`M${x - 20} ${y}a20 20 0 1 0 40 0a20 20 0 1 0 -40 0`} w={5} tone="terra" /></Fragment>)}

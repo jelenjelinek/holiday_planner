@@ -26,6 +26,7 @@ D1 (SQLite). Source of truth: `worker/db/schema.ts`. All trip data is keyed by `
 - The whole-house clean-up (slot `Clean`) is everybody's: nobody signs up for it and it is not a cleaning shift.
 - Submitting while going requires at least one cooking (chef or cook) and one cleaning shift.
 - Ladies-only rooms accept only people who chose the ladies room.
+- **Held beds** (derived, not stored; `worker/services/beds.ts`): someone with a bed who wishes colleagues (by email) as roommates gets free beds in their room held for them until they take any bed. Nobody else can take a held bed; the wished colleague gets it picked automatically on opening the Sleeping step and may move.
 - *Start over* deletes the person's answers, shifts, bed, seats, roommate wishes and their own car (passengers are freed).
 
 ## Derived data (not stored)
