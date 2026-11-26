@@ -44,7 +44,7 @@ export const en = {
     dishSyncNote: 'Ingredients are not updated automatically: the organisers will sort out the shopping with you.',
     shiftsHave: 'Cooking: {{cook}} · Cleaning: {{clean}}', chef: 'Chef', cook: 'Cook', clean: 'Clean', full: 'full', beforeArrival: 'before you arrive',
     ladiesRoom: 'Do you want a ladies-only room?', snores: 'I snore (we try to put snorers together)',
-    roommates: 'Who would you like to share a room with? (up to 4)', addRoommate: 'Add', roommatePick: 'Choose a colleague',
+    roommates: 'Who would you like to share a room with? (up to 4)', addRoommate: 'Add', roommatePick: 'Type a name', roommateHint: 'Start typing and pick a suggestion, or write any name.',
     bed: 'Pick your bed', bedHint: 'Click a free bed. Rooms with your roommate wishes are marked.', bedMine: 'Your bed', bedFree: 'free', bedExtra: 'extra bed', ladiesOnly: 'ladies only', leaveBed: 'Give up my bed',
     gear: 'Can you carry something from the office?', gearHint: 'Tick what you can bring in your luggage or car.', gearBrno: 'From the Brno office', gearSwiss: 'From the Swiss office', gearTaken: 'carried by {{name}}',
     gearNote: 'What do you bring for yourself? (skis, sledge, board games…)',

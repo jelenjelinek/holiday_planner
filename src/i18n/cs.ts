@@ -46,7 +46,7 @@ export const cs: Strings = {
     dishSyncNote: 'Suroviny se automaticky nemění: nákup s vámi doladí organizátoři.',
     shiftsHave: 'Vaření: {{cook}} · Úklid: {{clean}}', chef: 'Šéfkuchař', cook: 'Vařit', clean: 'Uklízet', full: 'plno', beforeArrival: 'před příjezdem',
     ladiesRoom: 'Chcete dámský pokoj?', snores: 'Chrápu (chrápaly dáváme k sobě)',
-    roommates: 'S kým byste chtěli bydlet? (nejvýš 4)', addRoommate: 'Přidat', roommatePick: 'Vyberte kolegu',
+    roommates: 'S kým byste chtěli bydlet? (nejvýš 4)', addRoommate: 'Přidat', roommatePick: 'Napište jméno', roommateHint: 'Začněte psát a vyberte z nabídky, nebo napište libovolné jméno.',
     bed: 'Vyberte si postel', bedHint: 'Klikněte na volnou postel. Pokoje s vašimi spolubydlícími jsou označené.', bedMine: 'Vaše postel', bedFree: 'volno', bedExtra: 'přistýlka', ladiesOnly: 'jen pro ženy', leaveBed: 'Uvolnit postel',
     gear: 'Vezmete něco z kanceláře?', gearHint: 'Zaškrtněte, co zvládnete vzít v zavazadle nebo v autě.', gearBrno: 'Z brněnské kanceláře', gearSwiss: 'Ze švýcarské kanceláře', gearTaken: 'veze {{name}}',
     gearNote: 'Co si vezete pro sebe? (lyže, sáňky, deskovky…)',

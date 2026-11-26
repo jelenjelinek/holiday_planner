@@ -23,14 +23,28 @@ export function SleepStep({ p, trip, save, people, locked }: { p: Participant; t
   );
 }
 
+const fold = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+
+/** Roommate wishes as a text box: names are suggested while typing; an exact match is stored as that colleague. */
 function Roommates({ people, locked }: { people: People; locked: boolean }) {
   const { t } = useTranslation();
   const me = useMe();
   const wishes = useMyRoommates();
   const setWishes = useSetRoommates();
-  const [pick, setPick] = useState('');
+  const [text, setText] = useState('');
   const list = wishes.data?.emails ?? [];
   const options = Object.entries(people).filter(([e]) => e !== me.data?.email && !list.includes(e)).sort((a, b) => a[1].localeCompare(b[1]));
+  const resolve = (typed: string) => {
+    const n = fold(typed);
+    const hits = options.filter(([e, name]) => fold(name) === n || e === n);
+    return hits.length === 1 ? hits[0]![0] : typed.trim();
+  };
+  const add = () => {
+    const v = resolve(text);
+    if (!v || list.some((x) => fold(x) === fold(v))) return setText('');
+    setWishes.mutate([...list, v]);
+    setText('');
+  };
   return (
     <Form.Group controlId="roommate">
       <Form.Label className="fw-semibold">{t('q.roommates')}</Form.Label>
@@ -43,13 +57,16 @@ function Roommates({ people, locked }: { people: People; locked: boolean }) {
         ))}
       </div>
       {list.length < 4 && (
-        <div className="d-flex gap-2" style={{ maxWidth: 420 }}>
-          <Form.Select value={pick} disabled={locked} onChange={(e) => setPick(e.target.value)}>
-            <option value="">{t('q.roommatePick')}</option>
-            {options.map(([e, n]) => <option key={e} value={e}>{n}</option>)}
-          </Form.Select>
-          <Button variant="outline-primary" disabled={!pick || locked} onClick={() => { setWishes.mutate([...list, pick]); setPick(''); }}>{t('q.addRoommate')}</Button>
-        </div>
+        <>
+          <div className="d-flex gap-2" style={{ maxWidth: 420 }}>
+            <Form.Control list="roommate-names" value={text} disabled={locked} placeholder={t('q.roommatePick')} maxLength={80} autoComplete="off"
+              onChange={(e) => setText(e.target.value)}
+              onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); add(); } }} />
+            <datalist id="roommate-names">{options.map(([e, n]) => <option key={e} value={n} />)}</datalist>
+            <Button variant="outline-primary" disabled={!text.trim() || locked} onClick={add}>{t('q.addRoommate')}</Button>
+          </div>
+          <Form.Text>{t('q.roommateHint')}</Form.Text>
+        </>
       )}
       {setWishes.error && <Alert variant="warning" className="mt-2">{errorText(t, setWishes.error)}</Alert>}
     </Form.Group>

@@ -42,7 +42,13 @@ export const shiftsSchema = z.object({
 
 export const bedSchema = z.object({ roomId: z.string().max(40), bedIndex: z.number().int().min(0).max(20) }).nullable();
 
-export const roommatesSchema = z.object({ emails: z.array(email).max(4) });
+/**
+ * Roommate wishes, typed by the attendee: a colleague's email when the typed name matched exactly one person,
+ * otherwise the name as written (kept for the organisers, not linked to a room).
+ */
+export const roommatesSchema = z.object({
+  emails: z.array(z.string().trim().min(1).max(80).transform((s) => (s.includes('@') ? s.toLowerCase() : s))).max(4),
+});
 
 export const gearSchema = z.object({ itemIds: z.array(z.string().max(40)).max(30) });
 
