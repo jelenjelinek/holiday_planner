@@ -5,6 +5,7 @@ import { ACTIVITIES, DAYS } from '../../shared/constants';
 import type { ParticipantPatch } from '../../shared/schema';
 import { useMe, useMyParticipant, useSaveParticipant, useStartOver, useSubmit, useTrip } from '../api/hooks';
 import { Bird, FlowerVase, SatorKnot } from '../components/sgraffito/Baroque';
+import { errorText } from '../lib/errors';
 import { DateLine, Hexafoil, Plaque, SunRosette } from '../components/sgraffito/Ornaments';
 
 const STEPS = ['attend', 'travel', 'food', 'sleep', 'gear', 'review'] as const;
@@ -23,8 +24,9 @@ export function Questionnaire() {
   const current = step ?? Math.min(p.step, STEPS.length - 1);
   // Attendees can edit only while registration is open; managers always (the API enforces the same rule).
   const locked = trip.data.registration !== 'open' && !user.data?.isManager;
-  const set = (patch: ParticipantPatch) => save.mutate(patch);
-  const go = (i: number) => { setStep(i); save.mutate({ step: i }); };
+  const set = (patch: ParticipantPatch) => save.save(patch);
+  // Moving between steps is remembered on the server only when the person can edit (no failing saves when locked).
+  const go = (i: number) => { setStep(i); if (!locked) save.save({ step: i }); };
   const progress = ((current + (p.submittedAt ? 1 : 0)) / STEPS.length) * 100;
 
   return (
@@ -85,7 +87,10 @@ export function Questionnaire() {
                 <div className="d-flex gap-3 flex-wrap">
                   {ACTIVITIES.map((a) => (
                     <Form.Check key={a} id={`act-${a}`} label={t(`activities.${a}`)} checked={p.activities.includes(a)}
-                      onChange={(e) => set({ activities: e.target.checked ? [...p.activities, a] as typeof ACTIVITIES[number][] : p.activities.filter((x) => x !== a) as typeof ACTIVITIES[number][] })} />
+                      onChange={() =>
+                        // Toggle against the latest answers, not this render's copy, so quick clicks don't overwrite each other.
+                        save.save((cur) => ({ activities: (cur.activities.includes(a) ? cur.activities.filter((x) => x !== a) : [...cur.activities, a]) as typeof ACTIVITIES[number][] }))
+                      } />
                   ))}
                 </div>
               </Form.Group>
@@ -108,12 +113,12 @@ export function Questionnaire() {
           {current < STEPS.length - 1
             ? <Button onClick={() => go(current + 1)}>{t('q.next')}</Button>
             : <Button variant="success" disabled={locked || submit.isPending} onClick={() => submit.mutate()}>{t('q.submit')}</Button>}
-          <span className="ms-auto align-self-center small">{save.isSuccess && t('q.saved')}</span>
+          <span className="ms-auto align-self-center small" role="status">{save.isError ? <span className="text-danger">{errorText(t, save.error)}</span> : save.isSuccess && t('q.saved')}</span>
           <Button variant="link" className="text-danger" disabled={locked} onClick={() => { if (confirm(t('q.startOverConfirm'))) { setStep(0); startOver.mutate(); } }}>
             {t('q.startOver')}
           </Button>
         </div>
-        {submit.error && <Alert variant="warning" className="mt-3">{submit.error.message}</Alert>}
+        {submit.error && <Alert variant="warning" className="mt-3">{errorText(t, submit.error)}</Alert>}
       </Card>
     </Stack>
   );

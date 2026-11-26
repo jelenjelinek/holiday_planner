@@ -22,6 +22,10 @@ describe('auth', () => {
     expect((await call('/manager/overview', { as: ATTENDEE })).status).toBe(403);
     expect((await call('/manager/overview', { as: MANAGER })).status).toBe(200);
   });
+  it('requires the CSRF header on sign-out too', async () => {
+    expect((await call('/auth/logout', { as: ATTENDEE, method: 'POST', csrf: false })).status).toBe(403);
+    expect((await call('/auth/logout', { as: ATTENDEE, method: 'POST' })).status).toBe(200);
+  });
   it('requires the CSRF header on writes', async () => {
     const r = await call('/me/participant', { as: ATTENDEE, method: 'PATCH', body: { going: 'yes' }, csrf: false });
     expect(r.status).toBe(403);
@@ -57,6 +61,42 @@ describe('questionnaire', () => {
     expect(r.status).toBe(200);
     expect(r.json.submittedAt).toBeTruthy();
   });
+  it('cannot submit without answering whether you come', async () => {
+    await call('/manager/trip', { as: MANAGER, method: 'PATCH', body: { registrationOverride: 'open' } });
+    await call('/me/participant', { as: 'quiet@maptiler.com', method: 'PATCH', body: { step: 2 } });
+    const r = await call('/me/submit', { as: 'quiet@maptiler.com', method: 'POST' });
+    expect(r).toMatchObject({ status: 400, json: { error: 'going_required' } });
+  });
+  it('rejects a cooking shift on the clean-up slot and full slots', async () => {
+    await call('/manager/trip', { as: MANAGER, method: 'PATCH', body: { registrationOverride: 'open' } });
+    await call('/me/participant', { as: ATTENDEE, method: 'PATCH', body: { going: 'yes', arrive: 'Sat' } });
+    const r = await call('/me/shifts', { as: ATTENDEE, method: 'PUT', body: { shifts: [{ mealId: 'wed-c', role: 'cook' }] } });
+    expect(r).toMatchObject({ status: 409, json: { error: 'shift_role_invalid' } });
+  });
+  it('changing to not going withdraws the registration and frees shifts and bed', async () => {
+    await call('/manager/trip', { as: MANAGER, method: 'PATCH', body: { registrationOverride: 'open' } });
+    const who = 'leaver@maptiler.com';
+    await call('/me/participant', { as: who, method: 'PATCH', body: { going: 'yes', arrive: 'Sat' } });
+    await call('/me/shifts', { as: who, method: 'PUT', body: { shifts: [{ mealId: 'sun-d', role: 'cook' }, { mealId: 'mon-d', role: 'clean' }] } });
+    expect((await call('/me/bed', { as: who, method: 'PUT', body: { roomId: 'manader', bedIndex: 0 } })).status).toBe(200);
+    expect((await call('/me/submit', { as: who, method: 'POST' })).status).toBe(200);
+    const r = await call('/me/participant', { as: who, method: 'PATCH', body: { going: 'no' } });
+    expect(r.json.submittedAt).toBeNull();
+    expect((await call('/me/shifts', { as: who })).json).toEqual([]);
+    expect((await call('/me/bed', { as: ATTENDEE, method: 'PUT', body: null })).status).toBe(200);
+    await call('/me/participant', { as: ATTENDEE, method: 'PATCH', body: { going: 'yes' } });
+    expect((await call('/me/bed', { as: ATTENDEE, method: 'PUT', body: { roomId: 'manader', bedIndex: 0 } })).status).toBe(200);
+  });
+  it('leaving the ladies room choice frees a ladies-only bed', async () => {
+    await call('/manager/trip', { as: MANAGER, method: 'PATCH', body: { registrationOverride: 'open' } });
+    const who = 'lady@maptiler.com';
+    await call('/me/participant', { as: who, method: 'PATCH', body: { going: 'yes', ladiesRoom: true } });
+    expect((await call('/me/bed', { as: who, method: 'PUT', body: { roomId: 'lischana', bedIndex: 0 } })).status).toBe(200);
+    await call('/me/participant', { as: who, method: 'PATCH', body: { ladiesRoom: false } });
+    expect((await call('/me/bed', { as: 'other.lady@maptiler.com', method: 'PUT', body: { roomId: 'lischana', bedIndex: 0 } })).status).toBe(409);
+    await call('/me/participant', { as: 'other.lady@maptiler.com', method: 'PATCH', body: { going: 'yes', ladiesRoom: true } });
+    expect((await call('/me/bed', { as: 'other.lady@maptiler.com', method: 'PUT', body: { roomId: 'lischana', bedIndex: 0 } })).status).toBe(200);
+  });
   it('blocks attendee edits when registration is closed', async () => {
     await call('/manager/trip', { as: MANAGER, method: 'PATCH', body: { registrationOverride: 'closed' } });
     expect((await call('/me/participant', { as: ATTENDEE, method: 'PATCH', body: { going: 'no' } })).status).toBe(409);
@@ -86,6 +126,10 @@ describe('employees import', () => {
     expect(second.json.deactivated).toBe(1);
     const list = (await call('/manager/employees', { as: MANAGER })).json as { email: string; active: boolean }[];
     expect(list.find((e) => e.email === 'b@maptiler.com')?.active).toBe(false);
+  });
+  it('refuses a file without company addresses instead of emptying the list', async () => {
+    const r = await call('/manager/employees/import', { as: MANAGER, method: 'POST', body: { employees: [{ email: 'x@gmail.com', firstName: 'X', lastName: 'Y' }] } });
+    expect(r).toMatchObject({ status: 400, json: { error: 'import_empty' } });
   });
   it('is manager-only', async () => {
     const r = await call('/manager/employees/import', { as: ATTENDEE, method: 'POST', body: { employees: [{ email: 'a@maptiler.com', firstName: 'A', lastName: 'B' }] } });

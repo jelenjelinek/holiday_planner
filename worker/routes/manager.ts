@@ -8,6 +8,7 @@ import type { EmployeeRow, Overview } from '../../shared/types';
 import { audit } from '../services/audit';
 import { buildKitchen } from '../services/kitchen';
 import { buildShoppingList } from '../services/shopping';
+import { saveParticipant } from '../services/participation';
 import { ensureTrip } from '../services/trip';
 import { toParticipant } from './mappers';
 
@@ -53,14 +54,11 @@ manager.patch('/participants/:email', zValidator('json', participantPatchSchema)
   const db = c.get('db');
   const trip = await ensureTrip(db);
   const email = c.req.param('email').toLowerCase();
+  if (!email.endsWith('@' + c.env.ALLOWED_EMAIL_DOMAIN)) return c.json({ error: 'bad_email' }, 400);
   const patch = c.req.valid('json');
-  const now = new Date().toISOString();
-  const [row] = await db.insert(t.participants)
-    .values({ tripId: trip.id, email, ...patch, updatedAt: now })
-    .onConflictDoUpdate({ target: [t.participants.tripId, t.participants.email], set: { ...patch, updatedAt: now } })
-    .returning();
+  const row = await saveParticipant(db, trip.id, email, patch);
   await audit(db, c.get('user').email, 'participant.update', 'participant', email, patch);
-  return c.json(toParticipant(row!));
+  return c.json(toParticipant(row));
 });
 
 manager.get('/employees', async (c) => {
@@ -85,6 +83,7 @@ manager.post('/employees/import', zValidator('json', employeeImportSchema), asyn
   const db = c.get('db');
   const list = c.req.valid('json').employees.filter((e) => e.email.endsWith('@' + c.env.ALLOWED_EMAIL_DOMAIN));
   const unique = [...new Map(list.map((e) => [e.email, e])).values()];
+  if (unique.length === 0) return c.json({ error: 'import_empty' }, 400);
   const now = new Date().toISOString();
   for (let i = 0; i < unique.length; i += 20) {
     const chunk = unique.slice(i, i + 20);

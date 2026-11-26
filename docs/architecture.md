@@ -54,3 +54,13 @@ GitHub Actions on push to `main`: type check, tests and build, then `wrangler d1
 - No `*.workers.dev` or preview URLs; the app is reachable only on labs.maptiler.com.
 - State-changing requests need the `x-holiday-planner: 1` header and a SameSite=Lax cookie.
 - Inputs are validated with zod (`shared/schema.ts`); unknown fields are rejected.
+- Business rules live on the server (`worker/services/participation.ts`): shift capacity, one chef per meal, no shift
+  before arrival, cook + clean shift required to submit, ladies-only rooms; changing "going" withdraws a submission and
+  "not going" frees bed, shifts, seats and own car. Errors come back as codes (`{ error: "shift_full" }`) that the app translates.
+
+### Accepted risks
+- **Shared origin.** The app lives on labs.maptiler.com next to other GitHub Pages content, so a script on another labs
+  page could call the API as the signed-in user. Acceptable for an internal tool whose labs pages MapTiler controls;
+  a dedicated subdomain (e.g. holiday.labs.maptiler.com) would remove it.
+- **Stateless 14-day sessions.** Sign-out deletes the cookie, but a copied cookie stays valid until it expires and a
+  person who leaves MapTiler keeps access for up to 14 days. Shorten `SESSION_DAYS` or store sessions in D1 if needed.

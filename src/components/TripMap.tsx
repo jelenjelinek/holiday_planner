@@ -8,6 +8,8 @@ import { useTranslation } from 'react-i18next';
 export interface MapPoint { lon: number; lat: number; label: string; color?: string }
 
 const KEY = import.meta.env.VITE_MAPTILER_KEY as string | undefined;
+// Map paint needs literal colours; keep in sync with $p-blue in src/theme/_engadin-tokens.scss.
+const BLUE = '#2e5be0';
 
 export function TripMap({ points, route }: { points: MapPoint[]; route?: [number, number][] }) {
   const container = useRef<HTMLDivElement>(null);
@@ -28,9 +30,9 @@ export function TripMap({ points, route }: { points: MapPoint[]; route?: [number
     m.on('load', () => {
       if (route?.length) {
         m.addSource('route', { type: 'geojson', data: { type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: route } } });
-        m.addLayer({ id: 'route', type: 'line', source: 'route', paint: { 'line-color': '#3174FF', 'line-width': 4 } });
+        m.addLayer({ id: 'route', type: 'line', source: 'route', paint: { 'line-color': BLUE, 'line-width': 4 } });
       }
-      if (points.length) m.addMarkers(points.map((p) => ({ lngLat: [p.lon, p.lat] as [number, number], title: p.label, innerColor: p.color ?? '#3174FF' })));
+      if (points.length) m.addMarkers(points.map((p) => ({ lngLat: [p.lon, p.lat] as [number, number], title: p.label, innerColor: p.color ?? BLUE })));
       if (points.length > 1) {
         const lons = points.map((p) => p.lon), lats = points.map((p) => p.lat);
         m.fitBounds([[Math.min(...lons), Math.min(...lats)], [Math.max(...lons), Math.max(...lats)]], { padding: 60, duration: 0 });
@@ -40,6 +42,11 @@ export function TripMap({ points, route }: { points: MapPoint[]; route?: [number
     // eslint-disable-next-line react-hooks/exhaustive-deps -- create the map once; later updates go through map.current
   }, []);
 
-  if (!KEY) return <div className="trip-map d-grid bg-light text-center small" style={{ placeItems: 'center' }}>Set VITE_MAPTILER_KEY in .env.local to show the map.</div>;
+  // Follow the CZ/EN switch for map labels.
+  useEffect(() => {
+    map.current?.setLanguage(i18n.language === 'cs' ? Language.CZECH : Language.ENGLISH);
+  }, [i18n.language]);
+
+  if (!KEY) return <div className="trip-map d-grid bg-light text-center small" style={{ placeItems: 'center' }}>{i18n.t('trip.mapNoKey')}</div>;
   return <div ref={container} className="trip-map" />;
 }

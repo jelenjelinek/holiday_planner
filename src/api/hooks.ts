@@ -9,12 +9,31 @@ export const useMe = () => useQuery({ queryKey: ['me'], queryFn: () => api<Me>('
 export const useTrip = () => useQuery({ queryKey: ['trip'], queryFn: () => api<Trip>('/trip') });
 export const useMyParticipant = () => useQuery({ queryKey: ['participant'], queryFn: () => api<Participant>('/me/participant') });
 
+/**
+ * Saves questionnaire answers. `save(patch)` or `save(current => patch)` applies the change to the cache at once
+ * (so the next click, even a fast one, builds on it), then sends it. Saves run one after another (scope); only the
+ * last server answer is written back, and on error the answers are reloaded from the server.
+ */
 export function useSaveParticipant() {
   const qc = useQueryClient();
-  return useMutation({
+  const m = useMutation({
+    mutationKey: ['participant'],
+    scope: { id: 'participant' },
     mutationFn: (patch: ParticipantPatch) => api<Participant>('/me/participant', { method: 'PATCH', body: patch }),
-    onSuccess: (p) => qc.setQueryData(['participant'], p),
+    onSuccess: (p) => {
+      if (qc.isMutating({ mutationKey: ['participant'] }) <= 1) qc.setQueryData(['participant'], p);
+    },
+    onError: () => qc.invalidateQueries({ queryKey: ['participant'] }),
   });
+  const save = (update: ParticipantPatch | ((current: Participant) => ParticipantPatch)) => {
+    const current = qc.getQueryData<Participant>(['participant']);
+    if (!current) return;
+    const patch = typeof update === 'function' ? update(current) : update;
+    void qc.cancelQueries({ queryKey: ['participant'] }); // an in-flight reload must not overwrite the new answer
+    qc.setQueryData<Participant>(['participant'], { ...current, ...patch } as Participant);
+    m.mutate(patch);
+  };
+  return { ...m, save };
 }
 
 export function useSubmit() {

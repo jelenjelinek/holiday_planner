@@ -1,0 +1,36 @@
+import { describe, expect, it } from 'vitest';
+import { hasRequiredShifts, validateShifts } from '../worker/services/participation';
+
+const meals = [
+  { id: 'sat-d', day: 'Sat', needCook: 2, needClean: 1 },
+  { id: 'wed-c', day: 'Wed', needCook: 0, needClean: 10 },
+];
+
+describe('validateShifts', () => {
+  it('accepts a free slot', () => {
+    expect(validateShifts([{ mealId: 'sat-d', role: 'cook' }], meals, [], 'Sat')).toBeNull();
+  });
+  it('rejects roles a meal does not have', () => {
+    expect(validateShifts([{ mealId: 'wed-c', role: 'cook' }], meals, [], 'Sat')).toBe('shift_role_invalid');
+    expect(validateShifts([{ mealId: 'nope', role: 'clean' }], meals, [], 'Sat')).toBe('shift_role_invalid');
+  });
+  it('rejects full slots, counting a chef as a cook', () => {
+    const others = [{ mealId: 'sat-d', role: 'chef' }, { mealId: 'sat-d', role: 'cook' }, { mealId: 'sat-d', role: 'clean' }];
+    expect(validateShifts([{ mealId: 'sat-d', role: 'cook' }], meals, others, 'Sat')).toBe('shift_full');
+    expect(validateShifts([{ mealId: 'sat-d', role: 'clean' }], meals, others, 'Sat')).toBe('shift_full');
+  });
+  it('allows one chef per meal', () => {
+    expect(validateShifts([{ mealId: 'sat-d', role: 'chef' }], meals, [{ mealId: 'sat-d', role: 'chef' }], 'Sat')).toBe('chef_taken');
+  });
+  it('rejects shifts before the person arrives', () => {
+    expect(validateShifts([{ mealId: 'sat-d', role: 'cook' }], meals, [], 'Sun')).toBe('shift_before_arrival');
+  });
+});
+
+describe('hasRequiredShifts', () => {
+  it('needs a cooking (chef or cook) and a cleaning shift', () => {
+    expect(hasRequiredShifts([{ role: 'chef' }, { role: 'clean' }])).toBe(true);
+    expect(hasRequiredShifts([{ role: 'cook' }])).toBe(false);
+    expect(hasRequiredShifts([{ role: 'clean' }])).toBe(false);
+  });
+});

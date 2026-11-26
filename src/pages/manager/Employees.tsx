@@ -2,20 +2,22 @@ import { useState } from 'react';
 import { Alert, Badge, Button, Card, Form, Stack, Table } from 'react-bootstrap';
 import { useTranslation } from 'react-i18next';
 import { useEmployees, useImportEmployees } from '../../api/hooks';
-import { readEmployees, type EmployeeIn } from '../../lib/xlsx';
+import { errorText } from '../../lib/errors';
+import { readEmployees, type EmployeeFile } from '../../lib/xlsx';
 
 export function Employees() {
   const { t } = useTranslation();
   const list = useEmployees();
   const doImport = useImportEmployees();
-  const [preview, setPreview] = useState<EmployeeIn[] | null>(null);
-  const [err, setErr] = useState<string | null>(null);
+  const [preview, setPreview] = useState<EmployeeFile | null>(null);
+  const [err, setErr] = useState<unknown>(null);
 
   async function onFile(file: File | undefined) {
     setErr(null);
     setPreview(null);
     if (!file) return;
-    try { setPreview(await readEmployees(file)); } catch (e) { setErr((e as Error).message); }
+    doImport.reset();
+    try { setPreview(await readEmployees(file)); } catch (e) { setErr(e); }
   }
 
   return (
@@ -23,15 +25,23 @@ export function Employees() {
       <h1 className="h3">{t('m.nav.employees')}</h1>
       <Card body>
         <Form.Label className="fw-semibold">{t('m.import')}</Form.Label>
-        <Form.Control type="file" accept=".xlsx" onChange={(e) => void onFile((e.target as HTMLInputElement).files?.[0])} />
+        <Form.Control type="file" accept=".xlsx" onChange={(e) => {
+          // Reset the input so choosing the same (edited) file again triggers a new read.
+          const input = e.target as HTMLInputElement;
+          const file = input.files?.[0];
+          input.value = '';
+          void onFile(file);
+        }} />
         <Form.Text>{t('m.importHint')}</Form.Text>
-        {err && <Alert variant="danger" className="mt-2">{err}</Alert>}
+        {err != null && <Alert variant="danger" className="mt-2">{errorText(t, err)}</Alert>}
         {preview && (
           <div className="mt-3 d-flex align-items-center gap-3">
-            <span>{t('m.importPreview', { count: preview.length })}</span>
-            <Button disabled={doImport.isPending} onClick={() => doImport.mutate(preview, { onSuccess: () => setPreview(null) })}>{t('m.importDo')}</Button>
+            <span>{t('m.importPreview', { count: preview.rows.length })}</span>
+            <Button disabled={doImport.isPending || preview.rows.length === 0} onClick={() => doImport.mutate(preview.rows, { onSuccess: () => setPreview(null) })}>{t('m.importDo')}</Button>
           </div>
         )}
+        {preview && preview.rejected.length > 0 && <Alert variant="warning" className="mt-2 mb-0">{t('m.importRejected', { rows: preview.rejected.join(', ') })}</Alert>}
+        {doImport.error && <Alert variant="danger" className="mt-3 mb-0">{errorText(t, doImport.error)}</Alert>}
         {doImport.data && <Alert variant="success" className="mt-3 mb-0">{t('m.importDone', doImport.data)}</Alert>}
       </Card>
       <Card>

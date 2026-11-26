@@ -15,7 +15,7 @@ export function LoginPage() {
 
   async function devLogin(e: React.FormEvent) {
     e.preventDefault();
-    await fetch(`${API_BASE}/auth/dev-login`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email }) });
+    await fetch(`${API_BASE}/auth/dev-login`, { method: 'POST', headers: { 'content-type': 'application/json', 'x-holiday-planner': '1' }, body: JSON.stringify({ email }) });
     location.reload();
   }
 

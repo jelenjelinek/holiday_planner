@@ -118,15 +118,19 @@ export const meals = sqliteTable(
 );
 
 /** Ingredients per meal, scaled from baseServings to the real head count in the shopping list. */
-export const mealIngredients = sqliteTable('meal_ingredients', {
-  id: integer('id').primaryKey({ autoIncrement: true }),
-  tripId: text('trip_id').notNull(),
-  mealId: text('meal_id').notNull(),
-  item: text('item').notNull(),
-  qty: real('qty').notNull(),
-  unit: text('unit').notNull(),
-  shop: text('shop').notNull(),
-});
+export const mealIngredients = sqliteTable(
+  'meal_ingredients',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    tripId: text('trip_id').notNull(),
+    mealId: text('meal_id').notNull(),
+    item: text('item').notNull(),
+    qty: real('qty').notNull(),
+    unit: text('unit').notNull(),
+    shop: text('shop').notNull(),
+  },
+  (t) => [uniqueIndex('ingredient_once').on(t.tripId, t.mealId, t.item, t.unit)],
+);
 
 /** Kitchen shifts. A chef also counts as a cook. Everyone going must have one cook and one clean shift. */
 export const shifts = sqliteTable(
@@ -187,16 +191,20 @@ export const gearItems = sqliteTable(
 );
 
 /** Shopping not tied to a meal (coffee, drinks, snacks, toilet paper). */
-export const shoppingExtras = sqliteTable('shopping_extras', {
-  id: integer('id').primaryKey({ autoIncrement: true }),
-  tripId: text('trip_id').notNull(),
-  item: text('item').notNull(),
-  qty: real('qty').notNull(),
-  unit: text('unit').notNull(),
-  shop: text('shop').notNull(),
-  buyerEmail: text('buyer_email'),
-  bought: bool('bought').notNull().default(false),
-});
+export const shoppingExtras = sqliteTable(
+  'shopping_extras',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    tripId: text('trip_id').notNull(),
+    item: text('item').notNull(),
+    qty: real('qty').notNull(),
+    unit: text('unit').notNull(),
+    shop: text('shop').notNull(),
+    buyerEmail: text('buyer_email'),
+    bought: bool('bought').notNull().default(false),
+  },
+  (t) => [uniqueIndex('extra_once').on(t.tripId, t.item, t.unit)],
+);
 
 /** Who changed what. Kept with the data (retention: indefinite). */
 export const auditLog = sqliteTable('audit_log', {

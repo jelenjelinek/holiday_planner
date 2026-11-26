@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { useMyParticipant, useTrip } from '../api/hooks';
 import { lazy, Suspense } from 'react';
+import { ChunkBoundary } from '../components/ChunkBoundary';
 import type { MapPoint } from '../components/TripMap';
 import { BaroqueWindow, ScrollCorners } from '../components/sgraffito/Baroque';
 import { DateLine, Plaque } from '../components/sgraffito/Ornaments';
@@ -25,7 +26,7 @@ export function MyTrip() {
     );
   }
   const scuol = trip.data.places.scuol!;
-  const points: MapPoint[] = [{ lon: scuol.lon, lat: scuol.lat, label: 'Scuol', color: '#333359' }];
+  const points: MapPoint[] = [{ lon: scuol.lon, lat: scuol.lat, label: 'Scuol', color: '#6a43c2' /* $p-purple */ }];
   if (p.homeLon != null && p.homeLat != null) points.push({ lon: p.homeLon, lat: p.homeLat, label: p.homePlace ?? t('trip.home') });
 
   return (
@@ -55,7 +56,13 @@ export function MyTrip() {
       <Col md={7}>
         <Card body>
           <h2 className="h5">{t('trip.map')}</h2>
-          <Suspense fallback={<div className="trip-map bg-light" />}><TripMap points={points} /></Suspense>
+          <ChunkBoundary fallback={(reload) => (
+            <div className="trip-map d-grid text-center small" style={{ placeItems: 'center' }}>
+              <div>{t('trip.mapFailed')} <button type="button" className="btn btn-link btn-sm" onClick={reload}>{t('common.reload')}</button></div>
+            </div>
+          )}>
+            <Suspense fallback={<div className="trip-map bg-light" />}><TripMap points={points} /></Suspense>
+          </ChunkBoundary>
         </Card>
       </Col>
     </Row>

@@ -9,7 +9,7 @@ export function Kitchen() {
   if (!k.data) return null;
   const slots = k.data.slots;
   const exportShifts = () =>
-    downloadXlsx('kitchen-shifts.xlsx', [t('m.meal'), 'Time', 'Dish', t('m.chef'), t('m.cooks'), t('m.cleaners')],
+    downloadXlsx('kitchen-shifts.xlsx', [t('m.meal'), t('m.time'), t('m.dish'), t('m.chef'), t('m.cooks'), t('m.cleaners')],
       slots.map((s) => [`${t(`days.${s.day}`)} ${s.slot}`, s.time, s.dish, s.chef.join(', '), s.cooks.join(', '), s.cleaners.join(', ')]));
   return (
     <Stack gap={3}>
@@ -35,7 +35,7 @@ export function Kitchen() {
       {k.data.missing.length > 0 && (
         <Card body>
           <h2 className="h5">{t('m.missingShifts')}</h2>
-          {k.data.missing.map((m) => <div key={m.email}>{m.email} {m.needs.map((n) => <Badge key={n} bg="warning" className="ms-1">{n}</Badge>)}</div>)}
+          {k.data.missing.map((m) => <div key={m.email}>{m.email} {m.needs.map((n) => <Badge key={n} bg="warning" className="ms-1">{t(n === 'cook' ? 'm.needCook' : 'm.needClean')}</Badge>)}</div>)}
         </Card>
       )}
     </Stack>

@@ -1,0 +1,86 @@
+// Rules that keep a person's registration consistent. Used by attendee routes and by managers filling in for someone.
+import { and, eq, inArray } from 'drizzle-orm';
+import type { BatchItem } from 'drizzle-orm/batch';
+import { dayIndex } from '../../shared/constants';
+import type { ShiftRole } from '../../shared/constants';
+import * as t from '../db/schema';
+import type { Db } from '../env';
+import type { ParticipantPatch } from '../../shared/schema';
+
+/** Error codes returned as `{ error: code }`; the client translates them (src/i18n, `errors.*`). */
+export type RuleError =
+  | 'registration_closed' | 'going_required' | 'shifts_required' | 'shift_role_invalid' | 'shift_full'
+  | 'chef_taken' | 'shift_before_arrival' | 'not_going' | 'bed_invalid' | 'bed_ladies_only' | 'bed_taken';
+
+interface MealCap { id: string; day: string; needCook: number; needClean: number }
+interface ShiftIn { mealId: string; role: ShiftRole }
+
+/** Everyone going needs one cooking shift (chef or cook) and one cleaning shift. */
+export const hasRequiredShifts = (shifts: { role: string }[]) =>
+  shifts.some((s) => s.role === 'chef' || s.role === 'cook') && shifts.some((s) => s.role === 'clean');
+
+/**
+ * Checks a person's requested shifts against the meals and everyone else's shifts:
+ * the role must exist for that meal, the meal must not be full, one chef per meal, and not before the person arrives.
+ */
+export function validateShifts(requested: ShiftIn[], meals: MealCap[], others: { mealId: string; role: string }[], arrive: string | null): RuleError | null {
+  for (const s of requested) {
+    const meal = meals.find((m) => m.id === s.mealId);
+    if (!meal) return 'shift_role_invalid';
+    const cooking = s.role === 'chef' || s.role === 'cook';
+    if ((cooking && meal.needCook <= 0) || (s.role === 'clean' && meal.needClean <= 0)) return 'shift_role_invalid';
+    if (dayIndex(meal.day) < dayIndex(arrive ?? 'Sat')) return 'shift_before_arrival';
+    const here = others.filter((o) => o.mealId === meal.id);
+    if (s.role === 'chef' && here.some((o) => o.role === 'chef')) return 'chef_taken';
+    const taken = here.filter((o) => (cooking ? o.role === 'chef' || o.role === 'cook' : o.role === 'clean')).length;
+    if (taken >= (cooking ? meal.needCook : meal.needClean)) return 'shift_full';
+  }
+  return null;
+}
+
+/** Statements that remove a person's bed, shifts, seats and own car (freeing its passengers). */
+export async function releaseEverything(db: Db, tripId: string, email: string): Promise<BatchItem<'sqlite'>[]> {
+  const cars = await db.select({ id: t.vehicles.id }).from(t.vehicles)
+    .where(and(eq(t.vehicles.tripId, tripId), eq(t.vehicles.ownerEmail, email)));
+  const carIds = cars.map((c) => c.id);
+  return [
+    db.delete(t.shifts).where(and(eq(t.shifts.tripId, tripId), eq(t.shifts.email, email))),
+    db.delete(t.bedAssignments).where(and(eq(t.bedAssignments.tripId, tripId), eq(t.bedAssignments.email, email))),
+    db.delete(t.seats).where(and(eq(t.seats.tripId, tripId), eq(t.seats.email, email))),
+    ...(carIds.length
+      ? [
+          db.delete(t.seats).where(and(eq(t.seats.tripId, tripId), inArray(t.seats.vehicleId, carIds))),
+          db.delete(t.vehicles).where(and(eq(t.vehicles.tripId, tripId), inArray(t.vehicles.id, carIds))),
+        ]
+      : []),
+  ];
+}
+
+/**
+ * Saves a participant patch plus its side effects in one transaction:
+ * - changing "going" withdraws the submitted registration (it must be submitted again);
+ * - not going ("maybe" or "no") releases bed, shifts, seats and own car so others can take them;
+ * - leaving the ladies-room choice frees a bed in a ladies-only room.
+ */
+export async function saveParticipant(db: Db, tripId: string, email: string, patch: ParticipantPatch) {
+  const before = (await db.select().from(t.participants).where(and(eq(t.participants.tripId, tripId), eq(t.participants.email, email))))[0];
+  const now = new Date().toISOString();
+  const set: Partial<typeof t.participants.$inferInsert> = { ...patch, updatedAt: now };
+  const goingChanged = patch.going !== undefined && patch.going !== (before?.going ?? null);
+  if (goingChanged) set.submittedAt = null;
+
+  const extra: BatchItem<'sqlite'>[] = [];
+  if (goingChanged && patch.going !== 'yes') extra.push(...(await releaseEverything(db, tripId, email)));
+  if (patch.ladiesRoom !== undefined && !patch.ladiesRoom) {
+    const ladiesRooms = (await db.select({ id: t.rooms.id }).from(t.rooms).where(and(eq(t.rooms.tripId, tripId), eq(t.rooms.ladiesOnly, true)))).map((r) => r.id);
+    if (ladiesRooms.length) {
+      extra.push(db.delete(t.bedAssignments).where(and(eq(t.bedAssignments.tripId, tripId), eq(t.bedAssignments.email, email), inArray(t.bedAssignments.roomId, ladiesRooms))));
+    }
+  }
+  const upsert = db.insert(t.participants)
+    .values({ tripId, email, ...set })
+    .onConflictDoUpdate({ target: [t.participants.tripId, t.participants.email], set })
+    .returning();
+  const [rows] = await db.batch([upsert, ...extra]);
+  return rows[0]!;
+}

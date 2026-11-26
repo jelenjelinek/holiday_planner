@@ -3,7 +3,7 @@ import { deleteCookie, getCookie, setCookie } from 'hono/cookie';
 import type { AppEnv } from '../env';
 import { exchangeCode, googleAuthUrl, pkceChallenge, randomToken, verifyGoogleIdToken } from '../auth/google';
 import { isAllowedEmail, isLocalHost } from '../auth/identity';
-import { DEV_COOKIE } from '../auth/middleware';
+import { DEV_COOKIE, requireCsrfHeader } from '../auth/middleware';
 import { SESSION_COOKIE, SESSION_DAYS, signToken, verifyToken } from '../auth/session';
 
 const OAUTH_COOKIE = 'hp_oauth';
@@ -60,7 +60,7 @@ auth.get('/callback', async (c) => {
   }
 });
 
-auth.post('/logout', (c) => {
+auth.post('/logout', requireCsrfHeader, (c) => {
   deleteCookie(c, SESSION_COOKIE, { path: APP_PATH });
   deleteCookie(c, DEV_COOKIE, { path: APP_PATH });
   // With Cloudflare Access the session lives at Access; the client then navigates to /cdn-cgi/access/logout.
@@ -68,7 +68,7 @@ auth.post('/logout', (c) => {
 });
 
 // Local development only: pick who you are (e.g. switch between a manager and an attendee).
-auth.post('/dev-login', async (c) => {
+auth.post('/dev-login', requireCsrfHeader, async (c) => {
   if (c.env.AUTH_MODE !== 'dev' || !isLocalHost(c.req.url)) return c.json({ error: 'not available' }, 404);
   const { email } = await c.req.json<{ email?: string }>();
   if (!isAllowedEmail(email, c.env.ALLOWED_EMAIL_DOMAIN)) return c.json({ error: 'email must be in the company domain' }, 400);
