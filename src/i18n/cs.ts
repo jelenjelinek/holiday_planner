@@ -2,7 +2,7 @@ import type { Strings } from './en';
 
 // České texty. Klíče musí odpovídat src/i18n/en.ts (kontroluje typ Strings).
 export const cs: Strings = {
-  app: { name: 'Holiday Planner', trip: 'MapTiler lyžovačka {{year}}' },
+  app: { name: 'Winter Holiday', trip: 'MapTiler lyžovačka {{year}}' },
   nav: { questionnaire: 'Dotazník', myTrip: 'Moje cesta', manager: 'Správa akce', logout: 'Odhlásit' },
   login: {
     title: 'MapTiler lyžovačka {{year}}',
@@ -26,7 +26,7 @@ export const cs: Strings = {
     startOverConfirm: 'Smazat všechny odpovědi a začít znovu?',
     lockedSoon: 'Registrace se otevře {{date}}. Do té doby se můžete rozhlédnout.',
     lockedClosed: 'Registrace je uzavřená. Pokud je potřeba něco změnit, napište organizátorům.',
-    submitted: 'Jste zaregistrováni. Údaje v registraci můžete ještě upravit.',
+    submitted: 'Jste zaregistrováni. <trip>Údaje v registraci</trip> můžete ještě upravit.', submittedButton: 'Registrace odeslána',
     onlyIfGoing: 'Tento krok je jen pro ty, kdo jedou. Nejdřív odpovězte, jestli jedete.',
     home: 'Odkud vyrážíte?', homePlaceholder: 'Město, obec nebo městská část',
     homeHint: 'Napište, odkud vyrážíte. Zařadíme vás do skupiny s kolegy, kteří jedou z nedaleka.',
@@ -35,7 +35,7 @@ export const cs: Strings = {
     homeUnknown: '„{{name}}“ jsme na mapě nenašli. Organizátoři to seskupí podle názvu.',
     homeGroupCount: 'z této skupiny zatím jede: {{count}}',
     travelMode: 'Jak se dostanete do Scuolu?', modeRide: 'Potřebuji svézt (dodávka nebo auto kolegy)', modeCar: 'Jedu vlastním autem',
-    carSeats: 'Míst v autě včetně vás (nejvýš 6)', roofBox: 'Mám střešní box na lyže',
+    carSeats: 'Míst v autě včetně vás (nejvýš 6)', roofBox: 'Mám střešní box na lyže a snowboardy',
     licence: 'Máte řidičský průkaz?', vanDriver: 'Chci řídit půjčenou dodávku',
     diet: 'Omezení ve stravě', dietNone: 'Bez omezení', allergy: 'Alergie nebo cokoli dalšího, co by kuchaři měli vědět', allergyPlaceholder: 'např. ořechy',
     drinks: 'Co večer pijete?',
@@ -46,7 +46,7 @@ export const cs: Strings = {
     dishSyncNote: 'Suroviny se automaticky nemění: nákup s vámi doladí organizátoři.',
     shiftsHave: 'Vaření: {{cook}} · Úklid: {{clean}}', chef: 'Šéfkuchař', cook: 'Pomáhat', clean: 'Uklízet', full: 'plno', beforeArrival: 'před příjezdem',
     ladiesRoom: 'Chcete dámský pokoj?', snores: 'Chrápu (chrápaly dáváme k sobě)',
-    roommates: 'S kým byste chtěli bydlet? (nejvýš 4)', addRoommate: 'Přidat', roommatePick: 'Napište jméno', roommateHint: 'Začněte psát a vyberte z nabídky, nebo napište libovolné jméno.',
+    roommates: 'S kým byste chtěli bydlet? (nejvýš 4)', addRoommate: 'Přidat', roommatePick: 'Napište jméno', roommateHint: 'Pište jedno jméno po druhém.',
     bed: 'Vyberte si postel', bedHint: 'Klikněte na pokoj v plánku nebo na volnou postel. Pokoje s vašimi spolubydlícími jsou označené.', bedsFree: 'Volných postelí: {{free}} z {{total}}', planAlt: 'Plánek: {{building}}, {{floor}}', bedMine: 'Vaše postel', bedFree: 'volno', bedExtra: 'přistýlka', ladiesOnly: 'jen pro ženy', leaveBed: 'Uvolnit postel',
     bedHeld: 'drženo pro {{name}}', bedHeldMine: 'pro {{name}}', bedHeldForYou: 'drženo pro vás',
     bedHeldTitle: 'Drženo pro {{name}} (přání spolubydlení: {{by}})',
@@ -63,7 +63,15 @@ export const cs: Strings = {
   floors: { ground: 'Přízemí', up: 'Patro' },
   slots: { Breakfast: 'Snídaně', Lunch: 'Oběd', Dinner: 'Večeře', Clean: 'Úklid domu' },
   activities: { ski: 'Lyže', board: 'Snowboard', tour: 'Skialpy', xc: 'Běžky', skate: 'Bruslení', sledge: 'Sáňkování', walk: 'Dlouhé procházky', wellness: 'Wellness', cosy: 'Pohodový den na chatě' },
-  trip: { title: 'Moje cesta', notYet: 'Nejdřív vyplňte dotazník.', start: 'Začít dotazník', home: 'Domov', map: 'Mapa', mapNoKey: 'Mapa zatím není nastavená.', mapFailed: 'Mapu se nepodařilo načíst. Možná vyšla nová verze.' },
+  places: { brno: 'Brno', wien: 'Vídeň', linz: 'Linec', salzburg: 'Salcburk', innsbruck: 'Innsbruck', landeck: 'Landeck', scuol: 'Scuol', praha: 'Praha', plzen: 'Plzeň', nurnberg: 'Norimberk', munchen: 'Mnichov', zrh: 'Letiště Curych', chur: 'Chur' },
+  trip: { title: 'Moje cesta', notYet: 'Nejdřív vyplňte dotazník.', start: 'Začít dotazník', home: 'Domov', map: 'Mapa', mapStyle: 'Styl mapy', style: { winter: 'Zimní', streets: 'Ulice', satellite: 'Satelit' }, mapNoKey: 'Mapa zatím není nastavená.', mapFailed: 'Mapu se nepodařilo načíst. Možná vyšla nová verze.',
+    gettingThere: 'Cesta do Scuolu', from: 'Odkud', group: 'Skupina na cestu', groupPeople_one: 'zatím {{count}} člověk', groupPeople_other: 'zatím {{count}} lidí', groupPoint: 'Sraz: {{name}}',
+    how: 'Doprava', privateDriver: 'Řidič vlastního auta (míst: {{seats}})', vanDriverRole: 'Řidič dodávky', passenger: 'Spolujezdec', arrival: 'Příjezd', departure: 'Odjezd',
+    route: 'Trasa', distance: 'asi {{km}} km, {{hours}} h {{minutes}} min jízdy', rideTo: 'Jízda do Scuolu', rideBack: 'Jízda domů', rideNotYet: 'Zatím nepřiděleno. Organizátoři plánují jízdy podle skupin.',
+    youDrive: 'Řídíte vy', driver: 'Řidič: {{name}}', with: 'Spolu s: {{names}}',
+    myRoom: 'Můj pokoj', companions: 'Chci bydlet s', bedN: 'postel {{n}}', inRoom: 'V pokoji', heldFor: 'drženo pro {{name}}',
+    noBed: 'Postel jste si ještě nevybrali.', change: 'Změnit v dotazníku'
+  },
   m: {
     menuChanges: 'Změny menu od šéfkuchařů', menuChangesHint: 'Suroviny se negenerují znovu. Projděte nové menu s šéfkuchařem, upravte nákup a pak označte jako vyřešené.',
     menuBy: '{{name}}, {{when}}', menuSynced: 'Suroviny vyřešeny', menuChanged: 'změněné menu',

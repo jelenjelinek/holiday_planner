@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { ParticipantPatch } from '../../shared/schema';
 import type { ShiftRole } from '../../shared/constants';
-import type { BedHold, BedTaken, EmployeeRow, Kitchen, Me, Overview, Participant, People, ShoppingRow, StartGroupCount, Transport, Trip } from '../../shared/types';
+import type { BedHold, BedTaken, MyRide, EmployeeRow, Kitchen, Me, Overview, Participant, People, ShoppingRow, StartGroupCount, Transport, TravelGroupCount, Trip } from '../../shared/types';
 import { api, ApiError } from './client';
 
 const noRetryOnAuth = (n: number, e: unknown) => !(e instanceof ApiError && [401, 403].includes(e.status)) && n < 2;
@@ -87,8 +87,11 @@ export async function logout(accessMode: boolean) {
 export const usePeople = () => useQuery({ queryKey: ['people'], queryFn: () => api<People>('/people') });
 /** People going per pickup group. Refetched when my start place changes (the key includes it). */
 export const useStartGroups = (mine: string) => useQuery({ queryKey: ['startGroups', mine], queryFn: () => api<StartGroupCount[]>('/start-groups') });
+/** People going per travel group. Refetched when my start place changes (the key includes it). */
+export const useTravelGroups = (mine: string) => useQuery({ queryKey: ['travelGroups', mine], queryFn: () => api<TravelGroupCount[]>('/travel-groups') });
 export const useKitchenCrews = () => useQuery({ queryKey: ['kitchen'], queryFn: () => api<Kitchen>('/kitchen') });
 export const useBeds = () => useQuery({ queryKey: ['beds'], queryFn: () => api<BedTaken[]>('/beds') });
+export const useMyRide = () => useQuery({ queryKey: ['myRide'], queryFn: () => api<MyRide>('/me/ride') });
 export const useBedHolds = () => useQuery({ queryKey: ['bedHolds'], queryFn: () => api<BedHold[]>('/bed-holds') });
 export const useMyShifts = () => useQuery({ queryKey: ['myShifts'], queryFn: () => api<{ mealId: string; role: ShiftRole }[]>('/me/shifts') });
 export const useMyRoommates = () => useQuery({ queryKey: ['roommates'], queryFn: () => api<{ emails: string[] }>('/me/roommates') });

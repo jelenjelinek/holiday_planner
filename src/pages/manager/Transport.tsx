@@ -54,7 +54,7 @@ function People({ people }: { people: TransportPerson[] }) {
                 : m.travelMode === 'ride' ? t('m.trLift') : '—'}
             </td>
             <td>
-              {m.licence == null ? '—' : m.licence ? t('q.yes') : t('q.no')}
+              {m.travelMode === 'car' || m.licence ? t('q.yes') : m.licence == null ? '—' : t('q.no')}
               {m.vanDriver && <Badge bg="primary" className="ms-2">{t('m.trVan')}</Badge>}
             </td>
           </tr>

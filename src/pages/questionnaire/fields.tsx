@@ -8,7 +8,7 @@ export function Choice({ label, value, options, onChange }: { label: string; val
   return (
     <Form.Group>
       <Form.Label className="fw-semibold d-block">{label}</Form.Label>
-      <ButtonGroup>
+      <ButtonGroup className="choice-group">
         {options.map(([v, text]) => (
           <ToggleButton key={v} id={`${id}-${v}`} name={id} type="radio" variant="outline-primary" value={v} checked={value === v} onChange={() => onChange(v)}>
             {text}

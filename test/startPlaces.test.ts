@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { routeFrom, routingStops, travelGroupOf, travelGroups } from '../shared/routes';
 import { groupStarts, matchHub, startGroup, suggestHubs } from '../shared/startPlaces';
 import template from '../seed/trip-template.json';
 
@@ -38,5 +39,47 @@ describe('pickup groups', () => {
   it('groups people, biggest group first', () => {
     const groups = groupStarts([at('Brno'), at('Kuřim', 16.53, 49.3), at('Praha 6'), at(null)], places);
     expect(groups.map((g) => [g.key, g.members.length])).toEqual([['brno', 2], ['praha', 1]]);
+  });
+});
+
+describe('routes to Scuol', () => {
+  const stopsFrom = (key: string) => routeFrom({ key, ...places[key]! }, places).map((s) => s.key);
+  it('drives from Brno via Vienna, Linz, Salzburg and Innsbruck', () => {
+    expect(stopsFrom('brno')).toEqual(['brno', 'wien', 'linz', 'salzburg', 'innsbruck', 'landeck', 'scuol']);
+  });
+  it('drives from Prague via Nuremberg', () => {
+    expect(stopsFrom('praha')).toEqual(['praha', 'plzen', 'nurnberg', 'munchen', 'innsbruck', 'landeck', 'scuol']);
+  });
+  it('joins at the nearest stop', () => {
+    expect(stopsFrom('olomouc').slice(0, 2)).toEqual(['olomouc', 'brno']);
+    expect(stopsFrom('ba').slice(0, 2)).toEqual(['ba', 'wien']);
+    expect(stopsFrom('cb').slice(0, 2)).toEqual(['cb', 'linz']);
+    expect(stopsFrom('zrh')).toEqual(['zrh', 'chur', 'scuol']);
+  });
+});
+
+describe('travel groups', () => {
+  it('puts everyone who joins the convoy at the same stop together, with their towns', () => {
+    const groups = travelGroups([at('Brno'), at('Kuřim', 16.53, 49.3), at('Olomouc'), at('Bratislava'), at('Praha 6'), at('Hradec Králové')], places);
+    const brno = groups.find((g) => g.key === 'brno')!;
+    expect(brno.count).toBe(3);
+    expect(brno.towns).toEqual([{ name: 'Brno', count: 2 }, { name: 'Olomouc', count: 1 }]);
+    expect(groups.find((g) => g.key === 'wien')?.count).toBe(1);
+    expect(groups.find((g) => g.key === 'praha')?.count).toBe(2);
+  });
+  it('has no group without a start place', () => {
+    expect(travelGroupOf(at(null), places)).toBeNull();
+  });
+});
+
+describe('routing through pickups only', () => {
+  it('passes towns on the motorway instead of driving into their centres', () => {
+    const route = routeFrom({ key: 'brno', ...places.brno! }, places);
+    expect(routingStops(route, places).map((s) => s.key)).toEqual(['brno', 'wien', 'scuol']);
+  });
+  it('keeps the Prague drivers on the A9 past Nuremberg (a motorway point, not the centre)', () => {
+    const prague = routingStops(routeFrom({ key: 'praha', ...places.praha! }, places), places);
+    expect(prague.map((s) => s.key)).toEqual(['praha', 'plzen', 'nurnberg', 'scuol']);
+    expect(prague[2]).toMatchObject({ lon: 11.21, lat: 49.39 });
   });
 });

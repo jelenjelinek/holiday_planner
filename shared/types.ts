@@ -92,6 +92,10 @@ export interface Kitchen { slots: KitchenSlot[]; missing: { email: string; needs
 /** Display names for everyone on the invite list or registered: email -> name (nickname if set). */
 export type People = Record<string, string>;
 
+/** My seat in one direction: the vehicle, when it leaves, who drives and who else rides (names). */
+export interface RideLeg { vehicleId: string; name: string; kind: 'van' | 'car'; departs: string; isDriver: boolean; driver: string | null; others: string[] }
+export interface MyRide { to: RideLeg | null; back: RideLeg | null }
+
 export interface BedTaken { roomId: string; bedIndex: number; email: string }
 /** A free bed held for a wished roommate (forEmail) in the room of the person who wished for them (byEmail). */
 export interface BedHold { roomId: string; bedIndex: number; forEmail: string; byEmail: string }
@@ -100,6 +104,8 @@ export interface EmployeeRow { email: string; firstName: string; lastName: strin
 
 /** How many people going start in each pickup group (no names: attendees see counts only). */
 export interface StartGroupCount { key: string; name: string; count: number }
+/** People going per travel group (the route stop where they join), with the towns they start from. */
+export interface TravelGroupCount { key: string; name: string; count: number; towns: { name: string; count: number }[] }
 
 /** One person going, as the transport planner needs them. */
 export interface TransportPerson {

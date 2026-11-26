@@ -1,12 +1,18 @@
 import { Card, Col, Row } from 'react-bootstrap';
+import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
-import { useMyParticipant, useTrip } from '../api/hooks';
+import { useMyParticipant, usePeople, useTrip } from '../api/hooks';
 import { lazy, Suspense } from 'react';
 import { ChunkBoundary } from '../components/ChunkBoundary';
 import type { MapPoint } from '../components/TripMap';
+import type { Trip } from '../../shared/types';
 import { BaroqueWindow, ScrollCorners } from '../components/sgraffito/Baroque';
-import { dayAnswer } from './questionnaire/fields';
+import { routeFrom, routingStops, type RouteStop } from '../../shared/routes';
+import { roadRoute } from '../lib/roadRoute';
+import { startGroup } from '../../shared/startPlaces';
+import { RoomCard } from './mytrip/RoomCard';
+import { TravelCard } from './mytrip/TravelCard';
 import { DateLine, Plaque } from '../components/sgraffito/Ornaments';
 
 // The map library is large; load it only when this page shows a map.
@@ -16,6 +22,7 @@ export function MyTrip() {
   const { t } = useTranslation();
   const trip = useTrip();
   const me = useMyParticipant();
+  const people = usePeople();
   if (!trip.data || !me.data) return null;
   const p = me.data;
   if (!p.going) {
@@ -29,43 +36,58 @@ export function MyTrip() {
   const scuol = trip.data.places.scuol!;
   const points: MapPoint[] = [{ lon: scuol.lon, lat: scuol.lat, label: 'Scuol', color: '#6a43c2' /* $p-purple */ }];
   if (p.homeLon != null && p.homeLat != null) points.push({ lon: p.homeLon, lat: p.homeLat, label: p.homePlace ?? t('trip.home') });
+  // The pickup group's town, when it is not where I start.
+  const group = startGroup(p, trip.data.places);
+  if (group?.km && group.lon != null && group.lat != null) points.push({ lon: group.lon, lat: group.lat, label: t('trip.groupPoint', { name: group.name }), color: '#2e5be0' /* $p-blue */ });
+  // The road to Scuol from my travel group (main stops), starting at my own place when that is elsewhere.
+  const stops = group && group.lon != null && group.lat != null ? routeFrom({ key: group.key, name: group.name, lon: group.lon, lat: group.lat }, trip.data.places) : [];
+  const route: [number, number][] = stops.map((s) => [s.lon, s.lat]);
+  if (route.length && p.homeLon != null && p.homeLat != null && (p.homeLon !== route[0]![0] || p.homeLat !== route[0]![1])) route.unshift([p.homeLon, p.homeLat]);
 
   return (
     <Row className="g-3">
+      <h1 className="visually-hidden">{t('trip.title')}</h1>
       <Col md={12}>
         <Card body className="sg-house-card sg-scrolled">
           <ScrollCorners />
           <BaroqueWindow size={118} />
-          <div className="sg-house-text">
-            <Plaque as="h2" sub={t('deco.houseWhere')}>{t('deco.house')}</Plaque>
-            <p className="mb-0">{t('deco.houseLead')}</p>
-          </div>
+          <Plaque as="h2" sub={t('deco.houseWhere')}>{t('deco.house')}</Plaque>
+          <p className="sg-house-lead mb-0">{t('deco.houseLead')}</p>
           <DateLine text={`AD${trip.data.startDate.slice(0, 4)}`} />
         </Card>
       </Col>
-      <Col md={5}>
-        <Card body>
-          <h1 className="h3">{t('trip.title')}</h1>
-          <dl className="row mb-0">
-            <dt className="col-5">{t('q.going')}</dt><dd className="col-7">{t(`q.${p.going}`)}</dd>
-            <dt className="col-5">{t('q.arrive')}</dt><dd className="col-7">{dayAnswer(t, p.arrive)}</dd>
-            <dt className="col-5">{t('q.depart')}</dt><dd className="col-7">{dayAnswer(t, p.depart)}</dd>
-            <dt className="col-5">{t('q.activities')}</dt><dd className="col-7">{p.activities.map((a) => t(`activities.${a}`)).join(', ') || '—'}</dd>
-          </dl>
-        </Card>
-      </Col>
-      <Col md={7}>
-        <Card body>
-          <h2 className="h5">{t('trip.map')}</h2>
-          <ChunkBoundary fallback={(reload) => (
-            <div className="trip-map d-grid text-center small" style={{ placeItems: 'center' }}>
-              <div>{t('trip.mapFailed')} <button type="button" className="btn btn-link btn-sm" onClick={reload}>{t('common.reload')}</button></div>
-            </div>
-          )}>
-            <Suspense fallback={<div className="trip-map bg-light" />}><TripMap points={points} /></Suspense>
-          </ChunkBoundary>
-        </Card>
-      </Col>
+      <Col md={6}><TravelCard p={p} trip={trip.data} /></Col>
+      <Col md={6}><RoomCard p={p} trip={trip.data} people={people.data ?? {}} /></Col>
+      <Col md={12}><RouteMap points={points} route={route} stops={stops} places={trip.data.places} /></Col>
     </Row>
   );
 }
+
+/** The map with my road to Scuol, snapped to real roads; straight segments between the stops until then (or without a key). */
+function RouteMap({ points, route, stops, places }: { points: MapPoint[]; route: [number, number][]; stops: RouteStop[]; places: Trip['places'] }) {
+  const { t } = useTranslation();
+  // Route on real roads through pickup towns only; towns we just pass stay on the motorway (no detour into the centre).
+  const via = route.slice(0, route.length - stops.length).concat(routingStops(stops, places).map((s) => [s.lon, s.lat] as [number, number]));
+  const road = useQuery({ queryKey: ['road', via], queryFn: ({ signal }) => roadRoute(via, signal), enabled: via.length > 1, staleTime: Infinity, retry: 1 });
+  const line = road.data?.line.length ? road.data.line : route;
+  const stopName = (s: RouteStop) => t(`places.${s.key}`, { defaultValue: s.name });
+  return (
+    <Card body>
+      <h2 className="h5">{t('trip.map')}</h2>
+      <ChunkBoundary fallback={(reload) => (
+        <div className="trip-map d-grid text-center small" style={{ placeItems: 'center' }}>
+          <div>{t('trip.mapFailed')} <button type="button" className="btn btn-link btn-sm" onClick={reload}>{t('common.reload')}</button></div>
+        </div>
+      )}>
+        <Suspense fallback={<div className="trip-map bg-light" />}><TripMap points={points} route={line} /></Suspense>
+      </ChunkBoundary>
+      {stops.length > 0 && (
+        <p className="small mt-2 mb-0">
+          <span className="fw-semibold">{t('trip.route')}:</span> {stops.map(stopName).join(' → ')}
+          {road.data && <> · {t('trip.distance', { km: road.data.km, hours: Math.floor(road.data.hours), minutes: Math.round((road.data.hours % 1) * 60) })}</>}
+        </p>
+      )}
+    </Card>
+  );
+}
+

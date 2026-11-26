@@ -1,6 +1,6 @@
 // English strings. Keys must match src/i18n/cs.ts (checked by the type below).
 export const en = {
-  app: { name: 'Holiday Planner', trip: 'MapTiler Ski Holiday {{year}}' },
+  app: { name: 'Winter Holiday', trip: 'MapTiler Ski Holiday {{year}}' },
   nav: { questionnaire: 'Questionnaire', myTrip: 'My trip', manager: 'Event manager', logout: 'Sign out' },
   login: {
     title: 'MapTiler Ski Holiday {{year}}',
@@ -24,7 +24,7 @@ export const en = {
     startOverConfirm: 'Erase all your answers and start again?',
     lockedSoon: 'Registration opens on {{date}}. You can look around until then.',
     lockedClosed: 'Registration is closed. Write to the organisers if something needs to change.',
-    submitted: 'You are registered. You can still adjust your registration details.',
+    submitted: 'You are registered. You can still adjust your <trip>registration details</trip>.', submittedButton: 'Registration submitted',
     onlyIfGoing: 'This step is only for people who come. Answer "Are you coming?" first.',
     home: 'Where do you start from?', homePlaceholder: 'Town, village or city district',
     homeHint: 'Type where you set off from. We put you in a pickup group with colleagues starting nearby.',
@@ -33,7 +33,7 @@ export const en = {
     homeUnknown: 'We could not find “{{name}}” on the map. The organisers will group it by name.',
     homeGroupCount: 'going from this group so far: {{count}}',
     travelMode: 'How do you get to Scuol?', modeRide: 'I need a lift (van or a colleague\'s car)', modeCar: 'I drive my own car',
-    carSeats: 'Seats in your car, including you (max 6)', roofBox: 'I have a roof box for skis',
+    carSeats: 'Seats in your car, including you (max 6)', roofBox: 'I have a roof box for skis & snowboards',
     licence: 'Do you have a driving licence?', vanDriver: 'I want to drive a rented van',
     diet: 'Food restrictions', dietNone: 'Without restrictions', allergy: 'Allergies or anything else the cooks should know', allergyPlaceholder: 'e.g. nuts',
     drinks: 'What do you drink in the evening?',
@@ -44,7 +44,7 @@ export const en = {
     dishSyncNote: 'Ingredients are not updated automatically: the organisers will sort out the shopping with you.',
     shiftsHave: 'Cooking: {{cook}} · Cleaning: {{clean}}', chef: 'Chef', cook: 'Help', clean: 'Clean', full: 'full', beforeArrival: 'before you arrive',
     ladiesRoom: 'Do you want a ladies-only room?', snores: 'I snore (we try to put snorers together)',
-    roommates: 'Who would you like to share a room with? (up to 4)', addRoommate: 'Add', roommatePick: 'Type a name', roommateHint: 'Start typing and pick a suggestion, or write any name.',
+    roommates: 'Who would you like to share a room with? (up to 4)', addRoommate: 'Add', roommatePick: 'Type a name', roommateHint: 'Write one name at a time.',
     bed: 'Pick your bed', bedHint: 'Click a room on the plan or a free bed. Rooms with your roommate wishes are marked.', bedsFree: '{{free}} of {{total}} beds free', planAlt: 'Floor plan: {{building}}, {{floor}}', bedMine: 'Your bed', bedFree: 'free', bedExtra: 'extra bed', ladiesOnly: 'ladies only', leaveBed: 'Give up my bed',
     bedHeld: 'held for {{name}}', bedHeldMine: 'for {{name}}', bedHeldForYou: 'held for you',
     bedHeldTitle: 'Held for {{name}}, who {{by}} would like to share a room with',
@@ -61,7 +61,15 @@ export const en = {
   floors: { ground: 'Ground floor', up: 'Upstairs' },
   slots: { Breakfast: 'Breakfast', Lunch: 'Lunch', Dinner: 'Dinner', Clean: 'House clean-up' },
   activities: { ski: 'Ski', board: 'Snowboard', tour: 'Ski touring', xc: 'Cross-country skiing', skate: 'Ice skating', sledge: 'Sledging', walk: 'Long walks', wellness: 'Wellness', cosy: 'Cosy day in' },
-  trip: { title: 'My trip', notYet: 'Fill in the questionnaire first.', start: 'Start the questionnaire', home: 'Home', map: 'Map', mapNoKey: 'The map is not configured yet.', mapFailed: 'The map could not load. A new version may be out.' },
+  places: { brno: 'Brno', wien: 'Vienna', linz: 'Linz', salzburg: 'Salzburg', innsbruck: 'Innsbruck', landeck: 'Landeck', scuol: 'Scuol', praha: 'Prague', plzen: 'Pilsen', nurnberg: 'Nuremberg', munchen: 'Munich', zrh: 'Zurich Airport', chur: 'Chur' },
+  trip: { title: 'My trip', notYet: 'Fill in the questionnaire first.', start: 'Start the questionnaire', home: 'Home', map: 'Map', mapStyle: 'Map style', style: { winter: 'Winter', streets: 'Streets', satellite: 'Satellite' }, mapNoKey: 'The map is not configured yet.', mapFailed: 'The map could not load. A new version may be out.',
+    gettingThere: 'Travel to Scuol', from: 'Start', group: 'Travel group', groupPeople_one: '{{count}} person so far', groupPeople_other: '{{count}} people so far', groupPoint: 'Pickup: {{name}}',
+    how: 'Travel', privateDriver: 'Private driver ({{seats}} seats)', vanDriverRole: 'Van driver', passenger: 'Passenger', arrival: 'Arrival', departure: 'Departure',
+    route: 'Route', distance: 'about {{km}} km, {{hours}} h {{minutes}} min driving', rideTo: 'Ride to Scuol', rideBack: 'Ride home', rideNotYet: 'Not assigned yet. The organisers plan rides by pickup group.',
+    youDrive: 'You drive', driver: 'Driver: {{name}}', with: 'With {{names}}',
+    myRoom: 'My room', companions: 'Preferred companions', bedN: 'bed {{n}}', inRoom: 'In the room', heldFor: 'held for {{name}}',
+    noBed: 'You have not picked a bed yet.', change: 'Change in the questionnaire'
+  },
   m: {
     menuChanges: 'Menu changes from chefs', menuChangesHint: 'Ingredients are not regenerated. Go through each new menu with its chef, update the shopping, then mark it synced.',
     menuBy: 'by {{name}}, {{when}}', menuSynced: 'Ingredients synced', menuChanged: 'menu changed',

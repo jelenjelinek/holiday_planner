@@ -116,6 +116,15 @@ describe('questionnaire', () => {
     expect((await call('/me/bed', { as: mate, method: 'PUT', body: spot })).status).toBe(200);
     expect((await call('/bed-holds', { as: other })).json.some((h: { forEmail: string }) => h.forEmail === mate)).toBe(false);
   });
+  it('shows my ride: no seat yet, then my own car with me driving', async () => {
+    const driver = 'driver@maptiler.com';
+    await call('/manager/trip', { as: MANAGER, method: 'PATCH', body: { registrationOverride: 'open' } });
+    await call('/me/participant', { as: driver, method: 'PATCH', body: { going: 'yes', travelMode: 'ride' } });
+    expect((await call('/me/ride', { as: driver })).json).toEqual({ to: null, back: null });
+    await call('/me/participant', { as: driver, method: 'PATCH', body: { travelMode: 'car', carSeats: 4, homePlace: 'Brno' } });
+    const ride = (await call('/me/ride', { as: driver })).json;
+    expect(ride.to).toMatchObject({ kind: 'car', isDriver: true, others: [] });
+  });
   it('requires a cooking and a cleaning shift to submit when going', async () => {
     await call('/manager/trip', { as: MANAGER, method: 'PATCH', body: { registrationOverride: 'open' } });
     await call('/me/participant', { as: ATTENDEE, method: 'PATCH', body: { going: 'yes' } });

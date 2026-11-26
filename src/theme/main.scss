@@ -61,6 +61,8 @@ body { min-width: 1200px; }
 .manager-nav { width: 220px; flex: none; }
 .manager-nav .nav-link { color: $sg-graphite; border-radius: $mt-radius-sm; }
 .manager-nav .nav-link.active { font-weight: 600; }
+.trip-map-wrap { position: relative; }
+.trip-map-styles { position: absolute; top: 10px; left: 10px; z-index: 2; box-shadow: $mt-shadow-sm; }
 .trip-map { height: 380px; border-radius: $mt-radius; overflow: hidden; }
 
 // Questionnaire: house plan (rooms and beds)
@@ -115,6 +117,10 @@ body { min-width: 1200px; }
 .shift-table td.dish-cell { width: 100%; max-width: 0; }
 .shift-table td.day-cell { white-space: nowrap; padding-right: 16px; }
 .shift-table .dish-note { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+// Back / Next (or "Registration submitted") sit a clear step below the last question on every step.
+.q-actions { margin-top: 2.75rem; }
+// Answer buttons (Yes / No, days…) a step smaller than the Back / Next actions.
+.choice-group .btn { padding: 0.45rem 0.9rem; font-size: 0.94rem; }
 .review-list dt { font-weight: 600; color: $sg-graphite; }
 .start-place-list {
   position: absolute; z-index: 20; top: calc(100% + 4px); left: 0; right: 0; max-height: 260px; overflow: auto;
@@ -127,3 +133,15 @@ body { min-width: 1200px; }
 
 // Engadin sgraffito ornaments (see docs/design.md)
 @import './sgraffito';
+
+// My trip: rides and room
+.trip-rides { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+.trip-ride { padding: 10px 12px; border: 1px solid $sg-border; border-radius: $mt-radius-sm; background: $p-mist; }
+// Room facts on the left, a small floor plan on the right that never makes the card taller than its content.
+.trip-room { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 16px; align-items: start; }
+.trip-room .floor-plan { height: 254px; width: auto; margin-right: 16px; }
+.trip-room .floor-plan img { width: auto; height: 100%; }
+.trip-room-name { font: 500 22px/1.2 $mt-font-heading; color: $sg-graphite; }
+.trip-room .plan-room { pointer-events: none; }
+.badge.trip-held { border: 1px solid $p-green; background: $p-green-light; color: $sg-graphite; font-weight: 500; }
+

@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Alert, Badge, Button, Card, Form, Stack } from 'react-bootstrap';
-import { useTranslation } from 'react-i18next';
+import { Trans, useTranslation } from 'react-i18next';
+import { Link, useLocation, useSearchParams } from 'react-router';
 import { ACTIVITIES, ARRIVE, GOING, SKIPASS_DAYS } from '../../shared/constants';
 import type { ParticipantPatch } from '../../shared/schema';
 import { useMe, useMyParticipant, usePeople, useSaveParticipant, useStartOver, useSubmit, useTrip } from '../api/hooks';
@@ -35,7 +36,16 @@ export function Questionnaire() {
     },
   });
   const startOver = useStartOver();
-  const [step, setStep] = useState<number | null>(null);
+  // ?step=travel (or another step name) opens that step, e.g. from the "Change" links on My trip.
+  const [params] = useSearchParams();
+  const urlStep = STEPS.indexOf(params.get('step') as (typeof STEPS)[number]);
+  const [step, setStep] = useState<number | null>(urlStep >= 0 ? urlStep : null);
+  // Follow ?step= on every navigation, also a repeated click on the same link (the location key changes each time).
+  const location = useLocation();
+  useEffect(() => {
+    if (urlStep >= 0) { setStep(urlStep); window.scrollTo({ top: 0 }); }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- run per navigation, not per render
+  }, [location.key]);
   if (!me.data || !trip.data) return null;
   const p = me.data;
   const current = step ?? Math.min(p.step, STEPS.length - 1);
@@ -84,7 +94,7 @@ export function Questionnaire() {
           {/* One row, every item centred on the banner's horizontal midline. */}
           <FlowerVase size={104} polychrome />
           <Plaque sub={t('deco.registeredSub')}>{t('deco.registered')}</Plaque>
-          <p className="sg-registered-text mb-0">{t('q.submitted')}</p>
+          <p className="sg-registered-text mb-0"><Trans i18nKey="q.submitted" components={{ trip: <Link to="/my-trip" /> }} /></p>
           <DateLine text={`AD${new Date(p.submittedAt).getFullYear()}`} />
         </div>
       )}
@@ -133,7 +143,11 @@ export function Questionnaire() {
             </>
           )}
         </fieldset>
-        <div className="d-flex gap-2 mt-4">
+        {STEPS[current] === 'review' && p.submittedAt ? (
+          // Submitted: the review ends with a single confirmation instead of Back / Submit / Start over.
+          <div className="q-actions"><span className="btn btn-success pe-none" role="status">{t('q.submittedButton')}</span></div>
+        ) : (
+        <div className="d-flex gap-2 q-actions">
           <Button variant="outline-secondary" disabled={current === 0} onClick={() => go(current - 1)}>{t('q.back')}</Button>
           {current < STEPS.length - 1
             ? <Button onClick={() => go(current + 1)}>{t('q.next')}</Button>
@@ -143,6 +157,7 @@ export function Questionnaire() {
             {t('q.startOver')}
           </Button>
         </div>
+        )}
         {submit.error && <Alert variant="warning" className="mt-3">{errorText(t, submit.error)}</Alert>}
       </Card>
     </Stack>

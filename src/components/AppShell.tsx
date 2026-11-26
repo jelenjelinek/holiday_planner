@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { Button, ButtonGroup, Container, Nav, Navbar } from 'react-bootstrap';
 import { useTranslation } from 'react-i18next';
-import { NavLink } from 'react-router';
+import { Link, NavLink } from 'react-router';
 import type { Me } from '../../shared/types';
 import { logout } from '../api/hooks';
 import { LANGS } from '../i18n';
@@ -13,7 +13,8 @@ export function AppShell({ me, children }: { me: Me; children: ReactNode }) {
     <>
       <Navbar className="app-top" expand>
         <Container fluid className="px-4">
-          <Navbar.Brand as={NavLink} to="/">
+          {/* Always back to the first questionnaire step (answers are kept). */}
+          <Navbar.Brand as={Link} to="/questionnaire?step=attend">
             <SunRosette size={30} />
             {t('app.name')}
           </Navbar.Brand>

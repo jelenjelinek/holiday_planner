@@ -5,8 +5,9 @@ import * as t from '../db/schema';
 import type { AppEnv, Db } from '../env';
 import { bedSchema, gearSchema, menuSchema, participantPatchSchema, roommatesSchema, shiftsSchema } from '../../shared/schema';
 import { byMealTime, isEverybodyMeal } from '../../shared/constants';
+import { travelGroups } from '../../shared/routes';
 import { groupStarts } from '../../shared/startPlaces';
-import type { BedTaken, Me, People, StartGroupCount, Trip } from '../../shared/types';
+import type { BedTaken, Me, MyRide, People, RideLeg, StartGroupCount, TravelGroupCount, Trip } from '../../shared/types';
 import { bedHolds } from '../services/beds';
 import { buildKitchen } from '../services/kitchen';
 import { hasRequiredShifts, releaseEverything, saveParticipant, validateShifts } from '../services/participation';
@@ -77,6 +78,16 @@ attendee.get('/start-groups', async (c) => {
   return c.json(groups.map((g): StartGroupCount => ({ key: g.key, name: g.name, count: g.members.length })));
 });
 
+/** People going per travel group (where they join the convoy), with a breakdown by start town; counts only. */
+attendee.get('/travel-groups', async (c) => {
+  const db = c.get('db');
+  const trip = await ensureTrip(db);
+  const rows = await db.select({ going: t.participants.going, homePlace: t.participants.homePlace, homeLon: t.participants.homeLon, homeLat: t.participants.homeLat })
+    .from(t.participants).where(eq(t.participants.tripId, trip.id));
+  const body: TravelGroupCount[] = travelGroups(rows.filter((r) => r.going === 'yes'), places);
+  return c.json(body);
+});
+
 /** Kitchen crews per meal, so attendees can see which shifts still need people. */
 attendee.get('/kitchen', async (c) => {
   const db = c.get('db');
@@ -107,6 +118,38 @@ async function holdsFor(db: Db, tripId: string) {
   ]);
   return bedHolds(rooms, beds, wishes, people);
 }
+
+/** My seats to Scuol and back, as far as the organisers have assigned them. */
+attendee.get('/me/ride', async (c) => {
+  const db = c.get('db');
+  const trip = await ensureTrip(db);
+  const me = c.get('user').email;
+  const [seats, vehicles, emps, people] = await Promise.all([
+    db.select().from(t.seats).where(eq(t.seats.tripId, trip.id)),
+    db.select().from(t.vehicles).where(eq(t.vehicles.tripId, trip.id)),
+    db.select().from(t.employees),
+    db.select({ email: t.participants.email, nickname: t.participants.nickname }).from(t.participants).where(eq(t.participants.tripId, trip.id)),
+  ]);
+  const nameOf = (e: string) => {
+    const nick = people.find((p) => p.email === e)?.nickname;
+    if (nick) return nick;
+    const emp = emps.find((m) => m.email === e);
+    return emp ? `${emp.firstName} ${emp.lastName}`.trim() : e.split('@')[0]!;
+  };
+  const leg = (direction: 'to' | 'back'): RideLeg | null => {
+    const mine = seats.find((s) => s.direction === direction && s.email === me);
+    const v = mine && vehicles.find((x) => x.id === mine.vehicleId);
+    if (!mine || !v) return null;
+    const here = seats.filter((s) => s.direction === direction && s.vehicleId === v.id);
+    const driver = here.find((s) => s.isDriver);
+    return {
+      vehicleId: v.id, name: v.name, kind: v.kind, departs: direction === 'to' ? v.departTo : v.departBack, isDriver: mine.isDriver,
+      driver: driver ? nameOf(driver.email) : null, others: here.filter((s) => s.email !== me && !s.isDriver).map((s) => nameOf(s.email)),
+    };
+  };
+  const body: MyRide = { to: leg('to'), back: leg('back') };
+  return c.json(body);
+});
 
 /** Beds held for the roommates people wished for (see services/beds.ts). */
 attendee.get('/bed-holds', async (c) => {

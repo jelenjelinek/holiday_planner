@@ -15,7 +15,7 @@ export function missingAnswers(p: Participant, opts: { hasCook: boolean; hasClea
   if (!p.depart) miss.push('q.depart');
   if (!p.homePlace) miss.push('q.home');
   if (!p.travelMode) miss.push('q.travelMode');
-  if (p.licence == null) miss.push('q.licence');
+  if (p.licence == null && p.travelMode !== 'car') miss.push('q.licence'); // own-car drivers have one
   if (!opts.hasCook || !opts.hasClean) miss.push('q.shifts');
   if (p.ladiesRoom == null) miss.push('q.ladiesRoom');
   if (!opts.hasBed) miss.push('q.bed');
@@ -42,7 +42,7 @@ export function ReviewStep({ p, trip, people }: { p: Participant; trip: Trip; pe
       [t('q.skipass'), skipassAnswer(t, p.skipassDays)],
       [t('q.home'), p.homePlace || '—'],
       [t('q.travelMode'), p.travelMode === 'car' ? `${t('q.modeCar')} (${p.carSeats ?? 4})` : p.travelMode === 'ride' ? t('q.modeRide') : '—'],
-      [t('q.licence'), yesNo(p.licence) + (p.vanDriver ? ` · ${t('q.vanDriver')}` : '')],
+      [t('q.licence'), yesNo(p.travelMode === 'car' ? true : p.licence) + (p.vanDriver ? ` · ${t('q.vanDriver')}` : '')],
       [t('q.diet'), [withoutRestrictions(p.diet) ? t('q.dietNone') : p.diet.filter((d) => d !== 'none').map((d) => t(`diets.${d}`)).join(', '), p.allergy].filter(Boolean).join(', ')],
       [t('q.drinks'), p.drinks.map((d) => t(`drinks.${d}`)).join(', ') || '—'],
       [t('q.shifts'), my.map((s) => { const m = meal(s.mealId); return m ? `${t(`days.${m.day}`)} ${t(`slots.${m.slot}`, { defaultValue: m.slot })} · ${t(`q.${s.role}`)}` : ''; }).filter(Boolean).join('; ') || '—'],
@@ -56,7 +56,7 @@ export function ReviewStep({ p, trip, people }: { p: Participant; trip: Trip; pe
     <>
       {miss.length
         ? <Alert variant="warning"><div className="fw-semibold">{t('q.reviewMissing')}</div><ul className="mb-0">{miss.map((k) => <li key={k}>{t(k)}</li>)}</ul></Alert>
-        : <Alert variant="success">{t('q.reviewAllDone')}</Alert>}
+        : !p.submittedAt && <Alert variant="success">{t('q.reviewAllDone')}</Alert>}
       <dl className="row mb-0 review-list">
         {rows.map(([k, v]) => <Fragment key={k}><dt className="col-5">{k}</dt><dd className="col-7">{v}</dd></Fragment>)}
       </dl>

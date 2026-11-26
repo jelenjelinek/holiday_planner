@@ -206,7 +206,9 @@ h1.sg-plaque, h2.sg-plaque { margin-top: 18px; }
 // ---------- Review step: the SATOR seal ----------
 .sg-seal { display: flex; flex-direction: column; align-items: center; gap: 6px; margin: 0 0 18px; text-align: center; }
 .sg-seal figcaption { max-width: 520px; font-size: 13px; }
-.sg-house-card .sg-house-text { flex: 1; }
+// Window, plaque, a short description, then the carved year: one row on the card's midline.
+.sg-house-card .sg-plaque { flex: none; margin: 18px 0 12px; }
+.sg-house-lead { flex: 1; font-size: 13px; line-height: 1.5; max-width: 340px; }
 
 // ---------- Login: the facade at night ----------
 .sg-night {
