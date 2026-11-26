@@ -1,9 +1,15 @@
 import { useState } from 'react';
-import { Alert, Badge, Button, ButtonGroup, Card, Form, Stack, ToggleButton } from 'react-bootstrap';
+import { Alert, Badge, Button, Card, Form, Stack } from 'react-bootstrap';
 import { useTranslation } from 'react-i18next';
 import { ACTIVITIES, DAYS } from '../../shared/constants';
 import type { ParticipantPatch } from '../../shared/schema';
-import { useMe, useMyParticipant, useSaveParticipant, useStartOver, useSubmit, useTrip } from '../api/hooks';
+import { useMe, useMyParticipant, usePeople, useSaveParticipant, useStartOver, useSubmit, useTrip } from '../api/hooks';
+import { Choice } from './questionnaire/fields';
+import { FoodStep } from './questionnaire/FoodStep';
+import { GearStep } from './questionnaire/GearStep';
+import { ReviewStep } from './questionnaire/ReviewStep';
+import { SleepStep } from './questionnaire/SleepStep';
+import { TravelStep } from './questionnaire/TravelStep';
 import { Bird, FlowerVase, SatorKnot } from '../components/sgraffito/Baroque';
 import { errorText } from '../lib/errors';
 import { DateLine, Hexafoil, Plaque, SunRosette } from '../components/sgraffito/Ornaments';
@@ -15,6 +21,7 @@ export function Questionnaire() {
   const user = useMe();
   const trip = useTrip();
   const me = useMyParticipant();
+  const people = usePeople();
   const save = useSaveParticipant();
   const submit = useSubmit();
   const startOver = useStartOver();
@@ -79,7 +86,7 @@ export function Questionnaire() {
         <fieldset disabled={locked}>
           {STEPS[current] === 'attend' ? (
             <Stack gap={3}>
-              <Choice label={t('q.going')} value={p.going} options={['yes', 'maybe', 'no'].map((v) => [v, t(`q.${v}`)])} onChange={(going) => set({ going: going as 'yes' })} />
+              <Choice label={t('q.going')} value={p.going} options={(['yes', 'maybe', 'no'] as const).map((v) => [v, t(`q.${v}`)])} onChange={(going) => set({ going: going as 'yes' })} />
               <Choice label={t('q.arrive')} value={p.arrive} options={DAYS.slice(0, 3).map((d) => [d, t(`days.${d}`)])} onChange={(arrive) => set({ arrive: arrive as 'Sat' })} />
               <Choice label={t('q.depart')} value={p.depart} options={[['Wed', t('days.Wed')], ['own', t('q.departOwn')]]} onChange={(depart) => set({ depart: depart as 'Wed' })} />
               <Form.Group>
@@ -96,15 +103,21 @@ export function Questionnaire() {
               </Form.Group>
               <Form.Check type="switch" id="skipass" label={t('q.skipass')} checked={!!p.skipass} onChange={(e) => set({ skipass: e.target.checked })} />
             </Stack>
+          ) : STEPS[current] === 'travel' ? (
+            <TravelStep p={p} trip={trip.data} save={set} />
+          ) : STEPS[current] === 'food' ? (
+            <FoodStep p={p} save={save.save} people={people.data ?? {}} locked={locked} />
+          ) : STEPS[current] === 'sleep' ? (
+            <SleepStep p={p} trip={trip.data} save={set} people={people.data ?? {}} locked={locked} />
+          ) : STEPS[current] === 'gear' ? (
+            <GearStep p={p} trip={trip.data} save={set} people={people.data ?? {}} locked={locked} />
           ) : (
             <>
-              {STEPS[current] === 'review' && (
-                <figure className="sg-seal">
-                  <SatorKnot size={280} />
-                  <figcaption>{t('deco.satorCaption')}</figcaption>
-                </figure>
-              )}
-              <p className="text-body-secondary">{t('q.todo')}</p>
+              <figure className="sg-seal">
+                <SatorKnot size={280} />
+                <figcaption>{t('deco.satorCaption')}</figcaption>
+              </figure>
+              <ReviewStep p={p} trip={trip.data} people={people.data ?? {}} />
             </>
           )}
         </fieldset>
@@ -124,17 +137,3 @@ export function Questionnaire() {
   );
 }
 
-function Choice({ label, value, options, onChange }: { label: string; value: string | null; options: string[][]; onChange: (v: string) => void }) {
-  return (
-    <Form.Group>
-      <Form.Label className="fw-semibold d-block">{label}</Form.Label>
-      <ButtonGroup>
-        {options.map(([v, text]) => (
-          <ToggleButton key={v} id={`${label}-${v}`} type="radio" variant="outline-primary" value={v!} checked={value === v} onChange={() => onChange(v!)}>
-            {text}
-          </ToggleButton>
-        ))}
-      </ButtonGroup>
-    </Form.Group>
-  );
-}

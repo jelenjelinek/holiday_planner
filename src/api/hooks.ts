@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { ParticipantPatch } from '../../shared/schema';
-import type { EmployeeRow, Kitchen, Me, Overview, Participant, ShoppingRow, Trip } from '../../shared/types';
+import type { ShiftRole } from '../../shared/constants';
+import type { BedTaken, EmployeeRow, Kitchen, Me, Overview, Participant, People, ShoppingRow, Trip } from '../../shared/types';
 import { api, ApiError } from './client';
 
 const noRetryOnAuth = (n: number, e: unknown) => !(e instanceof ApiError && [401, 403].includes(e.status)) && n < 2;
@@ -79,3 +80,26 @@ export async function logout(accessMode: boolean) {
   const r = await api<{ accessLogout: string | null }>('/auth/logout', { method: 'POST' });
   window.location.href = accessMode && r.accessLogout ? r.accessLogout : import.meta.env.BASE_URL;
 }
+
+// ---- Questionnaire steps 2-6 ----
+
+export const usePeople = () => useQuery({ queryKey: ['people'], queryFn: () => api<People>('/people') });
+export const useKitchenCrews = () => useQuery({ queryKey: ['kitchen'], queryFn: () => api<Kitchen>('/kitchen') });
+export const useBeds = () => useQuery({ queryKey: ['beds'], queryFn: () => api<BedTaken[]>('/beds') });
+export const useMyShifts = () => useQuery({ queryKey: ['myShifts'], queryFn: () => api<{ mealId: string; role: ShiftRole }[]>('/me/shifts') });
+export const useMyRoommates = () => useQuery({ queryKey: ['roommates'], queryFn: () => api<{ emails: string[] }>('/me/roommates') });
+
+/** Mutation that refreshes the given queries afterwards (also on error, so the screen shows the server's truth). */
+function useWrite<V, R>(fn: (v: V) => Promise<R>, refresh: string[][]) {
+  const qc = useQueryClient();
+  return useMutation({ mutationFn: fn, onSettled: () => Promise.all(refresh.map((queryKey) => qc.invalidateQueries({ queryKey }))) });
+}
+
+export const useSetShifts = () =>
+  useWrite((shifts: { mealId: string; role: ShiftRole }[]) => api('/me/shifts', { method: 'PUT', body: { shifts } }), [['myShifts'], ['kitchen'], ['participant']]);
+export const useSetBed = () =>
+  useWrite((bed: { roomId: string; bedIndex: number } | null) => api('/me/bed', { method: 'PUT', body: bed }), [['beds']]);
+export const useSetRoommates = () =>
+  useWrite((emails: string[]) => api('/me/roommates', { method: 'PUT', body: { emails } }), [['roommates']]);
+export const useSetGear = () =>
+  useWrite((itemIds: string[]) => api('/me/gear', { method: 'PUT', body: { itemIds } }), [['trip']]);

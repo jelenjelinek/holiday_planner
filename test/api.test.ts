@@ -145,3 +145,32 @@ describe('manager views', () => {
     expect(s.json.length).toBeGreaterThan(20);
   });
 });
+
+describe('questionnaire steps 2-6 support', () => {
+  const who = 'driver@maptiler.com';
+  it('own car follows the answers and is removed when given up', async () => {
+    await call('/manager/trip', { as: MANAGER, method: 'PATCH', body: { registrationOverride: 'open' } });
+    await call('/me/participant', { as: who, method: 'PATCH', body: { going: 'yes', travelMode: 'car', carSeats: 5, homePlace: 'Brno' } });
+    let vans = (await call('/trip', { as: who })).json.vehicles as { id: string; kind: string; seats: number }[];
+    expect(vans.find((v) => v.id === `car:${who}`)).toMatchObject({ kind: 'car', seats: 5 });
+    await call('/me/participant', { as: who, method: 'PATCH', body: { travelMode: 'ride' } });
+    vans = (await call('/trip', { as: who })).json.vehicles;
+    expect(vans.find((v) => v.id === `car:${who}`)).toBeUndefined();
+  });
+  it('gear can be claimed once; people not going cannot claim', async () => {
+    await call('/manager/trip', { as: MANAGER, method: 'PATCH', body: { registrationOverride: 'open' } });
+    await call('/me/participant', { as: who, method: 'PATCH', body: { going: 'yes' } });
+    expect((await call('/me/gear', { as: who, method: 'PUT', body: { itemIds: ['g1', 'g2'] } })).status).toBe(200);
+    await call('/me/participant', { as: 'other@maptiler.com', method: 'PATCH', body: { going: 'yes' } });
+    expect((await call('/me/gear', { as: 'other@maptiler.com', method: 'PUT', body: { itemIds: ['g2'] } })).json.error).toBe('gear_taken');
+    expect((await call('/me/gear', { as: 'nobody@maptiler.com', method: 'PUT', body: { itemIds: ['g3'] } })).json.error).toBe('not_going');
+    await call('/me/participant', { as: who, method: 'PATCH', body: { going: 'no' } });
+    expect((await call('/me/gear', { as: 'other@maptiler.com', method: 'PUT', body: { itemIds: ['g2'] } })).status).toBe(200);
+  });
+  it('lists people, kitchen crews and taken beds for attendees', async () => {
+    await call('/manager/employees/import', { as: MANAGER, method: 'POST', body: { employees: [{ email: 'eva.test@maptiler.com', firstName: 'Eva', lastName: 'Test' }] } });
+    expect((await call('/people', { as: ATTENDEE })).json['eva.test@maptiler.com']).toBe('Eva Test');
+    expect((await call('/kitchen', { as: ATTENDEE })).json.slots.length).toBe(10);
+    expect(Array.isArray((await call('/beds', { as: ATTENDEE })).json)).toBe(true);
+  });
+});

@@ -83,4 +83,9 @@ export interface Overview {
 export interface KitchenSlot extends Meal { chef: string[]; cooks: string[]; cleaners: string[] }
 export interface Kitchen { slots: KitchenSlot[]; missing: { email: string; needs: ('cook' | 'clean')[] }[] }
 
+/** Display names for everyone on the invite list or registered: email -> name (nickname if set). */
+export type People = Record<string, string>;
+
+export interface BedTaken { roomId: string; bedIndex: number; email: string }
+
 export interface EmployeeRow { email: string; firstName: string; lastName: string; active: boolean; registered: boolean }

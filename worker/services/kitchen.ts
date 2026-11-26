@@ -1,8 +1,9 @@
+import { byMealTime } from '../../shared/constants';
 import type { Kitchen, KitchenSlot, Meal, Shift } from '../../shared/types';
 
 /** Shift grid per meal and the list of people going who still lack a cooking or a cleaning shift. */
 export function buildKitchen(meals: Meal[], shifts: Shift[], goingEmails: string[]): Kitchen {
-  const slots: KitchenSlot[] = meals.map((m) => {
+  const slots: KitchenSlot[] = [...meals].sort(byMealTime).map((m) => {
     const here = shifts.filter((s) => s.mealId === m.id);
     return {
       ...m,

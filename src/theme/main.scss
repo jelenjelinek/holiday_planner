@@ -63,5 +63,23 @@ body { min-width: 1200px; }
 .manager-nav .nav-link.active { font-weight: 600; }
 .trip-map { height: 380px; border-radius: $mt-radius; overflow: hidden; }
 
+// Questionnaire: house plan (rooms and beds)
+.room-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; }
+.room-card { background: $sg-lime; border: 1px solid $sg-border; border-radius: $mt-radius-sm; padding: 10px 12px; }
+.room-card.room-wish { border-color: $sg-larch; box-shadow: inset 0 0 0 1px $sg-larch; }
+.room-card.room-ladies { background: $p-purple-light; }
+.bed {
+  font-size: 12px; line-height: 1.2; padding: 5px 8px; border-radius: $mt-radius-sm; max-width: 100%;
+  border: 1px dashed $sg-ink-dark; background: $sg-lime; color: $sg-ink-dark; cursor: pointer;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.bed:hover:not(:disabled) { background: $p-blue-light; }
+.bed.bed-extra { border-style: dotted; }
+.bed.bed-taken { border: 1px solid $sg-border; background: $sg-plaster; color: $sg-slate; cursor: default; }
+.bed.bed-mine { border: 1px solid $sg-ink-dark; background: $sg-ink-dark; color: $p-white; font-weight: 600; }
+.bed:disabled:not(.bed-taken):not(.bed-mine) { opacity: 0.45; cursor: not-allowed; }
+.shift-table td { border-color: $sg-line; }
+.review-list dt { font-weight: 600; color: $sg-graphite; }
+
 // Engadin sgraffito ornaments (see docs/design.md)
 @import './sgraffito';

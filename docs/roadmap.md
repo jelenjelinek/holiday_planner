@@ -8,12 +8,15 @@
   manager overview, participants (view, fill in), employee import, trip settings (registration window), kitchen, shopping
 - UI: login, app shell with CZ/EN, questionnaire (step bar, step 1 *Attendance* complete), My trip with MapTiler map,
   manager overview with registration controls, employee .xlsx import, kitchen grid + .xlsx export, shopping list + .xlsx export
-- Tests: identity rules, shopping maths, API access and validation (20 tests)
+- Tests: identity rules, shopping maths, registration rules, API access and validation, seeding, backup (37 tests)
+
+- Questionnaire steps 2–6: travel (home place from the template's places or free text, ride or own car with seats and
+  roof box, licence, van driving), food & kitchen (diet, allergy, drinks, shift picker with chef/cook/clean and live
+  crew counts), sleeping (ladies room, snoring, up to 4 roommate wishes, house plan with bed picking), gear (claim
+  office items, own gear note), review with missing answers + submit. An own car is kept in sync as a vehicle.
 
 ## V1 (to build next, in this order)
-1. Questionnaire steps 2–6: travel (home place with MapTiler Geocoding, ride or own car, licence, van driving),
-   food & kitchen (diet, allergy, drinks, shift picker with chef/cook/clean), sleeping (ladies room, snoring,
-   roommate wishes, visual room plan with bed picking), gear, review + submit
+1. Home place search with MapTiler Geocoding (needs the MapTiler key), instead of the fixed list
 2. My trip: ride there/back, room and roommates, kitchen shifts, gear, route on the map (MapTiler Routing API)
 3. Manager pages: attendees table with fill-in, transport board (vans/cars, seats, drivers, pickups),
    rooms board, kitchen shift editing + auto-fill, activities summary

@@ -10,7 +10,7 @@ import type { ParticipantPatch } from '../../shared/schema';
 /** Error codes returned as `{ error: code }`; the client translates them (src/i18n, `errors.*`). */
 export type RuleError =
   | 'registration_closed' | 'going_required' | 'shifts_required' | 'shift_role_invalid' | 'shift_full'
-  | 'chef_taken' | 'shift_before_arrival' | 'not_going' | 'bed_invalid' | 'bed_ladies_only' | 'bed_taken';
+  | 'chef_taken' | 'shift_before_arrival' | 'not_going' | 'bed_invalid' | 'bed_ladies_only' | 'bed_taken' | 'gear_taken';
 
 interface MealCap { id: string; day: string; needCook: number; needClean: number }
 interface ShiftIn { mealId: string; role: ShiftRole }
@@ -38,7 +38,7 @@ export function validateShifts(requested: ShiftIn[], meals: MealCap[], others: {
   return null;
 }
 
-/** Statements that remove a person's bed, shifts, seats and own car (freeing its passengers). */
+/** Statements that remove a person's bed, shifts, seats, carried gear and own car (freeing its passengers). */
 export async function releaseEverything(db: Db, tripId: string, email: string): Promise<BatchItem<'sqlite'>[]> {
   const cars = await db.select({ id: t.vehicles.id }).from(t.vehicles)
     .where(and(eq(t.vehicles.tripId, tripId), eq(t.vehicles.ownerEmail, email)));
@@ -47,6 +47,7 @@ export async function releaseEverything(db: Db, tripId: string, email: string): 
     db.delete(t.shifts).where(and(eq(t.shifts.tripId, tripId), eq(t.shifts.email, email))),
     db.delete(t.bedAssignments).where(and(eq(t.bedAssignments.tripId, tripId), eq(t.bedAssignments.email, email))),
     db.delete(t.seats).where(and(eq(t.seats.tripId, tripId), eq(t.seats.email, email))),
+    db.update(t.gearItems).set({ carrierEmail: null }).where(and(eq(t.gearItems.tripId, tripId), eq(t.gearItems.carrierEmail, email))),
     ...(carIds.length
       ? [
           db.delete(t.seats).where(and(eq(t.seats.tripId, tripId), inArray(t.seats.vehicleId, carIds))),
@@ -56,11 +57,16 @@ export async function releaseEverything(db: Db, tripId: string, email: string): 
   ];
 }
 
+/** Id of the vehicle row for someone's own car. */
+export const carId = (email: string) => `car:${email}`;
+
 /**
  * Saves a participant patch plus its side effects in one transaction:
  * - changing "going" withdraws the submitted registration (it must be submitted again);
  * - not going ("maybe" or "no") releases bed, shifts, seats and own car so others can take them;
- * - leaving the ladies-room choice frees a bed in a ladies-only room.
+ * - leaving the ladies-room choice frees a bed in a ladies-only room;
+ * - "coming with my own car" keeps a vehicle row in sync (seats, start place); giving it up removes the car and
+ *   frees its passengers.
  */
 export async function saveParticipant(db: Db, tripId: string, email: string, patch: ParticipantPatch) {
   const before = (await db.select().from(t.participants).where(and(eq(t.participants.tripId, tripId), eq(t.participants.email, email))))[0];
@@ -76,6 +82,23 @@ export async function saveParticipant(db: Db, tripId: string, email: string, pat
     if (ladiesRooms.length) {
       extra.push(db.delete(t.bedAssignments).where(and(eq(t.bedAssignments.tripId, tripId), eq(t.bedAssignments.email, email), inArray(t.bedAssignments.roomId, ladiesRooms))));
     }
+  }
+  const after = { ...before, ...patch };
+  const ownCar = after.going === 'yes' && after.travelMode === 'car';
+  if (ownCar) {
+    const car = { name: after.nickname || email.split('@')[0]!, seats: after.carSeats ?? 4, fromPlace: after.homePlace ?? '', note: after.roofBox ? 'roof box' : '' };
+    extra.push(
+      db.insert(t.vehicles).values({ tripId, id: carId(email), kind: 'car', ownerEmail: email, ...car })
+        .onConflictDoUpdate({ target: [t.vehicles.tripId, t.vehicles.id], set: car }),
+      // The driver sits in their own car both ways (unless going home on their own).
+      db.insert(t.seats).values({ tripId, direction: 'to', email, vehicleId: carId(email), isDriver: true })
+        .onConflictDoUpdate({ target: [t.seats.tripId, t.seats.direction, t.seats.email], set: { vehicleId: carId(email), isDriver: true } }),
+    );
+  } else if (before?.travelMode === 'car' && !(goingChanged && patch.going !== 'yes')) {
+    extra.push(
+      db.delete(t.seats).where(and(eq(t.seats.tripId, tripId), eq(t.seats.vehicleId, carId(email)))),
+      db.delete(t.vehicles).where(and(eq(t.vehicles.tripId, tripId), eq(t.vehicles.id, carId(email)))),
+    );
   }
   const upsert = db.insert(t.participants)
     .values({ tripId, email, ...set })

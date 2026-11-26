@@ -40,6 +40,8 @@ export const bedSchema = z.object({ roomId: z.string().max(40), bedIndex: z.numb
 
 export const roommatesSchema = z.object({ emails: z.array(email).max(4) });
 
+export const gearSchema = z.object({ itemIds: z.array(z.string().max(40)).max(30) });
+
 export const employeeImportSchema = z.object({
   employees: z
     .array(z.object({ email, firstName: z.string().trim().min(1).max(80), lastName: z.string().trim().max(80) }))
