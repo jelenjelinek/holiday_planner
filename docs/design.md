@@ -8,27 +8,62 @@ the baroque and painted facades of the Lower Engadine: scrolled window surrounds
 round inscription panels, a little bird over a window, and the SATOR square knotted into a gable in terracotta and
 blue-green.
 
-MapTiler stays the brand: buttons, links, focus and state colours keep using `src/theme/_maptiler-tokens.scss`.
-The sgraffito layer dresses surfaces and adds ornaments; it never replaces an interactive colour.
+MapTiler tokens still give the type (Ubuntu, Open Sans), radii and spacing.
+
+## Palette
+
+Five colour families only: **white, very light grey, dark grey, blue and purple**. Raw values live once, as `$p-*` in
+`src/theme/_engadin-tokens.scss`; everything else refers to role tokens (`$sg-*`). Text contrast is checked against WCAG AA
+(4.5:1 for normal text).
+
+| Family | Value | Used for | Contrast |
+|---|---|---|---|
+| White | `#ffffff` | cards, ornament fill, text on solid buttons | |
+| Very light grey | `#f4f5f8` (+ `#e1e4eb` borders) | page background, borders, login facade wall | |
+| Dark grey | `#2a2d36` | headings, strong text, the night sky on the login page | 13.8:1 on white |
+| Grey | `#5a5f6e` text, `#4b4f5c` ornament lines | body text, scratched sgraffito lines | 6.4:1 / 8.2:1 |
+| Blue | `#2e5be0` (dark `#1f43b0`, light `#dce5fc`) | buttons, selected toggles, checkboxes, switches, focus, map route, window light | white on blue 5.7:1 |
+| Purple | `#6a43c2` (dark `#4b2d92`, soft `#8b6ad8`, light `#ece6f9`) | "where you are" accents: links, active nav, current step, progress, success, shutters and door frame | 6.6:1 on white |
+| Purple-red | `#7e2e78`, `#5e1f59` | warnings (missing shifts) and destructive actions (Start over, errors) | 8.2:1 / 11:1 |
+
+## Controls
+
+`main.scss` maps the Bootstrap theme colours to role tokens, so every react-bootstrap variant follows the palette.
+
+| Bootstrap colour | Token | Looks like |
+|---|---|---|
+| `primary` | `$sg-ink-dark` (blue) | solid buttons, selected toggles, checked boxes and switches, focus ring |
+| `secondary` | `$sg-ink` (grey) | Back, Sign out, neutral badges |
+| `success` | `$sg-sage` (purple) | Submit, "registration open", finished steps |
+| `warning` | `$sg-attention` (purple-red) | missing-shift badges, warnings |
+| `danger` | `$sg-danger` (dark purple-red) | Start over, destructive actions, errors |
+| links, active nav, current step, progress | `$sg-larch` (purple) | "where you are" accents |
+
+Solid buttons and selected toggles carry a faint incised white line inside the edge; outline buttons sit on white.
 
 ## Tokens
 
-`src/theme/_engadin-tokens.scss`, also exposed as CSS variables (`--sg-*`).
+Role tokens keep their facade names so the ornaments recolour without code changes; they are also exposed as CSS
+variables (`--sg-*`).
 
-| Token | Use |
-|---|---|
-| `$sg-lime` | lime wash: cards, ornament fill |
-| `$sg-plaster` | page background (with a fine plaster grain) |
-| `$sg-wall` | facade wall on the login page |
-| `$sg-ink` | the scratched grey line: all ornament strokes |
-| `$sg-line` | incised hairlines inside cards |
-| `$sg-larch`, `$sg-larch-dark` | shutters, door, roof boards, rafter ends |
-| `$sg-lamp` | lamplight in windows, the door glow |
-| `$sg-night`, `$sg-night-top`, `$sg-snow` | the winter night on the login page |
-| `$sg-alp-red` | Swiss red, reserved for small accents |
-| `$sg-shutter` | oxblood shutters of the baroque window |
-| `$sg-ochre`, `$sg-terracotta`, `$sg-teal` | painted (polychrome) accents: volute centres, tulips, the SATOR knot and its vines |
-| `$sg-glass` | window panes by day |
+| Token | Role | Colour |
+|---|---|---|
+| `$sg-lime` | lime wash: cards, ornament fill | white |
+| `$sg-plaster` | page background (with a fine cool grain) | very light grey |
+| `$sg-wall` | facade wall on the login page | light grey |
+| `$sg-ink`, `$sg-line` | scratched lines, incised hairlines | grey |
+| `$sg-graphite`, `$sg-slate` | headings, body text | dark grey, grey |
+| `$sg-larch`, `$sg-larch-dark` | accents; shutters, door frame, roof boards, rafter ends | purple |
+| `$sg-lamp` | window and door glow at night | light blue |
+| `$sg-night`, `$sg-night-top`, `$sg-snow` | the winter night on the login page | dark grey, white |
+| `$sg-alp-red` | small accents | purple |
+| `$sg-shutter`, `$sg-teal` | baroque shutters, vines of the SATOR knot | blue |
+| `$sg-ochre`, `$sg-terracotta` | volute centres, tulips, the knot | light blue, soft purple |
+| `$sg-glass` | window panes by day | pale blue |
+| `$sg-ink-dark`, `$sg-sage`, `$sg-attention`, `$sg-danger`, `$sg-border` | controls (see above) | |
+
+Map colours (`TripMap.tsx`, `MyTrip.tsx`) are literal because MapLibre paint needs values; keep them equal to `$p-blue`
+and `$p-purple`.
 
 ## Motifs and where they are used
 

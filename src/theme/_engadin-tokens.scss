@@ -1,26 +1,52 @@
-// Engadin sgraffito tokens. The palette is sampled from the facade of Chasa Plan Grond (Pradella, Scuol), the
-// house the trip stays in: a lime-washed top coat scratched through to a grey ground coat, on sand plaster, with
-// larch-wood shutters and doors that glow in lamplight at night. MapTiler tokens stay in charge of interactive
-// colour (buttons, links, focus); these tokens dress the surfaces and ornaments. See docs/design.md.
+// Engadin sgraffito tokens. The ornaments are drawn after the facade of Chasa Plan Grond (Pradella, Scuol), the
+// house the trip stays in: a lime-washed top coat scratched through to a grey ground coat. The palette is limited to
+// five families: white, very light grey, dark grey, blue and purple (contrast checked against WCAG AA, see
+// docs/design.md). Token names keep their facade roles so the ornaments recolour without code changes.
 
-$sg-lime: #fbf8f1; // lime wash: cards, ornament fill
-$sg-plaster: #f1ebdf; // page background
-$sg-wall: #d9ccb0; // facade wall (login page)
-$sg-ink: #5f5b52; // the scratched line: ornament strokes
-$sg-line: rgba(95, 91, 82, 0.2); // incised hairlines inside cards
-$sg-larch: #8a5a34; // shutters, doors, roof boards
-$sg-larch-dark: #5a3820; // rafter ends, window bars
-$sg-lamp: #f4b24a; // lamplight in windows and the door
-$sg-night: #1d2140; // winter night sky (login page)
-$sg-night-top: #0f1226;
-$sg-snow: #f7f9ff;
-$sg-alp-red: #c8352c; // Swiss red, used sparingly
-// From the painted (polychrome) facades: red shutters, ochre volutes over the door, terracotta and blue-green knots.
-$sg-shutter: #8f2d26; // oxblood shutters
-$sg-ochre: #d29a3f;
-$sg-terracotta: #c26a4b;
-$sg-teal: #5a8d8a;
-$sg-glass: #d5e0df; // window panes by day
+// ---- Palette (the only raw colour values) ----
+$p-white: #ffffff;
+$p-mist: #f4f5f8; // very light grey
+$p-mist-2: #e1e4eb; // light grey: borders, facade wall
+$p-graphite: #2a2d36; // dark grey: headings, night sky
+$p-slate: #5a5f6e; // grey: body text (6.4:1 on white)
+$p-ink: #4b4f5c; // grey: scratched ornament lines
+$p-blue: #2e5be0; // blue: controls (white text 5.7:1)
+$p-blue-dark: #1f43b0;
+$p-blue-light: #dce5fc;
+$p-purple: #6a43c2; // purple: accents, links, success (6.6:1 on white)
+$p-purple-dark: #4b2d92;
+$p-purple-soft: #8b6ad8;
+$p-purple-light: #ece6f9;
+$p-plum: #7e2e78; // purple-red: warnings and destructive actions (8.2:1 on white)
+$p-plum-dark: #5e1f59;
+
+// ---- Roles ----
+$sg-lime: $p-white; // lime wash: cards, ornament fill
+$sg-plaster: $p-mist; // page background
+$sg-wall: #d9dce3; // facade wall (login page)
+$sg-ink: $p-ink; // the scratched line: ornament strokes
+$sg-line: rgba($p-ink, 0.18); // incised hairlines inside cards
+$sg-graphite: $p-graphite; // headings, strong text
+$sg-slate: $p-slate; // body text
+$sg-larch: $p-purple; // "where you are" accents: active nav, current step, progress, shutters and doors
+$sg-larch-dark: $p-purple-dark; // rafter ends, window bars, link hover
+$sg-lamp: #bfd0ff; // window and door glow at night (cool light)
+$sg-night: #2e3240; // winter night sky (login page)
+$sg-night-top: #1b1d24;
+$sg-snow: $p-white;
+$sg-alp-red: $p-purple; // small accents
+// Painted (polychrome) facade accents, mapped into blue and purple.
+$sg-shutter: $p-blue; // shutters of the baroque window
+$sg-ochre: #9db6f5; // volute centres
+$sg-terracotta: $p-purple-soft; // tulips, SATOR knot
+$sg-teal: $p-blue; // vines of the knot
+$sg-glass: #e8edfa; // window panes by day
+// Controls (see main.scss).
+$sg-ink-dark: $p-blue; // solid buttons, selected toggles, checked boxes
+$sg-sage: $p-purple; // success: submit button, "open" badge, finished steps
+$sg-attention: $p-plum; // warnings: missing shifts
+$sg-danger: $p-plum-dark; // start over, errors
+$sg-border: $p-mist-2; // control and card borders
 
 // Expose the palette to SVG components (fill/stroke classes) and inline styles.
 :root {
@@ -29,6 +55,8 @@ $sg-glass: #d5e0df; // window panes by day
   --sg-wall: #{$sg-wall};
   --sg-ink: #{$sg-ink};
   --sg-line: #{$sg-line};
+  --sg-graphite: #{$sg-graphite};
+  --sg-slate: #{$sg-slate};
   --sg-larch: #{$sg-larch};
   --sg-larch-dark: #{$sg-larch-dark};
   --sg-lamp: #{$sg-lamp};
@@ -39,4 +67,8 @@ $sg-glass: #d5e0df; // window panes by day
   --sg-ochre: #{$sg-ochre};
   --sg-terracotta: #{$sg-terracotta};
   --sg-teal: #{$sg-teal};
+  --sg-ink-dark: #{$sg-ink-dark};
+  --sg-sage: #{$sg-sage};
+  --sg-blue: #{$p-blue};
+  --sg-purple: #{$p-purple};
 }

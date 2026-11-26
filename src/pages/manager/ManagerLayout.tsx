@@ -13,7 +13,7 @@ export function ManagerLayout() {
     <div className="d-flex gap-4">
       <Nav className="manager-nav flex-column">
         {PAGES.map(([path, key]) => (
-          <Nav.Link key={key} as={NavLink} to={`/manager/${path}`} end={path === ''}>{t(`m.nav.${key}`)}</Nav.Link>
+          <Nav.Link key={key} as={NavLink} to={path ? `/manager/${path}` : "/manager"} end={path === ''}>{t(`m.nav.${key}`)}</Nav.Link>
         ))}
       </Nav>
       <div className="flex-grow-1" style={{ minWidth: 0 }}><Outlet /></div>

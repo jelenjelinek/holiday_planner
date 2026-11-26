@@ -40,7 +40,7 @@ $sg-vine-ink: str-replace($sg-vine-svg, 'INK', '#{$sg-ink}');
 $sg-vine-h: svg-uri("#{$sg-svg} width='32' height='16'>#{$sg-vine-ink}</svg>");
 $sg-vine-v: svg-uri("#{$sg-svg} width='16' height='32'><g transform='rotate(90 8 8)'>#{$sg-vine-ink}</g></svg>");
 // Lime plaster grain for the page background.
-$sg-grain: svg-uri("#{$sg-svg} width='220' height='220'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .37 0 0 0 0 .36 0 0 0 0 .32 0 0 0 .09 0'/></filter><rect width='100%' height='100%' filter='url(#g)'/></svg>");
+$sg-grain: svg-uri("#{$sg-svg} width='220' height='220'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .30 0 0 0 0 .32 0 0 0 0 .38 0 0 0 .04 0'/></filter><rect width='100%' height='100%' filter='url(#g)'/></svg>");
 
 @mixin sg-mask($image, $size, $repeat: repeat-x, $position: left center) {
   -webkit-mask: $image $repeat $position / $size;
@@ -85,6 +85,13 @@ body { background-color: $sg-plaster; background-image: $sg-grain; }
 .sg-band { height: 14px; background: $sg-ink; opacity: 0.5; @include sg-mask($sg-wave, 24px 14px); }
 .sg-band-teeth { height: 10px; background: $sg-ink; opacity: 0.45; @include sg-mask($sg-teeth, 16px 10px); }
 
+// ---------- Controls ----------
+// Solid buttons and selected toggles carry an incised lime line, like the scratched frame round a window.
+.btn-primary, .btn-success, .btn-secondary, .btn-danger, .btn-check:checked + .btn {
+  outline: 1px solid rgba($sg-lime, 0.35); outline-offset: -4px;
+}
+.btn-outline-primary, .btn-outline-secondary { background-color: $sg-lime; }
+
 // ---------- App shell ----------
 .app-top { background: $sg-lime; border-bottom: 0; padding-bottom: 24px; position: relative; }
 .app-top::after {
@@ -92,8 +99,8 @@ body { background-color: $sg-plaster; background-image: $sg-grain; }
   @include sg-mask($sg-wave, 24px 14px);
 }
 .app-top .navbar-brand { display: flex; align-items: center; gap: 10px; font-weight: 500; }
-.app-top .navbar-brand .sg-ornament { color: $mt-heading; }
-.app-top .nav-link.active { color: $mt-primary; }
+.app-top .navbar-brand .sg-ornament { color: $sg-larch; }
+.app-top .nav-link.active { color: $sg-larch; }
 
 .sg-footer { max-width: 1240px; margin: 32px auto 0; padding: 0 24px 20px; text-align: center; color: $sg-ink; }
 .sg-frieze { display: block; width: 100%; height: auto; color: $sg-ink; opacity: 0.55; }
@@ -101,9 +108,9 @@ body { background-color: $sg-plaster; background-image: $sg-grain; }
 .sg-footer-motto { margin-top: 8px; font: 500 11px/1.4 $mt-font-heading; letter-spacing: 0.3em; text-transform: uppercase; opacity: 0.7; }
 
 .manager-nav .nav-link { position: relative; padding-left: 28px; }
-.manager-nav .nav-link.active { background: $sg-lime; box-shadow: inset 0 0 0 1px $sg-line; }
+.manager-nav .nav-link.active { background: $sg-lime; box-shadow: inset 0 0 0 1px $sg-line; color: $sg-larch; }
 .manager-nav .nav-link.active::before {
-  content: ''; position: absolute; left: 8px; top: 50%; width: 13px; height: 13px; margin-top: -6.5px; background: $mt-primary;
+  content: ''; position: absolute; left: 8px; top: 50%; width: 13px; height: 13px; margin-top: -6.5px; background: $sg-larch;
   @include sg-mask($sg-hexafoil, contain, no-repeat, center);
 }
 
@@ -130,21 +137,21 @@ h1.sg-plaque, h2.sg-plaque { margin-top: 18px; }
 .sg-progress { position: relative; height: 14px; margin: 4px 0 14px; }
 .sg-progress > span { position: absolute; top: 0; bottom: 0; left: 0; @include sg-mask($sg-wave, 24px 14px); }
 .sg-progress-track { right: 0; background: $mt-gray-400; }
-.sg-progress-fill { background: $mt-primary; transition: width 0.4s ease; }
+.sg-progress-fill { background: $sg-larch; transition: width 0.4s ease; }
 
 .sg-steps { display: flex; list-style: none; margin: 0; padding: 0; }
 .sg-steps li { flex: 1; position: relative; }
 .sg-steps li + li::before { content: ''; position: absolute; top: 17px; right: calc(50% + 22px); left: calc(-50% + 22px); border-top: 1.5px dotted $mt-gray-400; }
 .sg-steps button {
   display: flex; flex-direction: column; align-items: center; gap: 6px; width: 100%; padding: 0; background: none; border: 0;
-  font-size: 13px; color: $mt-body; cursor: pointer;
+  font-size: 13px; color: $sg-slate; cursor: pointer;
 }
 .sg-steps .sg-ornament { color: $mt-gray-400; transition: transform 0.2s ease; }
 .sg-steps button:hover .sg-ornament { transform: rotate(30deg); }
-.sg-steps .done .sg-ornament { color: $mt-success; }
-.sg-steps .current { color: $mt-heading; font-weight: 600; }
-.sg-steps .current .sg-ornament { color: $mt-primary; }
-.sg-steps li.done + li::before { border-top-style: solid; border-top-color: $mt-success; }
+.sg-steps .done .sg-ornament { color: $success; }
+.sg-steps .current { color: $sg-graphite; font-weight: 600; }
+.sg-steps .current .sg-ornament { color: $sg-larch; }
+.sg-steps li.done + li::before { border-top-style: solid; border-top-color: $success; }
 
 // ---------- Stat cards, empty states, spinner ----------
 .sg-stat { position: relative; overflow: hidden; }
