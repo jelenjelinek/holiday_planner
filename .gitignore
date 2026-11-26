@@ -21,6 +21,7 @@ dist/
 coverage/
 
 # OS / editor
+/Screenshot *.png
 .DS_Store
 .vscode/*
 !.vscode/extensions.json
