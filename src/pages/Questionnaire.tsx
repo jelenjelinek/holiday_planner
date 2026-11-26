@@ -1,0 +1,135 @@
+import { useState } from 'react';
+import { Alert, Badge, Button, ButtonGroup, Card, Form, Stack, ToggleButton } from 'react-bootstrap';
+import { useTranslation } from 'react-i18next';
+import { ACTIVITIES, DAYS } from '../../shared/constants';
+import type { ParticipantPatch } from '../../shared/schema';
+import { useMe, useMyParticipant, useSaveParticipant, useStartOver, useSubmit, useTrip } from '../api/hooks';
+import { Bird, FlowerVase, SatorKnot } from '../components/sgraffito/Baroque';
+import { DateLine, Hexafoil, Plaque, SunRosette } from '../components/sgraffito/Ornaments';
+
+const STEPS = ['attend', 'travel', 'food', 'sleep', 'gear', 'review'] as const;
+
+export function Questionnaire() {
+  const { t, i18n } = useTranslation();
+  const user = useMe();
+  const trip = useTrip();
+  const me = useMyParticipant();
+  const save = useSaveParticipant();
+  const submit = useSubmit();
+  const startOver = useStartOver();
+  const [step, setStep] = useState<number | null>(null);
+  if (!me.data || !trip.data) return null;
+  const p = me.data;
+  const current = step ?? Math.min(p.step, STEPS.length - 1);
+  // Attendees can edit only while registration is open; managers always (the API enforces the same rule).
+  const locked = trip.data.registration !== 'open' && !user.data?.isManager;
+  const set = (patch: ParticipantPatch) => save.mutate(patch);
+  const go = (i: number) => { setStep(i); save.mutate({ step: i }); };
+  const progress = ((current + (p.submittedAt ? 1 : 0)) / STEPS.length) * 100;
+
+  return (
+    <Stack gap={3}>
+      <Card body>
+        <div className="d-flex justify-content-between align-items-center mb-2">
+          <h1 className="h3 mb-0 sg-plain">{t('app.trip')}</h1>
+          <Badge bg={trip.data.registration === 'open' ? 'success' : 'secondary'}>{t(`reg.${trip.data.registration}`)}</Badge>
+        </div>
+        <div className="sg-progress" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress)}>
+          <span className="sg-progress-track" />
+          <span className="sg-progress-fill" style={{ width: `${progress}%` }} />
+        </div>
+        <ol className="sg-steps">
+          {STEPS.map((s, i) => {
+            const done = i < current || !!p.submittedAt;
+            return (
+              <li key={s} className={done ? 'done' : undefined}>
+                <button type="button" className={i === current ? 'current' : done ? 'done' : undefined} aria-current={i === current ? 'step' : undefined} onClick={() => go(i)}>
+                  {i === current ? <SunRosette size={34} /> : <Hexafoil size={34} filled={done} />}
+                  {t(`q.steps.${s}`)}
+                </button>
+              </li>
+            );
+          })}
+        </ol>
+      </Card>
+
+      {locked && (
+        <Alert variant="info">
+          {trip.data.registration === 'scheduled'
+            ? t('q.lockedSoon', { date: new Date(trip.data.registrationOpens).toLocaleString(i18n.language, { dateStyle: 'long', timeStyle: 'short' }) })
+            : t('q.lockedClosed')}
+        </Alert>
+      )}
+      {p.submittedAt && (
+        <div className="sg-vine-frame sg-registered" role="status">
+          <FlowerVase size={104} polychrome />
+          <div className="sg-registered-text">
+            <Plaque sub={t('deco.registeredSub')}>{t('deco.registered')}</Plaque>
+            <p className="mb-0">{t('q.submitted')}</p>
+          </div>
+          <Bird size={52} />
+          <DateLine text={`A${new Date(p.submittedAt).getFullYear()}`} />
+        </div>
+      )}
+
+      <Card body>
+        <h2 className="h4">{t(`q.steps.${STEPS[current]}`)}</h2>
+        <fieldset disabled={locked}>
+          {STEPS[current] === 'attend' ? (
+            <Stack gap={3}>
+              <Choice label={t('q.going')} value={p.going} options={['yes', 'maybe', 'no'].map((v) => [v, t(`q.${v}`)])} onChange={(going) => set({ going: going as 'yes' })} />
+              <Choice label={t('q.arrive')} value={p.arrive} options={DAYS.slice(0, 3).map((d) => [d, t(`days.${d}`)])} onChange={(arrive) => set({ arrive: arrive as 'Sat' })} />
+              <Choice label={t('q.depart')} value={p.depart} options={[['Wed', t('days.Wed')], ['own', t('q.departOwn')]]} onChange={(depart) => set({ depart: depart as 'Wed' })} />
+              <Form.Group>
+                <Form.Label className="fw-semibold">{t('q.activities')}</Form.Label>
+                <div className="d-flex gap-3 flex-wrap">
+                  {ACTIVITIES.map((a) => (
+                    <Form.Check key={a} id={`act-${a}`} label={t(`activities.${a}`)} checked={p.activities.includes(a)}
+                      onChange={(e) => set({ activities: e.target.checked ? [...p.activities, a] as typeof ACTIVITIES[number][] : p.activities.filter((x) => x !== a) as typeof ACTIVITIES[number][] })} />
+                  ))}
+                </div>
+              </Form.Group>
+              <Form.Check type="switch" id="skipass" label={t('q.skipass')} checked={!!p.skipass} onChange={(e) => set({ skipass: e.target.checked })} />
+            </Stack>
+          ) : (
+            <>
+              {STEPS[current] === 'review' && (
+                <figure className="sg-seal">
+                  <SatorKnot size={280} />
+                  <figcaption>{t('deco.satorCaption')}</figcaption>
+                </figure>
+              )}
+              <p className="text-body-secondary">{t('q.todo')}</p>
+            </>
+          )}
+        </fieldset>
+        <div className="d-flex gap-2 mt-4">
+          <Button variant="outline-secondary" disabled={current === 0} onClick={() => go(current - 1)}>{t('q.back')}</Button>
+          {current < STEPS.length - 1
+            ? <Button onClick={() => go(current + 1)}>{t('q.next')}</Button>
+            : <Button variant="success" disabled={locked || submit.isPending} onClick={() => submit.mutate()}>{t('q.submit')}</Button>}
+          <span className="ms-auto align-self-center small">{save.isSuccess && t('q.saved')}</span>
+          <Button variant="link" className="text-danger" disabled={locked} onClick={() => { if (confirm(t('q.startOverConfirm'))) { setStep(0); startOver.mutate(); } }}>
+            {t('q.startOver')}
+          </Button>
+        </div>
+        {submit.error && <Alert variant="warning" className="mt-3">{submit.error.message}</Alert>}
+      </Card>
+    </Stack>
+  );
+}
+
+function Choice({ label, value, options, onChange }: { label: string; value: string | null; options: string[][]; onChange: (v: string) => void }) {
+  return (
+    <Form.Group>
+      <Form.Label className="fw-semibold d-block">{label}</Form.Label>
+      <ButtonGroup>
+        {options.map(([v, text]) => (
+          <ToggleButton key={v} id={`${label}-${v}`} type="radio" variant="outline-primary" value={v!} checked={value === v} onChange={() => onChange(v!)}>
+            {text}
+          </ToggleButton>
+        ))}
+      </ButtonGroup>
+    </Form.Group>
+  );
+}

@@ -1,0 +1,246 @@
+// Sgraffito surface and ornament styles. Imported by main.scss after Bootstrap; colours come only from
+// _maptiler-tokens.scss and _engadin-tokens.scss. Repeating bands are SVG masks painted with a token colour.
+@use 'sass:string';
+
+@function str-replace($s, $search, $replace) {
+  $i: string.index($s, $search);
+  @if $i {
+    @return string.slice($s, 1, $i - 1) + $replace + str-replace(string.slice($s, $i + string.length($search)), $search, $replace);
+  }
+  @return $s;
+}
+
+// Inline an SVG as a data URI (tokens can be interpolated into the markup before encoding).
+@function svg-uri($svg) {
+  $svg: str-replace($svg, '<', '%3C');
+  $svg: str-replace($svg, '>', '%3E');
+  $svg: str-replace($svg, '#', '%23');
+  @return url('data:image/svg+xml,#{$svg}');
+}
+
+$sg-svg: "<svg xmlns='http://www.w3.org/2000/svg'";
+
+// Running wave (the band under the eaves): two rules with hanging loops and dots.
+$sg-wave: svg-uri("#{$sg-svg} width='24' height='14'><g fill='none' stroke='black' stroke-width='1.4'><path d='M0 1h24M0 13h24'/><path d='M5 3.5a7 7 0 0 0 14 0'/></g><circle cx='0' cy='4' r='1.6'/><circle cx='24' cy='4' r='1.6'/></svg>");
+// Dentils (the toothed moulding of the window and door cornices).
+$sg-dentil: svg-uri("#{$sg-svg} width='10' height='9'><path d='M0 1h10' stroke='black' stroke-width='1.4'/><rect x='2' y='3.5' width='6' height='5.5'/></svg>");
+// Wolf's teeth (zigzag triangles).
+$sg-teeth: svg-uri("#{$sg-svg} width='16' height='10'><path d='M0 9.5L8 1L16 9.5' fill='none' stroke='black' stroke-width='1.3'/><path d='M4 9.5L8 5L12 9.5Z'/></svg>");
+// Hexafoil marker for list bullets and the active navigation item.
+$sg-hexafoil: svg-uri("#{$sg-svg} viewBox='-50 -50 100 100'><g fill='none' stroke='black' stroke-width='7'><circle r='44'/><path d='M0 0A38 38 0 0 1 0 -38A38 38 0 0 1 0 0ZM0 0A38 38 0 0 1 32.9 -19A38 38 0 0 1 0 0ZM0 0A38 38 0 0 1 32.9 19A38 38 0 0 1 0 0ZM0 0A38 38 0 0 1 0 38A38 38 0 0 1 0 0ZM0 0A38 38 0 0 1 -32.9 19A38 38 0 0 1 0 0ZM0 0A38 38 0 0 1 -32.9 -19A38 38 0 0 1 0 0Z'/></g></svg>");
+// Whirl rosette used as a watermark on stat cards.
+$sg-whirl: svg-uri("#{$sg-svg} viewBox='-50 -50 100 100'><g fill='none' stroke='black' stroke-width='2.2'><circle r='46'/><circle r='42'/><path d='M0 0A20 20 0 0 1 0 -40M0 0A20 20 0 0 1 20 -34.6M0 0A20 20 0 0 1 34.6 -20M0 0A20 20 0 0 1 40 0M0 0A20 20 0 0 1 34.6 20M0 0A20 20 0 0 1 20 34.6M0 0A20 20 0 0 1 0 40M0 0A20 20 0 0 1 -20 34.6M0 0A20 20 0 0 1 -34.6 20M0 0A20 20 0 0 1 -40 0M0 0A20 20 0 0 1 -34.6 -20M0 0A20 20 0 0 1 -20 -34.6'/></g></svg>");
+// Painted corner stones (quoins): alternating long and short blocks with a shadow line, lime on the wall.
+$sg-quoins: svg-uri("#{$sg-svg} width='44' height='56'><g fill='#{$sg-lime}' stroke='#{$sg-ink}' stroke-width='1.4'><rect x='1' y='1' width='42' height='26'/><rect x='1' y='29' width='26' height='26'/></g><path d='M5 23h34v-18M5 51h18v-18' fill='none' stroke='#{$sg-ink}' stroke-width='1' opacity='.55'/></svg>");
+$sg-quoins-right: svg-uri("#{$sg-svg} width='44' height='56'><g fill='#{$sg-lime}' stroke='#{$sg-ink}' stroke-width='1.4'><rect x='1' y='1' width='42' height='26'/><rect x='17' y='29' width='26' height='26'/></g><path d='M5 23h34v-18M21 51h18v-18' fill='none' stroke='#{$sg-ink}' stroke-width='1' opacity='.55'/></svg>");
+// Vine with leaves and berries (the floral frames round windows and inscription panels).
+$sg-vine-svg: "<path d='M0 8C5.3 2 10.7 2 16 8S26.7 14 32 8' fill='none' stroke='INK' stroke-width='1.3'/><path d='M8 4.6C6 1.4 3 .8 .6 1.4C2.2 3.6 5 5.2 8 4.6ZM24 11.4C26 14.6 29 15.2 31.4 14.6C29.8 12.4 27 10.8 24 11.4Z' fill='INK'/><circle cx='16' cy='2.6' r='1.2' fill='INK'/><circle cx='16' cy='13.4' r='1.2' fill='INK'/>";
+$sg-vine: svg-uri("#{$sg-svg} width='32' height='16'>#{str-replace($sg-vine-svg, 'INK', 'black')}</svg>");
+$sg-vine-ink: str-replace($sg-vine-svg, 'INK', '#{$sg-ink}');
+$sg-vine-h: svg-uri("#{$sg-svg} width='32' height='16'>#{$sg-vine-ink}</svg>");
+$sg-vine-v: svg-uri("#{$sg-svg} width='16' height='32'><g transform='rotate(90 8 8)'>#{$sg-vine-ink}</g></svg>");
+// Lime plaster grain for the page background.
+$sg-grain: svg-uri("#{$sg-svg} width='220' height='220'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .37 0 0 0 0 .36 0 0 0 0 .32 0 0 0 .09 0'/></filter><rect width='100%' height='100%' filter='url(#g)'/></svg>");
+
+@mixin sg-mask($image, $size, $repeat: repeat-x, $position: left center) {
+  -webkit-mask: $image $repeat $position / $size;
+  mask: $image $repeat $position / $size;
+}
+
+// ---------- SVG ornament fills ----------
+.sg-ornament { flex: none; color: $sg-ink; overflow: visible; }
+.sg-o-lime { fill: $sg-lime; }
+.sg-o-wall { fill: $sg-wall; }
+.sg-o-larch { fill: $sg-larch; stroke: $sg-larch-dark; }
+.sg-o-rafter { fill: $sg-larch-dark; }
+.sg-o-bar { stroke: $sg-larch-dark; }
+.sg-o-lamp { fill: $sg-lamp; }
+.sg-o-glass { fill: $sg-glass; }
+.sg-o-shutter { fill: $sg-shutter; }
+.sg-o-ochre { fill: $sg-ochre; }
+.sg-o-terra { fill: $sg-terracotta; }
+.sg-o-teal { fill: $sg-teal; }
+.sg-s-lime { stroke: $sg-lime; }
+.sg-s-larch { stroke: $sg-larch-dark; }
+.sg-s-shutter { stroke: $sg-larch-dark; opacity: 0.5; }
+.sg-s-ochre { stroke: $sg-ochre; }
+.sg-s-terra { stroke: $sg-terracotta; }
+.sg-s-teal { stroke: $sg-teal; }
+.sg-sator-text { font: 500 12px $mt-font-heading; }
+
+// ---------- Surfaces ----------
+body { background-color: $sg-plaster; background-image: $sg-grain; }
+
+.card { background-color: $sg-lime; border-color: $sg-line; }
+// An incised line inside every padded card, like the scratched frame round a window.
+.card:has(> .card-body:only-child) { outline: 1px solid $sg-line; outline-offset: -7px; }
+
+// Page titles get a short dentil moulding underneath.
+.app-main h1:not(.sg-plaque):not(.sg-plain)::after {
+  content: ''; display: block; width: 90px; height: 9px; margin-top: 10px; background: $sg-ink; opacity: 0.45;
+  @include sg-mask($sg-dentil, 10px 9px);
+}
+
+// Bands as stand-alone elements.
+.sg-band { height: 14px; background: $sg-ink; opacity: 0.5; @include sg-mask($sg-wave, 24px 14px); }
+.sg-band-teeth { height: 10px; background: $sg-ink; opacity: 0.45; @include sg-mask($sg-teeth, 16px 10px); }
+
+// ---------- App shell ----------
+.app-top { background: $sg-lime; border-bottom: 0; padding-bottom: 24px; position: relative; }
+.app-top::after {
+  content: ''; position: absolute; left: 0; right: 0; bottom: 6px; height: 14px; background: $sg-ink; opacity: 0.55;
+  @include sg-mask($sg-wave, 24px 14px);
+}
+.app-top .navbar-brand { display: flex; align-items: center; gap: 10px; font-weight: 500; }
+.app-top .navbar-brand .sg-ornament { color: $mt-heading; }
+.app-top .nav-link.active { color: $mt-primary; }
+
+.sg-footer { max-width: 1240px; margin: 32px auto 0; padding: 0 24px 20px; text-align: center; color: $sg-ink; }
+.sg-frieze { display: block; width: 100%; height: auto; color: $sg-ink; opacity: 0.55; }
+.sg-vine { height: 16px; margin-bottom: 18px; background: $sg-ink; opacity: 0.35; @include sg-mask($sg-vine, 32px 16px); }
+.sg-footer-motto { margin-top: 8px; font: 500 11px/1.4 $mt-font-heading; letter-spacing: 0.3em; text-transform: uppercase; opacity: 0.7; }
+
+.manager-nav .nav-link { position: relative; padding-left: 28px; }
+.manager-nav .nav-link.active { background: $sg-lime; box-shadow: inset 0 0 0 1px $sg-line; }
+.manager-nav .nav-link.active::before {
+  content: ''; position: absolute; left: 8px; top: 50%; width: 13px; height: 13px; margin-top: -6.5px; background: $mt-primary;
+  @include sg-mask($sg-hexafoil, contain, no-repeat, center);
+}
+
+// ---------- Inscription plaque and date line ----------
+.sg-plaque {
+  position: relative; display: inline-flex; flex-direction: column; align-items: center; gap: 2px; margin: 18px 0 14px;
+  padding: 12px 28px 10px; background: $sg-lime; color: $sg-ink;
+  border: 1.5px solid $sg-ink; outline: 1px solid $sg-ink; outline-offset: 3px;
+  font-family: $mt-font-heading; font-weight: 500; line-height: 1.15; text-align: center;
+}
+// Cornice on top with a little finial, sill underneath.
+.sg-plaque::before {
+  content: ''; position: absolute; left: -12px; right: -12px; top: -14px; height: 9px; background: $sg-ink; opacity: 0.6;
+  @include sg-mask($sg-dentil, 10px 9px);
+}
+.sg-plaque::after { content: ''; position: absolute; left: -10px; right: -10px; bottom: -9px; height: 3px; background: $sg-ink; }
+.sg-plaque-main { font-size: 22px; letter-spacing: 0.22em; text-transform: uppercase; }
+.sg-plaque-sub { font-size: 11px; letter-spacing: 0.28em; text-transform: uppercase; opacity: 0.8; }
+h1.sg-plaque, h2.sg-plaque { margin-top: 18px; }
+
+.sg-dateline { display: inline-flex; align-items: center; gap: 8px; color: $sg-ink; font: 500 19px/1 $mt-font-heading; text-transform: uppercase; }
+
+// ---------- Questionnaire: rosette steps and the wave progress band ----------
+.sg-progress { position: relative; height: 14px; margin: 4px 0 14px; }
+.sg-progress > span { position: absolute; top: 0; bottom: 0; left: 0; @include sg-mask($sg-wave, 24px 14px); }
+.sg-progress-track { right: 0; background: $mt-gray-400; }
+.sg-progress-fill { background: $mt-primary; transition: width 0.4s ease; }
+
+.sg-steps { display: flex; list-style: none; margin: 0; padding: 0; }
+.sg-steps li { flex: 1; position: relative; }
+.sg-steps li + li::before { content: ''; position: absolute; top: 17px; right: calc(50% + 22px); left: calc(-50% + 22px); border-top: 1.5px dotted $mt-gray-400; }
+.sg-steps button {
+  display: flex; flex-direction: column; align-items: center; gap: 6px; width: 100%; padding: 0; background: none; border: 0;
+  font-size: 13px; color: $mt-body; cursor: pointer;
+}
+.sg-steps .sg-ornament { color: $mt-gray-400; transition: transform 0.2s ease; }
+.sg-steps button:hover .sg-ornament { transform: rotate(30deg); }
+.sg-steps .done .sg-ornament { color: $mt-success; }
+.sg-steps .current { color: $mt-heading; font-weight: 600; }
+.sg-steps .current .sg-ornament { color: $mt-primary; }
+.sg-steps li.done + li::before { border-top-style: solid; border-top-color: $mt-success; }
+
+// ---------- Stat cards, empty states, spinner ----------
+.sg-stat { position: relative; overflow: hidden; }
+.sg-stat::after {
+  content: ''; position: absolute; right: -18px; top: -18px; width: 84px; height: 84px; background: $sg-ink; opacity: 0.1;
+  @include sg-mask($sg-whirl, contain, no-repeat, center);
+}
+
+.sg-empty { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 28px 16px; gap: 12px; }
+
+.sg-spinner { display: grid; place-items: center; padding: 64px 0; }
+.sg-spin { animation: sg-turn 2.4s linear infinite; }
+@keyframes sg-turn { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .sg-spin, .sg-progress-fill, .sg-steps .sg-ornament { animation: none; transition: none; }
+}
+
+// ---------- My trip: the house card ----------
+.sg-house-card .card-body { display: flex; align-items: center; gap: 28px; padding: 18px 64px 24px; }
+
+// ---------- Baroque scroll corners (add .sg-scrolled and render <ScrollCorners />) ----------
+.sg-scrolled { position: relative; }
+.card.sg-scrolled { outline: 0; }
+.sg-corner { position: absolute; pointer-events: none; }
+.sg-corner-tl { top: 5px; left: 5px; }
+.sg-corner-tr { top: 5px; right: 5px; transform: scaleX(-1); }
+.sg-corner-bl { bottom: 5px; left: 5px; transform: scaleY(-1); }
+.sg-corner-br { bottom: 5px; right: 5px; transform: scale(-1, -1); }
+
+// ---------- Vine-framed panel, like a painted inscription panel ----------
+.sg-vine-frame {
+  position: relative; padding: 30px 36px; background-color: $sg-lime;
+  background-image: $sg-vine-h, $sg-vine-h, $sg-vine-v, $sg-vine-v;
+  background-repeat: repeat-x, repeat-x, repeat-y, repeat-y;
+  background-position: 0 6px, 0 calc(100% - 6px), 6px 0, calc(100% - 6px) 0;
+  background-size: 32px 16px, 32px 16px, 16px 32px, 16px 32px;
+  border: 1.5px solid $sg-ink; outline: 1px solid $sg-ink; outline-offset: -26px; box-shadow: $mt-shadow-sm;
+}
+.sg-registered { display: flex; align-items: center; gap: 28px; }
+.sg-registered .sg-plaque { margin-top: 14px; }
+.sg-registered-text { flex: 1; }
+
+// ---------- Review step: the SATOR seal ----------
+.sg-seal { display: flex; flex-direction: column; align-items: center; gap: 6px; margin: 4px 0 18px; text-align: center; }
+.sg-seal figcaption { max-width: 520px; font-size: 13px; }
+.sg-house-card .sg-house-text { flex: 1; }
+
+// ---------- Login: the facade at night ----------
+.sg-night {
+  min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; overflow: hidden;
+  padding-top: 48px;
+  background:
+    radial-gradient(1.5px 1.5px at 12% 18%, $sg-snow 50%, transparent 51%),
+    radial-gradient(1px 1px at 22% 8%, $sg-snow 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 31% 26%, $sg-snow 50%, transparent 51%),
+    radial-gradient(1px 1px at 70% 12%, $sg-snow 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 81% 22%, $sg-snow 50%, transparent 51%),
+    radial-gradient(1px 1px at 90% 6%, $sg-snow 50%, transparent 51%),
+    radial-gradient(1px 1px at 58% 4%, $sg-snow 50%, transparent 51%),
+    linear-gradient(180deg, $sg-night-top 0%, $sg-night 70%);
+}
+.sg-house { position: relative; width: 1000px; flex: none; }
+.sg-gable { display: block; width: 1000px; height: 240px; overflow: visible; color: $sg-ink; }
+.sg-wall {
+  position: relative; background: $sg-wall; padding: 0 64px 0; display: flex; flex-direction: column; align-items: center;
+}
+.sg-wall::before, .sg-wall::after { content: ''; position: absolute; top: -2px; bottom: 0; width: 44px; }
+.sg-wall::before { left: 0; background: $sg-quoins top left repeat-y; }
+.sg-wall::after { right: 0; background: $sg-quoins-right top left repeat-y; }
+.sg-wall .sg-plaque { margin-top: -72px; }
+.sg-window { position: absolute; top: -10px; }
+.sg-window-left { left: 120px; }
+.sg-window-right { right: 120px; }
+.sg-cornice {
+  width: 560px; height: 9px; margin: 8px 0 0; background: $sg-ink; opacity: 0.7;
+  @include sg-mask($sg-dentil, 10px 9px);
+}
+.sg-door-row { position: relative; display: flex; align-items: center; gap: 64px; margin-top: 14px; }
+.sg-wall-bird { position: absolute; left: 150px; top: 170px; }
+.sg-door-row > .sg-ornament { margin-bottom: 140px; }
+.sg-door {
+  width: 500px; padding: 16px 16px 0; background: $sg-lime;
+  border-radius: 50% 50% 0 0 / 120px 120px 0 0;
+  outline: 1.5px solid $sg-ink; outline-offset: -8px; position: relative;
+}
+// Fluted pilasters with capitals either side of the door.
+.sg-door::before, .sg-door::after {
+  content: ''; position: absolute; bottom: 0; width: 26px; height: 62%;
+  background: repeating-linear-gradient(90deg, $sg-lime 0 5px, $sg-ink 5px 6.2px);
+  border: 1.5px solid $sg-ink; border-top: 9px double $sg-ink;
+}
+.sg-door::before { left: -38px; }
+.sg-door::after { right: -38px; }
+.sg-door .card {
+  border-radius: 50% 50% 0 0 / 110px 110px 0 0; border: 0; padding: 72px 36px 32px !important; outline: 0;
+  box-shadow: 0 0 0 4px $sg-larch, 0 0 90px 10px rgba($sg-lamp, 0.55), inset 0 0 60px rgba($sg-lamp, 0.28);
+}
+.sg-threshold { width: 620px; height: 14px; background: $sg-lime; border: 1.5px solid $sg-ink; border-bottom: 0; }
+.sg-snow { width: 100%; height: 56px; background: $sg-snow; box-shadow: 0 -10px 30px rgba($sg-snow, 0.2); }

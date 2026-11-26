@@ -1,0 +1,42 @@
+// Engadin sgraffito tokens. The palette is sampled from the facade of Chasa Plan Grond (Pradella, Scuol), the
+// house the trip stays in: a lime-washed top coat scratched through to a grey ground coat, on sand plaster, with
+// larch-wood shutters and doors that glow in lamplight at night. MapTiler tokens stay in charge of interactive
+// colour (buttons, links, focus); these tokens dress the surfaces and ornaments. See docs/design.md.
+
+$sg-lime: #fbf8f1; // lime wash: cards, ornament fill
+$sg-plaster: #f1ebdf; // page background
+$sg-wall: #d9ccb0; // facade wall (login page)
+$sg-ink: #5f5b52; // the scratched line: ornament strokes
+$sg-line: rgba(95, 91, 82, 0.2); // incised hairlines inside cards
+$sg-larch: #8a5a34; // shutters, doors, roof boards
+$sg-larch-dark: #5a3820; // rafter ends, window bars
+$sg-lamp: #f4b24a; // lamplight in windows and the door
+$sg-night: #1d2140; // winter night sky (login page)
+$sg-night-top: #0f1226;
+$sg-snow: #f7f9ff;
+$sg-alp-red: #c8352c; // Swiss red, used sparingly
+// From the painted (polychrome) facades: red shutters, ochre volutes over the door, terracotta and blue-green knots.
+$sg-shutter: #8f2d26; // oxblood shutters
+$sg-ochre: #d29a3f;
+$sg-terracotta: #c26a4b;
+$sg-teal: #5a8d8a;
+$sg-glass: #d5e0df; // window panes by day
+
+// Expose the palette to SVG components (fill/stroke classes) and inline styles.
+:root {
+  --sg-lime: #{$sg-lime};
+  --sg-plaster: #{$sg-plaster};
+  --sg-wall: #{$sg-wall};
+  --sg-ink: #{$sg-ink};
+  --sg-line: #{$sg-line};
+  --sg-larch: #{$sg-larch};
+  --sg-larch-dark: #{$sg-larch-dark};
+  --sg-lamp: #{$sg-lamp};
+  --sg-night: #{$sg-night};
+  --sg-snow: #{$sg-snow};
+  --sg-alp-red: #{$sg-alp-red};
+  --sg-shutter: #{$sg-shutter};
+  --sg-ochre: #{$sg-ochre};
+  --sg-terracotta: #{$sg-terracotta};
+  --sg-teal: #{$sg-teal};
+}

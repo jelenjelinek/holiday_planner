@@ -1,0 +1,20 @@
+# Copy to .dev.vars for local development (never commit .dev.vars).
+# In production set each secret with: npx wrangler secret put <NAME>
+
+# Local dev signs you in without Google. Only works on localhost.
+AUTH_MODE=dev
+DEV_USER_EMAIL=someone@maptiler.com
+
+# Comma-separated manager emails (kept out of the public repo).
+MANAGER_EMAILS=someone@maptiler.com
+
+# Random 32+ character string used to sign session cookies.
+SESSION_SECRET=change-me-to-a-long-random-string
+
+# Google OAuth client (AUTH_MODE=google). See docs/cloudflare-setup.md.
+GOOGLE_CLIENT_ID=
+GOOGLE_CLIENT_SECRET=
+
+# Cloudflare Access (AUTH_MODE=access). See docs/cloudflare-setup.md.
+ACCESS_TEAM_DOMAIN=
+ACCESS_AUD=

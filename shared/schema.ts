@@ -1,0 +1,58 @@
+import { z } from 'zod';
+import { ACTIVITIES, DAYS, DIETS, DRINKS, GOING, SHIFT_ROLES, TRAVEL_MODES } from './constants';
+
+const email = z.string().trim().toLowerCase().email().max(200);
+
+/** Fields an attendee can change on their own registration. Every field is optional (partial save per step). */
+export const participantPatchSchema = z
+  .object({
+    nickname: z.string().trim().max(60).nullable(),
+    going: z.enum(GOING).nullable(),
+    arrive: z.enum(DAYS).nullable(),
+    depart: z.union([z.enum(DAYS), z.literal('own')]).nullable(),
+    activities: z.array(z.enum(ACTIVITIES)).max(ACTIVITIES.length),
+    skipass: z.boolean().nullable(),
+    homePlace: z.string().trim().max(120).nullable(),
+    homeLon: z.number().min(-180).max(180).nullable(),
+    homeLat: z.number().min(-90).max(90).nullable(),
+    travelMode: z.enum(TRAVEL_MODES).nullable(),
+    carSeats: z.number().int().min(1).max(9).nullable(),
+    roofBox: z.boolean(),
+    licence: z.boolean().nullable(),
+    vanDriver: z.boolean(),
+    diet: z.array(z.enum(DIETS)).max(DIETS.length),
+    allergy: z.string().trim().max(200),
+    drinks: z.array(z.enum(DRINKS)).max(DRINKS.length),
+    ladiesRoom: z.boolean().nullable(),
+    snores: z.boolean(),
+    gearNote: z.string().trim().max(300),
+    step: z.number().int().min(0).max(10),
+  })
+  .partial()
+  .strict();
+export type ParticipantPatch = z.infer<typeof participantPatchSchema>;
+
+export const shiftsSchema = z.object({
+  shifts: z.array(z.object({ mealId: z.string().max(40), role: z.enum(SHIFT_ROLES) })).max(10),
+});
+
+export const bedSchema = z.object({ roomId: z.string().max(40), bedIndex: z.number().int().min(0).max(20) }).nullable();
+
+export const roommatesSchema = z.object({ emails: z.array(email).max(4) });
+
+export const employeeImportSchema = z.object({
+  employees: z
+    .array(z.object({ email, firstName: z.string().trim().min(1).max(80), lastName: z.string().trim().max(80) }))
+    .min(1)
+    .max(2000),
+});
+export type EmployeeImport = z.infer<typeof employeeImportSchema>;
+
+export const tripSettingsSchema = z
+  .object({
+    registrationOpens: z.string().datetime({ offset: true }),
+    registrationCloses: z.string().datetime({ offset: true }),
+    registrationOverride: z.enum(['open', 'closed']).nullable(),
+  })
+  .partial()
+  .strict();

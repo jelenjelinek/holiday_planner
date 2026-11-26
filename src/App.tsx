@@ -1,0 +1,52 @@
+import { useTranslation } from 'react-i18next';
+import { Navigate, Route, Routes } from 'react-router';
+import { ApiError } from './api/client';
+import { useMe, useMyParticipant } from './api/hooks';
+import { AppShell } from './components/AppShell';
+import { LoginPage } from './components/LoginPage';
+import { SgSpinner } from './components/sgraffito/Ornaments';
+import { MyTrip } from './pages/MyTrip';
+import { Questionnaire } from './pages/Questionnaire';
+import { ManagerLayout } from './pages/manager/ManagerLayout';
+import { Overview } from './pages/manager/Overview';
+import { Employees } from './pages/manager/Employees';
+import { Kitchen } from './pages/manager/Kitchen';
+import { Shopping } from './pages/manager/Shopping';
+import { Planned } from './pages/manager/Planned';
+
+export function App() {
+  const { t } = useTranslation();
+  const me = useMe();
+  if (me.isPending) return <SgSpinner label={t('common.loading')} />;
+  if (me.error instanceof ApiError && me.error.status === 401) return <LoginPage />;
+  if (!me.data) return <div className="p-5 text-center">{me.error instanceof Error ? me.error.message : 'Error'}</div>;
+  const user = me.data;
+  return (
+    <AppShell me={user}>
+      <Routes>
+        <Route index element={<Home />} />
+        <Route path="questionnaire" element={<Questionnaire />} />
+        <Route path="my-trip" element={<MyTrip />} />
+        {user.isManager && (
+          <Route path="manager" element={<ManagerLayout />}>
+            <Route index element={<Overview />} />
+            <Route path="employees" element={<Employees />} />
+            <Route path="kitchen" element={<Kitchen />} />
+            <Route path="shopping" element={<Shopping />} />
+            <Route path="attendees" element={<Planned what="attendees" />} />
+            <Route path="transport" element={<Planned what="transport" />} />
+            <Route path="rooms" element={<Planned what="rooms" />} />
+            <Route path="activities" element={<Planned what="activities" />} />
+          </Route>
+        )}
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </AppShell>
+  );
+}
+
+function Home() {
+  const p = useMyParticipant();
+  if (p.isPending) return null;
+  return <Navigate to={p.data?.submittedAt ? '/my-trip' : '/questionnaire'} replace />;
+}
