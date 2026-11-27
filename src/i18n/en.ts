@@ -68,7 +68,13 @@ export const en = {
     route: 'Route', distance: 'about {{km}} km, {{hours}} h {{minutes}} min driving', rideTo: 'Ride to Scuol', rideBack: 'Ride home', rideNotYet: 'Not assigned yet. The organisers plan rides by pickup group.',
     youDrive: 'You drive', driver: 'Driver: {{name}}', with: 'With {{names}}',
     myRoom: 'My room', companions: 'Preferred companions', bedN: 'bed {{n}}', inRoom: 'In the room', heldFor: 'held for {{name}}',
-    noBed: 'You have not picked a bed yet.', change: 'Change in the questionnaire'
+    noBed: 'You have not picked a bed yet.', change: 'Change in the questionnaire',
+    food: 'Food & kitchen', myFood: 'What I eat', diet: 'Diet', allergy: 'Allergies', drinks: 'Evening drinks', duties: 'Kitchen duties',
+    dutiesNone: 'You have no kitchen shifts yet. Everybody cooks once and cleans once.', dutiesNoCook: 'You still need a cooking shift.',
+    dutiesNoClean: 'You still need a cleaning shift.', dutiesPick: 'Pick shifts', dutiesAskOrganisers: 'Registration is closed; the organisers will sort it out with you.',
+    dutiesNotGoing: 'Kitchen duties are only for people who come.',
+    roleChef: 'Chef', roleCook: 'Helper', roleClean: 'Clean-up', roleEverybody: 'Everybody',
+    menuYours: 'You are the chef: write the menu in the questionnaire.', menuNotYet: 'The chef has not written the menu yet.', crewNotYet: 'Nobody else on this shift yet.'
   },
   m: {
     menuChanges: 'Menu changes from chefs', menuChangesHint: 'Ingredients are not regenerated. Go through each new menu with its chef, update the shopping, then mark it synced.',

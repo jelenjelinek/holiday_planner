@@ -70,7 +70,13 @@ export const cs: Strings = {
     route: 'Trasa', distance: 'asi {{km}} km, {{hours}} h {{minutes}} min jízdy', rideTo: 'Jízda do Scuolu', rideBack: 'Jízda domů', rideNotYet: 'Zatím nepřiděleno. Organizátoři plánují jízdy podle skupin.',
     youDrive: 'Řídíte vy', driver: 'Řidič: {{name}}', with: 'Spolu s: {{names}}',
     myRoom: 'Můj pokoj', companions: 'Chci bydlet s', bedN: 'postel {{n}}', inRoom: 'V pokoji', heldFor: 'drženo pro {{name}}',
-    noBed: 'Postel jste si ještě nevybrali.', change: 'Změnit v dotazníku'
+    noBed: 'Postel jste si ještě nevybrali.', change: 'Změnit v dotazníku',
+    food: 'Jídlo a kuchyně', myFood: 'Co jím', diet: 'Strava', allergy: 'Alergie', drinks: 'Večer piju', duties: 'Služby v kuchyni',
+    dutiesNone: 'Zatím nemáte žádnou službu v kuchyni. Každý jednou vaří a jednou uklízí.', dutiesNoCook: 'Ještě potřebujete službu ve vaření.',
+    dutiesNoClean: 'Ještě potřebujete službu v úklidu.', dutiesPick: 'Vybrat služby', dutiesAskOrganisers: 'Registrace je uzavřená; organizátoři to s vámi domluví.',
+    dutiesNotGoing: 'Služby v kuchyni mají jen ti, kdo jedou.',
+    roleChef: 'Šéfkuchař', roleCook: 'Pomocník', roleClean: 'Úklid', roleEverybody: 'Všichni',
+    menuYours: 'Jste šéfkuchař: menu napište v dotazníku.', menuNotYet: 'Šéfkuchař zatím nenapsal menu.', crewNotYet: 'Zatím tu nikdo další není.'
   },
   m: {
     menuChanges: 'Změny menu od šéfkuchařů', menuChangesHint: 'Suroviny se negenerují znovu. Projděte nové menu s šéfkuchařem, upravte nákup a pak označte jako vyřešené.',

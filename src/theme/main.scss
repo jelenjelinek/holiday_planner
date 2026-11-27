@@ -143,5 +143,9 @@ body { min-width: 1200px; }
 .trip-room .floor-plan img { width: auto; height: 100%; }
 .trip-room-name { font: 500 22px/1.2 $mt-font-heading; color: $sg-graphite; }
 .trip-room .plan-room { pointer-events: none; }
+.trip-food { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 24px; margin-bottom: 12px; }
+.trip-duties { display: grid; gap: 8px; }
+.trip-duty { padding: 8px 12px; border: 1px solid $sg-border; border-radius: $mt-radius-sm; background: $p-mist; }
+.trip-duty-all { background: $p-white; }
 .badge.trip-held { border: 1px solid $p-green; background: $p-green-light; color: $sg-graphite; font-weight: 500; }
 

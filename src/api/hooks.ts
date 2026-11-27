@@ -21,8 +21,12 @@ export function useSaveParticipant() {
     mutationKey: ['participant'],
     scope: { id: 'participant' },
     mutationFn: (patch: ParticipantPatch) => api<Participant>('/me/participant', { method: 'PATCH', body: patch }),
-    onSuccess: (p) => {
+    onSuccess: (p, patch) => {
       if (qc.isMutating({ mutationKey: ['participant'] }) <= 1) qc.setQueryData(['participant'], p);
+      // Not going any more frees my bed, shifts, seats and own car on the server: reload what showed them.
+      if (patch.going !== undefined) {
+        for (const key of ['myShifts', 'kitchen', 'beds', 'bedHolds', 'myRide', 'startGroups', 'travelGroups', 'm']) void qc.invalidateQueries({ queryKey: [key] });
+      }
     },
     onError: () => qc.invalidateQueries({ queryKey: ['participant'] }),
   });

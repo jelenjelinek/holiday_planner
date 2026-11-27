@@ -14,6 +14,7 @@ import { roadRoute, type RoadStop } from '../lib/roadRoute';
 import { startGroup } from '../../shared/startPlaces';
 import { RoomCard } from './mytrip/RoomCard';
 import { TravelCard } from './mytrip/TravelCard';
+import { FoodCard } from './mytrip/FoodCard';
 import { DateLine, Plaque } from '../components/sgraffito/Ornaments';
 
 // The map library is large; load it only when this page shows a map.
@@ -61,6 +62,7 @@ export function MyTrip() {
       <Col md={6}><TravelCard p={p} trip={trip.data} /></Col>
       <Col md={6}><RoomCard p={p} trip={trip.data} people={people.data ?? {}} /></Col>
       <Col md={12}><RouteMap points={points} route={route} stops={stops} places={trip.data.places} /></Col>
+      <Col md={12}><FoodCard p={p} trip={trip.data} people={people.data ?? {}} /></Col>
     </Row>
   );
 }
