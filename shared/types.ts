@@ -130,9 +130,11 @@ export interface StartGroupCount { key: string; name: string; count: number }
 export interface TravelGroupCount { key: string; name: string; count: number; towns: { name: string; count: number }[] }
 
 /** One person going, as the transport planner needs them. */
+/** rideTo: the seat on the seating plan for the way to Scuol (vehicle and whether driving), or none yet. */
 export interface TransportPerson {
   email: string; name: string; homePlace: string | null; travelMode: 'ride' | 'car' | null;
   carSeats: number | null; roofBox: boolean; licence: boolean | null; vanDriver: boolean;
+  rideTo: { kind: 'van' | 'car'; name: string; driver: boolean } | null;
 }
 export interface TransportGroup { key: string; name: string; lon: number | null; lat: number | null; members: TransportPerson[] }
 export interface Transport { groups: TransportGroup[]; noStart: TransportPerson[] }

@@ -295,14 +295,24 @@ manager.post('/shopping/menus/:mealId/suggest', zValidator('json', suggestReques
 manager.get('/transport', async (c) => {
   const db = c.get('db');
   const trip = await ensureTrip(db);
-  const [people, emps] = await Promise.all([
+  const [people, emps, seats, vehicles] = await Promise.all([
     db.select().from(t.participants).where(and(eq(t.participants.tripId, trip.id), eq(t.participants.going, 'yes'))),
     db.select().from(t.employees),
+    db.select().from(t.seats).where(and(eq(t.seats.tripId, trip.id), eq(t.seats.direction, 'to'))),
+    db.select().from(t.vehicles).where(eq(t.vehicles.tripId, trip.id)),
   ]);
   const names = new Map(emps.map((e) => [e.email, `${e.firstName} ${e.lastName}`.trim()]));
+  const nameOf = (email: string) => people.find((p) => p.email === email)?.nickname || names.get(email) || email.split('@')[0]!;
+  // Where the seating plan puts someone on the way to Scuol: a van by its name, an own car by its owner.
+  const rideTo = (email: string): TransportPerson['rideTo'] => {
+    const s = seats.find((x) => x.email === email);
+    const v = s && vehicles.find((x) => x.id === s.vehicleId);
+    if (!s || !v) return null;
+    return { kind: v.kind, name: v.kind === 'car' && v.ownerEmail ? nameOf(v.ownerEmail) : v.name, driver: s.isDriver || s.seatIndex === 0 };
+  };
   const person = (p: (typeof people)[number]): TransportPerson => ({
-    email: p.email, name: p.nickname || names.get(p.email) || p.email.split('@')[0]!, homePlace: p.homePlace, travelMode: p.travelMode,
-    carSeats: p.carSeats, roofBox: p.roofBox, licence: p.licence, vanDriver: p.vanDriver,
+    email: p.email, name: nameOf(p.email), homePlace: p.homePlace, travelMode: p.travelMode,
+    carSeats: p.carSeats, roofBox: p.roofBox, licence: p.licence, vanDriver: p.vanDriver, rideTo: rideTo(p.email),
   });
   const body: Transport = {
     groups: groupStarts(people, places).map(({ km: _km, members, ...g }) => ({ ...g, members: members.map(person) })),

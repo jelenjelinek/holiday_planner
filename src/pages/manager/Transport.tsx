@@ -4,7 +4,10 @@ import type { TransportPerson } from '../../../shared/types';
 import { useTransport } from '../../api/hooks';
 import { SeatingPlan } from './Seating';
 
-/** People going, grouped by where they start: who needs a lift, who brings a car (and seats), who can drive a van. */
+/**
+ * People going, grouped by where they start: who needs a lift, who brings a car (and seats), who can drive a van.
+ * Someone placed on the seating plan shows their seat on the way to Scuol and no longer counts as needing a lift.
+ */
 export function Transport() {
   const { t } = useTranslation();
   const tr = useTransport();
@@ -17,7 +20,7 @@ export function Transport() {
       <p className="mb-0">{t('m.trLead')}</p>
       {groups.length === 0 && noStart.length === 0 && <Card body>{t('m.trEmpty')}</Card>}
       {groups.map((g) => {
-        const lift = g.members.filter((m) => m.travelMode !== 'car').length;
+        const lift = g.members.filter((m) => m.travelMode !== 'car' && !m.rideTo).length;
         const cars = g.members.filter((m) => m.travelMode === 'car');
         const freeSeats = cars.reduce((n, m) => n + (m.carSeats ?? 4) - 1, 0);
         const vanDrivers = g.members.filter((m) => m.vanDriver).length;
@@ -55,6 +58,7 @@ function People({ people }: { people: TransportPerson[] }) {
             <td>{m.homePlace || '—'}</td>
             <td>
               {m.travelMode === 'car' ? `${t('m.trCar')} · ${t('m.trSeats', { passengers: (m.carSeats ?? 4) - 1 })}${m.roofBox ? ` · ${t('m.trRoofBox')}` : ''}`
+                : m.rideTo ? t(m.rideTo.driver ? 'm.trDrives' : 'm.trSeatIn', { vehicle: m.rideTo.kind === 'car' ? t('trip.carName', { name: m.rideTo.name }) : m.rideTo.name })
                 : m.travelMode === 'ride' ? t('m.trLift') : '—'}
             </td>
             <td>

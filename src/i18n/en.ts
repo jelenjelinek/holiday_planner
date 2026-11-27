@@ -93,7 +93,7 @@ export const en = {
     trEmpty: 'Nobody going has filled in a start place yet.', trNoStart: 'Start place not filled in yet',
     trSummary: '{{people}} going · {{lift}} need a lift · {{cars}} own cars with {{seats}} free seats · {{vans}} van drivers',
     trFrom: 'Starts from', trHow: 'Travel to Scuol', trCar: 'Own car', trSeats: '1+{{passengers}} seats', trRoofBox: 'roof box',
-    trLift: 'Needs a lift', trVan: 'Van driver', trLicence: 'Driving licence',
+    trLift: 'Needs a lift', trSeatIn: 'Seat in {{vehicle}}', trDrives: 'Drives {{vehicle}}', trVan: 'Van driver', trLicence: 'Driving licence',
     nav: { overview: 'Overview', invitations: 'Invitations', attendees: 'Attendees', transport: 'Transport', kitchen: 'Kitchen & cooking', accommodation: 'Accommodation', activities: 'Activities', shopping: 'Shopping' },
     invited: 'Invited', registered: 'Registered', inProgress: 'In progress', notGoing: 'Not going', notStarted: 'Not started', going: 'Going',
     missingShifts: 'Missing kitchen shifts', withoutBed: 'Without a bed', withoutSeat: 'Without a seat',

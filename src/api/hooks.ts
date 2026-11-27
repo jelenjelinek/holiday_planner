@@ -130,7 +130,7 @@ function useWrite<V, R>(fn: (v: V) => Promise<R>, refresh: string[][]) {
 
 export const useMoveSeat = () =>
   useWrite((move: { direction: 'to' | 'back'; email: string; vehicleId: string | null; seatIndex: number | null }) => api('/manager/seats', { method: 'PUT', body: move }),
-    [['m', 'seating'], ['m', 'overview'], ['myRide']]);
+    [['m', 'seating'], ['m', 'transport'], ['m', 'overview'], ['myRide']]);
 export const useMoveVehicle = () =>
   useWrite(({ id, area }: { id: string; area: string }) => api(`/manager/vehicles/${encodeURIComponent(id)}`, { method: 'PATCH', body: { area } }), [['m', 'seating'], ['trip'], ['myRide']]);
 export const useMenuSynced = () =>

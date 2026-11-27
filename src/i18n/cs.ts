@@ -95,7 +95,7 @@ export const cs: Strings = {
     trEmpty: 'Zatím nikdo z jedoucích nevyplnil, odkud vyráží.', trNoStart: 'Místo odjezdu zatím nevyplněno',
     trSummary: 'jede {{people}} · svézt potřebuje {{lift}} · vlastních aut {{cars}}, volných míst {{seats}} · řidičů dodávky {{vans}}',
     trFrom: 'Vyráží z', trHow: 'Cesta do Scuolu', trCar: 'Vlastní auto', trSeats: 'místa 1+{{passengers}}', trRoofBox: 'střešní box',
-    trLift: 'Potřebuje svézt', trVan: 'Řidič dodávky', trLicence: 'Řidičák',
+    trLift: 'Potřebuje svézt', trSeatIn: 'Místo: {{vehicle}}', trDrives: 'Řídí: {{vehicle}}', trVan: 'Řidič dodávky', trLicence: 'Řidičák',
     nav: { overview: 'Přehled', invitations: 'Pozvánky', attendees: 'Účastníci', transport: 'Doprava', kitchen: 'Kuchyně a vaření', accommodation: 'Ubytování', activities: 'Aktivity', shopping: 'Nákupy' },
     invited: 'Pozvaní', registered: 'Zaregistrovaní', inProgress: 'Rozpracovaní', notGoing: 'Nejedou', notStarted: 'Nezačali', going: 'Jedou',
     missingShifts: 'Chybí služby v kuchyni', withoutBed: 'Bez postele', withoutSeat: 'Bez místa v autě',
