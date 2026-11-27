@@ -3,12 +3,14 @@ import { Button, ButtonGroup, Container, Nav, Navbar } from 'react-bootstrap';
 import { useTranslation } from 'react-i18next';
 import { Link, NavLink } from 'react-router';
 import type { Me } from '../../shared/types';
-import { logout } from '../api/hooks';
+import { logout, useTrip } from '../api/hooks';
+import { tripYear } from '../lib/tripYear';
 import { LANGS } from '../i18n';
 import { AlpFrieze, SunRosette } from './sgraffito/Ornaments';
 
 export function AppShell({ me, children }: { me: Me; children: ReactNode }) {
   const { t, i18n } = useTranslation();
+  const trip = useTrip();
   return (
     <>
       <Navbar className="app-top" expand>
@@ -16,7 +18,7 @@ export function AppShell({ me, children }: { me: Me; children: ReactNode }) {
           {/* Always back to the first questionnaire step (answers are kept). */}
           <Navbar.Brand as={Link} to="/questionnaire?step=attend">
             <SunRosette size={30} />
-            {t('app.name')}
+            {t('app.trip', { year: tripYear(trip.data?.startDate) })}
           </Navbar.Brand>
           <Nav className="me-auto">
             <Nav.Link as={NavLink} to="/questionnaire">{t('nav.questionnaire')}</Nav.Link>

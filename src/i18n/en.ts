@@ -1,6 +1,6 @@
 // English strings. Keys must match src/i18n/cs.ts (checked by the type below).
 export const en = {
-  app: { name: 'Winter Holiday', trip: 'MapTiler Ski Holiday {{year}}' },
+  app: { trip: 'MapTiler Ski Holiday {{year}}', tagline: 'Join the great winter adventure!' },
   nav: { questionnaire: 'Questionnaire', myTrip: 'My trip', manager: 'Event manager', logout: 'Sign out' },
   login: {
     title: 'MapTiler Ski Holiday {{year}}',

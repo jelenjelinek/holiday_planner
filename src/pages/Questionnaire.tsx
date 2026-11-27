@@ -13,7 +13,6 @@ import { SleepStep } from './questionnaire/SleepStep';
 import { TravelStep } from './questionnaire/TravelStep';
 import { FlowerVase, SatorKnot } from '../components/sgraffito/Baroque';
 import { errorText } from '../lib/errors';
-import { tripYear } from '../lib/tripYear';
 import { DateLine, Hexafoil, Plaque, SunRosette } from '../components/sgraffito/Ornaments';
 
 const STEPS = ['attend', 'travel', 'food', 'sleep', 'gear', 'review'] as const;
@@ -60,7 +59,7 @@ export function Questionnaire() {
     <Stack gap={3}>
       <Card body>
         <div className="d-flex justify-content-between align-items-center mb-2">
-          <h1 className="h3 mb-0 sg-plain">{t('app.trip', { year: tripYear(trip.data.startDate) })}</h1>
+          <h1 className="h3 mb-0 sg-plain">{t('app.tagline')}</h1>
           <Badge bg={trip.data.registration === 'open' ? 'success' : 'secondary'}>{t(`reg.${trip.data.registration}`)}</Badge>
         </div>
         <div className="sg-progress" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress)}>

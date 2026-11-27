@@ -2,7 +2,7 @@ import type { Strings } from './en';
 
 // České texty. Klíče musí odpovídat src/i18n/en.ts (kontroluje typ Strings).
 export const cs: Strings = {
-  app: { name: 'Winter Holiday', trip: 'MapTiler lyžovačka {{year}}' },
+  app: { trip: 'MapTiler lyžovačka {{year}}', tagline: 'Přidejte se k velkému zimnímu dobrodružství!' },
   nav: { questionnaire: 'Dotazník', myTrip: 'Moje cesta', manager: 'Správa akce', logout: 'Odhlásit' },
   login: {
     title: 'MapTiler lyžovačka {{year}}',
