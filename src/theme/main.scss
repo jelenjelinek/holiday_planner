@@ -119,7 +119,9 @@ body { min-width: 1200px; }
 // Shopping: one compact table per chef's menu; the cells hold the app's usual input boxes (small size, narrow rows).
 .shopping-head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; background: $sg-lime; }
 .shopping-table { table-layout: fixed; }
-.shopping-table th { font-size: 12px; font-weight: 600; color: $sg-slate; padding: 4px 4px; }
+.shopping-table th { font-size: 12px; font-weight: 600; color: $sg-slate; padding: 8px 4px 4px; }
+// The same space below the last line as above the column headers.
+.shopping-table > tbody > tr:last-child > td { padding-bottom: 8px; }
 .shopping-table td { padding: 3px 4px; border-bottom-width: 0; }
 .shopping-table th:first-child, .shopping-table td:first-child { padding-left: $card-cap-padding-x; }
 .shopping-table th:last-child, .shopping-table td:last-child { padding-right: $card-cap-padding-x; }
