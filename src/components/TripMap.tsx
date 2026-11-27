@@ -13,11 +13,11 @@ const KEY = import.meta.env.VITE_MAPTILER_KEY as string | undefined;
 // Map paint needs literal colours; keep in sync with $p-blue in src/theme/_engadin-tokens.scss.
 const BLUE = '#2e5be0';
 
-/** Map styles to switch between: winter first (the trip's look), then streets and satellite. */
+/** Map styles to switch between: winter first (the trip's look), then streets and satellite (hybrid: imagery with roads and names). */
 const STYLES = [
   { id: 'winter', style: MapStyle.WINTER },
   { id: 'streets', style: MapStyle.STREETS },
-  { id: 'satellite', style: MapStyle.SATELLITE },
+  { id: 'satellite', style: MapStyle.HYBRID },
 ] as const;
 type StyleId = (typeof STYLES)[number]['id'];
 
