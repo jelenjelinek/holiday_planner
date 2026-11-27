@@ -201,10 +201,10 @@ body { min-width: 1200px; }
 // Fixed columns (see the colgroup) and the first column indented like the card header, so names line up with it.
 .transport-people { table-layout: fixed; }
 
-// One look for the managers' lists (Attendees, Transport, Invitations, Kitchen): same text size, row height and
+// One look for the managers' lists (Attendees, Transport, Invitations, Kitchen): same text size (16px), row height and
 // headers; the first and last columns line up with the card's own padding.
-.mgr-table { font-size: 14px; }
-.mgr-table > thead > tr > th { padding: 8px 10px; font-size: 13px; font-weight: 600; color: $sg-graphite; white-space: nowrap; border-bottom-width: 1px; }
+.mgr-table { font-size: 16px; }
+.mgr-table > thead > tr > th { padding: 8px 10px; font-size: 15px; font-weight: 600; color: $sg-graphite; white-space: nowrap; border-bottom-width: 1px; }
 .mgr-table > tbody > tr > td { padding: 8px 10px; vertical-align: middle; }
 .mgr-table > :not(caption) > * > :first-child { padding-left: $card-cap-padding-x; }
 .mgr-table > :not(caption) > * > :last-child { padding-right: $card-cap-padding-x; }
