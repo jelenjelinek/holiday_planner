@@ -2,6 +2,7 @@ import { Badge, Card, Stack, Table } from 'react-bootstrap';
 import { useTranslation } from 'react-i18next';
 import type { TransportPerson } from '../../../shared/types';
 import { useTransport } from '../../api/hooks';
+import { SeatingPlan } from './Seating';
 
 /** People going, grouped by where they start: who needs a lift, who brings a car (and seats), who can drive a van. */
 export function Transport() {
@@ -12,6 +13,7 @@ export function Transport() {
   return (
     <Stack gap={3}>
       <h1 className="h3">{t('m.nav.transport')}</h1>
+      <SeatingPlan />
       <p className="mb-0">{t('m.trLead')}</p>
       {groups.length === 0 && noStart.length === 0 && <Card body>{t('m.trEmpty')}</Card>}
       {groups.map((g) => {

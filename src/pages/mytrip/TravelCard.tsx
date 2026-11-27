@@ -50,7 +50,7 @@ function Leg({ title, leg }: { title: string; leg: RideLeg | null }) {
       <div className="fw-semibold">{title}</div>
       {leg ? (
         <>
-          <div>{leg.name}{leg.departs && <> · {leg.departs}</>}</div>
+          <div>{leg.kind === 'car' ? t('trip.carName', { name: leg.name }) : leg.name}{leg.departs && <> · {leg.departs}</>}</div>
           <div className="small">{leg.isDriver ? t('trip.youDrive') : leg.driver ? t('trip.driver', { name: leg.driver }) : ''}</div>
           {leg.others.length > 0 && <div className="small">{t('trip.with', { names: leg.others.join(', ') })}</div>}
         </>

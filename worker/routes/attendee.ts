@@ -143,7 +143,8 @@ attendee.get('/me/ride', async (c) => {
     const here = seats.filter((s) => s.direction === direction && s.vehicleId === v.id);
     const driver = here.find((s) => s.isDriver);
     return {
-      vehicleId: v.id, name: v.name, kind: v.kind, departs: direction === 'to' ? v.departTo : v.departBack, isDriver: mine.isDriver,
+      // An own car is named after its owner as everyone sees them.
+      vehicleId: v.id, name: v.kind === 'car' && v.ownerEmail ? nameOf(v.ownerEmail) : v.name, kind: v.kind, departs: direction === 'to' ? v.departTo : v.departBack, isDriver: mine.isDriver,
       driver: driver ? nameOf(driver.email) : null, others: here.filter((s) => s.email !== me && !s.isDriver).map((s) => nameOf(s.email)),
     };
   };

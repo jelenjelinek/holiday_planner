@@ -29,6 +29,20 @@
       "when": 1795727670438,
       "tag": "0003_chef_menu",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "6",
+      "when": 1795741853818,
+      "tag": "0004_seat_index",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "6",
+      "when": 1795742315703,
+      "tag": "0005_seat_backfill",
+      "breakpoints": true
     }
   ]
 }

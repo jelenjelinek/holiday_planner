@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { ParticipantPatch } from '../../shared/schema';
 import type { ShiftRole } from '../../shared/constants';
-import type { AttendeeRow, BedHold, BedTaken, MyRide, EmployeeRow, Kitchen, Me, Overview, Participant, People, ShoppingRow, StartGroupCount, Transport, TravelGroupCount, Trip } from '../../shared/types';
+import type { AttendeeRow, Seating, BedHold, BedTaken, MyRide, EmployeeRow, Kitchen, Me, Overview, Participant, People, ShoppingRow, StartGroupCount, Transport, TravelGroupCount, Trip } from '../../shared/types';
 import { api, ApiError } from './client';
 
 const noRetryOnAuth = (n: number, e: unknown) => !(e instanceof ApiError && [401, 403].includes(e.status)) && n < 2;
@@ -59,6 +59,8 @@ export function useStartOver() {
 
 export const useOverview = () => useQuery({ queryKey: ['m', 'overview'], queryFn: () => api<Overview>('/manager/overview') });
 export const useKitchen = () => useQuery({ queryKey: ['m', 'kitchen'], queryFn: () => api<Kitchen>('/manager/kitchen') });
+export const useSeating = (direction: 'to' | 'back') =>
+  useQuery({ queryKey: ['m', 'seating', direction], queryFn: () => api<Seating>(`/manager/seating?direction=${direction}`) });
 export const useTransport = () => useQuery({ queryKey: ['m', 'transport'], queryFn: () => api<Transport>('/manager/transport') });
 export const useShopping = () => useQuery({ queryKey: ['m', 'shopping'], queryFn: () => api<ShoppingRow[]>('/manager/shopping') });
 export const useAttendees = () => useQuery({ queryKey: ['m', 'attendees'], queryFn: () => api<AttendeeRow[]>('/manager/attendees') });
@@ -107,6 +109,9 @@ function useWrite<V, R>(fn: (v: V) => Promise<R>, refresh: string[][]) {
   return useMutation({ mutationFn: fn, onSettled: () => Promise.all(refresh.map((queryKey) => qc.invalidateQueries({ queryKey }))) });
 }
 
+export const useMoveSeat = () =>
+  useWrite((move: { direction: 'to' | 'back'; email: string; vehicleId: string | null; seatIndex: number | null }) => api('/manager/seats', { method: 'PUT', body: move }),
+    [['m', 'seating'], ['m', 'overview'], ['myRide']]);
 export const useMenuSynced = () =>
   useWrite((mealId: string) => api(`/manager/meals/${mealId}/synced`, { method: 'POST' }), [['m', 'overview'], ['m', 'kitchen']]);
 export const useSetMenu = () =>

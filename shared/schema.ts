@@ -33,6 +33,15 @@ export const participantPatchSchema = z
   .strict();
 export type ParticipantPatch = z.infer<typeof participantPatchSchema>;
 
+/** A manager moves someone into a vehicle seat (or out of any, vehicleId null) for one direction. */
+export const seatSchema = z.object({
+  direction: z.enum(['to', 'back']),
+  email,
+  vehicleId: z.string().max(240).nullable(),
+  /** 0 is the driver's seat. Null together with vehicleId null. */
+  seatIndex: z.number().int().min(0).max(20).nullable(),
+}).strict();
+
 /** The chef's menu for their meal. */
 export const menuSchema = z.object({ menu: z.string().trim().max(200) });
 

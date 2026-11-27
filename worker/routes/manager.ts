@@ -2,12 +2,14 @@ import { zValidator } from '@hono/zod-validator';
 import { and, eq, ne } from 'drizzle-orm';
 import { Hono } from 'hono';
 import * as t from '../db/schema';
-import type { AppEnv } from '../env';
-import { employeeImportSchema, participantPatchSchema, tripSettingsSchema } from '../../shared/schema';
+import type { AppEnv, Db } from '../env';
+import { employeeImportSchema, participantPatchSchema, seatSchema, tripSettingsSchema } from '../../shared/schema';
 import { groupStarts, startGroup } from '../../shared/startPlaces';
-import type { AttendeeRow, EmployeeRow, Overview, Transport, TransportPerson } from '../../shared/types';
+import { travelGroupOf } from '../../shared/routes';
+import type { AttendeeRow, EmployeeRow, Overview, SeatPerson, Transport, TransportPerson } from '../../shared/types';
 import { attendeeStatus, byMealTime, menuNeedsSync } from '../../shared/constants';
 import { buildAttendees } from '../services/attendees';
+import { buildSeating, checkSeat, withoutSeat, type Direction } from '../services/seating';
 import { audit } from '../services/audit';
 import { buildKitchen } from '../services/kitchen';
 import { buildShoppingList } from '../services/shopping';
@@ -25,9 +27,10 @@ manager.get('/overview', async (c) => {
     db.select().from(t.employees).where(eq(t.employees.active, true)),
     db.select().from(t.shifts).where(eq(t.shifts.tripId, trip.id)),
     db.select().from(t.bedAssignments).where(eq(t.bedAssignments.tripId, trip.id)),
-    db.select().from(t.seats).where(and(eq(t.seats.tripId, trip.id), eq(t.seats.direction, 'to'))),
+    db.select().from(t.seats).where(eq(t.seats.tripId, trip.id)),
     db.select().from(t.meals).where(eq(t.meals.tripId, trip.id)),
   ]);
+  const vehicleIds = new Set((await db.select({ id: t.vehicles.id }).from(t.vehicles).where(eq(t.vehicles.tripId, trip.id))).map((v) => v.id));
   const going = people.filter((p) => p.going === 'yes');
   const kitchen = buildKitchen([], shifts, going.map((p) => p.email));
   const nameOf = (email: string) => {
@@ -36,7 +39,6 @@ manager.get('/overview', async (c) => {
     return p?.nickname || (e ? `${e.firstName} ${e.lastName}`.trim() : email.split('@')[0]!);
   };
   const bedSet = new Set(beds.map((b) => b.email));
-  const seatSet = new Set(seats.map((s) => s.email));
   const byEmail = new Set(people.map((p) => p.email));
   const o: Overview = {
     invited: emps.length,
@@ -48,7 +50,8 @@ manager.get('/overview', async (c) => {
     going: going.length,
     missingShifts: kitchen.missing.length,
     withoutBed: going.filter((p) => !bedSet.has(p.email)).length,
-    withoutSeat: going.filter((p) => p.travelMode !== 'car' && !seatSet.has(p.email)).length,
+    // Same rule as the seating plan: a seat each way, unless travelling on their own that way.
+    withoutSeat: withoutSeat(going, seats, vehicleIds),
     menuChanges: meals.filter(menuNeedsSync).sort(byMealTime).map((m) => ({
       mealId: m.id, day: m.day, slot: m.slot, menu: m.menu, changedBy: nameOf(m.menuChangedBy ?? ''), changedAt: m.menuChangedAt!,
     })),
@@ -187,6 +190,60 @@ manager.get('/transport', async (c) => {
     noStart: people.filter((p) => !startGroup(p, places)).map(person),
   };
   return c.json(body);
+});
+
+/** Load what the seating plan needs for a trip. */
+async function seatingData(db: Db, tripId: string) {
+  const [vehicles, seats, people, emps] = await Promise.all([
+    db.select().from(t.vehicles).where(eq(t.vehicles.tripId, tripId)),
+    db.select().from(t.seats).where(eq(t.seats.tripId, tripId)),
+    db.select().from(t.participants).where(eq(t.participants.tripId, tripId)),
+    db.select({ email: t.employees.email, firstName: t.employees.firstName, lastName: t.employees.lastName }).from(t.employees),
+  ]);
+  const names = new Map(emps.map((e) => [e.email, `${e.firstName} ${e.lastName}`.trim()]));
+  const person = (email: string): SeatPerson => {
+    const p = people.find((x) => x.email === email);
+    return {
+      email, name: p?.nickname || names.get(email) || email.split('@')[0]!,
+      group: p ? travelGroupOf(p, places)?.name ?? null : null,
+      travelMode: p?.travelMode ?? null, licence: p?.licence ?? null, vanDriver: p?.vanDriver ?? false,
+    };
+  };
+  return { vehicles, seats, people, person };
+}
+
+/** Seating plan for one direction (?direction=to|back): vehicles with driver and passengers, and who still waits for a seat. */
+manager.get('/seating', async (c) => {
+  const db = c.get('db');
+  const trip = await ensureTrip(db);
+  const direction: Direction = c.req.query('direction') === 'back' ? 'back' : 'to';
+  const { vehicles, seats, people, person } = await seatingData(db, trip.id);
+  return c.json(buildSeating(direction, vehicles, seats, people, person));
+});
+
+/** Move someone into a seat (as driver or passenger) or out of any vehicle, for one direction. */
+manager.put('/seats', zValidator('json', seatSchema), async (c) => {
+  const db = c.get('db');
+  const trip = await ensureTrip(db);
+  const move = c.req.valid('json');
+  const { vehicles, seats, people } = await seatingData(db, trip.id);
+  const error = checkSeat(move, people.find((p) => p.email === move.email), vehicles, seats);
+  if (error) return c.json({ error }, 409);
+  const where = and(eq(t.seats.tripId, trip.id), eq(t.seats.direction, move.direction), eq(t.seats.email, move.email));
+  if (move.vehicleId === null) await db.delete(t.seats).where(where);
+  else {
+    const set = { vehicleId: move.vehicleId, seatIndex: move.seatIndex, isDriver: move.seatIndex === 0 };
+    try {
+      await db.insert(t.seats).values({ tripId: trip.id, direction: move.direction, email: move.email, ...set })
+        .onConflictDoUpdate({ target: [t.seats.tripId, t.seats.direction, t.seats.email], set });
+    } catch (e) {
+      // Someone took that seat in the meantime (unique index seat_once). Drizzle keeps D1's message in `cause`.
+      if (/seat_index|seat_once/.test(String((e as { cause?: unknown }).cause ?? e))) return c.json({ error: 'seat_taken' }, 409);
+      throw e;
+    }
+  }
+  await audit(db, c.get('user').email, 'seat.update', 'seat', move.email, move);
+  return c.json({ ok: true });
 });
 
 /** A manager has gone through a chef's new menu with the chef (ingredients updated by hand): clear the flag. */

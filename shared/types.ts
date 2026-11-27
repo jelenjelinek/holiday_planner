@@ -126,3 +126,13 @@ export interface TransportPerson {
 }
 export interface TransportGroup { key: string; name: string; lon: number | null; lat: number | null; members: TransportPerson[] }
 export interface Transport { groups: TransportGroup[]; noStart: TransportPerson[] }
+
+/** A person on the seating plan: who they are, their travel group and whether they may drive a van. */
+export interface SeatPerson { email: string; name: string; group: string | null; travelMode: 'ride' | 'car' | null; licence: boolean | null; vanDriver: boolean }
+/** A vehicle on the seating plan: slots[0] is the driver's seat, then front to back; extra = people beyond its size. */
+export interface SeatingVehicle {
+  id: string; kind: 'van' | 'car'; name: string; seats: number; ownerEmail: string | null; fromPlace: string; depart: string;
+  slots: (SeatPerson | null)[]; extra: SeatPerson[];
+}
+/** The seating plan for one direction: vehicles with who sits in them, people still without a seat, and how many travel on their own. */
+export interface Seating { direction: 'to' | 'back'; vehicles: SeatingVehicle[]; waiting: SeatPerson[]; onOwn: number }

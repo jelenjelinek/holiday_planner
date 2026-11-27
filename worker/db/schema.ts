@@ -178,8 +178,11 @@ export const seats = sqliteTable(
     email: text('email').notNull(),
     vehicleId: text('vehicle_id').notNull(),
     isDriver: bool('is_driver').notNull().default(false),
+    /** Which seat: 0 is the driver's, then front to back, left to right. Null on rows from before seat numbers. */
+    seatIndex: integer('seat_index'),
   },
-  (t) => [primaryKey({ columns: [t.tripId, t.direction, t.email] })],
+  // One person per seat: also stops two managers filling the same seat (or a vehicle past its size) at once.
+  (t) => [primaryKey({ columns: [t.tripId, t.direction, t.email] }), uniqueIndex('seat_once').on(t.tripId, t.direction, t.vehicleId, t.seatIndex)],
 );
 
 /** Things to bring from the Brno or Swiss office, and who carries them. */

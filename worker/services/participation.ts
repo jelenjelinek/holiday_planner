@@ -1,11 +1,12 @@
 // Rules that keep a person's registration consistent. Used by attendee routes and by managers filling in for someone.
-import { and, eq, inArray } from 'drizzle-orm';
+import { and, eq, gte, inArray, ne } from 'drizzle-orm';
 import type { BatchItem } from 'drizzle-orm/batch';
 import { arrivalIndex, dayIndex, isEverybodyMeal } from '../../shared/constants';
 import type { ShiftRole } from '../../shared/constants';
 import * as t from '../db/schema';
 import type { Db } from '../env';
 import type { ParticipantPatch } from '../../shared/schema';
+import { DIRECTIONS, ownWay } from './seating';
 
 /** Error codes returned as `{ error: code }`; the client translates them (src/i18n, `errors.*`). */
 export type RuleError =
@@ -65,8 +66,10 @@ export const carId = (email: string) => `car:${email}`;
  * - changing "going" withdraws the submitted registration (it must be submitted again);
  * - not going ("no", or "maybe" on older registrations) releases bed, shifts, seats and own car so others can take them;
  * - leaving the ladies-room choice frees a bed in a ladies-only room;
- * - "coming with my own car" keeps a vehicle row in sync (seats, start place); giving it up removes the car and
- *   frees its passengers.
+ * - "coming with my own car" keeps a vehicle row in sync (seats, start place) and seats the owner at its wheel both
+ *   ways (not for a way travelled on their own); a smaller car frees the seats that no longer exist; giving the car
+ *   up removes it and frees its passengers;
+ * - travelling a way on their own frees that way's seat.
  */
 export async function saveParticipant(db: Db, tripId: string, email: string, patch: ParticipantPatch) {
   const before = (await db.select().from(t.participants).where(and(eq(t.participants.tripId, tripId), eq(t.participants.email, email))))[0];
@@ -85,20 +88,33 @@ export async function saveParticipant(db: Db, tripId: string, email: string, pat
   }
   const after = { ...before, ...patch };
   const ownCar = after.going === 'yes' && after.travelMode === 'car';
+  const mySeat = (d: string) => and(eq(t.seats.tripId, tripId), eq(t.seats.direction, d as 'to'), eq(t.seats.email, email));
   if (ownCar) {
     const car = { name: after.nickname || email.split('@')[0]!, seats: after.carSeats ?? 4, fromPlace: after.homePlace ?? '', note: after.roofBox ? 'roof box' : '' };
     extra.push(
       db.insert(t.vehicles).values({ tripId, id: carId(email), kind: 'car', ownerEmail: email, ...car })
         .onConflictDoUpdate({ target: [t.vehicles.tripId, t.vehicles.id], set: car }),
-      // The driver sits in their own car both ways (unless going home on their own).
-      db.insert(t.seats).values({ tripId, direction: 'to', email, vehicleId: carId(email), isDriver: true })
-        .onConflictDoUpdate({ target: [t.seats.tripId, t.seats.direction, t.seats.email], set: { vehicleId: carId(email), isDriver: true } }),
+      // A smaller car: passengers in seats that no longer exist get no seat (back to the waiting list).
+      db.delete(t.seats).where(and(eq(t.seats.tripId, tripId), eq(t.seats.vehicleId, carId(email)), gte(t.seats.seatIndex, car.seats))),
     );
+    for (const d of DIRECTIONS) {
+      if (ownWay(after, d)) { extra.push(db.delete(t.seats).where(mySeat(d))); continue; }
+      // The owner drives their own car (seat 0) both ways; a seat elsewhere goes.
+      const set = { vehicleId: carId(email), isDriver: true, seatIndex: 0 };
+      extra.push(
+        db.delete(t.seats).where(and(mySeat(d), ne(t.seats.vehicleId, carId(email)))),
+        db.insert(t.seats).values({ tripId, direction: d, email, ...set }).onConflictDoUpdate({ target: [t.seats.tripId, t.seats.direction, t.seats.email], set }),
+      );
+    }
   } else if (before?.travelMode === 'car' && !(goingChanged && patch.going !== 'yes')) {
     extra.push(
       db.delete(t.seats).where(and(eq(t.seats.tripId, tripId), eq(t.seats.vehicleId, carId(email)))),
       db.delete(t.vehicles).where(and(eq(t.vehicles.tripId, tripId), eq(t.vehicles.id, carId(email)))),
     );
+  }
+  // Travelling a way on their own: no seat that way.
+  if (!ownCar && (patch.arrive !== undefined || patch.depart !== undefined)) {
+    for (const d of DIRECTIONS) if (ownWay(after, d)) extra.push(db.delete(t.seats).where(mySeat(d)));
   }
   const upsert = db.insert(t.participants)
     .values({ tripId, email, ...set })
