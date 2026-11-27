@@ -828,7 +828,7 @@
     {
       "id": "v1",
       "name": "Van 1",
-      "seats": 8,
+      "seats": 6,
       "from": "brno",
       "departTo": "Sat 08:00 · Brno office",
       "departBack": "Wed 10:00 · Scuol"
@@ -844,7 +844,7 @@
     {
       "id": "v3",
       "name": "Van 3",
-      "seats": 9,
+      "seats": 8,
       "from": "brno",
       "departTo": "Sat 08:00 · Brno office",
       "departBack": "Wed 10:00 · Scuol"

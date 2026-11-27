@@ -73,7 +73,7 @@ describe('seating API', () => {
     await call('/me/participant', { as: who, method: 'PATCH', body: { going: 'yes', arrive: 'Sat', depart: 'Wed', travelMode: 'ride' } });
     expect((await call('/manager/seating', { as: who })).status).toBe(403);
     let p = await plan('to');
-    expect(p.vehicles.filter((v: { kind: string }) => v.kind === 'van').map((v: { seats: number }) => v.seats)).toEqual([8, 8, 9]);
+    expect(p.vehicles.filter((v: { kind: string }) => v.kind === 'van').map((v: { seats: number }) => v.seats)).toEqual([6, 8, 8]);
     expect(p.waiting.map((x: { email: string }) => x.email)).toContain(who);
     expect((await put({ direction: 'to', email: who, vehicleId: 'v2', seatIndex: 4 })).status).toBe(200);
     p = await plan('to');

@@ -8,12 +8,22 @@ import { errorText } from '../../lib/errors';
 type Direction = 'to' | 'back';
 const DRAG_TYPE = 'text/x-holiday-person';
 
-/** Seat rows, front to back: 9 and more seats have three in front (driver + 2), otherwise two; then rows of three. */
-export function seatRows(seats: number): number[][] {
-  const front = seats >= 9 ? 3 : 2;
-  const rows = [Array.from({ length: Math.min(front, seats) }, (_, i) => i)];
-  for (let i = front; i < seats; i += 3) rows.push(Array.from({ length: Math.min(3, seats - i) }, (_, k) => i + k));
-  return rows;
+/**
+ * Seat columns, front (left) to back, each listed top to bottom. The vehicle faces left, so its left side is at the
+ * bottom: the driver (seat 0) sits bottom front, the front passenger above. The other seats go in columns of up to
+ * three, spread evenly (8 seats: 2 | 3 | 3; 6 seats: 2 | 2 | 2; 5 seats: 2 | 3).
+ */
+export function seatColumns(seats: number): number[][] {
+  const cols: number[][] = [seats > 1 ? [1, 0] : [0]];
+  const rest = Math.max(0, seats - 2);
+  const n = Math.ceil(rest / 3);
+  let next = 2;
+  for (let c = 0; c < n; c++) {
+    const size = Math.floor(rest / n) + (c < rest % n ? 1 : 0);
+    cols.push(Array.from({ length: size }, (_, k) => next + k));
+    next += size;
+  }
+  return cols;
 }
 
 /**
@@ -117,14 +127,14 @@ function Vehicle({ v, picked, chip, onSeat, allowDrop, dropTo }: {
         <span className="small text-body-secondary">{[v.fromPlace && t(`places.${v.fromPlace}`, { defaultValue: v.fromPlace }), v.depart].filter(Boolean).join(' · ')}</span>
         <Badge bg={taken > v.seats ? 'danger' : taken === v.seats ? 'success' : 'light'} text={taken < v.seats ? 'dark' : undefined} className="ms-auto border">{taken}/{v.seats}</Badge>
       </div>
-      {/* Drawn from above, front at the top. */}
+      {/* Drawn from above, front on the left. */}
       <div className={`vehicle ${car ? 'vehicle-car' : 'vehicle-van'}`}>
         <span className="wheel wheel-fl" /><span className="wheel wheel-fr" /><span className="wheel wheel-rl" /><span className="wheel wheel-rr" />
         <div className="vehicle-front"><span className="mirror mirror-l" /><span className="mirror mirror-r" /><span className="windscreen" /></div>
         <div className="vehicle-cabin">
-          {seatRows(v.seats).map((row, r) => (
-            <div key={r} className="seat-row" style={{ gridTemplateColumns: `repeat(${row.length}, minmax(0, 1fr))` }}>
-              {row.map((i) => {
+          {seatColumns(v.seats).map((col, c) => (
+            <div key={c} className={`seat-col${c === 0 ? ' seat-col-front' : ''}${col.length === 2 && c > 0 ? ' seat-col-aisle' : ''}`}>
+              {col.map((i) => {
                 const p = v.slots[i] ?? null;
                 const driver = i === 0;
                 const label = driver ? t('m.seatDriverOf', { vehicle: title }) : t('m.seatFreeOf', { n: i, vehicle: title });
