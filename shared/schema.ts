@@ -45,8 +45,9 @@ export const seatSchema = z.object({
 /** A manager parks a van in another departure area (a travel group key, e.g. 'praha'). */
 export const vehicleAreaSchema = z.object({ area: z.string().min(1).max(40) }).strict();
 
-/** Lines per chef's menu on the Shopping page. */
+/** Lines each chef's menu shows on the Shopping page at least; managers can add rows up to SHOPPING_MAX_LINES. */
 export const SHOPPING_LINES = 10;
+export const SHOPPING_MAX_LINES = 40;
 /** One shopping line for a chef's menu (all empty: the line is cleared). */
 export const shoppingLineSchema = z.object({
   item: z.string().trim().max(100),

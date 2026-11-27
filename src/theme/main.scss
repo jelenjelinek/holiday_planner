@@ -123,6 +123,9 @@ body { min-width: 1200px; }
 // The same space below the last line as above the column headers.
 .shopping-table > tbody > tr:last-child > td { padding-bottom: 8px; }
 .shopping-table td { padding: 3px 4px; border-bottom-width: 0; }
+// "Add row" under the lines, aligned with the item column; the last line's bottom padding stays the gap above it.
+.shopping-add { padding: 0 $card-cap-padding-x 6px; }
+.shopping-add .btn { padding: 0; text-decoration: none; }
 .shopping-table th:first-child, .shopping-table td:first-child { padding-left: $card-cap-padding-x; }
 .shopping-table th:last-child, .shopping-table td:last-child { padding-right: $card-cap-padding-x; }
 // Shop: a compact dropdown that looks like the inputs beside it; its menu is only as big as CZ / CH need.

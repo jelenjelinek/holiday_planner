@@ -111,7 +111,7 @@ export const cs: Strings = {
     actSkiDays: 'Firemní lyžování · neděle a úterý', actPasses_one: 'Koupit {{count}} jednodenní skipas', actPasses_few: 'Koupit {{count}} jednodenní skipasy', actPasses_other: 'Koupit {{count}} jednodenních skipasů',
     actPass2: 'Skipas na oba dny', actPass1: 'Skipas na jeden den', actPass0: 'Bez skipasu', actNotAnswered: 'Zatím neodpověděli',
     actNone: 'Zatím si nikdo z účastníků nevybral aktivitu.', actNobody: 'Zatím nikdo', actNoChoice: 'Bez vybrané aktivity',
-    shopMenu: 'Menu', shopNoMenus: 'Zatím žádný šéfkuchař nenapsal menu. Každé menu napsané v dotazníku tu dostane vlastní tabulku nákupu.',
+    shopMenu: 'Menu', shopAddRow: 'Přidat řádek', shopNoMenus: 'Zatím žádný šéfkuchař nenapsal menu. Každé menu napsané v dotazníku tu dostane vlastní tabulku nákupu.',
     shopChef: 'Šéfkuchař · {{name}}', shopCell: '{{what}}, řádek {{n}}, {{menu}}',
     import: 'Nahrajte seznam pozvaných nebo ho importujte přímo z PeopleForce přes Claude MCP.',
     clearList: 'Vymazat', clearTitle: 'Vymazat seznam pozvaných?',

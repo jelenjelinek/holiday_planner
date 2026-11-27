@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Alert, Button, Card, Dropdown, Form, Stack, Table } from 'react-bootstrap';
 import { useTranslation } from 'react-i18next';
 import { SHOPS } from '../../../shared/constants';
+import { SHOPPING_MAX_LINES } from '../../../shared/schema';
 import type { ShoppingLine, ShoppingMenu } from '../../../shared/types';
 import { useSaveShoppingLine, useShoppingMenus } from '../../api/hooks';
 import { errorText } from '../../lib/errors';
@@ -9,13 +10,20 @@ import { downloadXlsx } from '../../lib/xlsx';
 
 /**
  * Shopping: one table per meal whose chef wrote a menu in the questionnaire, titled with that menu, with 10 lines
- * (item, quantity, unit, shop) the managers fill in. A line saves when you leave it; the export lists filled lines.
+ * (item, quantity, unit, shop) the managers fill in, and more rows on demand. A line saves when you leave it; the
+ * export lists filled lines. An added row stays empty until something is typed into it, so it is gone after a reload.
  */
 export function Shopping() {
   const { t } = useTranslation();
   const menus = useShoppingMenus();
   const save = useSaveShoppingLine();
+  // Rows asked for with "Add row", per menu (the API returns only up to the last saved line).
+  const [rows, setRows] = useState<Record<string, number>>({});
   if (!menus.data) return null;
+  const linesOf = (m: ShoppingMenu): ShoppingLine[] => {
+    const n = Math.min(SHOPPING_MAX_LINES, Math.max(m.lines.length, rows[m.mealId] ?? 0));
+    return Array.from({ length: n }, (_, line) => m.lines[line] ?? { line, item: '', qty: null, unit: '', shop: '' });
+  };
   const meal = (m: ShoppingMenu) => `${t(`days.${m.day}`)} · ${t(`slots.${m.slot}`, { defaultValue: m.slot })}`;
   const exportList = () =>
     downloadXlsx('shopping-list.xlsx', [t('m.shopMenu'), t('m.meal'), t('m.chef'), t('m.item'), t('m.qty'), t('m.unit'), t('m.shop')],
@@ -28,7 +36,9 @@ export function Shopping() {
       </div>
       {save.error && <Alert variant="warning" className="mb-0" dismissible onClose={() => save.reset()}>{errorText(t, save.error)}</Alert>}
       {menus.data.length === 0 && <Card body>{t('m.shopNoMenus')}</Card>}
-      {menus.data.map((m) => (
+      {menus.data.map((m) => {
+        const lines = linesOf(m);
+        return (
         <Card key={m.mealId}>
           <Card.Header className="shopping-head">
             <h2 className="h6 mb-0 fw-bold">{m.menu}</h2>
@@ -38,11 +48,17 @@ export function Shopping() {
             <colgroup><col /><col style={{ width: 110 }} /><col style={{ width: 110 }} /><col style={{ width: 170 }} /></colgroup>
             <thead><tr><th>{t('m.item')}</th><th>{t('m.qty')}</th><th>{t('m.unit')}</th><th>{t('m.shop')}</th></tr></thead>
             <tbody>
-              {m.lines.map((l) => <Line key={l.line} menu={m} l={l} onSave={(v) => save.mutate({ mealId: m.mealId, line: l.line, ...v })} />)}
+              {lines.map((l) => <Line key={l.line} menu={m} l={l} onSave={(v) => save.mutate({ mealId: m.mealId, line: l.line, ...v })} />)}
             </tbody>
           </Table>
+          {lines.length < SHOPPING_MAX_LINES && (
+            <div className="shopping-add">
+              <Button variant="link" size="sm" onClick={() => setRows({ ...rows, [m.mealId]: lines.length + 1 })}>+ {t('m.shopAddRow')}</Button>
+            </div>
+          )}
         </Card>
-      ))}
+        );
+      })}
     </Stack>
   );
 }

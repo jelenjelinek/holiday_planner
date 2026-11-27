@@ -3,7 +3,7 @@ import { and, eq, ne } from 'drizzle-orm';
 import { Hono } from 'hono';
 import * as t from '../db/schema';
 import type { AppEnv, Db } from '../env';
-import { employeeImportSchema, participantPatchSchema, seatSchema, SHOPPING_LINES, shoppingLineSchema, tripSettingsSchema, vehicleAreaSchema } from '../../shared/schema';
+import { employeeImportSchema, participantPatchSchema, seatSchema, SHOPPING_LINES, SHOPPING_MAX_LINES, shoppingLineSchema, tripSettingsSchema, vehicleAreaSchema } from '../../shared/schema';
 import { groupStarts, startGroup, startHubs } from '../../shared/startPlaces';
 import { ROUTE_PLACES, ROUTES, travelGroupOf } from '../../shared/routes';
 import type { AttendeeRow, EmployeeRow, Overview, SeatArea, SeatPerson, ShoppingLine, ShoppingMenu, Transport, TransportPerson } from '../../shared/types';
@@ -184,8 +184,8 @@ manager.get('/shopping', async (c) => {
 });
 
 /**
- * Shopping per chef's menu: every meal whose chef has written a menu, in meal order, with its SHOPPING_LINES lines
- * (empty ones included, so the page always shows the same table).
+ * Shopping per chef's menu: every meal whose chef has written a menu, in meal order, with SHOPPING_LINES lines or, when
+ * rows were added, every line up to the last saved one (empty ones included, so the table keeps its shape).
  */
 manager.get('/shopping/menus', async (c) => {
   const db = c.get('db');
@@ -197,10 +197,12 @@ manager.get('/shopping/menus', async (c) => {
   ]);
   const body: ShoppingMenu[] = meals.filter((m) => m.menu.trim()).sort(byMealTime).map((m) => {
     const chef = shifts.find((s) => s.mealId === m.id);
+    const mine = lines.filter((x) => x.mealId === m.id);
+    const length = Math.max(SHOPPING_LINES, ...mine.map((x) => x.line + 1));
     return {
       mealId: m.id, day: m.day, slot: m.slot, menu: m.menu.trim(), chef: chef ? chef.email.split('@')[0]! : null,
-      lines: Array.from({ length: SHOPPING_LINES }, (_, line): ShoppingLine => {
-        const l = lines.find((x) => x.mealId === m.id && x.line === line);
+      lines: Array.from({ length }, (_, line): ShoppingLine => {
+        const l = mine.find((x) => x.line === line);
         return { line, item: l?.item ?? '', qty: l?.qty ?? null, unit: l?.unit ?? '', shop: l?.shop ?? '' };
       }),
     };
@@ -214,7 +216,7 @@ manager.put('/shopping/menus/:mealId/lines/:line', zValidator('json', shoppingLi
   const trip = await ensureTrip(db);
   const mealId = c.req.param('mealId');
   const line = Number(c.req.param('line'));
-  if (!Number.isInteger(line) || line < 0 || line >= SHOPPING_LINES) return c.json({ error: 'line_invalid' }, 400);
+  if (!Number.isInteger(line) || line < 0 || line >= SHOPPING_MAX_LINES) return c.json({ error: 'line_invalid' }, 400);
   const meal = (await db.select({ id: t.meals.id }).from(t.meals).where(and(eq(t.meals.tripId, trip.id), eq(t.meals.id, mealId))))[0];
   if (!meal) return c.json({ error: 'line_invalid' }, 404);
   const v = c.req.valid('json');
