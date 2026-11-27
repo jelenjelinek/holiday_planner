@@ -106,8 +106,8 @@ export const cs: Strings = {
     import: 'Nahrajte seznam pozvaných nebo ho importujte přímo z PeopleForce přes Claude MCP',
     importPreview: 'Řádků k importu: {{count}}', importRejected: 'Vynechané řádky (bez platného e-mailu): {{rows}}', importDo: 'Importovat', importDone: 'Importováno {{imported}}, přeskočeno {{skipped}}, deaktivováno {{deactivated}}.',
     name: 'Jméno', email: 'E-mail', status: 'Stav', active: 'Aktivní', inactive: 'Mimo seznam',
-    export: 'Export .xlsx', meal: 'Jídlo', chef: 'Šéfkuchař', cooks: 'Vaření', cleaners: 'Úklid', needs: 'Ještě chybí',
-    shop: 'Obchod', item: 'Položka', qty: 'Množství', unit: 'Jednotka', time: 'Čas', dish: 'Jídlo', plannedDish: 'Plán', menu: 'Menu šéfkuchaře', needCook: 'vaření', needClean: 'úklid', planned: 'Patří do V1, je na řadě.',
+    export: 'Export .xlsx', meal: 'Jídlo', chef: 'Šéfkuchař', cooks: 'Pomoc', cleaners: 'Úklid', needs: 'Ještě chybí',
+    shop: 'Obchod', item: 'Položka', qty: 'Množství', unit: 'Jednotka', time: 'Čas', dish: 'Jídlo', menu: 'Menu šéfkuchaře', needCook: 'vaření', needClean: 'úklid', planned: 'Patří do V1, je na řadě.',
   },
   deco: {
     greeting: 'Allegra!',

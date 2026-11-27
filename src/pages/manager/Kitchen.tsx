@@ -9,6 +9,8 @@ export function Kitchen() {
   const k = useKitchen();
   if (!k.data) return null;
   const slots = k.data.slots;
+  // People are shown by the first part of their registration email ("jan.novak").
+  const names = (emails: string[]) => emails.map((e) => e.split('@')[0]).join(', ');
   const exportShifts = () =>
     downloadXlsx('kitchen-shifts.xlsx', [t('m.meal'), t('m.time'), t('m.dish'), t('m.menu'), t('m.chef'), t('m.cooks'), t('m.cleaners')],
       slots.map((s) => [`${t(`days.${s.day}`)} ${s.slot}`, s.time, s.dish, s.menu ?? '', s.chef.join(', '), s.cooks.join(', '), s.cleaners.join(', ')]));
@@ -24,11 +26,13 @@ export function Kitchen() {
           <tbody>
             {slots.map((s) => (
               <tr key={s.id}>
-                <td><div className="fw-semibold">{t(`days.${s.day}`)} · {s.slot} {s.time}</div><div className="small">{t('m.plannedDish')}: {s.dish}</div>
+                {/* Only the chef's menu, once written (the template's planned dish is not shown). */}
+                <td><div className="fw-semibold">{t(`days.${s.day}`)} · {t(`slots.${s.slot}`, { defaultValue: s.slot })} {s.time}</div>
                   {s.menu && <div className="small">{t('m.menu')}: {s.menu}{menuNeedsSync(s) && <Badge bg="warning" className="ms-2">{t('m.menuChanged')}</Badge>}</div>}</td>
-                <td>{s.chef.join(', ') || '—'}</td>
-                <td>{s.cooks.length}/{s.needCook} <span className="small">{s.cooks.join(', ')}</span></td>
-                <td>{isEverybodyMeal(s) ? t('q.everybody') : <>{s.cleaners.length}/{s.needClean} <span className="small">{s.cleaners.join(', ')}</span></>}</td>
+                <td>{names(s.chef) || '—'}</td>
+                {/* Like the questionnaire's "Help 2/3": the cooking crew (chef included) against what the meal needs. */}
+                <td>{isEverybodyMeal(s) ? '—' : <>{s.chef.length + s.cooks.length}/{s.needCook} <span className="small">{names(s.cooks)}</span></>}</td>
+                <td>{isEverybodyMeal(s) ? t('q.everybody') : <>{s.cleaners.length}/{s.needClean} <span className="small">{names(s.cleaners)}</span></>}</td>
               </tr>
             ))}
           </tbody>
@@ -37,7 +41,7 @@ export function Kitchen() {
       {k.data.missing.length > 0 && (
         <Card body>
           <h2 className="h5">{t('m.missingShifts')}</h2>
-          {k.data.missing.map((m) => <div key={m.email}>{m.email} {m.needs.map((n) => <Badge key={n} bg="warning" className="ms-1">{t(n === 'cook' ? 'm.needCook' : 'm.needClean')}</Badge>)}</div>)}
+          {k.data.missing.map((m) => <div key={m.email}>{m.email.split('@')[0]} {m.needs.map((n) => <Badge key={n} bg="warning" className="ms-1">{t(n === 'cook' ? 'm.needCook' : 'm.needClean')}</Badge>)}</div>)}
         </Card>
       )}
     </Stack>

@@ -104,8 +104,8 @@ export const en = {
     import: 'Upload the list of invitees or import directly from PeopleForce through Claude MCP',
     importPreview: 'Rows ready to import: {{count}}', importRejected: 'Rows left out (no valid email): {{rows}}', importDo: 'Import', importDone: 'Imported {{imported}}, skipped {{skipped}}, deactivated {{deactivated}}.',
     name: 'Name', email: 'Email', status: 'Status', active: 'Active', inactive: 'Not on list',
-    export: 'Export .xlsx', meal: 'Meal', chef: 'Chef', cooks: 'Cooking', cleaners: 'Cleaning', needs: 'Still needs',
-    shop: 'Shop', item: 'Item', qty: 'Quantity', unit: 'Unit', time: 'Time', dish: 'Dish', plannedDish: 'Planned', menu: 'Chef\'s menu', needCook: 'cooking', needClean: 'cleaning', planned: 'Planned in V1, coming next.',
+    export: 'Export .xlsx', meal: 'Meal', chef: 'Chef', cooks: 'Help', cleaners: 'Cleaning', needs: 'Still needs',
+    shop: 'Shop', item: 'Item', qty: 'Quantity', unit: 'Unit', time: 'Time', dish: 'Dish', menu: 'Chef\'s menu', needCook: 'cooking', needClean: 'cleaning', planned: 'Planned in V1, coming next.',
   },
   deco: {
     greeting: 'Allegra!',
