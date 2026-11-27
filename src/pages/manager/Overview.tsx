@@ -44,9 +44,9 @@ export function Overview() {
         <h2 className="h5">{t('m.window')} · {t(`reg.${trip.data.registration}`)}</h2>
         <p className="mb-2">{t('m.opens')}: {fmt(trip.data.registrationOpens)} · {t('m.closes')}: {fmt(trip.data.registrationCloses)}</p>
         <ButtonGroup>
+          <Button variant={trip.data.registrationOverride === null ? 'primary' : 'outline-primary'} onClick={() => update.mutate({ registrationOverride: null })}>{t('m.auto')}</Button>
           <Button variant={trip.data.registrationOverride === 'open' ? 'primary' : 'outline-primary'} onClick={() => update.mutate({ registrationOverride: 'open' })}>{t('m.openNow')}</Button>
           <Button variant={trip.data.registrationOverride === 'closed' ? 'primary' : 'outline-primary'} onClick={() => update.mutate({ registrationOverride: 'closed' })}>{t('m.closeNow')}</Button>
-          <Button variant={trip.data.registrationOverride === null ? 'primary' : 'outline-primary'} onClick={() => update.mutate({ registrationOverride: null })}>{t('m.auto')}</Button>
         </ButtonGroup>
       </Card>
     </Stack>
