@@ -144,9 +144,9 @@ export function Questionnaire() {
         </fieldset>
         {STEPS[current] === 'review' && p.submittedAt ? (
           // Submitted: the review ends with a single confirmation instead of Back / Submit / Start over.
-          <div className="q-actions"><span className="btn btn-success pe-none" role="status">{t('q.submittedButton')}</span></div>
+          <div className="q-actions q-actions-review"><span className="btn btn-success pe-none" role="status">{t('q.submittedButton')}</span></div>
         ) : (
-        <div className="d-flex gap-2 q-actions">
+        <div className={`d-flex gap-2 q-actions${STEPS[current] === 'review' ? ' q-actions-review' : ''}`}>
           <Button variant="outline-secondary" disabled={current === 0} onClick={() => go(current - 1)}>{t('q.back')}</Button>
           {current < STEPS.length - 1
             ? <Button onClick={() => go(current + 1)}>{t('q.next')}</Button>

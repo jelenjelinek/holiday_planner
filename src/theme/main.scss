@@ -155,6 +155,8 @@ body { min-width: 1200px; }
 .shift-table .dish-note { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 // Back / Next (or "Registration submitted") sit a clear step below the last question on every step.
 .q-actions { margin-top: 2.75rem; }
+// The review ends with a long list of answers: its buttons sit a little closer to it.
+.q-actions.q-actions-review { margin-top: 2rem; }
 // Answer buttons (Yes / No, days…) a step smaller than the Back / Next actions.
 .choice-group .btn { padding: 0.45rem 0.9rem; font-size: 0.94rem; }
 .review-list dt { font-weight: 600; color: $sg-graphite; }
