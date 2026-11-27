@@ -18,8 +18,8 @@ export function TravelCard({ p, trip }: { p: Participant; trip: Trip }) {
   // With people from several towns, say where they come from: "Brno 3, Olomouc 2".
   const towns = mine && mine.towns.length > 1 ? mine.towns.map((x) => `${x.name} ${x.count}`).join(', ') : '';
   // My role on the road: driving my own car, driving a rented van, or riding along.
-  // A driver sees the seats as driver + passengers: "Private driver · 1+4 (4 passengers)".
-  const how = p.travelMode === 'car' ? t('trip.privateDriver', { seats: t('q.carSeatsSplit', { count: (p.carSeats ?? 4) - 1 }) })
+  // A driver sees the seats as driver + passengers: "Private driver + 4 passengers".
+  const how = p.travelMode === 'car' ? t('trip.privateDriver', { count: (p.carSeats ?? 4) - 1 })
     : p.travelMode === 'ride' ? t(p.vanDriver ? 'trip.vanDriverRole' : 'trip.passenger') : '—';
   const rows: [string, string][] = [
     [t('trip.from'), p.homePlace || '—'],

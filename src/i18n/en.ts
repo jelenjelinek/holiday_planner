@@ -64,7 +64,7 @@ export const en = {
   places: { brno: 'Brno', wien: 'Vienna', linz: 'Linz', salzburg: 'Salzburg', innsbruck: 'Innsbruck', landeck: 'Landeck', scuol: 'Scuol', praha: 'Prague', plzen: 'Pilsen', nurnberg: 'Nuremberg', munchen: 'Munich', zrh: 'Zurich Airport', chur: 'Chur' },
   trip: { title: 'My trip', notYet: 'Fill in the questionnaire first.', start: 'Start the questionnaire', home: 'Home', map: 'Map', mapStyle: 'Map style', style: { winter: 'Winter', streets: 'Streets', satellite: 'Satellite' }, mapNoKey: 'The map is not configured yet.', mapFailed: 'The map could not load. A new version may be out.',
     gettingThere: 'Travel to Scuol', from: 'Start', group: 'Travel group', groupPeople_one: '{{count}} person so far', groupPeople_other: '{{count}} people so far', groupPoint: 'Pickup: {{name}}',
-    how: 'Travel', privateDriver: 'Private driver · {{seats}}', vanDriverRole: 'Van driver', passenger: 'Passenger', arrival: 'Arrival', departure: 'Departure',
+    how: 'Travel', privateDriver_one: 'Private driver + {{count}} passenger', privateDriver_few: 'Private driver + {{count}} passengers', privateDriver_other: 'Private driver + {{count}} passengers', vanDriverRole: 'Van driver', passenger: 'Passenger', arrival: 'Arrival', departure: 'Departure',
     route: 'Route', distance: 'about {{km}} km, {{hours}} h {{minutes}} min driving', rideTo: 'Ride to Scuol', rideBack: 'Ride home', rideNotYet: 'Not assigned yet. The organisers plan rides by pickup group.',
     youDrive: 'You drive', driver: 'Driver: {{name}}', with: 'With {{names}}',
     myRoom: 'My room', companions: 'Preferred companions', bedN: 'bed {{n}}', inRoom: 'In the room', heldFor: 'held for {{name}}',

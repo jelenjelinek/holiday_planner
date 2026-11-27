@@ -66,7 +66,7 @@ export const cs: Strings = {
   places: { brno: 'Brno', wien: 'Vídeň', linz: 'Linec', salzburg: 'Salcburk', innsbruck: 'Innsbruck', landeck: 'Landeck', scuol: 'Scuol', praha: 'Praha', plzen: 'Plzeň', nurnberg: 'Norimberk', munchen: 'Mnichov', zrh: 'Letiště Curych', chur: 'Chur' },
   trip: { title: 'Moje cesta', notYet: 'Nejdřív vyplňte dotazník.', start: 'Začít dotazník', home: 'Domov', map: 'Mapa', mapStyle: 'Styl mapy', style: { winter: 'Zimní', streets: 'Ulice', satellite: 'Satelit' }, mapNoKey: 'Mapa zatím není nastavená.', mapFailed: 'Mapu se nepodařilo načíst. Možná vyšla nová verze.',
     gettingThere: 'Cesta do Scuolu', from: 'Odkud', group: 'Skupina na cestu', groupPeople_one: 'zatím {{count}} člověk', groupPeople_other: 'zatím {{count}} lidí', groupPoint: 'Sraz: {{name}}',
-    how: 'Doprava', privateDriver: 'Řidič vlastního auta · {{seats}}', vanDriverRole: 'Řidič dodávky', passenger: 'Spolujezdec', arrival: 'Příjezd', departure: 'Odjezd',
+    how: 'Doprava', privateDriver_one: 'Řidič vlastního auta + {{count}} spolujezdec', privateDriver_few: 'Řidič vlastního auta + {{count}} spolujezdci', privateDriver_other: 'Řidič vlastního auta + {{count}} spolujezdců', vanDriverRole: 'Řidič dodávky', passenger: 'Spolujezdec', arrival: 'Příjezd', departure: 'Odjezd',
     route: 'Trasa', distance: 'asi {{km}} km, {{hours}} h {{minutes}} min jízdy', rideTo: 'Jízda do Scuolu', rideBack: 'Jízda domů', rideNotYet: 'Zatím nepřiděleno. Organizátoři plánují jízdy podle skupin.',
     youDrive: 'Řídíte vy', driver: 'Řidič: {{name}}', with: 'Spolu s: {{names}}',
     myRoom: 'Můj pokoj', companions: 'Chci bydlet s', bedN: 'postel {{n}}', inRoom: 'V pokoji', heldFor: 'drženo pro {{name}}',
