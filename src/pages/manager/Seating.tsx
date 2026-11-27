@@ -83,7 +83,7 @@ export function SeatingPlan() {
         return (
           <section key={key || '-'} className="lot-area">
             <div className="d-flex align-items-baseline gap-3 flex-wrap mb-2">
-              <h3 className="h6 mb-0">{key ? areaName(areaOf.get(key)!) : t('m.seatNoGroup')}</h3>
+              <h3 className="h6 mb-0 fw-bold">{key ? areaName(areaOf.get(key)!) : t('m.seatNoGroup')}</h3>
               <span className="small">{t('m.lotAreaSummary', { waiting: waiting.length, free })}</span>
             </div>
             <div className="lot-area-body">
