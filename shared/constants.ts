@@ -44,7 +44,8 @@ export const menuNeedsSync = (m: { menuChangedAt?: string | null; menuSyncedAt?:
   !!m.menuChangedAt && (!m.menuSyncedAt || m.menuSyncedAt < m.menuChangedAt);
 export const isEverybodyMeal = (m: { slot?: string }) => m.slot === 'Clean';
 export type ShiftRole = (typeof SHIFT_ROLES)[number];
-export const SHOPS = ['CZ', 'CH', 'Asia shop', 'Turkish shop', 'Lidl'] as const;
+/** Where the shopping is done: in Czechia before leaving, or in Switzerland. */
+export const SHOPS = ['CZ', 'CH'] as const;
 export const GEAR_SOURCES = ['brno', 'swiss'] as const;
 
 /** Number of questionnaire questions; drives the progress bar. */

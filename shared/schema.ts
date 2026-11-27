@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { ACTIVITIES, ARRIVE, DAYS, DIET_NONE, DIETS, DRINKS, GOING, SHIFT_ROLES, SKIPASS_DAYS, TRAVEL_MODES, MAX_CAR_SEATS } from './constants';
+import { ACTIVITIES, ARRIVE, DAYS, DIET_NONE, DIETS, DRINKS, GOING, SHIFT_ROLES, SHOPS, SKIPASS_DAYS, TRAVEL_MODES, MAX_CAR_SEATS } from './constants';
 
 const email = z.string().trim().toLowerCase().email().max(200);
 
@@ -44,6 +44,16 @@ export const seatSchema = z.object({
 
 /** A manager parks a van in another departure area (a travel group key, e.g. 'praha'). */
 export const vehicleAreaSchema = z.object({ area: z.string().min(1).max(40) }).strict();
+
+/** Lines per chef's menu on the Shopping page. */
+export const SHOPPING_LINES = 10;
+/** One shopping line for a chef's menu (all empty: the line is cleared). */
+export const shoppingLineSchema = z.object({
+  item: z.string().trim().max(100),
+  qty: z.number().min(0).max(100000).nullable(),
+  unit: z.string().trim().max(20),
+  shop: z.union([z.enum(SHOPS), z.literal('')]),
+}).strict();
 
 /** The chef's menu for their meal. */
 export const menuSchema = z.object({ menu: z.string().trim().max(200) });

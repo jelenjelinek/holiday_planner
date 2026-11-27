@@ -3,10 +3,10 @@ import { and, eq, ne } from 'drizzle-orm';
 import { Hono } from 'hono';
 import * as t from '../db/schema';
 import type { AppEnv, Db } from '../env';
-import { employeeImportSchema, participantPatchSchema, seatSchema, tripSettingsSchema, vehicleAreaSchema } from '../../shared/schema';
+import { employeeImportSchema, participantPatchSchema, seatSchema, SHOPPING_LINES, shoppingLineSchema, tripSettingsSchema, vehicleAreaSchema } from '../../shared/schema';
 import { groupStarts, startGroup, startHubs } from '../../shared/startPlaces';
 import { ROUTE_PLACES, ROUTES, travelGroupOf } from '../../shared/routes';
-import type { AttendeeRow, EmployeeRow, Overview, SeatArea, SeatPerson, Transport, TransportPerson } from '../../shared/types';
+import type { AttendeeRow, EmployeeRow, Overview, SeatArea, SeatPerson, ShoppingLine, ShoppingMenu, Transport, TransportPerson } from '../../shared/types';
 import { attendeeStatus, byMealTime, menuNeedsSync } from '../../shared/constants';
 import { buildAttendees } from '../services/attendees';
 import { buildSeating, checkSeat, withoutSeat, type Direction } from '../services/seating';
@@ -181,6 +181,52 @@ manager.get('/shopping', async (c) => {
     db.select().from(t.shoppingExtras).where(eq(t.shoppingExtras.tripId, trip.id)),
   ]);
   return c.json(buildShoppingList(meals, ings, people, extras));
+});
+
+/**
+ * Shopping per chef's menu: every meal whose chef has written a menu, in meal order, with its SHOPPING_LINES lines
+ * (empty ones included, so the page always shows the same table).
+ */
+manager.get('/shopping/menus', async (c) => {
+  const db = c.get('db');
+  const trip = await ensureTrip(db);
+  const [meals, shifts, lines] = await Promise.all([
+    db.select().from(t.meals).where(eq(t.meals.tripId, trip.id)),
+    db.select().from(t.shifts).where(and(eq(t.shifts.tripId, trip.id), eq(t.shifts.role, 'chef'))),
+    db.select().from(t.shoppingLines).where(eq(t.shoppingLines.tripId, trip.id)),
+  ]);
+  const body: ShoppingMenu[] = meals.filter((m) => m.menu.trim()).sort(byMealTime).map((m) => {
+    const chef = shifts.find((s) => s.mealId === m.id);
+    return {
+      mealId: m.id, day: m.day, slot: m.slot, menu: m.menu.trim(), chef: chef ? chef.email.split('@')[0]! : null,
+      lines: Array.from({ length: SHOPPING_LINES }, (_, line): ShoppingLine => {
+        const l = lines.find((x) => x.mealId === m.id && x.line === line);
+        return { line, item: l?.item ?? '', qty: l?.qty ?? null, unit: l?.unit ?? '', shop: l?.shop ?? '' };
+      }),
+    };
+  });
+  return c.json(body);
+});
+
+/** Save one shopping line of a chef's menu (all fields empty: the line is cleared). */
+manager.put('/shopping/menus/:mealId/lines/:line', zValidator('json', shoppingLineSchema), async (c) => {
+  const db = c.get('db');
+  const trip = await ensureTrip(db);
+  const mealId = c.req.param('mealId');
+  const line = Number(c.req.param('line'));
+  if (!Number.isInteger(line) || line < 0 || line >= SHOPPING_LINES) return c.json({ error: 'line_invalid' }, 400);
+  const meal = (await db.select({ id: t.meals.id }).from(t.meals).where(and(eq(t.meals.tripId, trip.id), eq(t.meals.id, mealId))))[0];
+  if (!meal) return c.json({ error: 'line_invalid' }, 404);
+  const v = c.req.valid('json');
+  const key = and(eq(t.shoppingLines.tripId, trip.id), eq(t.shoppingLines.mealId, mealId), eq(t.shoppingLines.line, line));
+  if (!v.item && v.qty == null && !v.unit && !v.shop) await db.delete(t.shoppingLines).where(key);
+  else {
+    const set = { ...v, updatedAt: new Date().toISOString() };
+    await db.insert(t.shoppingLines).values({ tripId: trip.id, mealId, line, ...set })
+      .onConflictDoUpdate({ target: [t.shoppingLines.tripId, t.shoppingLines.mealId, t.shoppingLines.line], set });
+  }
+  await audit(db, c.get('user').email, 'shopping.line', 'meal', mealId, { line, ...v });
+  return c.json({ ok: true });
 });
 
 /** People going, grouped by where they start, with what they bring (own car, seats) and who can drive a van. */

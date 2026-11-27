@@ -201,6 +201,22 @@ export const gearItems = sqliteTable(
 );
 
 /** Shopping not tied to a meal (coffee, drinks, snacks, toilet paper). */
+/** Shopping for a chef's menu: 10 numbered lines per meal, typed in by the managers on the Shopping page. */
+export const shoppingLines = sqliteTable(
+  'shopping_lines',
+  {
+    tripId: text('trip_id').notNull(),
+    mealId: text('meal_id').notNull(),
+    line: integer('line').notNull(),
+    item: text('item').notNull().default(''),
+    qty: real('qty'),
+    unit: text('unit').notNull().default(''),
+    shop: text('shop').notNull().default(''),
+    updatedAt: text('updated_at').notNull().default(now),
+  },
+  (t) => [primaryKey({ columns: [t.tripId, t.mealId, t.line] })],
+);
+
 export const shoppingExtras = sqliteTable(
   'shopping_extras',
   {

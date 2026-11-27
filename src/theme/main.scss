@@ -115,6 +115,13 @@ body { min-width: 1200px; }
 .invite-upload .form-label { grid-column: 1; grid-row: 1; white-space: nowrap; }
 .invite-upload .form-control { grid-column: 1; grid-row: 2; width: 100%; min-width: 0; }
 .invite-upload .invite-clear { grid-column: 2; grid-row: 2; }
+// Shopping: one compact table per chef's menu; the cells hold the app's usual input boxes (small size, narrow rows).
+.shopping-head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; background: $sg-lime; }
+.shopping-table { table-layout: fixed; }
+.shopping-table th { font-size: 12px; font-weight: 600; color: $sg-slate; padding: 4px 4px; }
+.shopping-table td { padding: 3px 4px; border-bottom-width: 0; }
+.shopping-table th:first-child, .shopping-table td:first-child { padding-left: $card-cap-padding-x; }
+.shopping-table th:last-child, .shopping-table td:last-child { padding-right: $card-cap-padding-x; }
 // Kitchen & cooking: Chef, Help and Cleaning centred.
 .kitchen-table th:not(:first-child), .kitchen-table td:not(:first-child) { text-align: center; }
 .shift-table tr.shift-day-alt > td, .kitchen-table tr.kitchen-day-alt > td { --bs-table-bg: #{$p-mist}; }

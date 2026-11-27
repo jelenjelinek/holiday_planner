@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { ParticipantPatch } from '../../shared/schema';
 import type { ShiftRole } from '../../shared/constants';
-import type { AttendeeRow, Seating, BedHold, BedTaken, MyRide, EmployeeRow, Kitchen, Me, Overview, Participant, People, ShoppingRow, StartGroupCount, Transport, TravelGroupCount, Trip } from '../../shared/types';
+import type { AttendeeRow, Seating, ShoppingMenu, BedHold, BedTaken, MyRide, EmployeeRow, Kitchen, Me, Overview, Participant, People, StartGroupCount, Transport, TravelGroupCount, Trip } from '../../shared/types';
 import { api, ApiError } from './client';
 
 const noRetryOnAuth = (n: number, e: unknown) => !(e instanceof ApiError && [401, 403].includes(e.status)) && n < 2;
@@ -62,7 +62,10 @@ export const useKitchen = () => useQuery({ queryKey: ['m', 'kitchen'], queryFn: 
 export const useSeating = (direction: 'to' | 'back') =>
   useQuery({ queryKey: ['m', 'seating', direction], queryFn: () => api<Seating>(`/manager/seating?direction=${direction}`) });
 export const useTransport = () => useQuery({ queryKey: ['m', 'transport'], queryFn: () => api<Transport>('/manager/transport') });
-export const useShopping = () => useQuery({ queryKey: ['m', 'shopping'], queryFn: () => api<ShoppingRow[]>('/manager/shopping') });
+export const useShoppingMenus = () => useQuery({ queryKey: ['m', 'shoppingMenus'], queryFn: () => api<ShoppingMenu[]>('/manager/shopping/menus') });
+export const useSaveShoppingLine = () =>
+  useWrite(({ mealId, line, ...body }: { mealId: string; line: number; item: string; qty: number | null; unit: string; shop: string }) =>
+    api(`/manager/shopping/menus/${encodeURIComponent(mealId)}/lines/${line}`, { method: 'PUT', body }), [['m', 'shoppingMenus']]);
 export const useAttendees = () => useQuery({ queryKey: ['m', 'attendees'], queryFn: () => api<AttendeeRow[]>('/manager/attendees') });
 export const useEmployees = () => useQuery({ queryKey: ['m', 'employees'], queryFn: () => api<EmployeeRow[]>('/manager/employees') });
 

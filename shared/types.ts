@@ -72,6 +72,11 @@ export interface Trip {
 
 export interface Shift { mealId: string; email: string; role: ShiftRole }
 
+/** One line of a chef's menu shopping table (empty lines have item '' and qty null). */
+export interface ShoppingLine { line: number; item: string; qty: number | null; unit: string; shop: string }
+/** A chef's menu with its shopping lines (always SHOPPING_LINES of them). */
+export interface ShoppingMenu { mealId: string; day: string; slot: string; menu: string; chef: string | null; lines: ShoppingLine[] }
+
 export interface ShoppingRow { shop: string; item: string; unit: string; qty: number; mealIds: string[] }
 
 export interface Overview {

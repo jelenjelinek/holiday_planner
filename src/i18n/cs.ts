@@ -103,6 +103,8 @@ export const cs: Strings = {
     attCar_one: 'Vlastní auto 1+{{count}}', attCar_few: 'Vlastní auto 1+{{count}}', attCar_other: 'Vlastní auto 1+{{count}}', attLift: 'Potřebuje svézt', attVan: 'Řidič dodávky',
     attNoBed: 'bez postele', attShiftsOk: 'obě služby', attMissing: 'chybí: {{what}}', attCooking: 'vaření', attCleaning: 'úklid',
     daysShort: { Sat: 'So', Sun: 'Ne', Mon: 'Po', Tue: 'Út', Wed: 'St', own: 'vlastní' },
+    shopMenu: 'Menu', shopNoMenus: 'Zatím žádný šéfkuchař nenapsal menu. Každé menu napsané v dotazníku tu dostane vlastní tabulku nákupu.',
+    shopChef: 'šéfkuchař {{name}}', shopCell: '{{what}}, řádek {{n}}, {{menu}}',
     import: 'Nahrajte seznam pozvaných nebo ho importujte přímo z PeopleForce přes Claude MCP.',
     clearList: 'Vymazat', clearTitle: 'Vymazat seznam pozvaných?',
     clearBody: 'Odstraní se všichni lidé z importovaného seznamu (počet: {{count}}). Odpovědi, které už lidé vyplnili, zůstanou; dokud nenahrajete nový seznam, nikdo se nepočítá jako pozvaný.',
@@ -127,7 +129,7 @@ export const cs: Strings = {
   errors: {
     registration_closed: 'Registrace je uzavřená, změny se neuloží.',
     going_required: 'Nejdřív odpovězte, jestli jedete.',
-    seat_invalid: 'Toto sedadlo už neexistuje. Načtěte stránku znovu.', seat_taken: 'Toto sedadlo právě někdo obsadil.', vehicle_invalid: 'Tato dodávka nebo místo odjezdu už neexistuje. Načtěte stránku znovu.',
+    seat_invalid: 'Toto sedadlo už neexistuje. Načtěte stránku znovu.', seat_taken: 'Toto sedadlo právě někdo obsadil.', line_invalid: 'Tento řádek nákupu už neexistuje. Načtěte stránku znovu.', vehicle_invalid: 'Tato dodávka nebo místo odjezdu už neexistuje. Načtěte stránku znovu.',
     owner_drives: 'Vlastní auto řídí jeho majitel a zůstává v něm.',
     own_travel: 'Tento člověk jede touto cestou po své ose.',
     not_chef: 'Menu tohoto jídla může měnit jen jeho šéfkuchař.',
