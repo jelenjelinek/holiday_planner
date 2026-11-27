@@ -50,7 +50,6 @@ export function FoodCard({ p, trip, people }: { p: Participant; trip: Trip; peop
           </dl>
         </div>
         <div>
-          <h3 className="h6">{t('trip.duties')}</h3>
           {!going && <p className="small mb-0">{t('trip.dutiesNotGoing')}</p>}
           {going && loaded && (!cooking || !cleaning) && (
             <Alert variant="warning" className="py-2 small">

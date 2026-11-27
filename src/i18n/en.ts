@@ -69,7 +69,7 @@ export const en = {
     youDrive: 'You drive', carName: '{{name}} Car', driver: 'Driver: {{name}}', with: 'With {{names}}',
     myRoom: 'My room', companions: 'Preferred companions', bedN: 'bed {{n}}', inRoom: 'In the room', heldFor: 'held for {{name}}',
     noBed: 'You have not picked a bed yet.', change: 'Change in the questionnaire',
-    food: 'Food & kitchen', diet: 'Diet', allergy: 'Allergies', drinks: 'Evening drinks', duties: 'Kitchen duties',
+    food: 'Food & Kitchen duties', diet: 'Diet', allergy: 'Allergies', drinks: 'Evening drinks',
     dutiesNone: 'You have no kitchen shifts yet. Everybody cooks once and cleans once.', dutiesNoCook: 'You still need a cooking shift.',
     dutiesNoClean: 'You still need a cleaning shift.', dutiesPick: 'Pick shifts', dutiesAskOrganisers: 'Registration is closed; the organisers will sort it out with you.',
     dutiesNotGoing: 'Kitchen duties are only for people who come.',
