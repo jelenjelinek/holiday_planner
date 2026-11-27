@@ -81,7 +81,12 @@ describe('routing through pickups only', () => {
     const prague = routingStops(routeFrom({ key: 'praha', ...places.praha! }, places), places);
     expect(prague.map((s) => s.key)).toEqual(['praha', 'plzen', 'nurnberg', 'scuol']);
     expect(prague[2]).toMatchObject({ lon: 11.21639, lat: 49.24858, pass: true, heading: 171 });
-    // Stops where people get on are real stops.
-    expect(prague.filter((s) => s.pass).map((s) => s.key)).toEqual(['nurnberg']);
+    // Plzeň (where people get on) is met on the D5, not in its centre; Nuremberg is passed on the A9.
+    expect(prague.filter((s) => s.pass).map((s) => s.key)).toEqual(['plzen', 'nurnberg']);
+    expect(prague[1]).toMatchObject({ key: 'plzen', lon: 13.47531, lat: 49.72655, pass: true });
+    // Someone starting in Plzeň starts from Plzeň itself.
+    const fromPlzen = routingStops(routeFrom({ key: 'plzen', ...places.plzen! }, places), places);
+    expect(fromPlzen[0]).toMatchObject({ key: 'plzen', lon: places.plzen!.lon, lat: places.plzen!.lat });
+    expect(fromPlzen[0]!.pass).toBeUndefined();
   });
 });

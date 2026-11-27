@@ -19,9 +19,12 @@ export const ROUTES = {
  * point snapping to the opposite carriageway.
  * Nuremberg: Prague drivers take the A6 to the Nürnberg-Ost interchange and the A9 south (without it the router
  * prefers the A93 via Regensburg). The point is on the A9 southbound near Allersberg, between exits.
+ * Plzeň: a pickup town on the Prague route, met on the D5 just before the town instead of in its centre (the convoy
+ * does not drive into Plzeň and back out). People starting in Plzeň still start from Plzeň itself.
  */
 export const MOTORWAY_VIA: Record<string, { lon: number; lat: number; heading: number }> = {
   nurnberg: { lon: 11.21639, lat: 49.24858, heading: 171 },
+  plzen: { lon: 13.47531, lat: 49.72655, heading: 246 },
 };
 
 /** A point to route through: a stop, or (`pass`) a motorway point driven through without stopping. */
@@ -29,14 +32,16 @@ export interface RoutingStop { key: string; lon: number; lat: number; pass?: tru
 
 /**
  * Where to route on real roads: the start, the pickup towns on the way (where people get on), motorway points for
- * passed towns that set the direction, and the destination. Every other town is just passed.
+ * passed towns that set the direction (or where a pickup is met on the motorway), and the destination. Every other
+ * town is just passed.
  */
 export function routingStops(stops: RouteStop[], places: Record<string, Place>): RoutingStop[] {
   const pickups = new Set(startHubs(places).map(([k]) => k));
   return stops.flatMap((s, i) => {
-    if (i === 0 || i === stops.length - 1 || pickups.has(s.key)) return [{ key: s.key, lon: s.lon, lat: s.lat }];
+    if (i === 0 || i === stops.length - 1) return [{ key: s.key, lon: s.lon, lat: s.lat }];
     const via = MOTORWAY_VIA[s.key];
-    return via ? [{ key: s.key, lon: via.lon, lat: via.lat, pass: true, heading: via.heading }] : [];
+    if (via) return [{ key: s.key, lon: via.lon, lat: via.lat, pass: true, heading: via.heading }];
+    return pickups.has(s.key) ? [{ key: s.key, lon: s.lon, lat: s.lat }] : [];
   });
 }
 
