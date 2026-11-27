@@ -102,7 +102,7 @@ export const en = {
     attNoBed: 'no bed', attShiftsOk: 'both shifts', attMissing: 'missing: {{what}}', attCooking: 'cooking', attCleaning: 'cleaning',
     daysShort: { Sat: 'Sat', Sun: 'Sun', Mon: 'Mon', Tue: 'Tue', Wed: 'Wed', own: 'own' },
     shopMenu: 'Menu', shopNoMenus: 'No chef has written a menu yet. Each menu written in the questionnaire gets its own shopping table here.',
-    shopChef: 'chef {{name}}', shopCell: '{{what}}, line {{n}}, {{menu}}',
+    shopChef: 'Chef {{name}}', shopCell: '{{what}}, line {{n}}, {{menu}}',
     import: 'Upload the list of invitees or import directly from PeopleForce through Claude MCP.',
     clearList: 'Clear', clearTitle: 'Clear the invite list?',
     clearBody: 'This removes all {{count}} people on the imported list. Answers people already gave are kept; until you import a list again, nobody counts as invited.',
