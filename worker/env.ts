@@ -16,6 +16,8 @@ export interface Bindings {
   ACCESS_TEAM_DOMAIN?: string;
   ACCESS_AUD?: string;
   DEV_USER_EMAIL?: string;
+  /** Claude API key for suggested shopping lines; without it the Suggest button is hidden. */
+  ANTHROPIC_API_KEY?: string;
 }
 
 export interface User {

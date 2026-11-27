@@ -126,6 +126,11 @@ body { min-width: 1200px; }
 // "Add row" under the lines, aligned with the item column; the last line's bottom padding stays the gap above it.
 .shopping-add { padding: 0 $card-cap-padding-x 6px; }
 .shopping-add .btn { padding: 0; text-decoration: none; }
+// Suggested lines (not saved yet) are tinted until they are kept or discarded.
+.shopping-suggested .form-control, .shopping-suggested .shopping-shop .dropdown-toggle { background: $p-purple-light; }
+.shopping-draft { display: flex; align-items: center; gap: 8px; padding: 6px $card-cap-padding-x 8px; }
+.shopping-note { padding: 4px $card-cap-padding-x 8px; }
+.shopping-suggest { align-self: center; }
 .shopping-table th:first-child, .shopping-table td:first-child { padding-left: $card-cap-padding-x; }
 .shopping-table th:last-child, .shopping-table td:last-child { padding-right: $card-cap-padding-x; }
 // Shop: a compact dropdown that looks like the inputs beside it; its menu is only as big as CZ / CH need.

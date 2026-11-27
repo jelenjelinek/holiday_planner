@@ -76,6 +76,10 @@ export interface Shift { mealId: string; email: string; role: ShiftRole }
 export interface ShoppingLine { line: number; item: string; qty: number | null; unit: string; shop: string }
 /** A chef's menu with its shopping lines: SHOPPING_LINES, or up to the last saved line if that is further down. */
 export interface ShoppingMenu { mealId: string; day: string; slot: string; menu: string; chef: string | null; lines: ShoppingLine[] }
+/** A shopping line without its place in the table (a suggestion from Claude). */
+export type ShoppingDraft = Omit<ShoppingLine, 'line'>;
+/** Claude's suggested ingredients for one menu (not saved). */
+export interface ShoppingSuggestion { lines: ShoppingDraft[] }
 
 export interface ShoppingRow { shop: string; item: string; unit: string; qty: number; mealIds: string[] }
 

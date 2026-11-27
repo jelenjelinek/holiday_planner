@@ -111,7 +111,7 @@ export const cs: Strings = {
     actSkiDays: 'Firemní lyžování · neděle a úterý', actPasses_one: 'Koupit {{count}} jednodenní skipas', actPasses_few: 'Koupit {{count}} jednodenní skipasy', actPasses_other: 'Koupit {{count}} jednodenních skipasů',
     actPass2: 'Skipas na oba dny', actPass1: 'Skipas na jeden den', actPass0: 'Bez skipasu', actNotAnswered: 'Zatím neodpověděli',
     actNone: 'Zatím si nikdo z účastníků nevybral aktivitu.', actNobody: 'Zatím nikdo', actNoChoice: 'Bez vybrané aktivity',
-    shopMenu: 'Menu', shopAddRow: 'Přidat řádek', shopNoMenus: 'Zatím žádný šéfkuchař nenapsal menu. Každé menu napsané v dotazníku tu dostane vlastní tabulku nákupu.',
+    shopMenu: 'Menu', shopAddRow: 'Přidat řádek', shopSuggest: 'Navrhnout suroviny', shopSuggesting: 'Navrhuji…', shopSuggestedNote_one: 'Claude navrhl jeden řádek. Zkontrolujte ho, upravte, co chcete, a pak ho ponechte, nebo zahoďte.', shopSuggestedNote_few: 'Claude navrhl {{count}} řádky. Zkontrolujte je, upravte, co chcete, a pak je ponechte, nebo zahoďte.', shopSuggestedNote_other: 'Claude navrhl {{count}} řádků. Zkontrolujte je, upravte, co chcete, a pak je ponechte, nebo zahoďte.', shopSuggestedNone: 'Claude k tomuto menu nemá co přidat.', shopKeep: 'Ponechat', shopDiscard: 'Zahodit', shopNoMenus: 'Zatím žádný šéfkuchař nenapsal menu. Každé menu napsané v dotazníku tu dostane vlastní tabulku nákupu.',
     shopChef: 'Šéfkuchař · {{name}}', shopCell: '{{what}}, řádek {{n}}, {{menu}}',
     import: 'Nahrajte seznam pozvaných nebo ho importujte přímo z PeopleForce přes Claude MCP.',
     clearList: 'Vymazat', clearTitle: 'Vymazat seznam pozvaných?',
@@ -135,6 +135,7 @@ export const cs: Strings = {
     satorWords: 'SATOR AREPO TENET OPERA ROTAS', satorReads: 'se čte stejně všemi směry.', satorCheck: 'Zkontrolujte, že vaše odpovědi sedí, a odešlete je.',
   },
   errors: {
+    menu_invalid: 'Toto menu už neexistuje. Načtěte stránku znovu.', suggest_off: 'Návrhy nejsou nastavené.', suggest_limit: 'Dnešní limit návrhů je vyčerpaný. Zkuste to zítra.', suggest_busy: 'Claude je teď vytížený. Zkuste to za minutu.', suggest_failed: 'Claude k tomuto menu suroviny nenavrhl. Zkuste to znovu, nebo je vyplňte ručně.',
     registration_closed: 'Registrace je uzavřená, změny se neuloží.',
     going_required: 'Nejdřív odpovězte, jestli jedete.',
     seat_invalid: 'Toto sedadlo už neexistuje. Načtěte stránku znovu.', seat_taken: 'Toto sedadlo právě někdo obsadil.', line_invalid: 'Tento řádek nákupu už neexistuje. Načtěte stránku znovu.', vehicle_invalid: 'Tato dodávka nebo místo odjezdu už neexistuje. Načtěte stránku znovu.',

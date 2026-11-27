@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { ParticipantPatch } from '../../shared/schema';
 import type { ShiftRole } from '../../shared/constants';
-import type { AttendeeRow, Seating, ShoppingMenu, BedHold, BedTaken, MyRide, EmployeeRow, Kitchen, Me, Overview, Participant, People, StartGroupCount, Transport, TravelGroupCount, Trip } from '../../shared/types';
+import type { AttendeeRow, Seating, ShoppingLine, ShoppingMenu, ShoppingSuggestion, BedHold, BedTaken, MyRide, EmployeeRow, Kitchen, Me, Overview, Participant, People, StartGroupCount, Transport, TravelGroupCount, Trip } from '../../shared/types';
 import { api, ApiError } from './client';
 
 const noRetryOnAuth = (n: number, e: unknown) => !(e instanceof ApiError && [401, 403].includes(e.status)) && n < 2;
@@ -66,6 +66,15 @@ export const useShoppingMenus = () => useQuery({ queryKey: ['m', 'shoppingMenus'
 export const useSaveShoppingLine = () =>
   useWrite(({ mealId, line, ...body }: { mealId: string; line: number; item: string; qty: number | null; unit: string; shop: string }) =>
     api(`/manager/shopping/menus/${encodeURIComponent(mealId)}/lines/${line}`, { method: 'PUT', body }), [['m', 'shoppingMenus']]);
+export const useSaveShoppingLines = () =>
+  useWrite(({ mealId, lines }: { mealId: string; lines: ShoppingLine[] }) =>
+    api(`/manager/shopping/menus/${encodeURIComponent(mealId)}/lines`, { method: 'PUT', body: { lines } }), [['m', 'shoppingMenus']]);
+export const useSuggestEnabled = () => useQuery({ queryKey: ['m', 'suggest'], queryFn: () => api<{ enabled: boolean }>('/manager/shopping/suggest') });
+/** Claude's suggested lines for one menu (nothing is saved). */
+export const useSuggest = () => useMutation({
+  mutationFn: ({ mealId, lang }: { mealId: string; lang: 'en' | 'cs' }) =>
+    api<ShoppingSuggestion>(`/manager/shopping/menus/${encodeURIComponent(mealId)}/suggest`, { method: 'POST', body: { lang } }),
+});
 export const useAttendees = () => useQuery({ queryKey: ['m', 'attendees'], queryFn: () => api<AttendeeRow[]>('/manager/attendees') });
 export const useEmployees = () => useQuery({ queryKey: ['m', 'employees'], queryFn: () => api<EmployeeRow[]>('/manager/employees') });
 

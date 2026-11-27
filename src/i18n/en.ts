@@ -109,7 +109,7 @@ export const en = {
     actSkiDays: 'Company-wide skiing · Sunday and Tuesday', actPasses_one: '{{count}} day pass to buy', actPasses_few: '{{count}} day passes to buy', actPasses_other: '{{count}} day passes to buy',
     actPass2: 'Ski pass for both days', actPass1: 'Ski pass for one day', actPass0: 'No ski pass', actNotAnswered: 'Not answered yet',
     actNone: 'Nobody coming has picked an activity yet.', actNobody: 'Nobody yet', actNoChoice: 'No activity picked',
-    shopMenu: 'Menu', shopAddRow: 'Add row', shopNoMenus: 'No chef has written a menu yet. Each menu written in the questionnaire gets its own shopping table here.',
+    shopMenu: 'Menu', shopAddRow: 'Add row', shopSuggest: 'Suggest ingredients', shopSuggesting: 'Suggesting…', shopSuggestedNote_one: 'One suggested line from Claude. Check it, change what you like, then keep or discard it.', shopSuggestedNote_few: '{{count}} suggested lines from Claude. Check them, change what you like, then keep or discard them.', shopSuggestedNote_other: '{{count}} suggested lines from Claude. Check them, change what you like, then keep or discard them.', shopSuggestedNone: 'Claude had nothing new to add to this menu.', shopKeep: 'Keep', shopDiscard: 'Discard', shopNoMenus: 'No chef has written a menu yet. Each menu written in the questionnaire gets its own shopping table here.',
     shopChef: 'Chef · {{name}}', shopCell: '{{what}}, line {{n}}, {{menu}}',
     import: 'Upload the list of invitees or import directly from PeopleForce through Claude MCP.',
     clearList: 'Clear', clearTitle: 'Clear the invite list?',
@@ -133,6 +133,7 @@ export const en = {
     satorWords: 'SATOR AREPO TENET OPERA ROTAS', satorReads: 'reads the same in every direction.', satorCheck: 'Check that your answers do too, then submit.',
   },
   errors: {
+    menu_invalid: 'That menu does not exist any more. Reload the page.', suggest_off: 'Suggestions are not set up.', suggest_limit: 'Today\'s limit of suggestions is used up. Try again tomorrow.', suggest_busy: 'Claude is busy right now. Try again in a minute.', suggest_failed: 'Claude could not suggest ingredients for this menu. Try again, or fill it in by hand.',
     registration_closed: 'Registration is closed, so changes are not saved.',
     going_required: 'Answer "Are you coming?" first.',
     shifts_required: 'Everyone who comes needs one cooking and one cleaning shift (step Food & kitchen).',

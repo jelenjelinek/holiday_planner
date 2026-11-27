@@ -7,14 +7,17 @@ interface PersonIn { going: string | null; arrive: string | null; depart: string
 interface ExtraIn { item: string; qty: number; unit: string; shop: string }
 
 /** How many people eat a meal: everyone going who has arrived by that day and not left before it. */
-export function servingsFor(meal: MealIn, people: PersonIn[]): number {
+export const servingsFor = (meal: MealIn, people: PersonIn[]): number => eatersOf(meal, people).length;
+
+/** The people who eat a meal (see servingsFor). */
+export function eatersOf<P extends PersonIn>(meal: Pick<MealIn, 'day'>, people: P[]): P[] {
   const d = dayIndex(meal.day);
   return people.filter((p) => {
     if (p.going !== 'yes') return false;
     const a = arrivalIndex(p.arrive);
     const leave = p.depart && p.depart !== 'own' ? dayIndex(p.depart) : Number.POSITIVE_INFINITY;
     return a <= d && d <= leave;
-  }).length;
+  });
 }
 
 const round = (q: number) => Math.ceil(q * 10 - 1e-9) / 10;

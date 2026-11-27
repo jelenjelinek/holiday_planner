@@ -15,6 +15,7 @@ export default defineConfig(async () => {
             DEV_USER_EMAIL: '',
             MANAGER_EMAILS: 'manager@maptiler.com',
             SESSION_SECRET: 'test-secret-test-secret-test-secret',
+            ANTHROPIC_API_KEY: 'test-key', // calls to Claude are mocked in test/suggest.test.ts
           },
         },
       }),

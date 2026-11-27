@@ -56,6 +56,18 @@ export const shoppingLineSchema = z.object({
   shop: z.union([z.enum(SHOPS), z.literal('')]),
 }).strict();
 
+/** Several lines of one menu saved at once (suggestions a manager keeps); each line number at most once. */
+export const shoppingLinesSchema = z.object({
+  lines: z.array(shoppingLineSchema.extend({ line: z.number().int().min(0).max(SHOPPING_MAX_LINES - 1) }).strict())
+    .min(1).max(SHOPPING_MAX_LINES)
+    .refine((ls) => new Set(ls.map((l) => l.line)).size === ls.length, 'line numbers repeat'),
+}).strict();
+
+/** Units a suggested line uses (people typing a line may use any unit). */
+export const SUGGEST_UNITS = ['g', 'kg', 'ml', 'l', 'pcs', 'pack'] as const;
+/** Ask Claude for a menu's ingredients; item names come back in this language. */
+export const suggestRequestSchema = z.object({ lang: z.enum(['en', 'cs']) }).strict();
+
 /** The chef's menu for their meal. */
 export const menuSchema = z.object({ menu: z.string().trim().max(200) });
 
