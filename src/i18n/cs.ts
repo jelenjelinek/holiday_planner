@@ -112,7 +112,7 @@ export const cs: Strings = {
     importPreview: 'Řádků k importu: {{count}}', importRejected: 'Vynechané řádky (bez platného e-mailu): {{rows}}', importDo: 'Importovat', importDone: 'Importováno {{imported}}, přeskočeno {{skipped}}, deaktivováno {{deactivated}}.',
     name: 'Jméno', email: 'E-mail', status: 'Stav', active: 'Aktivní', inactive: 'Mimo seznam',
     export: 'Export .xlsx', meal: 'Jídlo', chef: 'Šéfkuchař', cooks: 'Pomoc', cleaners: 'Úklid', needs: 'Ještě chybí',
-    shop: 'Obchod', item: 'Položka', qty: 'Množství', unit: 'Jednotka', menu: 'Menu šéfkuchaře', needCook: 'vaření', needClean: 'úklid', planned: 'Patří do V1, je na řadě.',
+    shop: 'Kde koupit', item: 'Položka', qty: 'Množství', unit: 'Jednotka', menu: 'Menu šéfkuchaře', needCook: 'vaření', needClean: 'úklid', planned: 'Patří do V1, je na řadě.',
   },
   deco: {
     greeting: 'Allegra!',

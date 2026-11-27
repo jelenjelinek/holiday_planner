@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Alert, Button, Card, Form, Stack, Table } from 'react-bootstrap';
+import { Alert, Button, Card, Dropdown, Form, Stack, Table } from 'react-bootstrap';
 import { useTranslation } from 'react-i18next';
 import { SHOPS } from '../../../shared/constants';
 import type { ShoppingLine, ShoppingMenu } from '../../../shared/types';
@@ -65,11 +65,13 @@ function Line({ menu, l, onSave }: { menu: ShoppingMenu; l: ShoppingLine; onSave
       <td><Form.Control size="sm" className="shopping-input" inputMode="decimal" value={v.qty} aria-label={label(t('m.qty'))} onChange={(e) => setV({ ...v, qty: e.target.value })} /></td>
       <td><Form.Control size="sm" className="shopping-input" maxLength={20} value={v.unit} aria-label={label(t('m.unit'))} onChange={(e) => setV({ ...v, unit: e.target.value })} /></td>
       <td>
-        <Form.Select size="sm" className="shopping-input" value={v.shop} aria-label={label(t('m.shop'))}
-          onChange={(e) => { const next = { ...v, shop: e.target.value }; setV(next); commit(next); }}>
-          <option value="">—</option>
-          {SHOPS.map((s) => <option key={s} value={s}>{s}</option>)}
-        </Form.Select>
+        {/* A small dropdown (the browser's own select list is oversized for two choices). */}
+        <Dropdown className="shopping-shop" onSelect={(key) => { const next = { ...v, shop: key ?? '' }; setV(next); commit(next); }}>
+          <Dropdown.Toggle size="sm" variant="light" aria-label={label(t('m.shop'))}>{v.shop || '—'}</Dropdown.Toggle>
+          <Dropdown.Menu>
+            {['', ...SHOPS].map((s) => <Dropdown.Item key={s || '-'} eventKey={s} active={v.shop === s}>{s || '—'}</Dropdown.Item>)}
+          </Dropdown.Menu>
+        </Dropdown>
       </td>
     </tr>
   );
