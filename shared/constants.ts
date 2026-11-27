@@ -28,7 +28,8 @@ export function attendeeStatus(p: { going: string | null; submittedAt: string | 
   return p.going === 'yes' && p.submittedAt ? 'registered' : 'inProgress';
 }
 /** Seats in an own car, including the driver. */
-export const MAX_CAR_SEATS = 6;
+/** Personal cars: at most 4 seats including the driver (2 front + 2 back on the transport plan). */
+export const MAX_CAR_SEATS = 4;
 export const ACTIVITIES = ['ski', 'board', 'tour', 'xc', 'skate', 'sledge', 'walk', 'wellness', 'cosy'] as const;
 export const DIETS = ['vegetarian', 'vegan', 'nodairy', 'gluten', 'nopork', 'nofish'] as const;
 /** Optional explicit answer "Without restrictions". Excludes the diets above; leaving the question empty is also fine. */

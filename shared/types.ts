@@ -128,11 +128,15 @@ export interface TransportGroup { key: string; name: string; lon: number | null;
 export interface Transport { groups: TransportGroup[]; noStart: TransportPerson[] }
 
 /** A person on the seating plan: who they are, their travel group and whether they may drive a van. */
-export interface SeatPerson { email: string; name: string; group: string | null; travelMode: 'ride' | 'car' | null; licence: boolean | null; vanDriver: boolean }
+/** A departure area of the parking lot: a travel group (the route stop where people join the convoy). */
+export interface SeatArea { key: string; name: string }
+export interface SeatPerson { email: string; name: string; area: SeatArea | null; travelMode: 'ride' | 'car' | null; licence: boolean | null; vanDriver: boolean }
 /** A vehicle on the seating plan: slots[0] is the driver's seat, then front to back; extra = people beyond its size. */
 export interface SeatingVehicle {
   id: string; kind: 'van' | 'car'; name: string; seats: number; ownerEmail: string | null; fromPlace: string; depart: string;
+  /** Where it is parked: a van's departure town, an own car's owner's travel group. */
+  area: SeatArea | null;
   slots: (SeatPerson | null)[]; extra: SeatPerson[];
 }
 /** The seating plan for one direction: vehicles with who sits in them, people still without a seat, and how many travel on their own. */
-export interface Seating { direction: 'to' | 'back'; vehicles: SeatingVehicle[]; waiting: SeatPerson[]; onOwn: number }
+export interface Seating { direction: 'to' | 'back'; vehicles: SeatingVehicle[]; waiting: SeatPerson[]; onOwn: number; areas: SeatArea[] }

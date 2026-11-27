@@ -1,7 +1,7 @@
 // Who sits where: vehicles (vans and own cars) with their numbered seats, and the rules for moving a person.
 // Seat 0 is the driver's; the others go front to back, left to right. A unique index (seat_once) keeps one person
 // per seat, so two managers moving people at the same moment cannot overfill a vehicle.
-import type { SeatPerson, Seating, SeatingVehicle } from '../../shared/types';
+import type { SeatArea, SeatPerson, Seating, SeatingVehicle } from '../../shared/types';
 
 export type SeatError = 'not_going' | 'seat_invalid' | 'seat_taken' | 'owner_drives' | 'own_travel';
 export type Direction = 'to' | 'back';
@@ -47,6 +47,7 @@ export function checkSeat(
  */
 export function buildSeating(
   direction: Direction, vehicles: VehicleIn[], seats: SeatIn[], people: PersonIn[], person: (email: string) => SeatPerson,
+  vehicleArea: (v: VehicleIn) => SeatArea | null = () => null, areas: SeatArea[] = [],
 ): Seating {
   const ids = new Set(vehicles.map((v) => v.id));
   const here = seats.filter((s) => s.direction === direction && ids.has(s.vehicleId));
@@ -80,6 +81,7 @@ export function buildSeating(
         // An own car is named after its owner as everyone sees them (the vehicle row keeps a short name only).
         name: v.kind === 'car' && v.ownerEmail ? person(v.ownerEmail).name : v.name,
         depart: direction === 'to' ? v.departTo : v.departBack,
+        area: vehicleArea(v),
         slots, extra,
       };
     });
@@ -89,6 +91,7 @@ export function buildSeating(
     vehicles: list,
     waiting: going.filter((p) => !seated.has(p.email) && !ownWay(p, direction)).map((p) => person(p.email)),
     onOwn: going.filter((p) => ownWay(p, direction)).length,
+    areas,
   };
 }
 

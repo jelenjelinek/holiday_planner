@@ -42,6 +42,9 @@ export const seatSchema = z.object({
   seatIndex: z.number().int().min(0).max(20).nullable(),
 }).strict();
 
+/** A manager parks a van in another departure area (a travel group key, e.g. 'praha'). */
+export const vehicleAreaSchema = z.object({ area: z.string().min(1).max(40) }).strict();
+
 /** The chef's menu for their meal. */
 export const menuSchema = z.object({ menu: z.string().trim().max(200) });
 

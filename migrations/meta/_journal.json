@@ -43,6 +43,13 @@
       "when": 1795742315703,
       "tag": "0005_seat_backfill",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "6",
+      "when": 1795743773631,
+      "tag": "0006_car_seats_max",
+      "breakpoints": true
     }
   ]
 }

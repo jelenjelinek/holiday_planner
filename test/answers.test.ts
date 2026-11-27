@@ -42,7 +42,7 @@ describe('trip year in the title', () => {
 
 describe('own car seats', () => {
   it('allows at most 6 seats including the driver', () => {
-    expect(participantPatchSchema.safeParse({ carSeats: 6 }).success).toBe(true);
-    expect(participantPatchSchema.safeParse({ carSeats: 7 }).success).toBe(false);
+    expect(participantPatchSchema.safeParse({ carSeats: 4 }).success).toBe(true); // 1+3, the most a personal car has
+    expect(participantPatchSchema.safeParse({ carSeats: 5 }).success).toBe(false);
   });
 });

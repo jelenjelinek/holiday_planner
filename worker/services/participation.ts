@@ -1,7 +1,7 @@
 // Rules that keep a person's registration consistent. Used by attendee routes and by managers filling in for someone.
 import { and, eq, gte, inArray, ne } from 'drizzle-orm';
 import type { BatchItem } from 'drizzle-orm/batch';
-import { arrivalIndex, dayIndex, isEverybodyMeal } from '../../shared/constants';
+import { arrivalIndex, dayIndex, isEverybodyMeal, MAX_CAR_SEATS } from '../../shared/constants';
 import type { ShiftRole } from '../../shared/constants';
 import * as t from '../db/schema';
 import type { Db } from '../env';
@@ -90,7 +90,7 @@ export async function saveParticipant(db: Db, tripId: string, email: string, pat
   const ownCar = after.going === 'yes' && after.travelMode === 'car';
   const mySeat = (d: string) => and(eq(t.seats.tripId, tripId), eq(t.seats.direction, d as 'to'), eq(t.seats.email, email));
   if (ownCar) {
-    const car = { name: after.nickname || email.split('@')[0]!, seats: after.carSeats ?? 4, fromPlace: after.homePlace ?? '', note: after.roofBox ? 'roof box' : '' };
+    const car = { name: after.nickname || email.split('@')[0]!, seats: Math.min(after.carSeats ?? MAX_CAR_SEATS, MAX_CAR_SEATS), fromPlace: after.homePlace ?? '', note: after.roofBox ? 'roof box' : '' };
     extra.push(
       db.insert(t.vehicles).values({ tripId, id: carId(email), kind: 'car', ownerEmail: email, ...car })
         .onConflictDoUpdate({ target: [t.vehicles.tripId, t.vehicles.id], set: car }),

@@ -223,9 +223,9 @@ describe('questionnaire steps 2-6 support', () => {
   const who = 'driver@maptiler.com';
   it('own car follows the answers and is removed when given up', async () => {
     await call('/manager/trip', { as: MANAGER, method: 'PATCH', body: { registrationOverride: 'open' } });
-    await call('/me/participant', { as: who, method: 'PATCH', body: { going: 'yes', travelMode: 'car', carSeats: 5, homePlace: 'Brno' } });
+    await call('/me/participant', { as: who, method: 'PATCH', body: { going: 'yes', travelMode: 'car', carSeats: 4, homePlace: 'Brno' } });
     let vans = (await call('/trip', { as: who })).json.vehicles as { id: string; kind: string; seats: number }[];
-    expect(vans.find((v) => v.id === `car:${who}`)).toMatchObject({ kind: 'car', seats: 5 });
+    expect(vans.find((v) => v.id === `car:${who}`)).toMatchObject({ kind: 'car', seats: 4 });
     await call('/me/participant', { as: who, method: 'PATCH', body: { travelMode: 'ride' } });
     vans = (await call('/trip', { as: who })).json.vehicles;
     expect(vans.find((v) => v.id === `car:${who}`)).toBeUndefined();

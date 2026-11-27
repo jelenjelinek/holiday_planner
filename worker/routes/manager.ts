@@ -3,10 +3,10 @@ import { and, eq, ne } from 'drizzle-orm';
 import { Hono } from 'hono';
 import * as t from '../db/schema';
 import type { AppEnv, Db } from '../env';
-import { employeeImportSchema, participantPatchSchema, seatSchema, tripSettingsSchema } from '../../shared/schema';
-import { groupStarts, startGroup } from '../../shared/startPlaces';
-import { travelGroupOf } from '../../shared/routes';
-import type { AttendeeRow, EmployeeRow, Overview, SeatPerson, Transport, TransportPerson } from '../../shared/types';
+import { employeeImportSchema, participantPatchSchema, seatSchema, tripSettingsSchema, vehicleAreaSchema } from '../../shared/schema';
+import { groupStarts, startGroup, startHubs } from '../../shared/startPlaces';
+import { ROUTE_PLACES, ROUTES, travelGroupOf } from '../../shared/routes';
+import type { AttendeeRow, EmployeeRow, Overview, SeatArea, SeatPerson, Transport, TransportPerson } from '../../shared/types';
 import { attendeeStatus, byMealTime, menuNeedsSync } from '../../shared/constants';
 import { buildAttendees } from '../services/attendees';
 import { buildSeating, checkSeat, withoutSeat, type Direction } from '../services/seating';
@@ -205,11 +205,37 @@ async function seatingData(db: Db, tripId: string) {
     const p = people.find((x) => x.email === email);
     return {
       email, name: p?.nickname || names.get(email) || email.split('@')[0]!,
-      group: p ? travelGroupOf(p, places)?.name ?? null : null,
+      area: p ? travelGroupOf(p, places) : null,
       travelMode: p?.travelMode ?? null, licence: p?.licence ?? null, vanDriver: p?.vanDriver ?? false,
     };
   };
-  return { vehicles, seats, people, person };
+  // A van is parked where it departs from: an area it was moved to, or else the area of its start town; an own car
+  // with its owner.
+  const areas = seatAreas();
+  const vehicleArea = (v: { kind: string; fromPlace: string; ownerEmail: string | null }): SeatArea | null => {
+    if (v.kind === 'car') return v.ownerEmail ? person(v.ownerEmail).area : null;
+    const chosen = areas.find((a) => a.key === v.fromPlace);
+    if (chosen) return chosen;
+    const pl = places[v.fromPlace];
+    if (!pl) return v.fromPlace ? { key: `place:${v.fromPlace}`, name: v.fromPlace } : null;
+    return travelGroupOf({ homePlace: pl.name, homeLon: pl.lon, homeLat: pl.lat }, places);
+  };
+  return { vehicles, seats, people, person, vehicleArea };
+}
+
+/**
+ * Departure areas a van can be parked in: the travel group of every start town, and every stop on the routes (where
+ * people from farther away join), once each. Not Scuol, the destination.
+ */
+function seatAreas(): SeatArea[] {
+  const areas = new Map<string, SeatArea>();
+  for (const [, pl] of startHubs(places)) {
+    const g = travelGroupOf({ homePlace: pl.name, homeLon: pl.lon, homeLat: pl.lat }, places);
+    if (g) areas.set(g.key, g);
+  }
+  const all = { ...places, ...ROUTE_PLACES };
+  for (const key of new Set(Object.values(ROUTES).flat())) if (key !== 'scuol' && all[key]) areas.set(key, { key, name: all[key]!.name });
+  return [...areas.values()].sort((a, b) => a.name.localeCompare(b.name, 'cs'));
 }
 
 /** Seating plan for one direction (?direction=to|back): vehicles with driver and passengers, and who still waits for a seat. */
@@ -217,8 +243,25 @@ manager.get('/seating', async (c) => {
   const db = c.get('db');
   const trip = await ensureTrip(db);
   const direction: Direction = c.req.query('direction') === 'back' ? 'back' : 'to';
-  const { vehicles, seats, people, person } = await seatingData(db, trip.id);
-  return c.json(buildSeating(direction, vehicles, seats, people, person));
+  const { vehicles, seats, people, person, vehicleArea } = await seatingData(db, trip.id);
+  return c.json(buildSeating(direction, vehicles, seats, people, person, vehicleArea, seatAreas()));
+});
+
+/** Park a van in another departure area: its start town is the area's town. */
+manager.patch('/vehicles/:id', zValidator('json', vehicleAreaSchema), async (c) => {
+  const db = c.get('db');
+  const trip = await ensureTrip(db);
+  const id = c.req.param('id');
+  const { area } = c.req.valid('json');
+  const target = seatAreas().find((a) => a.key === area);
+  if (!target) return c.json({ error: 'vehicle_invalid' }, 400);
+  const van = (await db.select().from(t.vehicles).where(and(eq(t.vehicles.tripId, trip.id), eq(t.vehicles.id, id), eq(t.vehicles.kind, 'van'))))[0];
+  if (!van) return c.json({ error: 'vehicle_invalid' }, 404);
+  // The departure text names the place: keep the time, put in the new area ("Sat 08:00 · Brno office" -> "Sat 08:00 · Praha").
+  const departTo = `${van.departTo.split(' · ')[0] || ''} · ${target.name}`.replace(/^ · /, '');
+  await db.update(t.vehicles).set({ fromPlace: area, departTo }).where(and(eq(t.vehicles.tripId, trip.id), eq(t.vehicles.id, id)));
+  await audit(db, c.get('user').email, 'vehicle.area', 'vehicle', id, { area });
+  return c.json({ ok: true });
 });
 
 /** Move someone into a seat (as driver or passenger) or out of any vehicle, for one direction. */

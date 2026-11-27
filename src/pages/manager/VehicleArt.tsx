@@ -1,54 +1,67 @@
-// Line drawings of a car and a van seen from above, front at the top (after the organisers' sketches). The seats are
-// laid over the cabin as HTML (see Seating.tsx); these only draw the body. Colours come from the theme (.vehicle-art).
+// Small line drawings of a van and a car seen from above, front at the top, for the parking lot (after the
+// organisers' sketches). Drawn at fixed pixel sizes so nothing stretches; the seats are laid over them as HTML at
+// the positions below. Colours come from the theme (.vehicle-art in main.scss).
+
+/** Seat size and spacing shared by vans and cars (px). */
+export const SEAT = { w: 40, h: 40, gap: 5 };
 
 /**
- * Seat rows, front to back, each listed left to right. Left-hand drive: the driver (seat 0) sits front left.
- * - Car: two front seats, then the back bench (up to three).
- * - Van: up to 1+5 has a front bench (driver + 2) and one row behind, which leaves a big luggage space; larger vans
- *   have two front seats side by side, then rows of three (9 and more: a front bench again).
+ * Seat rows, front to back, each listed left to right; the driver (seat 0) sits front left (left-hand drive).
+ * Front row: always two seats. Behind: a van has rows of three, a car (at most 1+3) one back row of two.
  */
 export function seatRows(kind: 'car' | 'van', seats: number): number[][] {
-  const front = kind === 'car' ? 2 : seats <= 6 || seats >= 9 ? 3 : 2;
+  const per = kind === 'car' ? 2 : 3;
+  const front = 2;
   const rows: number[][] = [Array.from({ length: Math.min(front, seats) }, (_, i) => i)];
-  for (let i = front; i < seats; i += 3) rows.push(Array.from({ length: Math.min(3, seats - i) }, (_, k) => i + k));
+  for (let i = front; i < seats; i += per) rows.push(Array.from({ length: Math.min(per, seats - i) }, (_, k) => i + k));
   return rows;
 }
 
-/** Car body (viewBox 200 × 360): rounded bonnet, windscreen, mirrors, roof with side windows, rear window, boot. */
-export function CarBody() {
+/**
+ * Van: all vans on the plan have the same size, long enough for the van with the most seat rows. Front row in the
+ * cab, rear rows behind the B-pillar, a thin luggage strip, rear doors.
+ */
+export const VAN = { w: 170, cabin: { left: 20, top: 66, width: 130 }, rearTop: 56, luggage: 34 };
+/** Height of a van drawing with this many seat rows (front row included). */
+export const vanHeight = (rows: number) => VAN.cabin.top + VAN.rearTop + (Math.max(rows, 2) - 1) * (SEAT.h + SEAT.gap) + VAN.luggage + 18;
+
+export function VanBody({ h }: { h: number }) {
   return (
-    <svg className="vehicle-art" viewBox="0 0 200 360" aria-hidden="true" preserveAspectRatio="none">
-      <rect className="tyre" x="18" y="62" width="10" height="44" rx="4" />
-      <rect className="tyre" x="172" y="62" width="10" height="44" rx="4" />
-      <rect className="tyre" x="18" y="262" width="10" height="44" rx="4" />
-      <rect className="tyre" x="172" y="262" width="10" height="44" rx="4" />
-      <path className="body" d="M62 10 C82 3 118 3 138 10 C158 16 168 36 170 70 L172 300 C172 334 158 352 136 355 L64 355 C42 352 28 334 28 300 L30 70 C32 36 42 16 62 10 Z" />
-      <path className="line" d="M66 18 Q100 11 134 18" />
-      <path className="line" d="M78 26 L84 98 M122 26 L116 98" />
-      <path className="mirror" d="M31 116 L12 110 Q8 118 12 126 L31 128 Z M169 116 L188 110 Q192 118 188 126 L169 128 Z" />
-      <path className="glass" d="M46 104 Q100 88 154 104 L146 138 Q100 128 54 138 Z" />
-      <path className="line" d="M40 142 L40 288 M160 142 L160 288" />
-      <rect className="roof" x="48" y="140" width="104" height="150" rx="12" />
-      <path className="glass" d="M56 292 Q100 300 144 292 L150 316 Q100 324 50 316 Z" />
-      <path className="line" d="M46 330 Q100 338 154 330" />
+    <svg className="vehicle-art" width={VAN.w} height={h} viewBox={`0 0 ${VAN.w} ${h}`} aria-hidden="true">
+      {/* Wheels: round-ended, sticking out a little at both sides. */}
+      <rect className="tyre" x="0" y="64" width="14" height="38" rx="7" />
+      <rect className="tyre" x="156" y="64" width="14" height="38" rx="7" />
+      <rect className="tyre" x="0" y={h - 72} width="14" height="38" rx="7" />
+      <rect className="tyre" x="156" y={h - 72} width="14" height="38" rx="7" />
+      <path className="body" d={`M32 4 Q85 -1 138 4 Q160 7 162 30 L162 ${h - 12} Q162 ${h - 2} 150 ${h - 2} L20 ${h - 2} Q8 ${h - 2} 8 ${h - 12} L8 30 Q10 7 32 4 Z`} />
+      <path className="line" d="M26 11 Q85 5 144 11 M40 18 L44 34 M130 18 L126 34" />
+      <path className="glass" d="M18 38 Q85 26 152 38 L146 60 Q85 53 24 60 Z" />
+      <path className="line" d="M12 116 L158 116" />
+      <path className="line" d={`M14 122 L14 ${h - 18} M156 122 L156 ${h - 18}`} />
+      <path className="line" d={`M12 ${h - 14} L158 ${h - 14} M85 ${h - 14} L85 ${h - 2}`} />
     </svg>
   );
 }
 
-/** Van body (viewBox 200 × 380): short blunt nose, big windscreen, mirrors, long box with side windows, rear doors. */
-export function VanBody() {
+/** Car: width fixed, length grows with its rows of seats; rear window and boot behind the last row. */
+export const CAR = { w: 140, cabin: { top: 84 } };
+export const carHeight = (rows: number) => CAR.cabin.top + rows * (SEAT.h + SEAT.gap) - SEAT.gap + 62;
+
+export function CarBody({ rows }: { rows: number }) {
+  const h = carHeight(rows);
+  const rw = h - 58; // rear window, behind the last row
   return (
-    <svg className="vehicle-art" viewBox="0 0 200 380" aria-hidden="true" preserveAspectRatio="none">
-      <rect className="tyre" x="12" y="50" width="10" height="44" rx="4" />
-      <rect className="tyre" x="178" y="50" width="10" height="44" rx="4" />
-      <rect className="tyre" x="12" y="290" width="10" height="44" rx="4" />
-      <rect className="tyre" x="178" y="290" width="10" height="44" rx="4" />
-      <path className="body" d="M44 6 Q100 -2 156 6 Q178 10 180 34 L182 362 Q182 375 168 376 L32 376 Q18 375 18 362 L20 34 Q22 10 44 6 Z" />
-      <path className="line" d="M38 13 Q100 6 162 13" />
-      <path className="mirror" d="M21 50 L4 46 Q0 54 4 62 L21 64 Z M179 50 L196 46 Q200 54 196 62 L179 64 Z" />
-      <path className="glass" d="M30 38 Q100 24 170 38 L164 64 Q100 54 36 64 Z" />
-      <path className="line" d="M26 72 L26 356 M174 72 L174 356" />
-      <path className="line" d="M30 358 L170 358 M100 358 L100 376" />
+    <svg className="vehicle-art" width={CAR.w} height={h} viewBox={`0 0 ${CAR.w} ${h}`} aria-hidden="true">
+      <rect className="tyre" x="3" y="30" width="13" height="34" rx="6.5" />
+      <rect className="tyre" x="124" y="30" width="13" height="34" rx="6.5" />
+      <rect className="tyre" x="3" y={h - 66} width="13" height="34" rx="6.5" />
+      <rect className="tyre" x="124" y={h - 66} width="13" height="34" rx="6.5" />
+      <path className="body" d={`M40 5 C54 1 86 1 100 5 C118 11 127 28 129 52 L130 ${h - 36} C130 ${h - 12} 118 ${h - 3} 98 ${h - 2} L42 ${h - 2} C22 ${h - 3} 10 ${h - 12} 10 ${h - 36} L11 52 C13 28 22 11 40 5 Z`} />
+      <path className="line" d="M30 15 Q70 8 110 15 M46 20 L50 50 M94 20 L90 50" />
+      <path className="glass" d="M20 56 Q70 44 120 56 L114 78 Q70 72 26 78 Z" />
+      <path className="line" d={`M16 84 L16 ${rw - 4} M124 84 L124 ${rw - 4}`} />
+      <path className="glass" d={`M28 ${rw} Q70 ${rw + 6} 112 ${rw} L116 ${rw + 15} Q70 ${rw + 21} 24 ${rw + 15} Z`} />
+      <path className="line" d={`M22 ${rw + 30} Q70 ${rw + 37} 118 ${rw + 30}`} />
     </svg>
   );
 }

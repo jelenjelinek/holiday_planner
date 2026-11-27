@@ -7,7 +7,7 @@ const car = { id: 'car:o@example.com', kind: 'car' as const, name: 'o', seats: 3
 const going = (email: string, extra = {}) => ({ email, going: 'yes', arrive: 'Sat', depart: 'Wed', ...extra });
 const seat = (email: string, vehicleId: string, seatIndex: number | null, direction = 'to') => ({ direction, email, vehicleId, isDriver: seatIndex === 0, seatIndex });
 const move = (email: string, vehicleId: string | null, seatIndex: number | null) => ({ direction: 'to' as const, email, vehicleId, seatIndex });
-const name = (email: string) => ({ email, name: email.split('@')[0]!, group: null, travelMode: null, licence: null, vanDriver: false });
+const name = (email: string) => ({ email, name: email.split('@')[0]!, area: null, travelMode: null, licence: null, vanDriver: false });
 
 describe('seat rules', () => {
   it('puts people going in a free seat of an existing vehicle', () => {
@@ -91,12 +91,13 @@ describe('seating API', () => {
   it('seats car owners at their wheel both ways, frees seats of a smaller car and of a way travelled alone', async () => {
     const owner = 'seat.owner@maptiler.com', rider = 'seat.passenger@maptiler.com';
     await open();
-    await call('/me/participant', { as: owner, method: 'PATCH', body: { going: 'yes', arrive: 'Sat', depart: 'Wed', travelMode: 'car', carSeats: 5 } });
+    await call('/me/participant', { as: owner, method: 'PATCH', body: { going: 'yes', arrive: 'Sat', depart: 'Wed', travelMode: 'car', carSeats: 4 } });
     const carIdOf = `car:${owner}`;
     for (const d of ['to', 'back'] as const) expect((await plan(d)).vehicles.find((v: { id: string }) => v.id === carIdOf).slots[0]?.email).toBe(owner);
     await call('/me/participant', { as: rider, method: 'PATCH', body: { going: 'yes', arrive: 'Sat', depart: 'Wed', travelMode: 'ride' } });
-    expect((await put({ direction: 'to', email: rider, vehicleId: carIdOf, seatIndex: 4 })).status).toBe(200);
-    // The owner shrinks the car to 1+2: the rider in seat 4 is back on the waiting list.
+    expect((await put({ direction: 'to', email: rider, vehicleId: carIdOf, seatIndex: 3 })).status).toBe(200);
+    expect((await put({ direction: 'to', email: rider, vehicleId: carIdOf, seatIndex: 4 })).json.error).toBe('seat_invalid'); // 1+3 at most
+    // The owner shrinks the car to 1+2: the rider in seat 3 is back on the waiting list.
     await call('/me/participant', { as: owner, method: 'PATCH', body: { carSeats: 3 } });
     expect((await plan('to')).waiting.map((x: { email: string }) => x.email)).toContain(rider);
     // The rider goes to Scuol on their own: their seat that way goes, and they are not waiting that way.
@@ -110,5 +111,29 @@ describe('seating API', () => {
     expect((await plan('back')).vehicles.find((v: { id: string }) => v.id === carIdOf)).toBeUndefined();
     expect((await put({ direction: 'back', email: rider, vehicleId: carIdOf, seatIndex: 1 })).json.error).toBe('owner_drives');
     expect((await plan('to')).vehicles.find((v: { id: string }) => v.id === carIdOf).slots[0]?.email).toBe(owner);
+  });
+
+  it('parks vehicles in departure areas; a van can move to another area', async () => {
+    let p = await plan('to');
+    expect(p.areas.map((a: { key: string }) => a.key)).toEqual(expect.arrayContaining(['brno', 'praha']));
+    expect(p.vehicles.find((v: { id: string }) => v.id === 'v3').area).toMatchObject({ key: 'brno', name: 'Brno' });
+    expect((await call('/manager/vehicles/v3', { as: M, method: 'PATCH', body: { area: 'praha' } })).status).toBe(200);
+    p = await plan('to');
+    // The van is in the chosen area, and its departure text names the new place (time kept).
+    expect(p.vehicles.find((v: { id: string }) => v.id === 'v3')).toMatchObject({ area: { key: 'praha' }, depart: 'Sat 08:00 · Praha' });
+    // Route stops where people from farther away join can take a van too, and it stays where it was put.
+    expect(p.areas.map((a: { key: string }) => a.key)).toEqual(expect.arrayContaining(['munchen', 'nurnberg']));
+    expect((await call('/manager/vehicles/v3', { as: M, method: 'PATCH', body: { area: 'nurnberg' } })).status).toBe(200);
+    expect((await plan('to')).vehicles.find((v: { id: string }) => v.id === 'v3').area).toMatchObject({ key: 'nurnberg' });
+    expect((await call('/manager/vehicles/v3', { as: M, method: 'PATCH', body: { area: 'scuol' } })).json.error).toBe('vehicle_invalid');
+    expect((await call('/manager/vehicles/v3', { as: M, method: 'PATCH', body: { area: 'nowhere' } })).status).toBe(400);
+    expect((await call('/manager/vehicles/v3', { as: 'seat.rider@maptiler.com', method: 'PATCH', body: { area: 'brno' } })).status).toBe(403);
+    // Someone starting in Brno waits in the same area as the Brno vans; own cars cannot be moved.
+    const local = 'seat.brno@maptiler.com';
+    await call('/me/participant', { as: local, method: 'PATCH', body: { going: 'yes', arrive: 'Sat', depart: 'Wed', homePlace: 'Brno' } });
+    p = await plan('to');
+    expect(p.waiting.find((x: { email: string }) => x.email === local).area).toMatchObject({ key: 'brno' });
+    expect(p.vehicles.find((v: { id: string }) => v.id === 'v1').area).toMatchObject({ key: 'brno' });
+    expect((await call(`/manager/vehicles/${encodeURIComponent('car:seat.owner@maptiler.com')}`, { as: M, method: 'PATCH', body: { area: 'brno' } })).status).toBe(404);
   });
 });
