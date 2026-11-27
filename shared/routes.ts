@@ -1,7 +1,7 @@
 // The routes the group drives to Scuol, as main stops (drawn as a straight-segment path, not turn-by-turn).
 // Brno and the south-east go via Vienna, Linz, Salzburg and Innsbruck; Prague via Plzeň and Nuremberg; Switzerland
 // via Chur. A start town joins its route at the nearest stop (Olomouc at Brno, Bratislava at Vienna, Budějovice at Linz).
-import { km, startGroup, startHubs, type Place, type StartAnswer } from './startPlaces';
+import { km, startGroup, type Place, type StartAnswer } from './startPlaces';
 
 /** Stops that are not start towns or template places. */
 export const ROUTE_PLACES: Record<string, Place> = { nurnberg: { name: 'Nürnberg', lon: 11.08, lat: 49.45 } };
@@ -12,36 +12,40 @@ export const ROUTES = {
   swiss: ['zrh', 'chur', 'scuol'],
 } as const;
 /**
- * Towns the convoy only passes are not sent to the router as their city centre (that would mean a detour into town).
- * Most need nothing: the fastest road passes them on the motorway anyway. Where a passed town decides the way, the
- * route passes through a point on the motorway instead (not a stop, so the router never leaves the motorway to reach
- * it). The heading is the direction of travel there; the route is the same without it, it only guards against the
- * point snapping to the opposite carriageway.
+ * The rule for towns in the middle of a route (passed, or where a group meets the convoy): the route never leads into
+ * their centre, it passes them on the motorway. Most need nothing: the fastest road passes them on the motorway anyway
+ * (Vienna on the S1, Prague on the D0 ring, Linz, Salzburg, Munich, Innsbruck, Landeck, Chur). Where a town decides
+ * the way, or the convoy must meet there, the route goes through a point on the motorway by the town instead (not a
+ * stop, so the router never leaves the motorway to reach it). The heading is the direction of travel there; it guards
+ * against the point snapping to the opposite carriageway.
+ * Brno: where Olomouc, Jihlava and the rest of Moravia meet the convoy, on the D52 southbound just past the D1 (the
+ * road to Vienna), not in the city.
+ * Plzeň: met on the D5 just before the town (the convoy does not drive into Plzeň and back out).
  * Nuremberg: Prague drivers take the A6 to the Nürnberg-Ost interchange and the A9 south (without it the router
  * prefers the A93 via Regensburg). The point is on the A9 southbound near Allersberg, between exits.
- * Plzeň: a pickup town on the Prague route, met on the D5 just before the town instead of in its centre (the convoy
- * does not drive into Plzeň and back out). People starting in Plzeň still start from Plzeň itself.
+ * Someone starting in one of these towns still starts from the town itself.
  */
 export const MOTORWAY_VIA: Record<string, { lon: number; lat: number; heading: number }> = {
-  nurnberg: { lon: 11.21639, lat: 49.24858, heading: 171 },
+  brno: { lon: 16.60452, lat: 49.11729, heading: 180 },
   plzen: { lon: 13.47531, lat: 49.72655, heading: 246 },
+  nurnberg: { lon: 11.21639, lat: 49.24858, heading: 171 },
 };
+/** Meeting places that are not towns (an airport): kept as real stops when a group meets there. */
+export const MEETING_STOPS: ReadonlySet<string> = new Set(['zrh']);
 
 /** A point to route through: a stop, or (`pass`) a motorway point driven through without stopping. */
 export interface RoutingStop { key: string; lon: number; lat: number; pass?: true; heading?: number }
 
 /**
- * Where to route on real roads: the start, the pickup towns on the way (where people get on), motorway points for
- * passed towns that set the direction (or where a pickup is met on the motorway), and the destination. Every other
- * town is just passed.
+ * Where to route on real roads: the start, the destination, and in between only motorway points (see MOTORWAY_VIA)
+ * and meeting places that are not towns. No town centre in the middle of a route is ever sent to the router.
  */
-export function routingStops(stops: RouteStop[], places: Record<string, Place>): RoutingStop[] {
-  const pickups = new Set(startHubs(places).map(([k]) => k));
+export function routingStops(stops: RouteStop[]): RoutingStop[] {
   return stops.flatMap((s, i) => {
     if (i === 0 || i === stops.length - 1) return [{ key: s.key, lon: s.lon, lat: s.lat }];
     const via = MOTORWAY_VIA[s.key];
     if (via) return [{ key: s.key, lon: via.lon, lat: via.lat, pass: true, heading: via.heading }];
-    return pickups.has(s.key) ? [{ key: s.key, lon: s.lon, lat: s.lat }] : [];
+    return MEETING_STOPS.has(s.key) ? [{ key: s.key, lon: s.lon, lat: s.lat }] : [];
   });
 }
 

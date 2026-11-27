@@ -6,7 +6,6 @@ import { useMyParticipant, usePeople, useTrip } from '../api/hooks';
 import { lazy, Suspense } from 'react';
 import { ChunkBoundary } from '../components/ChunkBoundary';
 import type { MapPoint } from '../components/TripMap';
-import type { Trip } from '../../shared/types';
 import { BaroqueWindow, ScrollCorners } from '../components/sgraffito/Baroque';
 import { routeFrom, routingStops, type RouteStop } from '../../shared/routes';
 import { HOUSE } from '../lib/house';
@@ -62,19 +61,19 @@ export function MyTrip() {
       <Col md={6}><TravelCard p={p} trip={trip.data} /></Col>
       <Col md={6}><RoomCard p={p} trip={trip.data} people={people.data ?? {}} /></Col>
       {/* The map shares its row with food & kitchen, so the kitchen duties are visible without scrolling far. */}
-      <Col md={7}><RouteMap points={points} route={route} stops={stops} places={trip.data.places} /></Col>
+      <Col md={7}><RouteMap points={points} route={route} stops={stops} /></Col>
       <Col md={5}><FoodCard p={p} trip={trip.data} people={people.data ?? {}} /></Col>
     </Row>
   );
 }
 
 /** The map with my road to Scuol, snapped to real roads; straight segments between the stops until then (or without a key). */
-function RouteMap({ points, route, stops, places }: { points: MapPoint[]; route: [number, number][]; stops: RouteStop[]; places: Trip['places'] }) {
+function RouteMap({ points, route, stops }: { points: MapPoint[]; route: [number, number][]; stops: RouteStop[] }) {
   const { t } = useTranslation();
   // Route on real roads through pickup towns only; towns we just pass stay on the motorway (no detour into the centre).
   const via: RoadStop[] = [
     ...route.slice(0, route.length - stops.length).map(([lon, lat]) => ({ lon, lat })),
-    ...routingStops(stops, places).map(({ lon, lat, pass, heading }) => ({ lon, lat, pass, heading })),
+    ...routingStops(stops).map(({ lon, lat, pass, heading }) => ({ lon, lat, pass, heading })),
   ];
   const road = useQuery({ queryKey: ['road', via], queryFn: ({ signal }) => roadRoute(via, signal), enabled: via.length > 1, staleTime: Infinity, retry: 1 });
   const line = road.data?.line.length ? road.data.line : route;
