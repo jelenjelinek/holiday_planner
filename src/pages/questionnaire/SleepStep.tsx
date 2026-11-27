@@ -5,7 +5,6 @@ import type { ParticipantPatch } from '../../../shared/schema';
 import type { Participant, People, Room, Trip } from '../../../shared/types';
 import { useBedHolds, useBeds, useMe, useMyRoommates, useSetBed, useSetRoommates } from '../../api/hooks';
 import { errorText } from '../../lib/errors';
-import { Choice } from './fields';
 import { FLOOR_PLANS } from './housePlans';
 import { WishList } from './WishList';
 
@@ -15,8 +14,6 @@ export function SleepStep({ p, trip, save, people, locked }: { p: Participant; t
   return (
     <Stack gap={4}>
       <div className="d-flex gap-5 align-items-end flex-wrap">
-        <Choice label={t('q.ladiesRoom')} value={p.ladiesRoom == null ? null : p.ladiesRoom ? 'yes' : 'no'} options={[['yes', t('q.yes')], ['no', t('q.no')]]}
-          onChange={(v) => save({ ladiesRoom: v === 'yes' })} />
         <Form.Check type="switch" id="snores" label={t('q.snores')} checked={p.snores} onChange={(e) => save({ snores: e.target.checked })} />
       </div>
       <Roommates people={people} locked={locked} />
@@ -90,7 +87,7 @@ function HousePlan({ trip, p, people, locked }: { trip: Trip; p: Participant; pe
           const hold = who ? undefined : held.get(`${r.id}/${i}`);
           const forMe = hold?.forEmail === p.email;
           const byMe = hold?.byEmail === p.email;
-          const blocked = (!!who && !isMine) || (!!hold && !forMe) || (r.ladiesOnly && !p.ladiesRoom);
+          const blocked = (!!who && !isMine) || (!!hold && !forMe);
           const cls = isMine ? 'bed-mine' : who ? 'bed-taken' : forMe || byMe ? 'bed-held' : hold ? 'bed-taken' : '';
           const label = isMine ? myName
             : who ? nameOf(who)

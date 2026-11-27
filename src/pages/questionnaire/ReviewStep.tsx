@@ -17,7 +17,6 @@ export function missingAnswers(p: Participant, opts: { hasCook: boolean; hasClea
   if (!p.travelMode) miss.push('q.travelMode');
   if (p.licence == null && p.travelMode !== 'car') miss.push('q.licence'); // own-car drivers have one
   if (!opts.hasCook || !opts.hasClean) miss.push('q.shifts');
-  if (p.ladiesRoom == null) miss.push('q.ladiesRoom');
   if (!opts.hasBed) miss.push('q.bed');
   return miss;
 }
@@ -48,7 +47,6 @@ export function ReviewStep({ p, trip, people }: { p: Participant; trip: Trip; pe
       [t('q.diet'), [withoutRestrictions(p.diet) ? t('q.dietNone') : p.diet.filter((d) => d !== 'none').map((d) => t(`diets.${d}`)).join(', '), p.allergy].filter(Boolean).join(', ')],
       [t('q.drinks'), p.drinks.map((d) => t(`drinks.${d}`)).join(', ') || '—'],
       [t('q.shifts'), my.map((s) => { const m = meal(s.mealId); return m ? `${t(`days.${m.day}`)} ${t(`slots.${m.slot}`, { defaultValue: m.slot })} · ${t(`q.${s.role}`)}` : ''; }).filter(Boolean).join('; ') || '—'],
-      [t('q.ladiesRoom'), yesNo(p.ladiesRoom)],
       [t('q.roommates'), (mates.data?.emails ?? []).map((e) => people[e] ?? e).join(', ') || '—'],
       [t('q.bed'), room ? `${room.name} · ${bed!.bedIndex + 1}` : '—'],
       [t('q.gearNote'), p.gearNote || '—'],

@@ -20,10 +20,12 @@ describe('beds held for roommates', () => {
     const beds = [{ roomId: 'r1', bedIndex: 0, email: me }, { roomId: 'r1', bedIndex: 3, email: a }];
     expect(bedHolds(rooms, beds, [{ email: me, wishEmail: a }], [])).toEqual([]);
   });
-  it('skips free-text names, people not coming, and ladies-only rooms for those who said no', () => {
+  it('skips free-text names and people not coming; a ladies-only room holds beds like any other', () => {
     const wishes = [{ email: me, wishEmail: 'Someone' }, { email: me, wishEmail: a }, { email: me, wishEmail: b }];
+    // An old "no" to the (removed) ladies-room question no longer matters.
     const people = [{ email: a, going: 'no', ladiesRoom: null }, { email: b, going: 'yes', ladiesRoom: false }];
-    expect(bedHolds(rooms, [{ roomId: 'l1', bedIndex: 0, email: me }], wishes, people)).toEqual([]);
+    expect(bedHolds(rooms, [{ roomId: 'l1', bedIndex: 0, email: me }], wishes, people))
+      .toEqual([{ roomId: 'l1', bedIndex: 1, forEmail: b, byEmail: me }]);
   });
   it('stops when the room is full and holds each colleague only once', () => {
     const beds = [{ roomId: 'l1', bedIndex: 0, email: me }, { roomId: 'r1', bedIndex: 0, email: c }];

@@ -308,7 +308,6 @@ attendee.put('/me/bed', zValidator('json', bedSchema), async (c) => {
   if (p?.going !== 'yes') return c.json({ error: 'not_going' }, 409);
   const room = (await db.select().from(t.rooms).where(and(eq(t.rooms.tripId, trip.id), eq(t.rooms.id, bed.roomId))))[0];
   if (!room || bed.bedIndex >= room.beds + room.extraBeds) return c.json({ error: 'bed_invalid' }, 400);
-  if (room.ladiesOnly && !p.ladiesRoom) return c.json({ error: 'bed_ladies_only' }, 409);
   const taken = await db.select().from(t.bedAssignments)
     .where(and(eq(t.bedAssignments.tripId, trip.id), eq(t.bedAssignments.roomId, bed.roomId), eq(t.bedAssignments.bedIndex, bed.bedIndex)));
   if (taken[0] && taken[0].email !== user.email) return c.json({ error: 'bed_taken' }, 409);

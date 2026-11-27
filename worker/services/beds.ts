@@ -21,7 +21,7 @@ export function bedHolds(rooms: RoomIn[], beds: BedIn[], wishes: WishIn[], peopl
     for (const w of wishes.filter((x) => x.email === by)) {
       const them = person.get(w.wishEmail);
       if (!w.wishEmail.includes('@') || bedOf.has(w.wishEmail) || holds.some((h) => h.forEmail === w.wishEmail)) continue;
-      if (them?.going === 'no' || (room.ladiesOnly && them?.ladiesRoom === false)) continue;
+      if (them?.going === 'no') continue;
       const free = Array.from({ length: room.beds + room.extraBeds }, (_, i) => i).find((i) => !used.has(`${room.id}/${i}`));
       if (free === undefined) break;
       used.add(`${room.id}/${free}`);

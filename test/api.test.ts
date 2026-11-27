@@ -160,15 +160,15 @@ describe('questionnaire', () => {
     await call('/me/participant', { as: ATTENDEE, method: 'PATCH', body: { going: 'yes' } });
     expect((await call('/me/bed', { as: ATTENDEE, method: 'PUT', body: { roomId: 'manader', bedIndex: 0 } })).status).toBe(200);
   });
-  it('leaving the ladies room choice frees a ladies-only bed', async () => {
+  it('anyone coming can take a bed in a ladies-only room (the room is only marked as such)', async () => {
     await call('/manager/trip', { as: MANAGER, method: 'PATCH', body: { registrationOverride: 'open' } });
     const who = 'lady@maptiler.com';
-    await call('/me/participant', { as: who, method: 'PATCH', body: { going: 'yes', ladiesRoom: true } });
+    await call('/me/participant', { as: who, method: 'PATCH', body: { going: 'yes' } });
     expect((await call('/me/bed', { as: who, method: 'PUT', body: { roomId: 'lischana', bedIndex: 0 } })).status).toBe(200);
-    await call('/me/participant', { as: who, method: 'PATCH', body: { ladiesRoom: false } });
+    // Taken stays taken; the next bed is free for anyone.
+    await call('/me/participant', { as: 'other.lady@maptiler.com', method: 'PATCH', body: { going: 'yes' } });
     expect((await call('/me/bed', { as: 'other.lady@maptiler.com', method: 'PUT', body: { roomId: 'lischana', bedIndex: 0 } })).status).toBe(409);
-    await call('/me/participant', { as: 'other.lady@maptiler.com', method: 'PATCH', body: { going: 'yes', ladiesRoom: true } });
-    expect((await call('/me/bed', { as: 'other.lady@maptiler.com', method: 'PUT', body: { roomId: 'lischana', bedIndex: 0 } })).status).toBe(200);
+    expect((await call('/me/bed', { as: 'other.lady@maptiler.com', method: 'PUT', body: { roomId: 'lischana', bedIndex: 1 } })).status).toBe(200);
   });
   it('blocks attendee edits when registration is closed', async () => {
     await call('/manager/trip', { as: MANAGER, method: 'PATCH', body: { registrationOverride: 'closed' } });
