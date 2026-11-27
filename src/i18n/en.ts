@@ -69,7 +69,7 @@ export const en = {
     gettingThere: 'Travel to Scuol', from: 'Start', group: 'Travel group', groupPeople_one: '{{count}} person so far', groupPeople_other: '{{count}} people so far', groupPoint: 'Pickup: {{name}}',
     how: 'Travel', privateDriver_one: 'Private driver + {{count}} passenger', privateDriver_few: 'Private driver + {{count}} passengers', privateDriver_other: 'Private driver + {{count}} passengers', vanDriverRole: 'Van driver', passenger: 'Passenger', arrival: 'Arrival', departure: 'Departure',
     route: 'Route', distance: 'about {{km}} km, {{hours}} h {{minutes}} min driving', rideTo: 'Ride to Scuol', rideBack: 'Ride home', rideNotYet: 'Not assigned yet. The organisers plan rides by pickup group.',
-    youDrive: 'You drive', carName: '{{name}} Car', driver: 'Driver: {{name}}', with: 'With {{names}}',
+    youDrive: 'You drive', carName: "{{name}}'s Car", driver: 'Driver: {{name}}', with: 'With {{names}}',
     myRoom: 'My room', companions: 'Preferred companions', bedN: 'bed {{n}}', inRoom: 'In the room', heldFor: 'held for {{name}}',
     noBed: 'You have not picked a bed yet.', change: 'Change in the questionnaire',
     food: 'Food & Kitchen duties', diet: 'Diet', allergy: 'Allergies', drinks: 'Evening drinks',
