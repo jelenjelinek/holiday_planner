@@ -11,6 +11,7 @@ export function Kitchen() {
   const slots = k.data.slots;
   // People are shown by the first part of their registration email ("jan.novak").
   const names = (emails: string[]) => emails.map((e) => e.split('@')[0]).join(', ');
+  const days = [...new Set(slots.map((s) => s.day))];
   const exportShifts = () =>
     downloadXlsx('kitchen-shifts.xlsx', [t('m.meal'), t('m.time'), t('m.dish'), t('m.menu'), t('m.chef'), t('m.cooks'), t('m.cleaners')],
       slots.map((s) => [`${t(`days.${s.day}`)} ${s.slot}`, s.time, s.dish, s.menu ?? '', s.chef.join(', '), s.cooks.join(', '), s.cleaners.join(', ')]));
@@ -21,18 +22,19 @@ export function Kitchen() {
         <Button onClick={() => void exportShifts()}>{t('m.export')}</Button>
       </div>
       <Card>
-        <Table className="mb-0 align-middle">
+        {/* Days in alternating light grey bands, like the questionnaire's shift table. */}
+        <Table className="mb-0 align-middle kitchen-table">
           <thead><tr><th>{t('m.meal')}</th><th>{t('m.chef')}</th><th>{t('m.cooks')}</th><th>{t('m.cleaners')}</th></tr></thead>
           <tbody>
             {slots.map((s) => (
-              <tr key={s.id}>
+              <tr key={s.id} className={[days.indexOf(s.day) % 2 === 1 ? 'kitchen-day-alt' : '', slots.find((x) => x.day === s.day) === s ? 'kitchen-day-start' : ''].filter(Boolean).join(' ') || undefined}>
                 {/* Only the chef's menu, once written (the template's planned dish is not shown). */}
-                <td><div className="fw-semibold">{t(`days.${s.day}`)} · {t(`slots.${s.slot}`, { defaultValue: s.slot })} {s.time}</div>
+                <td><div className="fw-semibold">{t(`days.${s.day}`)} · {t(`slots.${s.slot}`, { defaultValue: s.slot })}</div>
                   {s.menu && <div className="small">{t('m.menu')}: {s.menu}{menuNeedsSync(s) && <Badge bg="warning" className="ms-2">{t('m.menuChanged')}</Badge>}</div>}</td>
                 <td>{names(s.chef) || '—'}</td>
                 {/* Like the questionnaire's "Help 2/3": the cooking crew (chef included) against what the meal needs. */}
-                <td>{isEverybodyMeal(s) ? '—' : <>{s.chef.length + s.cooks.length}/{s.needCook} <span className="small">{names(s.cooks)}</span></>}</td>
-                <td>{isEverybodyMeal(s) ? t('q.everybody') : <>{s.cleaners.length}/{s.needClean} <span className="small">{names(s.cleaners)}</span></>}</td>
+                <td>{isEverybodyMeal(s) ? '—' : <span title={names([...s.chef, ...s.cooks]) || undefined}>{s.chef.length + s.cooks.length}/{s.needCook}</span>}</td>
+                <td>{isEverybodyMeal(s) ? t('q.everybody') : <span title={names(s.cleaners) || undefined}>{s.cleaners.length}/{s.needClean}</span>}</td>
               </tr>
             ))}
           </tbody>
