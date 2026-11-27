@@ -32,7 +32,6 @@ export function Employees() {
           input.value = '';
           void onFile(file);
         }} />
-        <Form.Text>{t('m.importHint')}</Form.Text>
         {err != null && <Alert variant="danger" className="mt-2">{errorText(t, err)}</Alert>}
         {preview && (
           <div className="mt-3 d-flex align-items-center gap-3">
