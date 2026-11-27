@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import { Alert, Badge, Button, Card, Form, Stack, Table } from 'react-bootstrap';
+import { Alert, Badge, Button, Card, Form, Modal, Stack, Table } from 'react-bootstrap';
 import { useTranslation } from 'react-i18next';
-import { useEmployees, useImportEmployees } from '../../api/hooks';
+import { useClearEmployees, useEmployees, useImportEmployees } from '../../api/hooks';
 import { errorText } from '../../lib/errors';
 import { readEmployees, type EmployeeFile } from '../../lib/xlsx';
 
@@ -12,6 +12,9 @@ export function Employees() {
   const { t } = useTranslation();
   const list = useEmployees();
   const doImport = useImportEmployees();
+  const clear = useClearEmployees();
+  const [confirmClear, setConfirmClear] = useState(false);
+  const count = list.data?.length ?? 0;
   const [preview, setPreview] = useState<EmployeeFile | null>(null);
   const [err, setErr] = useState<unknown>(null);
 
@@ -27,14 +30,28 @@ export function Employees() {
     <Stack gap={3}>
       <h1 className="h3">{t('m.nav.invitations')}</h1>
       <Card body>
-        <Form.Label className="fw-semibold">{t('m.import')}</Form.Label>
-        <Form.Control type="file" accept=".xlsx" onChange={(e) => {
-          // Reset the input so choosing the same (edited) file again triggers a new read.
-          const input = e.target as HTMLInputElement;
-          const file = input.files?.[0];
-          input.value = '';
-          void onFile(file);
-        }} />
+        {/* The file box is as wide as the sentence above it; Clear sits right after it, the same height. */}
+        <div className="invite-upload">
+          <Form.Label className="fw-semibold" htmlFor="invite-file">{t('m.import')}</Form.Label>
+          <Form.Control id="invite-file" type="file" accept=".xlsx" onChange={(e) => {
+            // Reset the input so choosing the same (edited) file again triggers a new read.
+            const input = e.target as HTMLInputElement;
+            const file = input.files?.[0];
+            input.value = '';
+            void onFile(file);
+          }} />
+          <Button variant="outline-danger" className="invite-clear" disabled={count === 0 || clear.isPending} onClick={() => setConfirmClear(true)}>{t('m.clearList')}</Button>
+        </div>
+        {clear.data && <Alert variant="success" className="mt-3 mb-0" dismissible onClose={() => clear.reset()}>{t('m.clearDone', { count: clear.data.removed })}</Alert>}
+        {clear.error && <Alert variant="danger" className="mt-3 mb-0">{errorText(t, clear.error)}</Alert>}
+        <Modal show={confirmClear} onHide={() => setConfirmClear(false)} centered>
+          <Modal.Header closeButton><Modal.Title as="h2" className="h5">{t('m.clearTitle')}</Modal.Title></Modal.Header>
+          <Modal.Body>{t('m.clearBody', { count })}</Modal.Body>
+          <Modal.Footer>
+            <Button variant="outline-secondary" onClick={() => setConfirmClear(false)}>{t('common.cancel')}</Button>
+            <Button variant="danger" onClick={() => { setConfirmClear(false); doImport.reset(); setPreview(null); clear.mutate(); }}>{t('m.clearList')}</Button>
+          </Modal.Footer>
+        </Modal>
         {err != null && <Alert variant="danger" className="mt-2">{errorText(t, err)}</Alert>}
         {preview && (
           <div className="mt-3 d-flex align-items-center gap-3">

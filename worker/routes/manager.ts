@@ -136,6 +136,17 @@ manager.post('/employees/import', zValidator('json', employeeImportSchema), asyn
   return c.json({ imported: unique.length, skipped: c.req.valid('json').employees.length - unique.length, deactivated: deactivated.length });
 });
 
+/**
+ * Clear the imported invite list: every employee row goes (names included). People who already started registering
+ * keep their answers; they are simply no longer on the invite list. A new import builds the list again.
+ */
+manager.delete('/employees', async (c) => {
+  const db = c.get('db');
+  const removed = await db.delete(t.employees).returning({ email: t.employees.email });
+  await audit(db, c.get('user').email, 'employees.clear', 'employees', null, { removed: removed.length });
+  return c.json({ removed: removed.length });
+});
+
 manager.patch('/trip', zValidator('json', tripSettingsSchema), async (c) => {
   const db = c.get('db');
   const trip = await ensureTrip(db);

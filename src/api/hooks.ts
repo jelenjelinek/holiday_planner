@@ -66,6 +66,15 @@ export const useShopping = () => useQuery({ queryKey: ['m', 'shopping'], queryFn
 export const useAttendees = () => useQuery({ queryKey: ['m', 'attendees'], queryFn: () => api<AttendeeRow[]>('/manager/attendees') });
 export const useEmployees = () => useQuery({ queryKey: ['m', 'employees'], queryFn: () => api<EmployeeRow[]>('/manager/employees') });
 
+/** Clear the whole imported invite list (answers already given stay). */
+export function useClearEmployees() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: () => api<{ removed: number }>('/manager/employees', { method: 'DELETE' }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['m'] }),
+  });
+}
+
 export function useImportEmployees() {
   const qc = useQueryClient();
   return useMutation({

@@ -207,6 +207,18 @@ describe('employees import', () => {
   it('is manager-only', async () => {
     const r = await call('/manager/employees/import', { as: ATTENDEE, method: 'POST', body: { employees: [{ email: 'a@maptiler.com', firstName: 'A', lastName: 'B' }] } });
     expect(r.status).toBe(403);
+    expect((await call('/manager/employees', { as: ATTENDEE, method: 'DELETE' })).status).toBe(403);
+  });
+  it('clears the imported list but keeps answers already given', async () => {
+    await call('/manager/employees/import', { as: MANAGER, method: 'POST', body: { employees: [{ email: 'c@maptiler.com', firstName: 'C', lastName: 'Three' }] } });
+    await call('/manager/trip', { as: MANAGER, method: 'PATCH', body: { registrationOverride: 'open' } });
+    await call('/me/participant', { as: 'c@maptiler.com', method: 'PATCH', body: { going: 'yes' } });
+    const r = await call('/manager/employees', { as: MANAGER, method: 'DELETE' });
+    expect(r.status).toBe(200);
+    expect(r.json.removed).toBeGreaterThan(0);
+    expect((await call('/manager/employees', { as: MANAGER })).json).toEqual([]);
+    expect((await call('/me/participant', { as: 'c@maptiler.com' })).json).toMatchObject({ going: 'yes' });
+    expect((await call('/manager/attendees', { as: MANAGER })).json.find((a: { email: string }) => a.email === 'c@maptiler.com')).toMatchObject({ invited: false });
   });
 });
 

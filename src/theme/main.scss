@@ -110,6 +110,11 @@ body { min-width: 1200px; }
 
 .shift-table td { border-color: $sg-line; }
 // Each day gets its own band: every other day on a light grey background, a firmer line where a day starts.
+// Invitations: label over the file box, the box as wide as the label, Clear to the right of the box.
+.invite-upload { display: inline-grid; grid-template-columns: max-content auto; column-gap: 8px; align-items: stretch; }
+.invite-upload .form-label { grid-column: 1; grid-row: 1; white-space: nowrap; }
+.invite-upload .form-control { grid-column: 1; grid-row: 2; width: 100%; min-width: 0; }
+.invite-upload .invite-clear { grid-column: 2; grid-row: 2; height: 100%; }
 // Kitchen & cooking: Chef, Help and Cleaning centred.
 .kitchen-table th:not(:first-child), .kitchen-table td:not(:first-child) { text-align: center; }
 .shift-table tr.shift-day-alt > td, .kitchen-table tr.kitchen-day-alt > td { --bs-table-bg: #{$p-mist}; }
