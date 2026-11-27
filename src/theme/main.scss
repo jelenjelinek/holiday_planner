@@ -64,6 +64,10 @@ body { min-width: 1200px; }
 .trip-map-wrap { position: relative; }
 .trip-map-styles { position: absolute; top: 10px; left: 10px; z-index: 2; box-shadow: $mt-shadow-sm; }
 .trip-map { height: 380px; border-radius: $mt-radius; overflow: hidden; }
+.maplibregl-ctrl-group button.trip-map-fit { display: grid; place-items: center; color: $sg-graphite; }
+// Full screen (native, or MapLibre's CSS fallback): the map fills the screen, the style switcher stays on top.
+.trip-map-wrap:fullscreen, .trip-map-wrap.maplibregl-pseudo-fullscreen { background: $sg-plaster; }
+.trip-map-wrap:fullscreen .trip-map, .trip-map-wrap.maplibregl-pseudo-fullscreen .trip-map { height: 100%; border-radius: 0; }
 
 // Questionnaire: house plan (rooms and beds)
 .room-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; }
