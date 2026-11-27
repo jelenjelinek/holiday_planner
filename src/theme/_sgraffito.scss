@@ -204,7 +204,7 @@ h1.sg-plaque, h2.sg-plaque { margin-top: 18px; }
 @media (prefers-reduced-motion: reduce) { .sg-registered-new, .sg-registered-new > .sg-ornament:first-child { animation: none; } }
 
 // ---------- Review step: the SATOR seal ----------
-.sg-seal { display: flex; flex-direction: column; align-items: center; gap: 6px; margin: 0 0 18px; text-align: center; }
+.sg-seal { display: flex; flex-direction: column; align-items: center; gap: 6px; margin: 0 0 32px; text-align: center; }
 .sg-seal figcaption { max-width: 520px; font-size: 13px; }
 // Window, plaque, a short description, then the carved year: one row on the card's midline.
 .sg-house-card .sg-plaque { flex: none; margin: 18px 0 12px; }
