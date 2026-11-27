@@ -200,7 +200,15 @@ body { min-width: 1200px; }
 .steering::after { content: ''; position: absolute; left: 50%; top: 50%; width: 3px; height: 3px; margin: -1.5px 0 0 -1.5px; border-radius: 50%; background: $sg-ink; }
 // Fixed columns (see the colgroup) and the first column indented like the card header, so names line up with it.
 .transport-people { table-layout: fixed; }
-.transport-people > :not(caption) > * > :first-child { padding-left: $card-cap-padding-x; }
+
+// One look for the managers' lists (Attendees, Transport, Invitations, Kitchen): same text size, row height and
+// headers; the first and last columns line up with the card's own padding.
+.mgr-table { font-size: 14px; }
+.mgr-table > thead > tr > th { padding: 8px 10px; font-size: 13px; font-weight: 600; color: $sg-graphite; white-space: nowrap; border-bottom-width: 1px; }
+.mgr-table > tbody > tr > td { padding: 8px 10px; vertical-align: middle; }
+.mgr-table > :not(caption) > * > :first-child { padding-left: $card-cap-padding-x; }
+.mgr-table > :not(caption) > * > :last-child { padding-right: $card-cap-padding-x; }
+.mgr-table .mgr-name { font-weight: 600; color: $sg-graphite; }
 
 // Engadin sgraffito ornaments (see docs/design.md)
 @import './sgraffito';

@@ -64,12 +64,12 @@ export function Employees() {
         {doImport.data && <Alert variant="success" className="mt-3 mb-0">{t('m.importDone', doImport.data)}</Alert>}
       </Card>
       <Card>
-        <Table hover className="mb-0">
+        <Table hover className="mb-0 mgr-table">
           <thead><tr><th>{t('m.name')}</th><th>{t('m.email')}</th><th>{t('m.status')}</th></tr></thead>
           <tbody>
             {list.data?.map((e) => (
               <tr key={e.email} className={e.active ? '' : 'text-body-tertiary'}>
-                <td>{e.firstName} {e.lastName}</td>
+                <td className="mgr-name">{e.firstName} {e.lastName}</td>
                 <td>{e.email}</td>
                 <td>
                   {!e.active ? <Badge bg="secondary">{t('m.inactive')}</Badge>

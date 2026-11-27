@@ -24,7 +24,7 @@ export function Transport() {
         return (
           <Card key={g.key} className="transport-group">
             <Card.Header>
-              <h2 className="h5">{g.name}</h2>
+              <h2 className="h5">{t(`places.${g.key}`, { defaultValue: g.name })}</h2>
               <span className="small">{t('m.trSummary', { people: g.members.length, lift, cars: cars.length, seats: freeSeats, vans: vanDrivers })}</span>
             </Card.Header>
             <People people={g.members} />
@@ -45,13 +45,13 @@ function People({ people }: { people: TransportPerson[] }) {
   const { t } = useTranslation();
   return (
     // Same fixed columns in every group, so the groups line up under each other.
-    <Table className="mb-0 align-middle transport-people" size="sm">
+    <Table className="mb-0 mgr-table transport-people">
       <colgroup><col style={{ width: '24%' }} /><col style={{ width: '22%' }} /><col style={{ width: '34%' }} /><col style={{ width: '20%' }} /></colgroup>
       <thead><tr><th>{t('m.name')}</th><th>{t('m.trFrom')}</th><th>{t('m.trHow')}</th><th>{t('m.trLicence')}</th></tr></thead>
       <tbody>
         {people.map((m) => (
           <tr key={m.email}>
-            <td>{m.name}</td>
+            <td className="mgr-name">{m.name}</td>
             <td>{m.homePlace || '—'}</td>
             <td>
               {m.travelMode === 'car' ? `${t('m.trCar')} · ${t('m.trSeats', { passengers: (m.carSeats ?? 4) - 1 })}${m.roofBox ? ` · ${t('m.trRoofBox')}` : ''}`

@@ -28,7 +28,7 @@ export function Kitchen() {
       </div>
       <Card>
         {/* Days in alternating light grey bands, like the questionnaire's shift table. */}
-        <Table className="mb-0 align-middle kitchen-table">
+        <Table className="mb-0 mgr-table kitchen-table">
           <thead><tr><th>{t('m.meal')}</th><th>{t('m.chef')}</th><th>{t('m.cooks')}</th><th>{t('m.cleaners')}</th></tr></thead>
           <tbody>
             {slots.map((s) => (

@@ -36,7 +36,7 @@ export function Attendees() {
       </div>
       <Card>
         {shown.length === 0 ? <Card.Body>{t('m.attEmpty')}</Card.Body> : (
-          <Table hover responsive className="mb-0 align-middle attendee-table">
+          <Table hover responsive className="mb-0 mgr-table attendee-table">
             <thead>
               <tr>
                 <th>{t('m.attName')}</th><th>{t('m.attStatusCol')}</th><th>{t('m.attDays')}</th><th>{t('m.attFrom')}</th>
