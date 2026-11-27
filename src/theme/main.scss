@@ -134,6 +134,9 @@ body { min-width: 1200px; }
 .start-analysis .sg-ornament { color: $sg-larch; }
 .transport-group .card-header { display: flex; align-items: baseline; gap: 12px; background: $sg-lime; }
 .transport-group .card-header h2 { margin: 0; }
+// Fixed columns (see the colgroup) and the first column indented like the card header, so names line up with it.
+.transport-people { table-layout: fixed; }
+.transport-people > :not(caption) > * > :first-child { padding-left: $card-cap-padding-x; }
 
 // Engadin sgraffito ornaments (see docs/design.md)
 @import './sgraffito';

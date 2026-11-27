@@ -42,7 +42,9 @@ export function Transport() {
 function People({ people }: { people: TransportPerson[] }) {
   const { t } = useTranslation();
   return (
-    <Table className="mb-0 align-middle" size="sm">
+    // Same fixed columns in every group, so the groups line up under each other.
+    <Table className="mb-0 align-middle transport-people" size="sm">
+      <colgroup><col style={{ width: '24%' }} /><col style={{ width: '22%' }} /><col style={{ width: '34%' }} /><col style={{ width: '20%' }} /></colgroup>
       <thead><tr><th>{t('m.name')}</th><th>{t('m.trFrom')}</th><th>{t('m.trHow')}</th><th>{t('m.trLicence')}</th></tr></thead>
       <tbody>
         {people.map((m) => (
