@@ -213,6 +213,17 @@ body { min-width: 1200px; }
 // Fixed columns (see the colgroup) and the first column indented like the card header, so names line up with it.
 .transport-people { table-layout: fixed; }
 
+// A table that fills a card keeps the card's rounded corners: its corner cells are rounded like the card (their
+// backgrounds would otherwise paint square corners over it).
+.card > .table:first-child > :first-child > tr:first-child > :first-child,
+.card > .table-responsive:first-child > .table > :first-child > tr:first-child > :first-child { border-top-left-radius: var(--bs-card-inner-border-radius); }
+.card > .table:first-child > :first-child > tr:first-child > :last-child,
+.card > .table-responsive:first-child > .table > :first-child > tr:first-child > :last-child { border-top-right-radius: var(--bs-card-inner-border-radius); }
+.card > .table:last-child > :last-child > tr:last-child > :first-child,
+.card > .table-responsive:last-child > .table > :last-child > tr:last-child > :first-child { border-bottom-left-radius: var(--bs-card-inner-border-radius); }
+.card > .table:last-child > :last-child > tr:last-child > :last-child,
+.card > .table-responsive:last-child > .table > :last-child > tr:last-child > :last-child { border-bottom-right-radius: var(--bs-card-inner-border-radius); }
+
 // One look for the managers' lists (Attendees, Transport, Invitations, Kitchen): same text size (15px), row height and
 // headers; the first and last columns line up with the card's own padding.
 .mgr-table { font-size: 15px; }

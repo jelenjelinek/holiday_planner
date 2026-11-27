@@ -26,7 +26,8 @@ export function Attendees() {
     <Stack gap={3}>
       <div className="d-flex align-items-center gap-3 flex-wrap">
         <h1 className="h3 mb-0 me-auto">{t('m.nav.attendees')}</h1>
-        <ButtonGroup size="sm" aria-label={t('m.attFilter')}>
+        {/* Same size as the other pages' header buttons (Export), so it lines up with them. */}
+        <ButtonGroup aria-label={t('m.attFilter')}>
           {FILTERS.map((f) => (
             <Button key={f} variant={filter === f ? 'primary' : 'outline-primary'} aria-pressed={filter === f} onClick={() => setFilter(f)}>
               {t(f === 'all' ? 'm.attAll' : `m.attStatus.${f}`)} <span className="opacity-75">{count(f)}</span>
