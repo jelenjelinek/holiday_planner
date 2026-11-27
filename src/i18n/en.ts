@@ -88,7 +88,7 @@ export const en = {
     invited: 'Invited', registered: 'Registered', inProgress: 'In progress', notStarted: 'Not started', going: 'Going',
     missingShifts: 'Missing kitchen shifts', withoutBed: 'Without a bed', withoutSeat: 'Without a seat',
     window: 'Registration window', opens: 'Opens', closes: 'Closes', openNow: 'Open now', closeNow: 'Close now', auto: 'Follow dates',
-    import: 'Import employees (.xlsx)',
+    import: 'Import employees (.xlsx)', importSources: 'Insert a list of employees or connect PeopleForce through Claude MCP.',
     importPreview: 'Rows ready to import: {{count}}', importRejected: 'Rows left out (no valid email): {{rows}}', importDo: 'Import', importDone: 'Imported {{imported}}, skipped {{skipped}}, deactivated {{deactivated}}.',
     name: 'Name', email: 'Email', status: 'Status', active: 'Active', inactive: 'Not on list', regDone: 'Registered', regOpen: 'Open',
     export: 'Export .xlsx', meal: 'Meal', chef: 'Chef', cooks: 'Cooking', cleaners: 'Cleaning', needs: 'Still needs',

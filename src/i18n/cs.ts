@@ -90,7 +90,7 @@ export const cs: Strings = {
     invited: 'Pozvaní', registered: 'Zaregistrovaní', inProgress: 'Rozpracovaní', notStarted: 'Nezačali', going: 'Jedou',
     missingShifts: 'Chybí služby v kuchyni', withoutBed: 'Bez postele', withoutSeat: 'Bez místa v autě',
     window: 'Okno registrace', opens: 'Otevírá se', closes: 'Zavírá se', openNow: 'Otevřít hned', closeNow: 'Zavřít hned', auto: 'Podle termínů',
-    import: 'Import zaměstnanců (.xlsx)',
+    import: 'Import zaměstnanců (.xlsx)', importSources: 'Vložte seznam zaměstnanců nebo připojte PeopleForce přes Claude MCP.',
     importPreview: 'Řádků k importu: {{count}}', importRejected: 'Vynechané řádky (bez platného e-mailu): {{rows}}', importDo: 'Importovat', importDone: 'Importováno {{imported}}, přeskočeno {{skipped}}, deaktivováno {{deactivated}}.',
     name: 'Jméno', email: 'E-mail', status: 'Stav', active: 'Aktivní', inactive: 'Mimo seznam', regDone: 'Zaregistrován', regOpen: 'Otevřeno',
     export: 'Export .xlsx', meal: 'Jídlo', chef: 'Šéfkuchař', cooks: 'Vaření', cleaners: 'Úklid', needs: 'Ještě chybí',
