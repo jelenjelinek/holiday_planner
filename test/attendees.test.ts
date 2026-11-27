@@ -52,12 +52,12 @@ describe('attendee list', () => {
 describe('GET /manager/attendees', () => {
   it('lists people who started registering, for managers only', async () => {
     await call('/manager/trip', { as: 'manager@maptiler.com', method: 'PATCH', body: { registrationOverride: 'open' } });
-    const saved = await call('/me/participant', { as: 'list.person@maptiler.com', method: 'PATCH', body: { going: 'yes', nickname: 'Listy' } });
+    const saved = await call('/me/participant', { as: 'list.person@maptiler.com', method: 'PATCH', body: { going: 'yes', nickname: 'Listy', activities: ['ski', 'walk'], skipassDays: 2 } });
     expect(saved.status).toBe(200);
     expect((await call('/manager/attendees', { as: 'list.person@maptiler.com' })).status).toBe(403);
     const { status, json } = await call('/manager/attendees', { as: 'manager@maptiler.com' });
     expect(status).toBe(200);
-    expect(json.find((r: { email: string }) => r.email === 'list.person@maptiler.com')).toMatchObject({ nickname: 'Listy', status: 'inProgress', invited: false });
+    expect(json.find((r: { email: string }) => r.email === 'list.person@maptiler.com')).toMatchObject({ nickname: 'Listy', status: 'inProgress', invited: false, going: 'yes', activities: ['ski', 'walk'], skipassDays: 2 });
   });
 
   it('counts the same statuses as the Overview page', async () => {

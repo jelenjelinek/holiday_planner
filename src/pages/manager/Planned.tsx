@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Edelweiss } from '../../components/sgraffito/Ornaments';
 
 /** Placeholder for V1 pages that are designed (see prototype/) but not built yet. */
-export function Planned({ what }: { what: 'accommodation' | 'activities' }) {
+export function Planned({ what }: { what: 'accommodation' }) {
   const { t } = useTranslation();
   return (
     <Card body>

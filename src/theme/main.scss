@@ -126,6 +126,11 @@ body { min-width: 1200px; }
 .shopping-shop .dropdown-toggle { width: 100%; display: flex; align-items: center; justify-content: space-between; background: $p-white; border: $input-border-width solid $input-border-color; font-weight: 400; }
 .shopping-shop .dropdown-menu { min-width: 0; width: 100%; padding: 2px 0; font-size: 13px; }
 .shopping-shop .dropdown-item { padding: 2px 10px; }
+// Activities: compact name chips under each activity.
+.act-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; background: $sg-lime; }
+.act-label { font-weight: 600; color: $sg-graphite; margin-bottom: 6px; }
+.act-people { display: flex; flex-wrap: wrap; gap: 4px; }
+.act-person { padding: 2px 8px; border: 1px solid $sg-border; border-radius: $mt-radius-sm; background: $p-mist; font-size: 14px; color: $sg-graphite; }
 // Kitchen & cooking: Chef, Help and Cleaning centred.
 .kitchen-table th:not(:first-child), .kitchen-table td:not(:first-child) { text-align: center; }
 .shift-table tr.shift-day-alt > td, .kitchen-table tr.kitchen-day-alt > td { --bs-table-bg: #{$p-mist}; }

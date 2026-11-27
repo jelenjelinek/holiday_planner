@@ -115,6 +115,7 @@ export interface AttendeeRow {
   travelMode: 'ride' | 'car' | null; carSeats: number | null; vanDriver: boolean;
   /** chef: chef of at least one meal; cook: any cooking shift (chef or helper); clean: a cleaning shift. */
   chef: boolean; cook: boolean; clean: boolean; room: string | null; diet: string[]; allergy: string;
+  going: 'yes' | 'no' | 'maybe' | null; activities: string[]; skipassDays: 0 | 1 | 2 | null;
 }
 
 export interface EmployeeRow { email: string; firstName: string; lastName: string; active: boolean; status: AttendeeStatus | 'notStarted' }
