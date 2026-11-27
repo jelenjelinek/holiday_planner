@@ -38,8 +38,8 @@ export function TravelStep({ p, trip, save }: { p: Participant; trip: Trip; save
           <Form.Group controlId="seats">
             <Form.Label className="fw-semibold">{t('q.carSeats')}</Form.Label>
             <Form.Select style={{ width: 76 }} value={p.carSeats ?? 4} onChange={(e) => save({ carSeats: Number(e.target.value) })}>
-              {/* Stored as all seats including the driver; shown as passengers + driver (5 seats = 4+1). */}
-              {Array.from({ length: MAX_CAR_SEATS - 1 }, (_, i) => i + 2).map((n) => <option key={n} value={n}>{`${n - 1}+1`}</option>)}
+              {/* Stored as all seats including the driver; shown as driver + passengers (5 seats = 1+4). */}
+              {Array.from({ length: MAX_CAR_SEATS - 1 }, (_, i) => i + 2).map((n) => <option key={n} value={n}>{`1+${n - 1}`}</option>)}
             </Form.Select>
           </Form.Group>
           <Form.Check type="switch" id="roof" label={t('q.roofBox')} checked={p.roofBox} onChange={(e) => save({ roofBox: e.target.checked })}
