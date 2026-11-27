@@ -60,7 +60,7 @@ export const en = {
   drinks: { beer: 'Beer', white: 'White wine', red: 'Red wine', none: 'No beer or wine' },
   floors: { ground: 'Ground floor', up: 'Upstairs' },
   slots: { Breakfast: 'Breakfast', Lunch: 'Lunch', Dinner: 'Dinner', Clean: 'House clean-up' },
-  activities: { ski: 'Ski', board: 'Snowboard', tour: 'Ski touring', xc: 'Cross-country skiing', skate: 'Ice skating', sledge: 'Sledging', walk: 'Long walks', wellness: 'Wellness', cosy: 'Cosy day in' },
+  activities: { ski: 'Skiing', board: 'Snowboard', tour: 'Ski touring', xc: 'Cross-country skiing', skate: 'Ice skating', sledge: 'Sledging', walk: 'Long walks', wellness: 'Wellness', cosy: 'Cosy day in' },
   places: { brno: 'Brno', wien: 'Vienna', linz: 'Linz', salzburg: 'Salzburg', innsbruck: 'Innsbruck', landeck: 'Landeck', scuol: 'Scuol', praha: 'Prague', plzen: 'Pilsen', nurnberg: 'Nuremberg', munchen: 'Munich', zrh: 'Zurich Airport', chur: 'Chur' },
   trip: { title: 'My trip', notYet: 'Fill in the questionnaire first.', start: 'Start the questionnaire', home: 'Home', map: 'Map', mapStyle: 'Map style', style: { winter: 'Winter', streets: 'Streets', satellite: 'Satellite' }, mapNoKey: 'The map is not configured yet.', mapFullscreen: 'Show the map full screen', mapFullscreenExit: 'Leave full screen', mapFitRoute: 'Show the whole route', mapFailed: 'The map could not load. A new version may be out.',
     gettingThere: 'Travel to Scuol', from: 'Start', group: 'Travel group', groupPeople_one: '{{count}} person so far', groupPeople_other: '{{count}} people so far', groupPoint: 'Pickup: {{name}}',

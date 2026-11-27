@@ -62,7 +62,7 @@ export const cs: Strings = {
   drinks: { beer: 'Pivo', white: 'Bílé víno', red: 'Červené víno', none: 'Bez piva a vína' },
   floors: { ground: 'Přízemí', up: 'Patro' },
   slots: { Breakfast: 'Snídaně', Lunch: 'Oběd', Dinner: 'Večeře', Clean: 'Úklid domu' },
-  activities: { ski: 'Lyže', board: 'Snowboard', tour: 'Skialpy', xc: 'Běžky', skate: 'Bruslení', sledge: 'Sáňkování', walk: 'Dlouhé procházky', wellness: 'Wellness', cosy: 'Pohodový den na chatě' },
+  activities: { ski: 'Lyžování', board: 'Snowboard', tour: 'Skialpy', xc: 'Běžky', skate: 'Bruslení', sledge: 'Sáňkování', walk: 'Dlouhé procházky', wellness: 'Wellness', cosy: 'Pohodový den na chatě' },
   places: { brno: 'Brno', wien: 'Vídeň', linz: 'Linec', salzburg: 'Salcburk', innsbruck: 'Innsbruck', landeck: 'Landeck', scuol: 'Scuol', praha: 'Praha', plzen: 'Plzeň', nurnberg: 'Norimberk', munchen: 'Mnichov', zrh: 'Letiště Curych', chur: 'Chur' },
   trip: { title: 'Moje cesta', notYet: 'Nejdřív vyplňte dotazník.', start: 'Začít dotazník', home: 'Domov', map: 'Mapa', mapStyle: 'Styl mapy', style: { winter: 'Zimní', streets: 'Ulice', satellite: 'Satelit' }, mapNoKey: 'Mapa zatím není nastavená.', mapFullscreen: 'Zobrazit mapu na celou obrazovku', mapFullscreenExit: 'Ukončit celou obrazovku', mapFitRoute: 'Zobrazit celou trasu', mapFailed: 'Mapu se nepodařilo načíst. Možná vyšla nová verze.',
     gettingThere: 'Cesta do Scuolu', from: 'Odkud', group: 'Skupina na cestu', groupPeople_one: 'zatím {{count}} člověk', groupPeople_other: 'zatím {{count}} lidí', groupPoint: 'Sraz: {{name}}',
