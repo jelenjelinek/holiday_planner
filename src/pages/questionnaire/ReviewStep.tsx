@@ -3,7 +3,7 @@ import { Alert } from 'react-bootstrap';
 import { useTranslation } from 'react-i18next';
 import { withoutRestrictions } from '../../../shared/constants';
 import type { Participant, People, Trip } from '../../../shared/types';
-import { useBeds, useMyRoommates, useMyShifts } from '../../api/hooks';
+import { useBeds, useMyRideMates, useMyRoommates, useMyShifts } from '../../api/hooks';
 import { dayAnswer, skipassAnswer } from './fields';
 
 /** Questions still unanswered, as i18n keys of the question text (empty = ready to submit). */
@@ -27,6 +27,7 @@ export function ReviewStep({ p, trip, people }: { p: Participant; trip: Trip; pe
   const shifts = useMyShifts();
   const beds = useBeds();
   const mates = useMyRoommates();
+  const rideMates = useMyRideMates();
   const my = shifts.data ?? [];
   const bed = beds.data?.find((b) => b.email === p.email);
   const room = bed && trip.rooms.find((r) => r.id === bed.roomId);
@@ -43,6 +44,7 @@ export function ReviewStep({ p, trip, people }: { p: Participant; trip: Trip; pe
       [t('q.home'), p.homePlace || '—'],
       [t('q.travelMode'), p.travelMode === 'car' ? t('q.modeCarWith', { count: (p.carSeats ?? 4) - 1 }) : p.travelMode === 'ride' ? t('q.modeRide') : '—'],
       [t('q.licence'), yesNo(p.travelMode === 'car' ? true : p.licence) + (p.vanDriver ? ` · ${t('q.vanDriver')}` : '')],
+      [t('q.rideMatesShort'), (rideMates.data?.emails ?? []).map((e) => people[e] ?? e).join(', ') || '—'],
       [t('q.diet'), [withoutRestrictions(p.diet) ? t('q.dietNone') : p.diet.filter((d) => d !== 'none').map((d) => t(`diets.${d}`)).join(', '), p.allergy].filter(Boolean).join(', ')],
       [t('q.drinks'), p.drinks.map((d) => t(`drinks.${d}`)).join(', ') || '—'],
       [t('q.shifts'), my.map((s) => { const m = meal(s.mealId); return m ? `${t(`days.${m.day}`)} ${t(`slots.${m.slot}`, { defaultValue: m.slot })} · ${t(`q.${s.role}`)}` : ''; }).filter(Boolean).join('; ') || '—'],

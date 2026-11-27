@@ -99,6 +99,17 @@ export const roommateWishes = sqliteTable(
   (t) => [primaryKey({ columns: [t.tripId, t.email, t.wishEmail] })],
 );
 
+/** Colleagues someone would like to travel with (same car or van); an email, or a name as typed. */
+export const rideWishes = sqliteTable(
+  'ride_wishes',
+  {
+    tripId: text('trip_id').notNull(),
+    email: text('email').notNull(),
+    wishEmail: text('wish_email').notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.tripId, t.email, t.wishEmail] })],
+);
+
 export const meals = sqliteTable(
   'meals',
   {

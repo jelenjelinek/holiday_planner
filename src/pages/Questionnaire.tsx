@@ -123,7 +123,7 @@ export function Questionnaire() {
                 onChange={(d) => set({ skipassDays: Number(d) as typeof SKIPASS_DAYS[number] })} />
             </Stack>
           ) : STEPS[current] === 'travel' ? (
-            <TravelStep p={p} trip={trip.data} save={set} />
+            <TravelStep p={p} trip={trip.data} save={set} people={people.data ?? {}} locked={locked} />
           ) : STEPS[current] === 'food' ? (
             <FoodStep p={p} save={save.save} people={people.data ?? {}} locked={locked} />
           ) : STEPS[current] === 'sleep' ? (

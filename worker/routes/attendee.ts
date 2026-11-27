@@ -221,7 +221,7 @@ attendee.post('/me/submit', async (c) => {
   return c.json(toParticipant(row!));
 });
 
-/** Start over: delete my answers, shifts, bed, seats, roommate wishes and my own car for this trip. */
+/** Start over: delete my answers, shifts, bed, seats, roommate and travel wishes and my own car for this trip. */
 attendee.delete('/me/participant', async (c) => {
   const db = c.get('db');
   const user = c.get('user');
@@ -232,6 +232,7 @@ attendee.delete('/me/participant', async (c) => {
   await db.batch([
     db.delete(t.participants).where(and(eq(t.participants.tripId, id), eq(t.participants.email, me))),
     db.delete(t.roommateWishes).where(and(eq(t.roommateWishes.tripId, id), eq(t.roommateWishes.email, me))),
+    db.delete(t.rideWishes).where(and(eq(t.rideWishes.tripId, id), eq(t.rideWishes.email, me))),
     ...(await releaseEverything(db, id, me)),
   ]);
   return c.json(emptyParticipant(me));
@@ -319,6 +320,27 @@ attendee.put('/me/bed', zValidator('json', bedSchema), async (c) => {
     return c.json({ error: 'bed_taken' }, 409); // someone took it a moment ago (primary key on the bed)
   }
   return c.json(bed);
+});
+
+/** My travel companion wishes (same shape as roommate wishes): emails of colleagues, or names as typed. */
+attendee.get('/me/ridemates', async (c) => {
+  const db = c.get('db');
+  const trip = await ensureTrip(db);
+  const rows = await db.select().from(t.rideWishes).where(and(eq(t.rideWishes.tripId, trip.id), eq(t.rideWishes.email, c.get('user').email)));
+  return c.json({ emails: rows.map((r) => r.wishEmail) });
+});
+
+attendee.put('/me/ridemates', zValidator('json', roommatesSchema), async (c) => {
+  const db = c.get('db');
+  const user = c.get('user');
+  const { trip, ok } = await editable(db, user.isManager);
+  if (!ok) return c.json({ error: 'registration_closed' }, 409);
+  const emails = [...new Set(c.req.valid('json').emails.filter((e) => e !== user.email))];
+  await db.batch([
+    db.delete(t.rideWishes).where(and(eq(t.rideWishes.tripId, trip.id), eq(t.rideWishes.email, user.email))),
+    ...emails.map((wishEmail) => db.insert(t.rideWishes).values({ tripId: trip.id, email: user.email, wishEmail })),
+  ]);
+  return c.json({ emails });
 });
 
 attendee.put('/me/roommates', zValidator('json', roommatesSchema), async (c) => {

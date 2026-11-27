@@ -7,7 +7,7 @@ const car = { id: 'car:o@example.com', kind: 'car' as const, name: 'o', seats: 3
 const going = (email: string, extra = {}) => ({ email, going: 'yes', arrive: 'Sat', depart: 'Wed', ...extra });
 const seat = (email: string, vehicleId: string, seatIndex: number | null, direction = 'to') => ({ direction, email, vehicleId, isDriver: seatIndex === 0, seatIndex });
 const move = (email: string, vehicleId: string | null, seatIndex: number | null) => ({ direction: 'to' as const, email, vehicleId, seatIndex });
-const name = (email: string) => ({ email, name: email.split('@')[0]!, area: null, travelMode: null, licence: null, vanDriver: false });
+const name = (email: string) => ({ email, name: email.split('@')[0]!, area: null, travelMode: null, licence: null, vanDriver: false, rideWith: [] });
 
 describe('seat rules', () => {
   it('puts people going in a free seat of an existing vehicle', () => {
@@ -135,5 +135,18 @@ describe('seating API', () => {
     expect(p.waiting.find((x: { email: string }) => x.email === local).area).toMatchObject({ key: 'brno' });
     expect(p.vehicles.find((v: { id: string }) => v.id === 'v1').area).toMatchObject({ key: 'brno' });
     expect((await call(`/manager/vehicles/${encodeURIComponent('car:seat.owner@maptiler.com')}`, { as: M, method: 'PATCH', body: { area: 'brno' } })).status).toBe(404);
+  });
+
+  it('stores travel companion wishes and shows them on the seating plan', async () => {
+    const who = 'ride.wisher@maptiler.com';
+    await open();
+    await call('/me/participant', { as: who, method: 'PATCH', body: { going: 'yes', arrive: 'Sat', depart: 'Wed', nickname: 'Wisher' } });
+    await call('/me/participant', { as: 'ride.friend@maptiler.com', method: 'PATCH', body: { going: 'yes', nickname: 'Friendy' } });
+    const r = await call('/me/ridemates', { as: who, method: 'PUT', body: { emails: ['ride.friend@maptiler.com', 'Some Name', who] } });
+    expect(r.json.emails).toEqual(['ride.friend@maptiler.com', 'Some Name']); // never yourself
+    expect([...(await call('/me/ridemates', { as: who })).json.emails].sort()).toEqual(['Some Name', 'ride.friend@maptiler.com']);
+    const p = await plan('to');
+    expect([...p.waiting.find((x: { email: string }) => x.email === who).rideWith].sort()).toEqual(['Friendy', 'Some Name']);
+    expect((await call('/me/ridemates', { as: who, method: 'PUT', body: { emails: ['a', 'b', 'c', 'd', 'e'] } })).status).toBe(400); // at most 4
   });
 });

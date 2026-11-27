@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Alert, Badge, Button, CloseButton, Form, Stack } from 'react-bootstrap';
+import { Alert, Button, Form, Stack } from 'react-bootstrap';
 import { useTranslation } from 'react-i18next';
 import type { ParticipantPatch } from '../../../shared/schema';
 import type { Participant, People, Room, Trip } from '../../../shared/types';
@@ -7,6 +7,7 @@ import { useBedHolds, useBeds, useMe, useMyRoommates, useSetBed, useSetRoommates
 import { errorText } from '../../lib/errors';
 import { Choice } from './fields';
 import { FLOOR_PLANS } from './housePlans';
+import { WishList } from './WishList';
 
 export function SleepStep({ p, trip, save, people, locked }: { p: Participant; trip: Trip; save: (patch: ParticipantPatch) => void; people: People; locked: boolean }) {
   const { t } = useTranslation();
@@ -24,53 +25,15 @@ export function SleepStep({ p, trip, save, people, locked }: { p: Participant; t
   );
 }
 
-const fold = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
-
-/** Roommate wishes as a text box: names are suggested while typing; an exact match is stored as that colleague. */
+/** Roommate wishes (see WishList): names suggested while typing; an exact match is stored as that colleague. */
 function Roommates({ people, locked }: { people: People; locked: boolean }) {
   const { t } = useTranslation();
   const me = useMe();
   const wishes = useMyRoommates();
   const setWishes = useSetRoommates();
-  const [text, setText] = useState('');
-  const list = wishes.data?.emails ?? [];
-  const options = Object.entries(people).filter(([e]) => e !== me.data?.email && !list.includes(e)).sort((a, b) => a[1].localeCompare(b[1]));
-  const resolve = (typed: string) => {
-    const n = fold(typed);
-    const hits = options.filter(([e, name]) => fold(name) === n || e === n);
-    return hits.length === 1 ? hits[0]![0] : typed.trim();
-  };
-  const add = () => {
-    const v = resolve(text);
-    if (!v || list.some((x) => fold(x) === fold(v))) return setText('');
-    setWishes.mutate([...list, v]);
-    setText('');
-  };
   return (
-    <Form.Group controlId="roommate">
-      <Form.Label className="fw-semibold">{t('q.roommates')}</Form.Label>
-      <div className="d-flex gap-2 flex-wrap mb-2">
-        {list.map((e) => (
-          <Badge key={e} bg="light" text="dark" className="border d-inline-flex align-items-center gap-2 py-2 px-3 fw-normal">
-            {people[e] ?? e}
-            <CloseButton aria-label={`${people[e] ?? e} ×`} disabled={locked} style={{ fontSize: 9 }} onClick={() => setWishes.mutate(list.filter((x) => x !== e))} />
-          </Badge>
-        ))}
-      </div>
-      {list.length < 4 && (
-        <>
-          <div className="d-flex gap-2" style={{ maxWidth: 420 }}>
-            <Form.Control list="roommate-names" value={text} disabled={locked} placeholder={t('q.roommatePick')} maxLength={80} autoComplete="off"
-              onChange={(e) => setText(e.target.value)}
-              onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); add(); } }} />
-            <datalist id="roommate-names">{options.map(([e, n]) => <option key={e} value={n} />)}</datalist>
-            <Button variant="outline-primary" disabled={!text.trim() || locked} onClick={add}>{t('q.addRoommate')}</Button>
-          </div>
-          <Form.Text>{t('q.roommateHint')}</Form.Text>
-        </>
-      )}
-      {setWishes.error && <Alert variant="warning" className="mt-2">{errorText(t, setWishes.error)}</Alert>}
-    </Form.Group>
+    <WishList id="roommate" label={t('q.roommates')} hint={t('q.roommateHint')} list={wishes.data?.emails ?? []} people={people}
+      me={me.data?.email} locked={locked} saving={setWishes.isPending} error={setWishes.error} onChange={(l) => setWishes.mutate(l)} />
   );
 }
 

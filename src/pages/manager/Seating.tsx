@@ -51,11 +51,13 @@ export function SeatingPlan() {
 
   const chip = (p: SeatPerson, fixed = false) => (
     <button key={p.email} type="button" className={`seat-person${picked === p.email ? ' picked' : ''}`} draggable={!fixed}
-      aria-pressed={picked === p.email} disabled={fixed} title={fixed ? `${p.name} · ${t('m.seatOwnerStays')}` : p.name}
+      aria-pressed={picked === p.email} disabled={fixed}
+      title={[p.name, p.rideWith.length ? t('m.seatRideWith', { names: p.rideWith.join(', ') }) : '', fixed ? t('m.seatOwnerStays') : ''].filter(Boolean).join(' · ')}
       onDragStart={(e) => { e.dataTransfer.setData(DRAG_TYPE, p.email); e.dataTransfer.effectAllowed = 'move'; }}
       onClick={(e) => { e.stopPropagation(); setPicked(picked === p.email ? null : p.email); }}>
       <span className="seat-name">{p.name}</span>
       {p.vanDriver && <span className="seat-tag">{t('m.seatVanDriver')}</span>}
+      {p.rideWith.length > 0 && <span className="seat-tag seat-wish">{t('m.seatRideWith', { names: p.rideWith.join(', ') })}</span>}
     </button>
   );
 

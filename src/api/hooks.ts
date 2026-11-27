@@ -134,6 +134,9 @@ export const useSetShifts = () =>
   useWrite((shifts: { mealId: string; role: ShiftRole }[]) => api('/me/shifts', { method: 'PUT', body: { shifts } }), [['myShifts'], ['kitchen'], ['participant']]);
 export const useSetBed = () =>
   useWrite((bed: { roomId: string; bedIndex: number } | null) => api('/me/bed', { method: 'PUT', body: bed }), [['beds'], ['bedHolds']]);
+export const useMyRideMates = () => useQuery({ queryKey: ['rideMates'], queryFn: () => api<{ emails: string[] }>('/me/ridemates') });
+export const useSetRideMates = () =>
+  useWrite((emails: string[]) => api('/me/ridemates', { method: 'PUT', body: { emails } }), [['rideMates'], ['m', 'seating']]);
 export const useSetRoommates = () =>
   useWrite((emails: string[]) => api('/me/roommates', { method: 'PUT', body: { emails } }), [['roommates'], ['bedHolds']]);
 export const useSetGear = () =>

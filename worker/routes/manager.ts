@@ -251,19 +251,23 @@ manager.get('/transport', async (c) => {
 
 /** Load what the seating plan needs for a trip. */
 async function seatingData(db: Db, tripId: string) {
-  const [vehicles, seats, people, emps] = await Promise.all([
+  const [vehicles, seats, people, emps, wishes] = await Promise.all([
     db.select().from(t.vehicles).where(eq(t.vehicles.tripId, tripId)),
     db.select().from(t.seats).where(eq(t.seats.tripId, tripId)),
     db.select().from(t.participants).where(eq(t.participants.tripId, tripId)),
     db.select({ email: t.employees.email, firstName: t.employees.firstName, lastName: t.employees.lastName }).from(t.employees),
+    db.select().from(t.rideWishes).where(eq(t.rideWishes.tripId, tripId)),
   ]);
   const names = new Map(emps.map((e) => [e.email, `${e.firstName} ${e.lastName}`.trim()]));
+  const nameOf = (email: string) => people.find((x) => x.email === email)?.nickname || names.get(email) || (email.includes('@') ? email.split('@')[0]! : email);
   const person = (email: string): SeatPerson => {
     const p = people.find((x) => x.email === email);
     return {
-      email, name: p?.nickname || names.get(email) || email.split('@')[0]!,
+      email, name: nameOf(email),
       area: p ? travelGroupOf(p, places) : null,
       travelMode: p?.travelMode ?? null, licence: p?.licence ?? null, vanDriver: p?.vanDriver ?? false,
+      // Wishes are emails of colleagues, or names as typed.
+      rideWith: wishes.filter((w) => w.email === email).map((w) => nameOf(w.wishEmail)),
     };
   };
   // A van is parked where it departs from: an area it was moved to, or else the area of its start town; an own car

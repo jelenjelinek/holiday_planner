@@ -57,6 +57,13 @@
       "when": 1795745310377,
       "tag": "0007_shopping_lines",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "6",
+      "when": 1795748004382,
+      "tag": "0008_ride_wishes",
+      "breakpoints": true
     }
   ]
 }

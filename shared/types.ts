@@ -136,7 +136,8 @@ export interface Transport { groups: TransportGroup[]; noStart: TransportPerson[
 /** A person on the seating plan: who they are, their travel group and whether they may drive a van. */
 /** A departure area of the parking lot: a travel group (the route stop where people join the convoy). */
 export interface SeatArea { key: string; name: string }
-export interface SeatPerson { email: string; name: string; area: SeatArea | null; travelMode: 'ride' | 'car' | null; licence: boolean | null; vanDriver: boolean }
+/** rideWith: names of the colleagues this person would like to travel with (from the questionnaire). */
+export interface SeatPerson { email: string; name: string; area: SeatArea | null; travelMode: 'ride' | 'car' | null; licence: boolean | null; vanDriver: boolean; rideWith: string[] }
 /** A vehicle on the seating plan: slots[0] is the driver's seat, then front to back; extra = people beyond its size. */
 export interface SeatingVehicle {
   id: string; kind: 'van' | 'car'; name: string; seats: number; ownerEmail: string | null; fromPlace: string; depart: string;
