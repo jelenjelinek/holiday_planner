@@ -18,7 +18,11 @@ export function TravelCard({ p, trip }: { p: Participant; trip: Trip }) {
   // With people from several towns, say where they come from: "Brno 3, Olomouc 2".
   const towns = mine && mine.towns.length > 1 ? mine.towns.map((x) => `${x.name} ${x.count}`).join(', ') : '';
   // My role on the road: driving my own car, driving a rented van, or riding along.
-  const how = p.travelMode === 'car' ? t('trip.privateDriver', { seats: p.carSeats ?? 4 })
+  // A driver sees the seats as passengers + driver and how many passengers the organisers have put in the car so far.
+  const free = (p.carSeats ?? 4) - 1;
+  const myCar = ride.data?.to?.isDriver ? ride.data.to : null;
+  const how = p.travelMode === 'car'
+    ? [t('trip.privateDriver', { seats: t('q.carSeatsSplit', { count: free }) }), myCar && t('trip.passengersSoFar', { count: myCar.others.length, free })].filter(Boolean).join(' · ')
     : p.travelMode === 'ride' ? t(p.vanDriver ? 'trip.vanDriverRole' : 'trip.passenger') : '—';
   const rows: [string, string][] = [
     [t('trip.from'), p.homePlace || '—'],

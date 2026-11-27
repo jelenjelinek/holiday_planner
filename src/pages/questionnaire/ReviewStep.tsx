@@ -41,7 +41,7 @@ export function ReviewStep({ p, trip, people }: { p: Participant; trip: Trip; pe
       [t('q.activities'), p.activities.map((a) => t(`activities.${a}`)).join(', ') || '—'],
       [t('q.skipass'), skipassAnswer(t, p.skipassDays)],
       [t('q.home'), p.homePlace || '—'],
-      [t('q.travelMode'), p.travelMode === 'car' ? `${t('q.modeCar')} (${p.carSeats ?? 4})` : p.travelMode === 'ride' ? t('q.modeRide') : '—'],
+      [t('q.travelMode'), p.travelMode === 'car' ? `${t('q.modeCar')} · ${t('q.carSeatsSplit', { count: (p.carSeats ?? 4) - 1 })}` : p.travelMode === 'ride' ? t('q.modeRide') : '—'],
       [t('q.licence'), yesNo(p.travelMode === 'car' ? true : p.licence) + (p.vanDriver ? ` · ${t('q.vanDriver')}` : '')],
       [t('q.diet'), [withoutRestrictions(p.diet) ? t('q.dietNone') : p.diet.filter((d) => d !== 'none').map((d) => t(`diets.${d}`)).join(', '), p.allergy].filter(Boolean).join(', ')],
       [t('q.drinks'), p.drinks.map((d) => t(`drinks.${d}`)).join(', ') || '—'],

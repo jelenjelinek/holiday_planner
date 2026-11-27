@@ -50,7 +50,7 @@ function People({ people }: { people: TransportPerson[] }) {
             <td>{m.name}</td>
             <td>{m.homePlace || '—'}</td>
             <td>
-              {m.travelMode === 'car' ? `${t('m.trCar')} · ${t('m.trSeats', { seats: m.carSeats ?? 4 })}${m.roofBox ? ` · ${t('m.trRoofBox')}` : ''}`
+              {m.travelMode === 'car' ? `${t('m.trCar')} · ${t('m.trSeats', { passengers: (m.carSeats ?? 4) - 1 })}${m.roofBox ? ` · ${t('m.trRoofBox')}` : ''}`
                 : m.travelMode === 'ride' ? t('m.trLift') : '—'}
             </td>
             <td>
