@@ -34,7 +34,7 @@ export function MyTrip() {
     );
   }
   const scuol = trip.data.places.scuol!;
-  const points: MapPoint[] = [{ lon: scuol.lon, lat: scuol.lat, label: 'Scuol', color: '#6a43c2' /* $p-purple */ }];
+  const points: MapPoint[] = [{ lon: scuol.lon, lat: scuol.lat, label: 'Chasa Plan Grond, Scuol', color: '#6a43c2' /* $p-purple */ }];
   if (p.homeLon != null && p.homeLat != null) points.push({ lon: p.homeLon, lat: p.homeLat, label: p.homePlace ?? t('trip.home') });
   // The pickup group's town, when it is not where I start.
   const group = startGroup(p, trip.data.places);

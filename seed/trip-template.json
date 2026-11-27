@@ -1121,8 +1121,9 @@
     },
     "scuol": {
       "name": "Scuol",
-      "lon": 10.3,
-      "lat": 46.8
+      "_note": "Chasa Plan Grond (Pradella, Scuol), the house the trip stays in.",
+      "lon": 10.32198,
+      "lat": 46.80113
     },
     "zrh": {
       "name": "Zürich Airport",

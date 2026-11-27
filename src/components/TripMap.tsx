@@ -36,7 +36,7 @@ export function TripMap({ points, route }: { points: MapPoint[]; route?: [number
       container: container.current,
       style: MapStyle.WINTER,
       language: i18n.language === 'cs' ? Language.CZECH : Language.ENGLISH,
-      center: [10.3, 46.8],
+      center: [10.32198, 46.80113], // Chasa Plan Grond, until the view fits the route
       zoom: 5,
       // Flat trip map: no globe sky. SDK 5.0.0's space background fails to compile its shader on some GPUs.
       space: false,
