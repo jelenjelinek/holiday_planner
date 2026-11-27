@@ -9,7 +9,7 @@ import { useKitchenCrews, useMe, useMyShifts } from '../../api/hooks';
 /** One kitchen duty: my shift at a meal, or the clean-up everybody does together. */
 interface Duty { slot: KitchenSlot; role: ShiftRole | 'everybody' }
 
-/** Food & kitchen: what I eat and drink, and my kitchen shifts with their time, menu and crew. */
+/** Food & kitchen: what I eat and drink, and my kitchen shifts (day and meal, no times) with their menu and crew. */
 export function FoodCard({ p, trip, people }: { p: Participant; trip: Trip; people: People }) {
   const { t } = useTranslation();
   const crews = useKitchenCrews();
@@ -75,8 +75,6 @@ function DutyRow({ slot, role, me, locked, nameOf }: Duty & { me: string; locked
   const { t } = useTranslation();
   const everybody = role === 'everybody';
   const cleaningUp = role === 'clean';
-  // Cooks work before the meal, cleaners after it.
-  const time = cleaningUp ? slot.cleanTime : slot.time;
   // The rest of my crew: the chef and helpers when cooking, the other cleaners when cleaning up.
   const crew = (cleaningUp ? slot.cleaners : [...slot.chef, ...slot.cooks]).filter((e) => e !== me);
   const menu = everybody ? slot.dish : slot.menu?.trim();
@@ -86,7 +84,7 @@ function DutyRow({ slot, role, me, locked, nameOf }: Duty & { me: string; locked
         {cleaningUp
           ? <Badge bg="light" text="dark" className="border">{t(ROLE_LABEL[role])}</Badge>
           : <Badge bg={everybody ? 'secondary' : 'primary'}>{t(ROLE_LABEL[role])}</Badge>}
-        <span className="fw-semibold">{t(`days.${slot.day}`)}{time && <> · {time}</>}</span>
+        <span className="fw-semibold">{t(`days.${slot.day}`)}</span>
         <span>{t(`slots.${slot.slot}`, { defaultValue: slot.slot })}</span>
       </div>
       {!cleaningUp && (
