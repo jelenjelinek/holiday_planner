@@ -10,7 +10,7 @@ import type { Trip } from '../../shared/types';
 import { BaroqueWindow, ScrollCorners } from '../components/sgraffito/Baroque';
 import { routeFrom, routingStops, type RouteStop } from '../../shared/routes';
 import { HOUSE } from '../lib/house';
-import { roadRoute } from '../lib/roadRoute';
+import { roadRoute, type RoadStop } from '../lib/roadRoute';
 import { startGroup } from '../../shared/startPlaces';
 import { RoomCard } from './mytrip/RoomCard';
 import { TravelCard } from './mytrip/TravelCard';
@@ -69,7 +69,10 @@ export function MyTrip() {
 function RouteMap({ points, route, stops, places }: { points: MapPoint[]; route: [number, number][]; stops: RouteStop[]; places: Trip['places'] }) {
   const { t } = useTranslation();
   // Route on real roads through pickup towns only; towns we just pass stay on the motorway (no detour into the centre).
-  const via = route.slice(0, route.length - stops.length).concat(routingStops(stops, places).map((s) => [s.lon, s.lat] as [number, number]));
+  const via: RoadStop[] = [
+    ...route.slice(0, route.length - stops.length).map(([lon, lat]) => ({ lon, lat })),
+    ...routingStops(stops, places).map(({ lon, lat, pass, heading }) => ({ lon, lat, pass, heading })),
+  ];
   const road = useQuery({ queryKey: ['road', via], queryFn: ({ signal }) => roadRoute(via, signal), enabled: via.length > 1, staleTime: Infinity, retry: 1 });
   const line = road.data?.line.length ? road.data.line : route;
   const stopName = (s: RouteStop) => t(`places.${s.key}`, { defaultValue: s.name });

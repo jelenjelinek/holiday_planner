@@ -77,9 +77,11 @@ describe('routing through pickups only', () => {
     const route = routeFrom({ key: 'brno', ...places.brno! }, places);
     expect(routingStops(route, places).map((s) => s.key)).toEqual(['brno', 'wien', 'scuol']);
   });
-  it('keeps the Prague drivers on the A9 past Nuremberg (a motorway point, not the centre)', () => {
+  it('keeps the Prague drivers on the A9 past Nuremberg (a motorway point passed through, not the centre)', () => {
     const prague = routingStops(routeFrom({ key: 'praha', ...places.praha! }, places), places);
     expect(prague.map((s) => s.key)).toEqual(['praha', 'plzen', 'nurnberg', 'scuol']);
-    expect(prague[2]).toMatchObject({ lon: 11.21, lat: 49.39 });
+    expect(prague[2]).toMatchObject({ lon: 11.21639, lat: 49.24858, pass: true, heading: 171 });
+    // Stops where people get on are real stops.
+    expect(prague.filter((s) => s.pass).map((s) => s.key)).toEqual(['nurnberg']);
   });
 });

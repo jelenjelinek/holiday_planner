@@ -14,20 +14,29 @@ export const ROUTES = {
 /**
  * Towns the convoy only passes are not sent to the router as their city centre (that would mean a detour into town).
  * Most need nothing: the fastest road passes them on the motorway anyway. Where a passed town decides the way, the
- * route goes through a motorway point next to it instead (Prague drivers take the A9 past Nuremberg).
+ * route passes through a point on the motorway instead (not a stop, so the router never leaves the motorway to reach
+ * it). The heading is the direction of travel there; the route is the same without it, it only guards against the
+ * point snapping to the opposite carriageway.
+ * Nuremberg: Prague drivers take the A6 to the Nürnberg-Ost interchange and the A9 south (without it the router
+ * prefers the A93 via Regensburg). The point is on the A9 southbound near Allersberg, between exits.
  */
-export const MOTORWAY_VIA: Record<string, [number, number]> = { nurnberg: [11.21, 49.39] };
+export const MOTORWAY_VIA: Record<string, { lon: number; lat: number; heading: number }> = {
+  nurnberg: { lon: 11.21639, lat: 49.24858, heading: 171 },
+};
+
+/** A point to route through: a stop, or (`pass`) a motorway point driven through without stopping. */
+export interface RoutingStop { key: string; lon: number; lat: number; pass?: true; heading?: number }
 
 /**
  * Where to route on real roads: the start, the pickup towns on the way (where people get on), motorway points for
  * passed towns that set the direction, and the destination. Every other town is just passed.
  */
-export function routingStops(stops: RouteStop[], places: Record<string, Place>): { key: string; lon: number; lat: number }[] {
+export function routingStops(stops: RouteStop[], places: Record<string, Place>): RoutingStop[] {
   const pickups = new Set(startHubs(places).map(([k]) => k));
   return stops.flatMap((s, i) => {
     if (i === 0 || i === stops.length - 1 || pickups.has(s.key)) return [{ key: s.key, lon: s.lon, lat: s.lat }];
     const via = MOTORWAY_VIA[s.key];
-    return via ? [{ key: s.key, lon: via[0], lat: via[1] }] : [];
+    return via ? [{ key: s.key, lon: via.lon, lat: via.lat, pass: true, heading: via.heading }] : [];
   });
 }
 
