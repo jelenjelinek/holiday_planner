@@ -42,6 +42,14 @@ describe('suggested shopping lines', () => {
     expect(p.user).toBe('Dish: "Scrambled eggs"\nMeal: Tuesday breakfast\nPeople eating: 23\nDiets among them: 2 vegan, 1 gluten-free\nWrite the item names in Czech.');
     expect(suggestPrompt({ menu: 'X', day: 'Sun', slot: 'Dinner', servings: 1, diets: [[]], lang: 'en' }).user).toContain('Diets among them: none');
   });
+
+  it('send the list so far when asked again, to be improved', () => {
+    const p = suggestPrompt({ menu: 'Risotto', day: 'Mon', slot: 'Dinner', servings: 20, diets: [], lang: 'en', current: [
+      { item: 'Rice', qty: 2, unit: 'kg', shop: 'CZ' }, { item: 'Parmesan', qty: null, unit: '', shop: '' },
+    ] });
+    expect(p.user.split('\n').slice(-3)).toEqual(['Current list (improve it):', '- "Rice", 2 kg, CZ', '- "Parmesan", ? ?, ?']);
+    expect(p.system).toContain('improve it and return the complete list');
+  });
 });
 
 describe('suggest and save-all endpoints', () => {
@@ -77,6 +85,12 @@ describe('suggest and save-all endpoints', () => {
     expect(text).toContain('1 vegetarian');
     expect(text).not.toContain('suggest.chef'); // no emails leave the app
 
+    // Asking again sends the list so far; Claude gets it in the request.
+    sent.length = 0;
+    expect((await call('/manager/shopping/menus/mon-d/suggest', { as: M, method: 'POST', body: { lang: 'en', current: [{ item: 'Arborio rice', qty: 2.5, unit: 'kg', shop: 'CZ' }] } })).status).toBe(200);
+    expect(JSON.stringify(sent[0]!.body)).toContain('Current list (improve it)');
+    expect((await call('/manager/shopping/menus/mon-d/suggest', { as: M, method: 'POST', body: { lang: 'en', current: Array.from({ length: 41 }, () => ({ item: 'X', qty: 1, unit: 'g', shop: 'CZ' })) } })).status).toBe(400);
+
     // Nothing was saved.
     let menu = (await call('/manager/shopping/menus', { as: M })).json.find((m: { mealId: string }) => m.mealId === 'mon-d');
     expect(menu.lines.every((l: { item: string }) => l.item === '')).toBe(true);
@@ -105,8 +119,8 @@ describe('suggest and save-all endpoints', () => {
     expect((await call('/manager/shopping/menus/sat-d/suggest', { as: M, method: 'POST', body: { lang: 'en' } })).json).toEqual({ error: 'menu_invalid' });
     expect((await call('/manager/shopping/menus/mon-d/suggest', { as: M, method: 'POST', body: { lang: 'de' } })).status).toBe(400);
 
-    // At most 50 suggestions a day, failed ones included (2 so far): Claude is not called past the limit.
-    for (let i = 2; i < 50; i++) await call('/manager/shopping/menus/mon-d/suggest', { as: M, method: 'POST', body: { lang: 'en' } });
+    // At most 50 suggestions a day, failed ones included (3 so far): Claude is not called past the limit.
+    for (let i = 3; i < 50; i++) await call('/manager/shopping/menus/mon-d/suggest', { as: M, method: 'POST', body: { lang: 'en' } });
     const calls = vi.mocked(globalThis.fetch).mock.calls.length;
     const over = await call('/manager/shopping/menus/mon-d/suggest', { as: M, method: 'POST', body: { lang: 'en' } });
     expect(over).toMatchObject({ status: 429, json: { error: 'suggest_limit' } });

@@ -65,8 +65,14 @@ export const shoppingLinesSchema = z.object({
 
 /** Units a suggested line uses (people typing a line may use any unit). */
 export const SUGGEST_UNITS = ['g', 'kg', 'ml', 'l', 'pcs', 'pack'] as const;
-/** Ask Claude for a menu's ingredients; item names come back in this language. */
-export const suggestRequestSchema = z.object({ lang: z.enum(['en', 'cs']) }).strict();
+/**
+ * Ask Claude for a menu's ingredients; item names come back in this language. `current` is the menu's list so far
+ * (saved and suggested lines): asking again sends it, and Claude returns an improved list.
+ */
+export const suggestRequestSchema = z.object({
+  lang: z.enum(['en', 'cs']),
+  current: z.array(shoppingLineSchema).max(SHOPPING_MAX_LINES).default([]),
+}).strict();
 
 /** The chef's menu for their meal. */
 export const menuSchema = z.object({ menu: z.string().trim().max(200) });

@@ -6,7 +6,7 @@ import { SHOPS } from '../../../shared/constants';
 import { SHOPPING_MAX_LINES } from '../../../shared/schema';
 import { isEmptyLine, placeSuggestions, settleDrafts } from '../../../shared/shopping';
 import type { ShoppingDraft, ShoppingLine, ShoppingMenu } from '../../../shared/types';
-import { useSaveShoppingLine, useSaveShoppingLines, useShoppingMenus, useSuggest, useSuggestEnabled } from '../../api/hooks';
+import { suggestLines, useSaveShoppingLine, useSaveShoppingLines, useShoppingMenus, useSuggestEnabled } from '../../api/hooks';
 import { errorText } from '../../lib/errors';
 import { downloadXlsx } from '../../lib/xlsx';
 
@@ -19,6 +19,10 @@ import { downloadXlsx } from '../../lib/xlsx';
  * filled one), tinted and not saved, until a manager keeps them (all at once) or discards them. A suggested line keeps
  * its row, and moves only if that row gets filled in the meantime (see settleDrafts). The menu's rows are locked while
  * Claude answers, so nothing typed is lost when the suggestions arrive.
+ *
+ * Asking again ("Improve suggestions") sends the list so far (saved and suggested lines); Claude returns an improved
+ * list, which replaces the suggestions. Saved lines are never changed by it. Menus are asked independently, so several
+ * (or all, with "Suggest for all menus") run at the same time.
  */
 export function Shopping() {
   const { t, i18n } = useTranslation();
@@ -27,12 +31,14 @@ export function Shopping() {
   const save = useSaveShoppingLine();
   const saveAll = useSaveShoppingLines();
   const enabled = useSuggestEnabled();
-  const suggest = useSuggest();
   // Rows asked for with "Add row", per menu (the API returns only up to the last saved line).
   const [rows, setRows] = useState<Record<string, number>>({});
   // Suggested lines not saved yet, per menu, and menus where Claude had nothing new.
   const [drafts, setDrafts] = useState<Record<string, ShoppingLine[]>>({});
   const [nothing, setNothing] = useState<Record<string, boolean>>({});
+  // Menus Claude is working on, and why the last request for a menu failed.
+  const [asking, setAsking] = useState<Record<string, boolean>>({});
+  const [failed, setFailed] = useState<Record<string, unknown>>({});
   // When saved lines change (a save lands, someone else edits), move any suggestion that now sits on a filled row.
   useEffect(() => {
     if (!menus.data) return;
@@ -66,15 +72,26 @@ export function Shopping() {
       return d ? { l: d, draft: true } : { l: m.lines[line] ?? { line, item: '', qty: null, unit: '', shop: '' }, draft: false };
     });
   };
-  const ask = (m: ShoppingMenu) => {
-    setNothing((x) => ({ ...x, [m.mealId]: false }));
-    suggest.mutate({ mealId: m.mealId, lang: i18n.resolvedLanguage?.startsWith('cs') ? 'cs' : 'en' }, {
-      onSuccess: (res) => {
-        const placed = placeSuggestions(latest(m), res.lines, SHOPPING_MAX_LINES);
-        if (placed.length) setDraft(m.mealId, placed);
-        else setNothing((x) => ({ ...x, [m.mealId]: true }));
-      },
-    });
+  const flag = <T,>(set: (f: (x: Record<string, T>) => Record<string, T>) => void, id: string, value: T | undefined) =>
+    set((x) => { const next = { ...x }; if (value === undefined) delete next[id]; else next[id] = value; return next; });
+  // Ask Claude for one menu (or to improve its list so far). The result replaces the menu's suggestions.
+  const ask = async (m: ShoppingMenu) => {
+    const id = m.mealId;
+    if (asking[id]) return;
+    const current = [...latest(m).filter((l) => !isEmptyLine(l)), ...(drafts[id] ?? [])].map(({ line: _, ...d }) => d);
+    flag(setAsking, id, true);
+    flag(setFailed, id, undefined);
+    flag(setNothing, id, undefined);
+    try {
+      const res = await suggestLines(id, i18n.resolvedLanguage?.startsWith('cs') ? 'cs' : 'en', current);
+      const placed = placeSuggestions(latest(m), res.lines, SHOPPING_MAX_LINES);
+      setDraft(id, placed);
+      if (!placed.length) flag(setNothing, id, true);
+    } catch (e) {
+      flag(setFailed, id, e);
+    } finally {
+      flag(setAsking, id, undefined);
+    }
   };
   // Keep: save the (possibly edited) suggestions in one request, each on the row it is shown on (unless that row was
   // filled in the meantime: then it moves, as settleDrafts does on screen).
@@ -93,8 +110,13 @@ export function Shopping() {
       menus.data.flatMap((m) => m.lines.filter((l) => l.item || l.qty != null).map((l) => [m.menu, meal(m), m.chef ?? '', l.item, l.qty ?? '', l.unit, l.shop])));
   return (
     <Stack gap={3}>
-      <div className="d-flex align-items-center mb-2">
+      <div className="d-flex align-items-center gap-2 mb-2">
         <h1 className="h3 mb-0 me-auto">{t('m.nav.shopping')}</h1>
+        {enabled.data?.enabled && menus.data.length > 1 && (
+          <Button variant="outline-primary" disabled={menus.data.every((m) => asking[m.mealId])} onClick={() => menus.data.forEach((m) => void ask(m))}>
+            {t('m.shopSuggestAll')}
+          </Button>
+        )}
         <Button onClick={() => void exportList()}>{t('m.export')}</Button>
       </div>
       {save.error && <Alert variant="warning" className="mb-0" dismissible onClose={() => save.reset()}>{errorText(t, save.error)}</Alert>}
@@ -102,8 +124,9 @@ export function Shopping() {
       {menus.data.map((m) => {
         const lines = linesOf(m);
         const draft = drafts[m.mealId];
-        const asking = suggest.isPending && suggest.variables?.mealId === m.mealId;
-        const suggestError = suggest.error && suggest.variables?.mealId === m.mealId ? suggest.error : null;
+        const busy = !!asking[m.mealId];
+        const suggestError = failed[m.mealId] ?? null;
+        const hasList = !!draft || m.lines.some((l) => !isEmptyLine(l));
         const keepError = saveAll.error && saveAll.variables?.mealId === m.mealId ? saveAll.error : null;
         return (
           <Card key={m.mealId}>
@@ -111,8 +134,8 @@ export function Shopping() {
               <h2 className="h6 mb-0 fw-bold">{m.menu}</h2>
               <span className="small text-body-secondary">{meal(m)}{m.chef && <> · {t('m.shopChef', { name: m.chef })}</>}</span>
               {enabled.data?.enabled && (
-                <Button size="sm" variant="outline-primary" className="ms-auto shopping-suggest" disabled={suggest.isPending || !!draft} onClick={() => ask(m)}>
-                  {asking ? <><Spinner size="sm" className="me-2" aria-hidden />{t('m.shopSuggesting')}</> : t('m.shopSuggest')}
+                <Button size="sm" variant="outline-primary" className="ms-auto shopping-suggest" disabled={busy} onClick={() => void ask(m)}>
+                  {busy ? <><Spinner size="sm" className="me-2" aria-hidden />{t('m.shopSuggesting')}</> : t(hasList ? 'm.shopImprove' : 'm.shopSuggest')}
                 </Button>
               )}
             </Card.Header>
@@ -121,14 +144,14 @@ export function Shopping() {
               <thead><tr><th>{t('m.item')}</th><th>{t('m.qty')}</th><th>{t('m.unit')}</th><th>{t('m.shop')}</th></tr></thead>
               <tbody>
                 {lines.map(({ l, draft: isDraft }) => (
-                  <Line key={`${l.line}-${isDraft ? 'd' : 's'}`} menu={m} l={l} draft={isDraft} disabled={asking}
+                  <Line key={`${l.line}-${isDraft ? 'd' : 's'}`} menu={m} l={l} draft={isDraft} disabled={busy}
                     onSave={(v) => (isDraft ? editDraft(m, l.line, v) : save.mutate({ mealId: m.mealId, line: l.line, ...v }))} />
                 ))}
               </tbody>
             </Table>
-            {(suggestError || keepError || nothing[m.mealId]) && (
+            {(suggestError != null || keepError || nothing[m.mealId]) && (
               <div className="shopping-note">
-                {suggestError && <Alert variant="warning" className="mb-0" dismissible onClose={() => suggest.reset()}>{errorText(t, suggestError)}</Alert>}
+                {suggestError != null && <Alert variant="warning" className="mb-0" dismissible onClose={() => flag(setFailed, m.mealId, undefined)}>{errorText(t, suggestError)}</Alert>}
                 {keepError && <Alert variant="warning" className="mb-0" dismissible onClose={() => saveAll.reset()}>{errorText(t, keepError)}</Alert>}
                 {nothing[m.mealId] && <div className="small">{t('m.shopSuggestedNone')}</div>}
               </div>
@@ -136,8 +159,8 @@ export function Shopping() {
             {draft && (
               <div className="shopping-draft">
                 <span className="small me-auto">{t('m.shopSuggestedNote', { count: draft.length })}</span>
-                <Button size="sm" disabled={saveAll.isPending} onClick={() => keep(m)}>{t('m.shopKeep')}</Button>
-                <Button size="sm" variant="outline-primary" disabled={saveAll.isPending} onClick={() => setDraft(m.mealId, undefined)}>{t('m.shopDiscard')}</Button>
+                <Button size="sm" disabled={saveAll.isPending || busy} onClick={() => keep(m)}>{t('m.shopKeep')}</Button>
+                <Button size="sm" variant="outline-primary" disabled={saveAll.isPending || busy} onClick={() => setDraft(m.mealId, undefined)}>{t('m.shopDiscard')}</Button>
               </div>
             )}
             {lines.length < SHOPPING_MAX_LINES && (

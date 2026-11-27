@@ -274,12 +274,12 @@ manager.post('/shopping/menus/:mealId/suggest', zValidator('json', suggestReques
   if ((used?.n ?? 0) >= SUGGEST_DAILY_LIMIT) return c.json({ error: 'suggest_limit' }, 429);
   const people = await db.select().from(t.participants).where(eq(t.participants.tripId, trip.id));
   const eaters = eatersOf(meal, people);
-  const { lang } = c.req.valid('json');
+  const { lang, current } = c.req.valid('json');
   // Logged before the call, so a failed call counts toward the daily limit too.
-  await audit(db, c.get('user').email, 'shopping.suggest', 'meal', mealId, { menu: meal.menu, lang });
+  await audit(db, c.get('user').email, 'shopping.suggest', 'meal', mealId, { menu: meal.menu, lang, current: current.length });
   try {
     const lines = await suggestIngredients(apiKey, {
-      menu: meal.menu, day: meal.day, slot: meal.slot, lang,
+      menu: meal.menu, day: meal.day, slot: meal.slot, lang, current,
       // Before anyone registers, the meal's planned head count.
       servings: eaters.length || meal.baseServings, diets: eaters.map((p) => p.diet),
     });
