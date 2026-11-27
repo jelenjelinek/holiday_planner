@@ -53,7 +53,7 @@ export const cs: Strings = {
     bedHeldForYouTitle: '{{name}} vám drží tuto postel',
     bedHeldLegend: 'Zelené postele ve vašem pokoji jsou držené pro kolegy, se kterými chcete bydlet, dokud si postel nevyberou.',
     bedSavedForYou: '{{name}} s vámi chce bydlet, proto jsme vám vybrali postel v pokoji {{room}}. Můžete si zvolit jinou.',
-    gear: 'Vezmete něco z kanceláře?', gearHint: 'Zaškrtněte, co zvládnete vzít v zavazadle nebo v autě.', gearBrno: 'Z brněnské kanceláře', gearSwiss: 'Ze švýcarské kanceláře', gearTaken: 'veze {{name}}',
+    gear: 'Vezmete něco z kanceláře?', gearBrno: 'Z brněnské kanceláře', gearSwiss: 'Ze švýcarské kanceláře', gearTaken: 'veze {{name}}',
     gearNote: 'Co si vezete pro sebe? (lyže, sáňky, deskovky…)',
     reviewMissing: 'Ještě chybí', reviewAllDone: 'Vše hotovo. Odešlete registraci.',
   },

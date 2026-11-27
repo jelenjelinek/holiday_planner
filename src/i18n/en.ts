@@ -51,7 +51,7 @@ export const en = {
     bedHeldForYouTitle: '{{name}} held this bed for you',
     bedHeldLegend: 'Green beds in your room are held for the colleagues you want to share with, until they pick a bed.',
     bedSavedForYou: '{{name}} wants to share a room with you, so we picked a bed for you in {{room}}. You can choose another one.',
-    gear: 'Can you carry something from the office?', gearHint: 'Tick what you can bring in your luggage or car.', gearBrno: 'From the Brno office', gearSwiss: 'From the Swiss office', gearTaken: 'carried by {{name}}',
+    gear: 'Can you carry something from the office?', gearBrno: 'From the Brno office', gearSwiss: 'From the Swiss office', gearTaken: 'carried by {{name}}',
     gearNote: 'What do you bring for yourself? (skis, sledge, board games…)',
     reviewMissing: 'Still to answer', reviewAllDone: 'All set. Submit your registration.',
   },

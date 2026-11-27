@@ -15,7 +15,6 @@ export function GearStep({ p, trip, save, people, locked }: { p: Participant; tr
       {p.going === 'yes' ? (
         <div>
           <h3 className="h5">{t('q.gear')}</h3>
-          <p className="small">{t('q.gearHint')}</p>
           {setGear.error && <Alert variant="warning">{errorText(t, setGear.error)}</Alert>}
           <div className="d-flex gap-5 flex-wrap">
             {(['brno', 'swiss'] as const).map((src) => (
