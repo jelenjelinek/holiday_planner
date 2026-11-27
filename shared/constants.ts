@@ -18,6 +18,15 @@ export const arrivalIndex = (arrive: string | null) => (arrive && arrive !== 'ow
 export const SKIPASS_DAYS = [0, 1, 2] as const;
 export type SkipassDays = (typeof SKIPASS_DAYS)[number];
 export const TRAVEL_MODES = ['ride', 'car'] as const;
+
+/**
+ * Where someone is in registering, the same on every manager page: "not going" is final (submitted or not);
+ * otherwise registered once submitted while going, else in progress (an old "maybe" has to be answered again).
+ */
+export function attendeeStatus(p: { going: string | null; submittedAt: string | null }): 'registered' | 'inProgress' | 'notGoing' {
+  if (p.going === 'no') return 'notGoing';
+  return p.going === 'yes' && p.submittedAt ? 'registered' : 'inProgress';
+}
 /** Seats in an own car, including the driver. */
 export const MAX_CAR_SEATS = 6;
 export const ACTIVITIES = ['ski', 'board', 'tour', 'xc', 'skate', 'sledge', 'walk', 'wellness', 'cosy'] as const;

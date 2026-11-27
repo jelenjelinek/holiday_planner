@@ -5,8 +5,9 @@ import * as t from '../db/schema';
 import type { AppEnv } from '../env';
 import { employeeImportSchema, participantPatchSchema, tripSettingsSchema } from '../../shared/schema';
 import { groupStarts, startGroup } from '../../shared/startPlaces';
-import type { EmployeeRow, Overview, Transport, TransportPerson } from '../../shared/types';
-import { byMealTime, menuNeedsSync } from '../../shared/constants';
+import type { AttendeeRow, EmployeeRow, Overview, Transport, TransportPerson } from '../../shared/types';
+import { attendeeStatus, byMealTime, menuNeedsSync } from '../../shared/constants';
+import { buildAttendees } from '../services/attendees';
 import { audit } from '../services/audit';
 import { buildKitchen } from '../services/kitchen';
 import { buildShoppingList } from '../services/shopping';
@@ -39,8 +40,10 @@ manager.get('/overview', async (c) => {
   const byEmail = new Set(people.map((p) => p.email));
   const o: Overview = {
     invited: emps.length,
-    registered: people.filter((p) => p.submittedAt).length,
-    inProgress: people.filter((p) => !p.submittedAt).length,
+    // Same status rule as the Attendees and Invitations pages.
+    registered: people.filter((p) => attendeeStatus(p) === 'registered').length,
+    inProgress: people.filter((p) => attendeeStatus(p) === 'inProgress').length,
+    notGoing: people.filter((p) => attendeeStatus(p) === 'notGoing').length,
     notStarted: emps.filter((e) => !byEmail.has(e.email)).length,
     going: going.length,
     missingShifts: kitchen.missing.length,
@@ -60,6 +63,21 @@ manager.get('/participants', async (c) => {
   return c.json(rows.map(toParticipant));
 });
 
+/** Everyone who has started registering, alphabetical, with their answers in short, shifts and bed. */
+manager.get('/attendees', async (c) => {
+  const db = c.get('db');
+  const trip = await ensureTrip(db);
+  const [people, emps, shifts, beds, rooms] = await Promise.all([
+    db.select().from(t.participants).where(eq(t.participants.tripId, trip.id)),
+    db.select({ email: t.employees.email, firstName: t.employees.firstName, lastName: t.employees.lastName, active: t.employees.active }).from(t.employees),
+    db.select({ email: t.shifts.email, role: t.shifts.role }).from(t.shifts).where(eq(t.shifts.tripId, trip.id)),
+    db.select({ email: t.bedAssignments.email, roomId: t.bedAssignments.roomId }).from(t.bedAssignments).where(eq(t.bedAssignments.tripId, trip.id)),
+    db.select({ id: t.rooms.id, name: t.rooms.name }).from(t.rooms).where(eq(t.rooms.tripId, trip.id)),
+  ]);
+  const rows: AttendeeRow[] = buildAttendees(people.map(toParticipant), emps, shifts, beds, rooms);
+  return c.json(rows);
+});
+
 /** Managers can fill in or correct anyone's answers (e.g. for people who never open the app). */
 manager.patch('/participants/:email', zValidator('json', participantPatchSchema), async (c) => {
   const db = c.get('db');
@@ -77,12 +95,16 @@ manager.get('/employees', async (c) => {
   const trip = await ensureTrip(db);
   const [emps, people] = await Promise.all([
     db.select().from(t.employees),
-    db.select({ email: t.participants.email, submittedAt: t.participants.submittedAt }).from(t.participants).where(eq(t.participants.tripId, trip.id)),
+    db.select({ email: t.participants.email, going: t.participants.going, submittedAt: t.participants.submittedAt }).from(t.participants).where(eq(t.participants.tripId, trip.id)),
   ]);
-  const submitted = new Set(people.filter((p) => p.submittedAt).map((p) => p.email));
+  const byEmail = new Map(people.map((p) => [p.email, p]));
+  const cs = new Intl.Collator('cs', { sensitivity: 'base' });
   const rows: EmployeeRow[] = emps
-    .map((e) => ({ email: e.email, firstName: e.firstName, lastName: e.lastName, active: e.active, registered: submitted.has(e.email) }))
-    .sort((a, b) => a.lastName.localeCompare(b.lastName) || a.firstName.localeCompare(b.firstName));
+    .map((e) => {
+      const p = byEmail.get(e.email);
+      return { email: e.email, firstName: e.firstName, lastName: e.lastName, active: e.active, status: p ? attendeeStatus(p) : 'notStarted' as const };
+    })
+    .sort((a, b) => cs.compare(a.lastName, b.lastName) || cs.compare(a.firstName, b.firstName));
   return c.json(rows);
 });
 

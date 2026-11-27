@@ -5,6 +5,9 @@ import { useEmployees, useImportEmployees } from '../../api/hooks';
 import { errorText } from '../../lib/errors';
 import { readEmployees, type EmployeeFile } from '../../lib/xlsx';
 
+/** Same statuses and colours as the Attendees page, plus people who have not opened the questionnaire yet. */
+const STATUS_BADGE = { registered: 'success', inProgress: 'warning', notGoing: 'secondary', notStarted: 'light' } as const;
+
 export function Employees() {
   const { t } = useTranslation();
   const list = useEmployees();
@@ -32,7 +35,6 @@ export function Employees() {
           input.value = '';
           void onFile(file);
         }} />
-        <Form.Text>{t('m.importSources')}</Form.Text>
         {err != null && <Alert variant="danger" className="mt-2">{errorText(t, err)}</Alert>}
         {preview && (
           <div className="mt-3 d-flex align-items-center gap-3">
@@ -54,7 +56,7 @@ export function Employees() {
                 <td>{e.email}</td>
                 <td>
                   {!e.active ? <Badge bg="secondary">{t('m.inactive')}</Badge>
-                    : e.registered ? <Badge bg="success">{t('m.regDone')}</Badge> : <Badge bg="warning">{t('m.regOpen')}</Badge>}
+                    : <Badge bg={STATUS_BADGE[e.status]} text={e.status === 'notStarted' ? 'dark' : undefined} className={e.status === 'notStarted' ? 'border' : undefined}>{t(`m.attStatus.${e.status}`)}</Badge>}
                 </td>
               </tr>
             ))}

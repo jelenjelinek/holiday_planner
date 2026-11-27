@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { ParticipantPatch } from '../../shared/schema';
 import type { ShiftRole } from '../../shared/constants';
-import type { BedHold, BedTaken, MyRide, EmployeeRow, Kitchen, Me, Overview, Participant, People, ShoppingRow, StartGroupCount, Transport, TravelGroupCount, Trip } from '../../shared/types';
+import type { AttendeeRow, BedHold, BedTaken, MyRide, EmployeeRow, Kitchen, Me, Overview, Participant, People, ShoppingRow, StartGroupCount, Transport, TravelGroupCount, Trip } from '../../shared/types';
 import { api, ApiError } from './client';
 
 const noRetryOnAuth = (n: number, e: unknown) => !(e instanceof ApiError && [401, 403].includes(e.status)) && n < 2;
@@ -61,6 +61,7 @@ export const useOverview = () => useQuery({ queryKey: ['m', 'overview'], queryFn
 export const useKitchen = () => useQuery({ queryKey: ['m', 'kitchen'], queryFn: () => api<Kitchen>('/manager/kitchen') });
 export const useTransport = () => useQuery({ queryKey: ['m', 'transport'], queryFn: () => api<Transport>('/manager/transport') });
 export const useShopping = () => useQuery({ queryKey: ['m', 'shopping'], queryFn: () => api<ShoppingRow[]>('/manager/shopping') });
+export const useAttendees = () => useQuery({ queryKey: ['m', 'attendees'], queryFn: () => api<AttendeeRow[]>('/manager/attendees') });
 export const useEmployees = () => useQuery({ queryKey: ['m', 'employees'], queryFn: () => api<EmployeeRow[]>('/manager/employees') });
 
 export function useImportEmployees() {

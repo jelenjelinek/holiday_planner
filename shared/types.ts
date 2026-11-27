@@ -78,6 +78,7 @@ export interface Overview {
   invited: number;
   registered: number;
   inProgress: number;
+  notGoing: number;
   notStarted: number;
   going: number;
   missingShifts: number;
@@ -100,7 +101,18 @@ export interface BedTaken { roomId: string; bedIndex: number; email: string }
 /** A free bed held for a wished roommate (forEmail) in the room of the person who wished for them (byEmail). */
 export interface BedHold { roomId: string; bedIndex: number; forEmail: string; byEmail: string }
 
-export interface EmployeeRow { email: string; firstName: string; lastName: string; active: boolean; registered: boolean }
+/** Where someone is in registering (managers' Attendees page). */
+export type AttendeeStatus = 'registered' | 'inProgress' | 'notGoing';
+/** One person registering, as the managers see them: answers in short plus kitchen shifts and bed. */
+export interface AttendeeRow {
+  email: string; firstName: string; lastName: string; nickname: string | null; invited: boolean;
+  status: AttendeeStatus; submittedAt: string | null; arrive: string | null; depart: string | null; homePlace: string | null;
+  travelMode: 'ride' | 'car' | null; carSeats: number | null; vanDriver: boolean;
+  /** chef: chef of at least one meal; cook: any cooking shift (chef or helper); clean: a cleaning shift. */
+  chef: boolean; cook: boolean; clean: boolean; room: string | null; diet: string[]; allergy: string;
+}
+
+export interface EmployeeRow { email: string; firstName: string; lastName: string; active: boolean; status: AttendeeStatus | 'notStarted' }
 
 /** How many people going start in each pickup group (no names: attendees see counts only). */
 export interface StartGroupCount { key: string; name: string; count: number }
