@@ -33,7 +33,7 @@ export const en = {
     homeUnknown: 'We could not find “{{name}}” on the map. The organisers will group it by name.',
     homeGroupCount: 'going from this group so far: {{count}}',
     travelMode: 'How do you get to Scuol?', modeRide: 'I need a lift (van or a colleague\'s car)', modeCar: 'I drive my own car',
-    carSeats: 'How many people can travel in the car?', carSeatsSplit_one: '1+{{count}} ({{count}} passenger)', carSeatsSplit_other: '1+{{count}} ({{count}} passengers)', roofBox: 'I have a roof box for skis & snowboards',
+    carSeats: 'How many people can travel in the car?', modeCarWith_one: 'I drive my own car ({{count}} passenger)', modeCarWith_few: 'I drive my own car ({{count}} passengers)', modeCarWith_other: 'I drive my own car ({{count}} passengers)', roofBox: 'I have a roof box for skis & snowboards',
     licence: 'Do you have a driving licence?', vanDriver: 'I want to drive a rented van',
     diet: 'Food restrictions', dietNone: 'Without restrictions', allergy: 'Allergies or anything else the cooks should know', allergyPlaceholder: 'e.g. nuts',
     drinks: 'What do you drink in the evening?',

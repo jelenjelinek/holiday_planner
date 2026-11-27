@@ -35,7 +35,7 @@ export const cs: Strings = {
     homeUnknown: '„{{name}}“ jsme na mapě nenašli. Organizátoři to seskupí podle názvu.',
     homeGroupCount: 'z této skupiny zatím jede: {{count}}',
     travelMode: 'Jak se dostanete do Scuolu?', modeRide: 'Potřebuji svézt (dodávka nebo auto kolegy)', modeCar: 'Jedu vlastním autem',
-    carSeats: 'Kolik lidí může jet v autě?', carSeatsSplit_one: '1+{{count}} (1 spolujezdec)', carSeatsSplit_other: '1+{{count}} (spolujezdci: {{count}})', roofBox: 'Mám střešní box na lyže a snowboardy',
+    carSeats: 'Kolik lidí může jet v autě?', modeCarWith_one: 'Jedu vlastním autem ({{count}} spolujezdec)', modeCarWith_few: 'Jedu vlastním autem ({{count}} spolujezdci)', modeCarWith_other: 'Jedu vlastním autem ({{count}} spolujezdců)', roofBox: 'Mám střešní box na lyže a snowboardy',
     licence: 'Máte řidičský průkaz?', vanDriver: 'Chci řídit půjčenou dodávku',
     diet: 'Omezení ve stravě', dietNone: 'Bez omezení', allergy: 'Alergie nebo cokoli dalšího, co by kuchaři měli vědět', allergyPlaceholder: 'např. ořechy',
     drinks: 'Co večer pijete?',
