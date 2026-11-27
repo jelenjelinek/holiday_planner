@@ -9,6 +9,7 @@ import type { MapPoint } from '../components/TripMap';
 import type { Trip } from '../../shared/types';
 import { BaroqueWindow, ScrollCorners } from '../components/sgraffito/Baroque';
 import { routeFrom, routingStops, type RouteStop } from '../../shared/routes';
+import { HOUSE } from '../lib/house';
 import { roadRoute } from '../lib/roadRoute';
 import { startGroup } from '../../shared/startPlaces';
 import { RoomCard } from './mytrip/RoomCard';
@@ -33,14 +34,15 @@ export function MyTrip() {
       </Card>
     );
   }
-  const scuol = trip.data.places.scuol!;
-  const points: MapPoint[] = [{ lon: scuol.lon, lat: scuol.lat, label: 'Chasa Plan Grond, Scuol', color: '#6a43c2' /* $p-purple */ }];
+  // On the map the trip ends at the house, not the centre of Scuol.
+  const points: MapPoint[] = [{ lon: HOUSE.lon, lat: HOUSE.lat, label: 'Chasa Plan Grond, Scuol', color: '#6a43c2' /* $p-purple */ }];
   if (p.homeLon != null && p.homeLat != null) points.push({ lon: p.homeLon, lat: p.homeLat, label: p.homePlace ?? t('trip.home') });
   // The pickup group's town, when it is not where I start.
   const group = startGroup(p, trip.data.places);
   if (group?.km && group.lon != null && group.lat != null) points.push({ lon: group.lon, lat: group.lat, label: t('trip.groupPoint', { name: group.name }), color: '#2e5be0' /* $p-blue */ });
   // The road to Scuol from my travel group (main stops), starting at my own place when that is elsewhere.
-  const stops = group && group.lon != null && group.lat != null ? routeFrom({ key: group.key, name: group.name, lon: group.lon, lat: group.lat }, trip.data.places) : [];
+  const stops = (group && group.lon != null && group.lat != null ? routeFrom({ key: group.key, name: group.name, lon: group.lon, lat: group.lat }, trip.data.places) : [])
+    .map((s) => (s.key === 'scuol' ? { ...s, ...HOUSE } : s));
   const route: [number, number][] = stops.map((s) => [s.lon, s.lat]);
   if (route.length && p.homeLon != null && p.homeLat != null && (p.homeLon !== route[0]![0] || p.homeLat !== route[0]![1])) route.unshift([p.homeLon, p.homeLat]);
 
