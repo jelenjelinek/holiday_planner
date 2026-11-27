@@ -103,6 +103,8 @@ export const cs: Strings = {
     attCar_one: 'Vlastní auto 1+{{count}}', attCar_few: 'Vlastní auto 1+{{count}}', attCar_other: 'Vlastní auto 1+{{count}}', attLift: 'Potřebuje svézt', attVan: 'Řidič dodávky',
     attNoBed: 'bez postele', attShiftsOk: 'obě služby', attMissing: 'chybí: {{what}}', attCooking: 'vaření', attCleaning: 'úklid',
     daysShort: { Sat: 'So', Sun: 'Ne', Mon: 'Po', Tue: 'Út', Wed: 'St', own: 'vlastní' },
+    accSummary: 'Obsazeno {{taken}} z {{total}} postelí · drženo pro spolubydlící: {{held}}', accFloor: 'obsazeno {{taken}}/{{total}}',
+    accRoomTaken: 'obsazeno {{taken}} z {{total}} postelí', accWithoutBed_one: 'Bez postele zatím {{count}} účastník', accWithoutBed_few: 'Bez postele zatím {{count}} účastníci', accWithoutBed_other: 'Bez postele zatím {{count}} účastníků',
     actSkiDays: 'Firemní lyžování · neděle a úterý', actPasses_one: 'Koupit {{count}} jednodenní skipas', actPasses_few: 'Koupit {{count}} jednodenní skipasy', actPasses_other: 'Koupit {{count}} jednodenních skipasů',
     actPass2: 'Skipas na oba dny', actPass1: 'Skipas na jeden den', actPass0: 'Bez skipasu', actNotAnswered: 'Zatím neodpověděli',
     actNone: 'Zatím si nikdo z účastníků nevybral aktivitu.', actNobody: 'Zatím nikdo', actNoChoice: 'Bez vybrané aktivity',
@@ -115,7 +117,7 @@ export const cs: Strings = {
     importPreview: 'Řádků k importu: {{count}}', importRejected: 'Vynechané řádky (bez platného e-mailu): {{rows}}', importDo: 'Importovat', importDone: 'Importováno {{imported}}, přeskočeno {{skipped}}, deaktivováno {{deactivated}}.',
     name: 'Jméno', email: 'E-mail', status: 'Stav', active: 'Aktivní', inactive: 'Mimo seznam',
     export: 'Export .xlsx', meal: 'Jídlo', chef: 'Šéfkuchař', cooks: 'Pomoc', cleaners: 'Úklid', needs: 'Ještě chybí',
-    shop: 'Kde koupit', item: 'Položka', qty: 'Množství', unit: 'Jednotka', menu: 'Menu šéfkuchaře', needCook: 'vaření', needClean: 'úklid', planned: 'Patří do V1, je na řadě.',
+    shop: 'Kde koupit', item: 'Položka', qty: 'Množství', unit: 'Jednotka', menu: 'Menu šéfkuchaře', needCook: 'vaření', needClean: 'úklid',
   },
   deco: {
     greeting: 'Allegra!',

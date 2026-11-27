@@ -13,10 +13,10 @@ import { Overview } from './pages/manager/Overview';
 import { Employees } from './pages/manager/Employees';
 import { Attendees } from './pages/manager/Attendees';
 import { Activities } from './pages/manager/Activities';
+import { Accommodation } from './pages/manager/Accommodation';
 import { Kitchen } from './pages/manager/Kitchen';
 import { Shopping } from './pages/manager/Shopping';
 import { Transport } from './pages/manager/Transport';
-import { Planned } from './pages/manager/Planned';
 
 export function App() {
   const { t } = useTranslation();
@@ -39,7 +39,7 @@ export function App() {
             <Route path="shopping" element={<Shopping />} />
             <Route path="attendees" element={<Attendees />} />
             <Route path="transport" element={<Transport />} />
-            <Route path="accommodation" element={<Planned what="accommodation" />} />
+            <Route path="accommodation" element={<Accommodation />} />
             <Route path="activities" element={<Activities />} />
           </Route>
         )}

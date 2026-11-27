@@ -101,6 +101,8 @@ export const en = {
     attCar_one: 'Own car 1+{{count}}', attCar_few: 'Own car 1+{{count}}', attCar_other: 'Own car 1+{{count}}', attLift: 'Needs a lift', attVan: 'Van driver',
     attNoBed: 'no bed', attShiftsOk: 'both shifts', attMissing: 'missing: {{what}}', attCooking: 'cooking', attCleaning: 'cleaning',
     daysShort: { Sat: 'Sat', Sun: 'Sun', Mon: 'Mon', Tue: 'Tue', Wed: 'Wed', own: 'own' },
+    accSummary: '{{taken}} of {{total}} beds taken · {{held}} held for wished roommates', accFloor: '{{taken}}/{{total}} beds taken',
+    accRoomTaken: '{{taken}} of {{total}} beds taken', accWithoutBed_one: '{{count}} person coming without a bed', accWithoutBed_few: '{{count}} people coming without a bed', accWithoutBed_other: '{{count}} people coming without a bed',
     actSkiDays: 'Company-wide skiing · Sunday and Tuesday', actPasses_one: '{{count}} day pass to buy', actPasses_few: '{{count}} day passes to buy', actPasses_other: '{{count}} day passes to buy',
     actPass2: 'Ski pass for both days', actPass1: 'Ski pass for one day', actPass0: 'No ski pass', actNotAnswered: 'Not answered yet',
     actNone: 'Nobody coming has picked an activity yet.', actNobody: 'Nobody yet', actNoChoice: 'No activity picked',
@@ -113,7 +115,7 @@ export const en = {
     importPreview: 'Rows ready to import: {{count}}', importRejected: 'Rows left out (no valid email): {{rows}}', importDo: 'Import', importDone: 'Imported {{imported}}, skipped {{skipped}}, deactivated {{deactivated}}.',
     name: 'Name', email: 'Email', status: 'Status', active: 'Active', inactive: 'Not on list',
     export: 'Export .xlsx', meal: 'Meal', chef: 'Chef', cooks: 'Help', cleaners: 'Cleaning', needs: 'Still needs',
-    shop: 'Where to buy', item: 'Item', qty: 'Quantity', unit: 'Unit', menu: 'Chef\'s menu', needCook: 'cooking', needClean: 'cleaning', planned: 'Planned in V1, coming next.',
+    shop: 'Where to buy', item: 'Item', qty: 'Quantity', unit: 'Unit', menu: 'Chef\'s menu', needCook: 'cooking', needClean: 'cleaning',
   },
   deco: {
     greeting: 'Allegra!',
