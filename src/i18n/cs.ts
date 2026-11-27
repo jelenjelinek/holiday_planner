@@ -48,7 +48,7 @@ export const cs: Strings = {
     ladiesRoom: 'Chcete dámský pokoj?', snores: 'Chrápu (chrápaly dáváme k sobě)',
     rideMates_one: 'S kým byste chtěli jet? (nejvýš {{count}})', rideMates_few: 'S kým byste chtěli jet? (nejvýš {{count}})', rideMates_other: 'S kým byste chtěli jet? (nejvýš {{count}})',
     rideMatesCar_one: 'Koho byste chtěli vzít do auta? (nejvýš {{count}})', rideMatesCar_few: 'Koho byste chtěli vzít do auta? (nejvýš {{count}})', rideMatesCar_other: 'Koho byste chtěli vzít do auta? (nejvýš {{count}})',
-    rideMateHint: 'Pište jedno jméno po druhém. Organizátoři se vás pokusí dát do stejného auta nebo dodávky.', rideMatesShort: 'Chci jet s',
+    rideMateHint: 'Pište jedno jméno po druhém. Postaráme se, abyste jeli ve stejném autě.', rideMatesShort: 'Chci jet s',
     roommates: 'S kým byste chtěli bydlet? (nejvýš 4)', addRoommate: 'Přidat', roommatePick: 'Napište jméno', roommateHint: 'Pište jedno jméno po druhém.',
     bed: 'Vyberte si postel', bedHint: 'Klikněte na pokoj v plánku nebo na volnou postel. Pokoje s vašimi spolubydlícími jsou označené.', bedsFree: 'Volných postelí: {{free}} z {{total}}', planAlt: 'Plánek: {{building}}, {{floor}}', bedMine: 'Vaše postel', bedFree: 'volno', bedExtra: 'přistýlka', ladiesOnly: 'jen pro ženy', leaveBed: 'Uvolnit postel',
     bedHeld: 'drženo pro {{name}}', bedHeldMine: 'pro {{name}}', bedHeldForYou: 'drženo pro vás',
