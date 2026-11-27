@@ -10,8 +10,8 @@ export function Overview() {
   const synced = useMenuSynced();
   if (!o.data || !trip.data) return null;
   const stats = [
-    ['invited', o.data.invited], ['inProgress', o.data.inProgress], ['notGoing', o.data.notGoing], ['notStarted', o.data.notStarted],
-    ['going', o.data.going], ['missingShifts', o.data.missingShifts], ['withoutBed', o.data.withoutBed], ['withoutSeat', o.data.withoutSeat],
+    ['invited', o.data.invited], ['inProgress', o.data.inProgress], ['going', o.data.going], ['notGoing', o.data.notGoing],
+    ['notStarted', o.data.notStarted], ['missingShifts', o.data.missingShifts], ['withoutBed', o.data.withoutBed], ['withoutSeat', o.data.withoutSeat],
   ] as const;
   const fmt = (iso: string) => new Date(iso).toLocaleString(i18n.language, { dateStyle: 'medium', timeStyle: 'short' });
   return (
