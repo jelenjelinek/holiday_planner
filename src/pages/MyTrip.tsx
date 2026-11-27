@@ -61,8 +61,9 @@ export function MyTrip() {
       </Col>
       <Col md={6}><TravelCard p={p} trip={trip.data} /></Col>
       <Col md={6}><RoomCard p={p} trip={trip.data} people={people.data ?? {}} /></Col>
-      <Col md={12}><RouteMap points={points} route={route} stops={stops} places={trip.data.places} /></Col>
-      <Col md={12}><FoodCard p={p} trip={trip.data} people={people.data ?? {}} /></Col>
+      {/* The map shares its row with food & kitchen, so the kitchen duties are visible without scrolling far. */}
+      <Col md={7}><RouteMap points={points} route={route} stops={stops} places={trip.data.places} /></Col>
+      <Col md={5}><FoodCard p={p} trip={trip.data} people={people.data ?? {}} /></Col>
     </Row>
   );
 }
@@ -79,7 +80,7 @@ function RouteMap({ points, route, stops, places }: { points: MapPoint[]; route:
   const line = road.data?.line.length ? road.data.line : route;
   const stopName = (s: RouteStop) => t(`places.${s.key}`, { defaultValue: s.name });
   return (
-    <Card body>
+    <Card body className="h-100">
       <h2 className="h5">{t('trip.map')}</h2>
       <ChunkBoundary fallback={(reload) => (
         <div className="trip-map d-grid text-center small" style={{ placeItems: 'center' }}>
