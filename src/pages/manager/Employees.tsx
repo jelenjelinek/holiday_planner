@@ -30,7 +30,7 @@ export function Employees() {
     <Stack gap={3}>
       <h1 className="h3">{t('m.nav.invitations')}</h1>
       <Card body>
-        {/* The file box is as wide as the sentence above it; Clear sits right after it, the same height. */}
+        {/* The file box is as wide as the sentence above it; a small Clear button sits right after it. */}
         <div className="invite-upload">
           <Form.Label className="fw-semibold" htmlFor="invite-file">{t('m.import')}</Form.Label>
           <Form.Control id="invite-file" type="file" accept=".xlsx" onChange={(e) => {
@@ -40,7 +40,7 @@ export function Employees() {
             input.value = '';
             void onFile(file);
           }} />
-          <Button variant="outline-danger" className="invite-clear" disabled={count === 0 || clear.isPending} onClick={() => setConfirmClear(true)}>{t('m.clearList')}</Button>
+          <Button size="sm" variant="outline-danger" className="invite-clear" disabled={count === 0 || clear.isPending} onClick={() => setConfirmClear(true)}>{t('m.clearList')}</Button>
         </div>
         {clear.data && <Alert variant="success" className="mt-3 mb-0" dismissible onClose={() => clear.reset()}>{t('m.clearDone', { count: clear.data.removed })}</Alert>}
         {clear.error && <Alert variant="danger" className="mt-3 mb-0">{errorText(t, clear.error)}</Alert>}
