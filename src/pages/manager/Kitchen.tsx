@@ -22,7 +22,7 @@ export function Kitchen() {
       }));
   return (
     <Stack gap={3}>
-      <div className="d-flex align-items-center">
+      <div className="d-flex align-items-center mb-2">
         <h1 className="h3 mb-0 me-auto">{t('m.nav.kitchen')}</h1>
         <Button onClick={() => void exportShifts()}>{t('m.export')}</Button>
       </div>

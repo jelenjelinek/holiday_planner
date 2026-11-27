@@ -38,7 +38,7 @@ export function Accommodation() {
 
   return (
     <Stack gap={3}>
-      <div className="d-flex align-items-baseline gap-3 flex-wrap">
+      <div className="d-flex align-items-baseline gap-3 flex-wrap mb-2">
         <h1 className="h3 mb-0 me-auto">{t('m.nav.accommodation')}</h1>
         <span>{t('m.accSummary', { taken: beds.data.length, total: totalBeds, held: holds.data.length })}</span>
       </div>

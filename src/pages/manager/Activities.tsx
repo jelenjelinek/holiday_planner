@@ -24,7 +24,7 @@ export function Activities() {
 
   return (
     <Stack gap={3}>
-      <h1 className="h3 mb-0">{t('m.nav.activities')}</h1>
+      <h1 className="h3">{t('m.nav.activities')}</h1>
 
       <Card>
         <Card.Header className="act-head">

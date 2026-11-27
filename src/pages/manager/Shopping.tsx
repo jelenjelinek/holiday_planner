@@ -22,7 +22,7 @@ export function Shopping() {
       menus.data.flatMap((m) => m.lines.filter((l) => l.item || l.qty != null).map((l) => [m.menu, meal(m), m.chef ?? '', l.item, l.qty ?? '', l.unit, l.shop])));
   return (
     <Stack gap={3}>
-      <div className="d-flex align-items-center">
+      <div className="d-flex align-items-center mb-2">
         <h1 className="h3 mb-0 me-auto">{t('m.nav.shopping')}</h1>
         <Button onClick={() => void exportList()}>{t('m.export')}</Button>
       </div>
