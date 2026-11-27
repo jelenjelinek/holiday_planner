@@ -41,7 +41,7 @@ export function WishList({ id, label, hint, list, people, me, locked, max = 4, s
       </div>
       {list.length < max && (
         <>
-          <div className="d-flex gap-2" style={{ maxWidth: 420 }}>
+          <div className="d-flex gap-2 wish-row" style={{ maxWidth: 420 }}>
             <Form.Control list={`${id}-names`} value={text} disabled={locked} placeholder={t('q.roommatePick')} maxLength={80} autoComplete="off"
               onChange={(e) => setText(e.target.value)}
               onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); add(); } }} />

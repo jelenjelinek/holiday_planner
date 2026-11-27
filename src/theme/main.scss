@@ -140,6 +140,9 @@ body { min-width: 1200px; }
 .act-label { font-weight: 600; color: $sg-graphite; margin-bottom: 6px; }
 .act-people { display: flex; flex-wrap: wrap; gap: 4px; }
 .act-person { padding: 2px 8px; border: 1px solid $sg-border; border-radius: $mt-radius-sm; background: $p-mist; font-size: 14px; color: $sg-graphite; }
+// Wish lists (roommates, travel companions): the name box and Add button as tall as the other text boxes.
+.wish-row { align-items: center; }
+.wish-row .btn { height: $input-height; padding-top: 0; padding-bottom: 0; }
 // Kitchen & cooking: all columns left-aligned; the day/meal column only as wide as its text, so the menu gets the room.
 .kitchen-table th:first-child, .kitchen-table td:first-child { width: 1%; white-space: nowrap; padding-right: 48px; }
 .shift-table tr.shift-day-alt > td, .kitchen-table tr.kitchen-day-alt > td { --bs-table-bg: #{$p-mist}; }
