@@ -4,7 +4,7 @@ import { NavLink, Outlet } from 'react-router';
 
 const PAGES = [
   ['', 'overview'], ['invitations', 'invitations'], ['attendees', 'attendees'], ['transport', 'transport'],
-  ['kitchen', 'kitchen'], ['accommodation', 'accommodation'], ['activities', 'activities'], ['shopping', 'shopping'],
+  ['accommodation', 'accommodation'], ['kitchen', 'kitchen'], ['activities', 'activities'], ['shopping', 'shopping'],
 ] as const;
 
 export function ManagerLayout() {
