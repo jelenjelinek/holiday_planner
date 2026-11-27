@@ -84,7 +84,7 @@ export const cs: Strings = {
     seatTitle: 'Vozidla', seatTo: 'Do Scuolu', seatBack: 'Zpět domů', seatWaiting: 'Čekají na místo', seatNobody: 'Všichni mají místo.',
     seatSummary: 'usazeno: {{seated}} · čeká: {{waiting}} · po své ose: {{own}}',
     seatHint: 'Přetáhněte lidi na sedadla, nebo klikněte na člověka a pak na volné sedadlo. Z vozidla člověka vyjmete přetažením mezi čekající, nebo kliknutím na něj a pak na „Přesunout mezi čekající“.',
-    seatDirection: 'Směr', seatToWaiting: 'Přesunout mezi čekající', seatOver: 'Nad kapacitu',
+    seatDirection: 'Směr', seatToWaiting: 'Přesunout mezi čekající', seatOver: 'Nad kapacitu', seatLuggage: 'Zavazadla',
     seatDriver: 'Řidič', seatFree: 'volno', seatVanDriver: 'řidič dodávky', seatDriverOf: 'Místo řidiče, {{vehicle}}', seatFreeOf: 'Volné sedadlo {{n}}, {{vehicle}}',
     seatNoGroup: 'Bez místa startu', seatOwnerStays: 'Vlastní auto řídí jeho majitel.',
     trLead: 'Kdo jede, seskupený podle místa, odkud vyráží (místa do 40 km od výchozího města patří do jeho skupiny).',

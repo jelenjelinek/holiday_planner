@@ -4,27 +4,11 @@ import { useTranslation } from 'react-i18next';
 import type { SeatPerson, SeatingVehicle } from '../../../shared/types';
 import { useMoveSeat, useSeating } from '../../api/hooks';
 import { errorText } from '../../lib/errors';
+import { CarBody, VanBody, seatRows } from './VehicleArt';
 
 type Direction = 'to' | 'back';
 const DRAG_TYPE = 'text/x-holiday-person';
 
-/**
- * Seat columns, front (left) to back, each listed top to bottom. The vehicle faces left, so its left side is at the
- * bottom: the driver (seat 0) sits bottom front, the front passenger above. The other seats go in columns of up to
- * three, spread evenly (8 seats: 2 | 3 | 3; 6 seats: 2 | 2 | 2; 5 seats: 2 | 3).
- */
-export function seatColumns(seats: number): number[][] {
-  const cols: number[][] = [seats > 1 ? [1, 0] : [0]];
-  const rest = Math.max(0, seats - 2);
-  const n = Math.ceil(rest / 3);
-  let next = 2;
-  for (let c = 0; c < n; c++) {
-    const size = Math.floor(rest / n) + (c < rest % n ? 1 : 0);
-    cols.push(Array.from({ length: size }, (_, k) => next + k));
-    next += size;
-  }
-  return cols;
-}
 
 /**
  * Seating plan: every vehicle drawn from above (front at the top, driver front left), people going still without a
@@ -127,14 +111,15 @@ function Vehicle({ v, picked, chip, onSeat, allowDrop, dropTo }: {
         <span className="small text-body-secondary">{[v.fromPlace && t(`places.${v.fromPlace}`, { defaultValue: v.fromPlace }), v.depart].filter(Boolean).join(' · ')}</span>
         <Badge bg={taken > v.seats ? 'danger' : taken === v.seats ? 'success' : 'light'} text={taken < v.seats ? 'dark' : undefined} className="ms-auto border">{taken}/{v.seats}</Badge>
       </div>
-      {/* Drawn from above, front on the left. */}
+      {/* Drawn from above, front at the top; the seats sit over the cabin. All vans are the same size. */}
       <div className={`vehicle ${car ? 'vehicle-car' : 'vehicle-van'}`}>
-        <span className="wheel wheel-fl" /><span className="wheel wheel-fr" /><span className="wheel wheel-rl" /><span className="wheel wheel-rr" />
-        <div className="vehicle-front"><span className="mirror mirror-l" /><span className="mirror mirror-r" /><span className="windscreen" /></div>
+        {car ? <CarBody /> : <VanBody />}
         <div className="vehicle-cabin">
-          {seatColumns(v.seats).map((col, c) => (
-            <div key={c} className={`seat-col${c === 0 ? ' seat-col-front' : ''}${col.length === 2 && c > 0 ? ' seat-col-aisle' : ''}`}>
-              {col.map((i) => {
+          {seatRows(v.kind, v.seats).map((row, r) => (
+            // A van's two front seats sit side by side, each as wide as a back seat.
+            <div key={r} className={`seat-row${r === 0 ? ' seat-row-front' : ''}${!car && r === 0 && row.length === 2 ? ' seat-row-pair' : ''}`}
+              style={{ gridTemplateColumns: !car && r === 0 && row.length === 2 ? 'repeat(2, calc((100% - 12px) / 3))' : `repeat(${row.length}, minmax(0, 1fr))` }}>
+              {row.map((i) => {
                 const p = v.slots[i] ?? null;
                 const driver = i === 0;
                 const label = driver ? t('m.seatDriverOf', { vehicle: title }) : t('m.seatFreeOf', { n: i, vehicle: title });
@@ -152,8 +137,9 @@ function Vehicle({ v, picked, chip, onSeat, allowDrop, dropTo }: {
               })}
             </div>
           ))}
+          {/* Vans: the space behind the last row is for luggage (bigger when there are fewer rows). */}
+          {!car && <div className="vehicle-luggage">{t('m.seatLuggage')}</div>}
         </div>
-        <div className="vehicle-rear"><span className="rear-window" /></div>
       </div>
       {v.extra.length > 0 && (
         <div className="mt-2 small">

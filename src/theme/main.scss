@@ -138,57 +138,47 @@ body { min-width: 1200px; }
 .seating { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 16px; align-items: start; }
 .seating-waiting { position: sticky; top: 12px; padding: 12px; border: 1px dashed $sg-border; border-radius: $mt-radius-sm; background: $p-mist; min-height: 120px; }
 .seating-waiting.seat-target { border-color: $p-blue; cursor: pointer; }
-.seating-vehicles { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
+.seating-vehicles { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
 .seat-vehicle { padding: 10px 12px 14px; border: 1px solid $sg-border; border-radius: $mt-radius; background: $p-white; }
 
-// The body, seen from above with the front on the left: a long rounded bonnet for cars, a short blunt nose for vans.
-// Wheels and mirrors stick out at the top and bottom (the vehicle's right and left sides).
-.vehicle { position: relative; display: flex; align-items: stretch; margin: 14px 4px; border: 2px solid $sg-ink; background: $p-white; }
-.vehicle-car { border-radius: 70px 34px 34px 70px / 50% 40% 40% 50%; }
-// A car: long bonnet, a roof line around the seats, a boot behind the rear window, slimmer seats.
-.vehicle-car .vehicle-front { flex-basis: 84px; }
-.vehicle-car .vehicle-cabin { margin: 7px 0; padding: 6px 8px; border: 1.5px solid $sg-border; border-radius: 16px 10px 10px 16px; }
-.vehicle-car .vehicle-rear { flex-basis: 40px; }
-.vehicle-car .rear-window { left: 4px; width: 10px; border-radius: 3px 8px 8px 3px; }
-.vehicle-car .seat, .vehicle-car .seat-free, .vehicle-car .seat-person { min-height: 34px; }
-.vehicle-car .wheel-fl, .vehicle-car .wheel-fr { left: 40px; }
-.vehicle-car .wheel-rl, .vehicle-car .wheel-rr { right: 36px; }
-.vehicle-van { border-radius: 26px 8px 8px 26px / 30% 8px 8px 30%; }
-.vehicle-front { position: relative; flex: 0 0 64px; }
-.vehicle-van .vehicle-front { flex-basis: 36px; }
-.windscreen { position: absolute; top: 12%; bottom: 12%; right: 6px; width: 14px; border: 1.5px solid $sg-ink; border-radius: 14px 3px 3px 14px; background: var(--sg-glass, #{$sg-glass}); }
-.mirror { position: absolute; right: 10px; width: 8px; height: 12px; border-radius: 4px; background: $sg-ink; }
-.mirror-l { bottom: -14px; }
-.mirror-r { top: -14px; }
-.wheel { position: absolute; width: 36px; height: 9px; border-radius: 4px; background: $sg-graphite; }
-.wheel-fl, .wheel-rl { bottom: -11px; }
-.wheel-fr, .wheel-rr { top: -11px; }
-.wheel-fl, .wheel-fr { left: 34px; }
-.vehicle-van .wheel-fl, .vehicle-van .wheel-fr { left: 16px; }
-.wheel-rl, .wheel-rr { right: 28px; }
-.vehicle-cabin { flex: 1 1 auto; display: flex; gap: 8px; padding: 8px 4px; }
-.vehicle-rear { position: relative; flex: 0 0 22px; }
-.rear-window { position: absolute; top: 22%; bottom: 22%; left: 6px; width: 8px; border: 1.5px solid $sg-ink; border-radius: 2px 6px 6px 2px; background: var(--sg-glass, #{$sg-glass}); }
+// Vehicles seen from above, front at the top (drawings in VehicleArt.tsx). All vans have the same size; the seats
+// are laid over the cabin, and what is left behind the last row of a van is luggage space.
+.vehicle { position: relative; margin: 4px auto 0; }
+.vehicle-van { width: 250px; aspect-ratio: 200 / 380; }
+.vehicle-car { width: 250px; aspect-ratio: 200 / 360; }
+.vehicle-art { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.vehicle-art .body { fill: $p-white; stroke: $sg-ink; stroke-width: 2; vector-effect: non-scaling-stroke; }
+.vehicle-art .line { fill: none; stroke: $sg-border; stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.vehicle-art .roof { fill: none; stroke: $sg-border; stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.vehicle-art .glass { fill: var(--sg-glass, #{$sg-glass}); stroke: $sg-ink; stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.vehicle-art .mirror { fill: $sg-ink; }
+.vehicle-art .tyre { fill: $sg-graphite; }
+.vehicle-cabin { position: absolute; display: flex; flex-direction: column; gap: 8px; }
+.vehicle-car .vehicle-cabin { top: 40%; bottom: 20%; left: 18%; right: 18%; justify-content: space-between; }
+.vehicle-van .vehicle-cabin { top: 20%; bottom: 7.5%; left: 14%; right: 14%; }
+.vehicle-luggage { flex: 1 1 auto; min-height: 0; display: grid; place-items: center; border: 1.5px dashed $sg-border; border-radius: 6px;
+  color: $sg-slate; font-size: 11px; letter-spacing: .04em; text-transform: uppercase; }
 
-// Seat columns across the width; a two-seat column leaves an aisle between its window seats.
-.seat-col { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
-.seat-col-front { flex: 1.15 1 0; justify-content: space-between; padding-right: 8px; border-right: 1px dashed $sg-border; }
-.seat-col-aisle { justify-content: space-between; }
-// Seats seen from above: the thick right edge is the backrest (the vehicle faces left).
-.seat { position: relative; min-height: 46px; display: grid; }
-.seat-free, .seat-person { width: 100%; min-height: 46px; border: 1.5px solid $sg-border; border-right-width: 6px; border-radius: 9px 5px 5px 9px; font-size: 12px; line-height: 1.2; }
+// Seat rows across the vehicle. A van's two front seats sit side by side (each as wide as a back seat).
+.seat-row { display: grid; gap: 6px; }
+.vehicle-van .seat-row-front { padding-bottom: 8px; border-bottom: 1px dashed $sg-border; }
+.vehicle-van .seat-row-pair { justify-content: center; }
+// Seats seen from above: the thick bottom edge is the backrest.
+.seat { position: relative; min-height: 50px; display: grid; }
+.seat-free, .seat-person { width: 100%; min-height: 50px; border: 1.5px solid $sg-border; border-bottom-width: 6px; border-radius: 9px 9px 5px 5px; font-size: 11px; line-height: 1.15; }
 .seat-free { background: $p-mist; color: $sg-slate; }
 .seat-free:disabled { cursor: default; opacity: 1; }
 .seat.seat-target .seat-free { border-color: $p-blue; color: $p-blue; background: $p-blue-light; cursor: pointer; }
-.seat-person { padding: 4px 6px; background: $p-white; color: $sg-graphite; text-align: left; cursor: grab; overflow: hidden; }
-.seat-name { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; }
-.seat-tag { display: block; font-size: 10px; color: $p-purple; }
-.seating-waiting .seat-person, .seat-vehicle .mt-2 .seat-person { width: auto; min-height: 0; max-width: 100%; border-right-width: 1.5px; border-radius: $mt-radius-sm; }
-.seat-driver .seat-person, .seat-driver .seat-free { border-color: $p-blue; padding-left: 22px; }
+.seat-person { padding: 3px 4px; background: $p-white; color: $sg-graphite; text-align: center; cursor: grab; overflow: hidden; }
+.seat-name { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; font-size: 11px; }
+.seat-tag { display: block; font-size: 9px; color: $p-purple; }
+.seating-waiting .seat-person, .seat-vehicle .mt-2 .seat-person { width: auto; min-height: 0; max-width: 100%; border-bottom-width: 1.5px; border-radius: $mt-radius-sm; text-align: left; }
+.seating-waiting .seat-name, .seat-vehicle .mt-2 .seat-name { font-size: 13px; }
+.seat-driver .seat-person, .seat-driver .seat-free { border-color: $p-blue; padding-top: 18px; }
 .seat-person.picked { outline: 2px solid $p-blue; outline-offset: 1px; background: $p-blue-light; }
 .seat-person:disabled { cursor: default; opacity: 1; background: $p-blue-light; }
-// The steering wheel sits in front of the driver (to the left of the seat).
-.steering { position: absolute; left: 4px; top: 50%; z-index: 1; width: 14px; height: 14px; margin-top: -7px; border: 2px solid $sg-ink; border-radius: 50%; pointer-events: none; }
+// The steering wheel, in front of the driver.
+.steering { position: absolute; top: 3px; left: 50%; z-index: 1; width: 14px; height: 14px; margin-left: -7px; border: 2px solid $sg-ink; border-radius: 50%; pointer-events: none; }
 .steering::after { content: ''; position: absolute; left: 50%; top: 50%; width: 4px; height: 4px; margin: -2px 0 0 -2px; border-radius: 50%; background: $sg-ink; }
 // Fixed columns (see the colgroup) and the first column indented like the card header, so names line up with it.
 .transport-people { table-layout: fixed; }

@@ -82,7 +82,7 @@ export const en = {
     seatTitle: 'Vehicles', seatTo: 'To Scuol', seatBack: 'Back home', seatWaiting: 'Waiting for a seat', seatNobody: 'Everyone has a seat.',
     seatSummary: '{{seated}} seated · {{waiting}} waiting · {{own}} on their own',
     seatHint: 'Drag people onto seats, or click a person and then a free seat. To take someone out, drag them to the waiting list or click them and then “Move to waiting”.',
-    seatDirection: 'Direction', seatToWaiting: 'Move to waiting', seatOver: 'Over capacity',
+    seatDirection: 'Direction', seatToWaiting: 'Move to waiting', seatOver: 'Over capacity', seatLuggage: 'Luggage',
     seatDriver: 'Driver', seatFree: 'free', seatVanDriver: 'van driver', seatDriverOf: 'Driver’s seat, {{vehicle}}', seatFreeOf: 'Free seat {{n}}, {{vehicle}}',
     seatNoGroup: 'No start place yet', seatOwnerStays: 'The owner drives their own car.',
     trLead: 'People going, grouped by where they start (start places within 40 km of a start town join its group).',
