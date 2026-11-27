@@ -84,7 +84,7 @@ export const en = {
     trSummary: '{{people}} going · {{lift}} need a lift · {{cars}} own cars with {{seats}} free seats · {{vans}} van drivers',
     trFrom: 'Starts from', trHow: 'Getting there', trCar: 'Own car', trSeats: '1+{{passengers}} seats', trRoofBox: 'roof box',
     trLift: 'Needs a lift', trVan: 'Van driver', trLicence: 'Driving licence',
-    nav: { overview: 'Overview', attendees: 'Attendees', employees: 'Employees', transport: 'Transport', kitchen: 'Kitchen & shifts', rooms: 'Rooms', activities: 'Activities', shopping: 'Shopping' },
+    nav: { overview: 'Overview', invitations: 'Invitations', attendees: 'Attendees', transport: 'Transport', kitchen: 'Kitchen & cooking', accommodation: 'Accommodation', activities: 'Activities', shopping: 'Shopping' },
     invited: 'Invited', registered: 'Registered', inProgress: 'In progress', notStarted: 'Not started', going: 'Going',
     missingShifts: 'Missing kitchen shifts', withoutBed: 'Without a bed', withoutSeat: 'Without a seat',
     window: 'Registration window', opens: 'Opens', closes: 'Closes', openNow: 'Open now', closeNow: 'Close now', auto: 'Follow dates',

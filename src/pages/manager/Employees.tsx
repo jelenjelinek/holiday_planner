@@ -22,7 +22,7 @@ export function Employees() {
 
   return (
     <Stack gap={3}>
-      <h1 className="h3">{t('m.nav.employees')}</h1>
+      <h1 className="h3">{t('m.nav.invitations')}</h1>
       <Card body>
         <Form.Label className="fw-semibold">{t('m.import')}</Form.Label>
         <Form.Control type="file" accept=".xlsx" onChange={(e) => {

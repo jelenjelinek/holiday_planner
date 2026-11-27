@@ -86,7 +86,7 @@ export const cs: Strings = {
     trSummary: 'jede {{people}} · svézt potřebuje {{lift}} · vlastních aut {{cars}}, volných míst {{seats}} · řidičů dodávky {{vans}}',
     trFrom: 'Vyráží z', trHow: 'Cesta', trCar: 'Vlastní auto', trSeats: 'místa 1+{{passengers}}', trRoofBox: 'střešní box',
     trLift: 'Potřebuje svézt', trVan: 'Řidič dodávky', trLicence: 'Řidičák',
-    nav: { overview: 'Přehled', attendees: 'Účastníci', employees: 'Zaměstnanci', transport: 'Doprava', kitchen: 'Kuchyně a služby', rooms: 'Pokoje', activities: 'Aktivity', shopping: 'Nákupy' },
+    nav: { overview: 'Přehled', invitations: 'Pozvánky', attendees: 'Účastníci', transport: 'Doprava', kitchen: 'Kuchyně a vaření', accommodation: 'Ubytování', activities: 'Aktivity', shopping: 'Nákupy' },
     invited: 'Pozvaní', registered: 'Zaregistrovaní', inProgress: 'Rozpracovaní', notStarted: 'Nezačali', going: 'Jedou',
     missingShifts: 'Chybí služby v kuchyni', withoutBed: 'Bez postele', withoutSeat: 'Bez místa v autě',
     window: 'Okno registrace', opens: 'Otevírá se', closes: 'Zavírá se', openNow: 'Otevřít hned', closeNow: 'Zavřít hned', auto: 'Podle termínů',

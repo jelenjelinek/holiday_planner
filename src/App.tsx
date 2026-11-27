@@ -32,12 +32,12 @@ export function App() {
         {user.isManager && (
           <Route path="manager" element={<ManagerLayout />}>
             <Route index element={<Overview />} />
-            <Route path="employees" element={<Employees />} />
+            <Route path="invitations" element={<Employees />} />
             <Route path="kitchen" element={<Kitchen />} />
             <Route path="shopping" element={<Shopping />} />
             <Route path="attendees" element={<Planned what="attendees" />} />
             <Route path="transport" element={<Transport />} />
-            <Route path="rooms" element={<Planned what="rooms" />} />
+            <Route path="accommodation" element={<Planned what="accommodation" />} />
             <Route path="activities" element={<Planned what="activities" />} />
           </Route>
         )}
