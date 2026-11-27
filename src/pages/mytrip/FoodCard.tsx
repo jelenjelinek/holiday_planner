@@ -45,7 +45,6 @@ export function FoodCard({ p, trip, people }: { p: Participant; trip: Trip; peop
       <h2 className="h5">{t('trip.food')}</h2>
       <div className="trip-food">
         <div>
-          <h3 className="h6">{t('trip.myFood')}</h3>
           <dl className="row mb-2">
             {food.map(([k, v]) => <Fragment key={k}><dt className="col-5">{k}</dt><dd className="col-7">{v}</dd></Fragment>)}
           </dl>
