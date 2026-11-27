@@ -104,7 +104,7 @@ export const cs: Strings = {
     attNoBed: 'bez postele', attShiftsOk: 'obě služby', attMissing: 'chybí: {{what}}', attCooking: 'vaření', attCleaning: 'úklid',
     daysShort: { Sat: 'So', Sun: 'Ne', Mon: 'Po', Tue: 'Út', Wed: 'St', own: 'vlastní' },
     shopMenu: 'Menu', shopNoMenus: 'Zatím žádný šéfkuchař nenapsal menu. Každé menu napsané v dotazníku tu dostane vlastní tabulku nákupu.',
-    shopChef: 'Šéfkuchař {{name}}', shopCell: '{{what}}, řádek {{n}}, {{menu}}',
+    shopChef: 'Šéfkuchař · {{name}}', shopCell: '{{what}}, řádek {{n}}, {{menu}}',
     import: 'Nahrajte seznam pozvaných nebo ho importujte přímo z PeopleForce přes Claude MCP.',
     clearList: 'Vymazat', clearTitle: 'Vymazat seznam pozvaných?',
     clearBody: 'Odstraní se všichni lidé z importovaného seznamu (počet: {{count}}). Odpovědi, které už lidé vyplnili, zůstanou; dokud nenahrajete nový seznam, nikdo se nepočítá jako pozvaný.',
