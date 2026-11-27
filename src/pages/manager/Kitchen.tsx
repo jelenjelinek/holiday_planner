@@ -29,6 +29,7 @@ export function Kitchen() {
       <Card>
         {/* Days in alternating light grey bands, like the questionnaire's shift table. */}
         <Table className="mb-0 mgr-table kitchen-table">
+          <colgroup><col /><col /><col style={{ width: 170 }} /><col style={{ width: 110 }} /><col style={{ width: 110 }} /></colgroup>
           {/* The first column (day and meal) has no visible heading. */}
           <thead><tr><th><span className="visually-hidden">{t('m.meal')}</span></th><th>{t('m.shopMenu')}</th><th>{t('m.chef')}</th><th>{t('m.cooks')}</th><th>{t('m.cleaners')}</th></tr></thead>
           <tbody>
