@@ -142,6 +142,7 @@ body { min-width: 1200px; }
 .act-person { padding: 2px 8px; border: 1px solid $sg-border; border-radius: $mt-radius-sm; background: $p-mist; font-size: 14px; color: $sg-graphite; }
 // Kitchen & cooking: Chef, Help and Cleaning centred.
 .kitchen-table th:not(:first-child), .kitchen-table td:not(:first-child) { text-align: center; }
+.kitchen-table th:nth-child(2), .kitchen-table td.kitchen-menu { text-align: left; }
 .shift-table tr.shift-day-alt > td, .kitchen-table tr.kitchen-day-alt > td { --bs-table-bg: #{$p-mist}; }
 .shift-table tr.shift-day-start > td, .kitchen-table tr.kitchen-day-start > td { border-top: 1.5px solid $sg-border; }
 .shift-table .dish-box-readonly { background: rgba($p-white, 0.6); color: $sg-slate; cursor: default; }

@@ -29,13 +29,14 @@ export function Kitchen() {
       <Card>
         {/* Days in alternating light grey bands, like the questionnaire's shift table. */}
         <Table className="mb-0 mgr-table kitchen-table">
-          <thead><tr><th>{t('m.meal')}</th><th>{t('m.chef')}</th><th>{t('m.cooks')}</th><th>{t('m.cleaners')}</th></tr></thead>
+          {/* The first column (day and meal) has no visible heading. */}
+          <thead><tr><th><span className="visually-hidden">{t('m.meal')}</span></th><th>{t('m.shopMenu')}</th><th>{t('m.chef')}</th><th>{t('m.cooks')}</th><th>{t('m.cleaners')}</th></tr></thead>
           <tbody>
             {slots.map((s) => (
               <tr key={s.id} className={[days.indexOf(s.day) % 2 === 1 ? 'kitchen-day-alt' : '', slots.find((x) => x.day === s.day) === s ? 'kitchen-day-start' : ''].filter(Boolean).join(' ') || undefined}>
+                <td className="fw-semibold">{t(`days.${s.day}`)} · {t(`slots.${s.slot}`, { defaultValue: s.slot })}</td>
                 {/* Only the chef's menu, once written (the template's planned dish is not shown). */}
-                <td><div className="fw-semibold">{t(`days.${s.day}`)} · {t(`slots.${s.slot}`, { defaultValue: s.slot })}</div>
-                  {s.menu && <div className="small">{t('m.menu')}: {s.menu}{menuNeedsSync(s) && <Badge bg="warning" className="ms-2">{t('m.menuChanged')}</Badge>}</div>}</td>
+                <td className="kitchen-menu">{s.menu || '—'}{s.menu && menuNeedsSync(s) && <Badge bg="warning" className="ms-2">{t('m.menuChanged')}</Badge>}</td>
                 <td>{names(s.chef) || '—'}</td>
                 {/* Like the questionnaire's "Help 2/3": the cooking crew (chef included) against what the meal needs. */}
                 <td>{isEverybodyMeal(s) ? t('q.everybody') : <span title={names([...s.chef, ...s.cooks]) || undefined}>{s.chef.length + s.cooks.length}/{s.needCook}</span>}</td>
