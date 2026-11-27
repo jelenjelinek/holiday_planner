@@ -33,7 +33,7 @@ export function Kitchen() {
                   {s.menu && <div className="small">{t('m.menu')}: {s.menu}{menuNeedsSync(s) && <Badge bg="warning" className="ms-2">{t('m.menuChanged')}</Badge>}</div>}</td>
                 <td>{names(s.chef) || '—'}</td>
                 {/* Like the questionnaire's "Help 2/3": the cooking crew (chef included) against what the meal needs. */}
-                <td>{isEverybodyMeal(s) ? '—' : <span title={names([...s.chef, ...s.cooks]) || undefined}>{s.chef.length + s.cooks.length}/{s.needCook}</span>}</td>
+                <td>{isEverybodyMeal(s) ? t('q.everybody') : <span title={names([...s.chef, ...s.cooks]) || undefined}>{s.chef.length + s.cooks.length}/{s.needCook}</span>}</td>
                 <td>{isEverybodyMeal(s) ? t('q.everybody') : <span title={names(s.cleaners) || undefined}>{s.cleaners.length}/{s.needClean}</span>}</td>
               </tr>
             ))}
