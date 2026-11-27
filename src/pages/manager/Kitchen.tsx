@@ -12,9 +12,14 @@ export function Kitchen() {
   // People are shown by the first part of their registration email ("jan.novak").
   const names = (emails: string[]) => emails.map((e) => e.split('@')[0]).join(', ');
   const days = [...new Set(slots.map((s) => s.day))];
+  // The export matches the page: meal without time or planned dish, the chef's menu, and people by name.
   const exportShifts = () =>
-    downloadXlsx('kitchen-shifts.xlsx', [t('m.meal'), t('m.time'), t('m.dish'), t('m.menu'), t('m.chef'), t('m.cooks'), t('m.cleaners')],
-      slots.map((s) => [`${t(`days.${s.day}`)} ${s.slot}`, s.time, s.dish, s.menu ?? '', s.chef.join(', '), s.cooks.join(', '), s.cleaners.join(', ')]));
+    downloadXlsx('kitchen-shifts.xlsx', [t('m.meal'), t('m.menu'), t('m.chef'), t('m.cooks'), t('m.cleaners')],
+      slots.map((s) => {
+        const all = isEverybodyMeal(s);
+        return [`${t(`days.${s.day}`)} · ${t(`slots.${s.slot}`, { defaultValue: s.slot })}`, s.menu ?? '', names(s.chef),
+          all ? t('q.everybody') : names(s.cooks), all ? t('q.everybody') : names(s.cleaners)];
+      }));
   return (
     <Stack gap={3}>
       <div className="d-flex align-items-center">
