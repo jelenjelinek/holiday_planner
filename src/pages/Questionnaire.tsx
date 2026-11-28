@@ -2,9 +2,9 @@ import { useEffect, useState } from 'react';
 import { Alert, Badge, Button, Card, Form, Modal, Stack } from 'react-bootstrap';
 import { Trans, useTranslation } from 'react-i18next';
 import { Link, useLocation, useSearchParams } from 'react-router';
-import { ACTIVITIES, ARRIVE, GOING, SKIPASS_DAYS } from '../../shared/constants';
-import type { ParticipantPatch } from '../../shared/schema';
-import { useMe, useMyParticipant, usePeople, useSaveParticipant, useStartOver, useSubmit, useTrip } from '../api/hooks';
+import { ACTIVITIES, ARRIVE, GOING, KITCHEN_STEP, QUESTIONNAIRE_STEPS as STEPS, SKIPASS_DAYS } from '../../shared/constants';
+import { hasRequiredShifts, type ParticipantPatch } from '../../shared/schema';
+import { useMe, useMyParticipant, useMyShifts, usePeople, useSaveParticipant, useStartOver, useSubmit, useTrip } from '../api/hooks';
 import { Choice, dayAnswer, skipassAnswer } from './questionnaire/fields';
 import { FoodStep } from './questionnaire/FoodStep';
 import { GearStep } from './questionnaire/GearStep';
@@ -15,14 +15,13 @@ import { FlowerVase, SatorKnot } from '../components/sgraffito/Baroque';
 import { errorText } from '../lib/errors';
 import { DateLine, Hexafoil, Plaque, SunRosette } from '../components/sgraffito/Ornaments';
 
-const STEPS = ['attend', 'travel', 'food', 'sleep', 'gear', 'review'] as const;
-
 export function Questionnaire() {
   const { t, i18n } = useTranslation();
   const user = useMe();
   const trip = useTrip();
   const me = useMyParticipant();
   const people = usePeople();
+  const shifts = useMyShifts();
   const save = useSaveParticipant();
   const submit = useSubmit();
   const [justSubmitted, setJustSubmitted] = useState(false);
@@ -59,15 +58,20 @@ export function Questionnaire() {
   }, [location.key]);
   if (!me.data || !trip.data) return null;
   const p = me.data;
+  if (p.going === 'yes' && !shifts.data) return null;
   // Not coming: the questionnaire ends after "Are you coming?". Nothing else is asked, and the answer is sent from step 1.
   const notComing = p.going === 'no';
   const steps = notComing ? STEPS.slice(0, 1) : STEPS;
-  const current = notComing ? 0 : step ?? Math.min(p.step, STEPS.length - 1);
   // Attendees can edit only while registration is open; managers always (the API enforces the same rule).
   const locked = trip.data.registration !== 'open' && !user.data?.isManager;
+  // People going cannot get past the kitchen step without a cooking and a cleaning shift (the API enforces it too).
+  // While locked nothing can be picked, so every step stays open for reading.
+  const kitchenBlocked = !locked && p.going === 'yes' && !hasRequiredShifts(shifts.data ?? []);
+  const lastStep = kitchenBlocked ? KITCHEN_STEP : steps.length - 1;
+  const current = notComing ? 0 : Math.min(step ?? p.step, lastStep, steps.length - 1);
   const set = (patch: ParticipantPatch) => save.save(patch);
   // Moving between steps is remembered on the server only when the person can edit (no failing saves when locked).
-  const go = (i: number) => { setStep(i); if (!locked) save.save({ step: i }); };
+  const go = (i: number) => { if (i > lastStep) return; setStep(i); if (!locked) save.save({ step: i }); };
   const progress = ((current + (p.submittedAt ? 1 : 0)) / steps.length) * 100;
 
   return (
@@ -86,7 +90,8 @@ export function Questionnaire() {
             const done = i < current || !!p.submittedAt;
             return (
               <li key={s} className={done ? 'done' : undefined}>
-                <button type="button" className={i === current ? 'current' : done ? 'done' : undefined} aria-current={i === current ? 'step' : undefined} onClick={() => go(i)}>
+                <button type="button" className={i === current ? 'current' : done ? 'done' : undefined} aria-current={i === current ? 'step' : undefined}
+                  disabled={i > lastStep} title={i > lastStep ? t('q.shiftsNeeded') : undefined} onClick={() => go(i)}>
                   {i === current ? <SunRosette size={34} /> : <Hexafoil size={34} filled={done} />}
                   {t(`q.steps.${s}`)}
                 </button>
@@ -175,8 +180,9 @@ export function Questionnaire() {
         <div className={`d-flex gap-2 q-actions${STEPS[current] === 'review' ? ' q-actions-review' : ''}`}>
           <Button variant="outline-secondary" disabled={current === 0} onClick={() => go(current - 1)}>{t('q.back')}</Button>
           {current < steps.length - 1
-            ? <Button onClick={() => go(current + 1)}>{t('q.next')}</Button>
+            ? <Button disabled={current + 1 > lastStep} aria-describedby={current + 1 > lastStep ? 'q-next-blocked' : undefined} onClick={() => go(current + 1)}>{t('q.next')}</Button>
             : <Button variant="success" disabled={locked || submit.isPending} onClick={submitAndShow}>{t(notComing ? 'q.submitNo' : 'q.submit')}</Button>}
+          {current + 1 > lastStep && current < steps.length - 1 && <span id="q-next-blocked" className="align-self-center small fw-semibold">{t('q.shiftsNeeded')}</span>}
           <span className="ms-auto align-self-center small" role="status">{save.isError ? <span className="text-danger">{errorText(t, save.error)}</span> : save.isSuccess && t('q.saved')}</span>
           <Button variant="link" className="text-danger" disabled={locked} onClick={() => setConfirmStartOver(true)}>
             {t('q.startOver')}

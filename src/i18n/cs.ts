@@ -42,7 +42,7 @@ export const cs: Strings = {
     licence: 'Máte řidičský průkaz?', vanDriver: 'Chci řídit půjčenou dodávku',
     diet: 'Omezení ve stravě', dietNone: 'Bez omezení', allergy: 'Alergie nebo cokoli dalšího, co by kuchaři měli vědět', allergyPlaceholder: 'např. ořechy',
     drinks: 'Co večer pijete?',
-    shifts: 'Služby v kuchyni', shiftsHint: '1 služba ve vaření a 1 služba v úklidu je povinná pro nás všechny.',
+    shifts: 'Služby v kuchyni', shiftsNeeded: 'Než budete pokračovat, vyberte si jednu službu ve vaření a jednu v úklidu.', shiftsHint: '1 služba ve vaření a 1 služba v úklidu je povinná pro nás všechny.',
     shiftsChef: 'Můžete se také stát šéfkuchařem, vést partu a vařit pro ostatní.',
     everybody: 'Všichni', everybodyTitle: 'Ve středu uklízíme dům všichni společně, není potřeba se přihlašovat.',
     dishLabel: 'Menu', dishPlaceholder: 'Sem napíše menu šéfkuchař', dishChefOnly: 'Menu tohoto jídla může měnit jen jeho šéfkuchař.',

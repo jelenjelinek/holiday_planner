@@ -61,5 +61,11 @@ export type ShiftRole = (typeof SHIFT_ROLES)[number];
 export const SHOPS = ['CZ', 'CH'] as const;
 export const GEAR_SOURCES = ['brno', 'swiss'] as const;
 
+/** The questionnaire's steps, in order. `step` on a participant is an index into this list. */
+export const QUESTIONNAIRE_STEPS = ['attend', 'travel', 'food', 'sleep', 'gear', 'review'] as const;
+export type QuestionnaireStep = (typeof QUESTIONNAIRE_STEPS)[number];
+/** The kitchen step (food & kitchen shifts): people going cannot move past it without the required shifts. */
+export const KITCHEN_STEP = QUESTIONNAIRE_STEPS.indexOf('food');
+
 /** Number of questionnaire questions; drives the progress bar. */
 export const QUESTION_COUNT = 15;

@@ -40,7 +40,7 @@ export const en = {
     licence: 'Do you have a driving licence?', vanDriver: 'I want to drive a rented van',
     diet: 'Food restrictions', dietNone: 'Without restrictions', allergy: 'Allergies or anything else the cooks should know', allergyPlaceholder: 'e.g. nuts',
     drinks: 'What do you drink in the evening?',
-    shifts: 'Kitchen shifts', shiftsHint: '1 cooking shift & 1 cleaning shift is mandatory for all of us.',
+    shifts: 'Kitchen shifts', shiftsNeeded: 'Pick one cooking shift and one cleaning shift to continue.', shiftsHint: '1 cooking shift & 1 cleaning shift is mandatory for all of us.',
     shiftsChef: 'You can also serve as a chef, lead a crew and cook for others.',
     everybody: 'Everybody', everybodyTitle: 'Everybody cleans the house together on Wednesday; no sign-up needed.',
     dishLabel: 'Menu', dishPlaceholder: 'The chef writes the menu here', dishChefOnly: 'Only the chef of this meal can change the menu.',

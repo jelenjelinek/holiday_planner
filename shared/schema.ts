@@ -77,6 +77,15 @@ export const suggestRequestSchema = z.object({
 /** The chef's menu for their meal. */
 export const menuSchema = z.object({ menu: z.string().trim().max(200) });
 
+/**
+ * Everyone going needs at least one cooking shift (chef or helper) and one cleaning shift: required to finish the
+ * kitchen step and to submit. Checked on the server (step saves, submit) and in the questionnaire.
+ */
+export const requiredShiftsSchema = z.array(z.object({ role: z.enum(SHIFT_ROLES) }))
+  .refine((s) => s.some((x) => x.role === 'chef' || x.role === 'cook'), 'shifts_required')
+  .refine((s) => s.some((x) => x.role === 'clean'), 'shifts_required');
+export const hasRequiredShifts = (shifts: { role: string }[]) => requiredShiftsSchema.safeParse(shifts).success;
+
 export const shiftsSchema = z.object({
   shifts: z.array(z.object({ mealId: z.string().max(40), role: z.enum(SHIFT_ROLES) })).max(10),
 });
