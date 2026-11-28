@@ -1,11 +1,11 @@
 import { zValidator } from '@hono/zod-validator';
-import { and, count, eq, gte, ne, sql } from 'drizzle-orm';
+import { and, eq, ne, sql } from 'drizzle-orm';
 import { Hono } from 'hono';
 import * as t from '../db/schema';
 import type { AppEnv, Db } from '../env';
-import { employeeImportSchema, employeeNicknameSchema, mealPlacesSchema, participantPatchSchema, seatSchema, SHOPPING_LINES, SHOPPING_MAX_LINES, shoppingLineSchema, shoppingLinesSchema, suggestRequestSchema, tripSettingsSchema, vehicleAreaSchema } from '../../shared/schema';
+import { employeeImportSchema, mealPlacesSchema, participantPatchSchema, recipeOf, recipeTitle, seatSchema, SHOPPING_LINES, SHOPPING_MAX_LINES, shoppingLineSchema, tripSettingsSchema, vehicleAreaSchema } from '../../shared/schema';
 import { groupStarts, ownStart, startGroup, startHubs } from '../../shared/startPlaces';
-import type { AttendeeRow, EmployeeRow, ExcelSyncResult, Kitchen, Overview, SeatArea, SeatPerson, ShoppingLine, ShoppingMenu, ShoppingSuggestion, Transport, TransportPerson } from '../../shared/types';
+import type { AttendeeRow, ChefInput, EmployeeRow, ExcelSyncResult, Kitchen, Overview, SeatArea, SeatPerson, ShoppingLine, ShoppingMenu, Transport, TransportPerson } from '../../shared/types';
 import { attendeeStatus, byMealTime, isEverybodyMeal, menuNeedsSync } from '../../shared/constants';
 import { buildAttendees } from '../services/attendees';
 import { buildSeating, checkSeat, withoutSeat, type Direction } from '../services/seating';
@@ -14,7 +14,6 @@ import { excelStatus, syncExcel } from '../services/excel';
 import { buildKitchen } from '../services/kitchen';
 import { kitchenByPerson, loadPeople } from '../services/people';
 import { buildShoppingList, eatersOf } from '../services/shopping';
-import { SUGGEST_DAILY_LIMIT, SuggestError, suggestIngredients } from '../services/suggest';
 import { saveParticipant } from '../services/participation';
 import { ensureTrip, places } from '../services/trip';
 import { toParticipant } from './mappers';
@@ -139,19 +138,6 @@ manager.post('/employees/import', zValidator('json', employeeImportSchema), asyn
   return c.json({ imported: unique.length, skipped: c.req.valid('json').employees.length - unique.length, deactivated: deactivated.length });
 });
 
-/** A manager corrects one person's nickname on the employee list (what the app calls them everywhere). */
-manager.patch('/employees/:email', zValidator('json', employeeNicknameSchema, (r, c) => {
-  if (!r.success) return c.json({ error: 'nickname_invalid' }, 400);
-}), async (c) => {
-  const db = c.get('db');
-  const email = c.req.param('email').toLowerCase();
-  const nickname = c.req.valid('json').nickname || null;
-  const [row] = await db.update(t.employees).set({ nickname }).where(eq(t.employees.email, email)).returning({ email: t.employees.email });
-  if (!row) return c.json({ error: 'not_found' }, 404);
-  await audit(db, c.get('user').email, 'employee.nickname', 'employee', email, { nickname });
-  return c.json({ email, nickname });
-});
-
 /**
  * Clear the imported invite list: every employee row goes (names included). People who already started registering
  * keep their answers; they are simply no longer on the invite list. A new import builds the list again.
@@ -217,12 +203,13 @@ manager.get('/shopping/menus', async (c) => {
   ]);
   // The chef by the name everyone sees.
   const chefName = people.nameOf;
-  const body: ShoppingMenu[] = meals.filter((m) => m.menu.trim()).sort(byMealTime).map((m) => {
+  // Every meal whose chef has given a recipe (or, from before, a menu), titled with its name.
+  const body: ShoppingMenu[] = meals.filter((m) => recipeTitle(m)).sort(byMealTime).map((m) => {
     const chef = shifts.find((s) => s.mealId === m.id);
     const mine = lines.filter((x) => x.mealId === m.id);
     const length = Math.max(SHOPPING_LINES, ...mine.map((x) => x.line + 1));
     return {
-      mealId: m.id, day: m.day, slot: m.slot, menu: m.menu.trim(), chef: chef ? chefName(chef.email) : null,
+      mealId: m.id, day: m.day, slot: m.slot, menu: recipeTitle(m), chef: chef ? chefName(chef.email) : null,
       lines: Array.from({ length }, (_, line): ShoppingLine => {
         const l = mine.find((x) => x.line === line);
         return { line, item: l?.item ?? '', qty: l?.qty ?? null, unit: l?.unit ?? '', shop: l?.shop ?? '' };
@@ -253,63 +240,28 @@ manager.put('/shopping/menus/:mealId/lines/:line', zValidator('json', shoppingLi
   return c.json({ ok: true });
 });
 
-/** Save several lines of one menu in one go (kept suggestions); empty lines are cleared. */
-manager.put('/shopping/menus/:mealId/lines', zValidator('json', shoppingLinesSchema), async (c) => {
-  const db = c.get('db');
-  const trip = await ensureTrip(db);
-  const mealId = c.req.param('mealId');
-  const meal = (await db.select({ id: t.meals.id }).from(t.meals).where(and(eq(t.meals.tripId, trip.id), eq(t.meals.id, mealId))))[0];
-  if (!meal) return c.json({ error: 'line_invalid' }, 404);
-  const updatedAt = new Date().toISOString();
-  const { lines } = c.req.valid('json');
-  const [first, ...rest] = lines.map(({ line, ...v }) => {
-    const key = and(eq(t.shoppingLines.tripId, trip.id), eq(t.shoppingLines.mealId, mealId), eq(t.shoppingLines.line, line));
-    if (!v.item && v.qty == null && !v.unit && !v.shop) return db.delete(t.shoppingLines).where(key);
-    const set = { ...v, updatedAt };
-    return db.insert(t.shoppingLines).values({ tripId: trip.id, mealId, line, ...set })
-      .onConflictDoUpdate({ target: [t.shoppingLines.tripId, t.shoppingLines.mealId, t.shoppingLines.line], set });
-  });
-  // One statement per line (8 parameters each), all or nothing.
-  await db.batch([first!, ...rest, audit(db, c.get('user').email, 'shopping.lines', 'meal', mealId, { lines })]);
-  return c.json({ ok: true });
-});
-
-/** Whether "Suggest ingredients" is available (a Claude API key is set). */
-manager.get('/shopping/suggest', (c) => c.json({ enabled: !!c.env.ANTHROPIC_API_KEY }));
-
 /**
- * Claude's suggested ingredients for one chef's menu, for the people eating that meal. Nothing is saved: the page
- * shows the lines and a manager keeps or discards them. Only the dish, the meal and head counts (with diets) leave
- * the app; no names, emails or allergy notes.
+ * What each chef gave during registration, meal by meal in date order (the whole-house clean-up aside): the chef, the
+ * recipe (name, link or typed text with servings) and the head count expected for the meal, so the managers can see
+ * whether each chef gave enough and later work out the amounts.
  */
-manager.post('/shopping/menus/:mealId/suggest', zValidator('json', suggestRequestSchema), async (c) => {
-  const apiKey = c.env.ANTHROPIC_API_KEY;
-  if (!apiKey) return c.json({ error: 'suggest_off' }, 503);
+manager.get('/shopping/chefs', async (c) => {
   const db = c.get('db');
   const trip = await ensureTrip(db);
-  const mealId = c.req.param('mealId');
-  const meal = (await db.select().from(t.meals).where(and(eq(t.meals.tripId, trip.id), eq(t.meals.id, mealId))))[0];
-  if (!meal || !meal.menu.trim()) return c.json({ error: 'menu_invalid' }, 404);
-  const today = new Date().toISOString().slice(0, 10);
-  const [used] = await db.select({ n: count() }).from(t.auditLog).where(and(eq(t.auditLog.action, 'shopping.suggest'), gte(t.auditLog.at, today)));
-  if ((used?.n ?? 0) >= SUGGEST_DAILY_LIMIT) return c.json({ error: 'suggest_limit' }, 429);
-  const people = await db.select().from(t.participants).where(eq(t.participants.tripId, trip.id));
-  const eaters = eatersOf(meal, people);
-  const { lang, current } = c.req.valid('json');
-  // Logged before the call, so a failed call counts toward the daily limit too.
-  await audit(db, c.get('user').email, 'shopping.suggest', 'meal', mealId, { menu: meal.menu, lang, current: current.length });
-  try {
-    const lines = await suggestIngredients(apiKey, {
-      menu: meal.menu, day: meal.day, slot: meal.slot, lang, current,
-      // Before anyone registers, the meal's planned head count.
-      servings: eaters.length || meal.baseServings, diets: eaters.map((p) => p.diet),
-    });
-    return c.json({ lines } satisfies ShoppingSuggestion);
-  } catch (e) {
-    console.error('suggest', mealId, e instanceof Error ? e.message : e);
-    if (e instanceof SuggestError && e.kind === 'busy') return c.json({ error: 'suggest_busy' }, 503);
-    return c.json({ error: 'suggest_failed' }, 502);
-  }
+  const [meals, chefs, participants, people] = await Promise.all([
+    db.select().from(t.meals).where(eq(t.meals.tripId, trip.id)),
+    db.select().from(t.shifts).where(and(eq(t.shifts.tripId, trip.id), eq(t.shifts.role, 'chef'))),
+    db.select({ going: t.participants.going, arrive: t.participants.arrive, depart: t.participants.depart }).from(t.participants).where(eq(t.participants.tripId, trip.id)),
+    loadPeople(db, trip.id),
+  ]);
+  const body: ChefInput[] = meals.filter((m) => !isEverybodyMeal(m)).sort(byMealTime).map((m) => {
+    const chef = chefs.find((s) => s.mealId === m.id);
+    return {
+      mealId: m.id, day: m.day, slot: m.slot, chef: chef ? people.nameOf(chef.email) : null,
+      recipe: recipeOf(m), name: recipeTitle(m), eaters: eatersOf(m, participants).length,
+    };
+  });
+  return c.json(body);
 });
 
 /** People going, grouped by where they start, with what they bring (own car, seats) and who can drive a van. */

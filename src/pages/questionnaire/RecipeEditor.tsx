@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Button, Card, Form, Stack } from 'react-bootstrap';
 import { useTranslation } from 'react-i18next';
-import { RECIPE_MAX_SERVINGS, RECIPE_MAX_TEXT, recipeOf, recipeSchema, type Recipe } from '../../../shared/schema';
+import { RECIPE_MAX_NAME, RECIPE_MAX_SERVINGS, RECIPE_MAX_TEXT, recipeOf, recipeSchema, type Recipe } from '../../../shared/schema';
 import type { KitchenSlot } from '../../../shared/types';
 import { useSetRecipe } from '../../api/hooks';
 import { errorText } from '../../lib/errors';
@@ -24,22 +24,26 @@ export function RecipeEditor({ slot, mealName, locked, confirmRemove }: {
   const [url, setUrl] = useState(saved?.kind === 'link' ? saved.url : '');
   const [text, setText] = useState(saved?.kind === 'text' ? saved.text : '');
   const [servings, setServings] = useState(saved?.kind === 'text' ? String(saved.servings) : '');
+  const [name, setName] = useState(saved?.name ?? slot.menu ?? '');
   const [touched, setTouched] = useState(false);
+  // Compared without an empty name, so "no name" and "" are the same.
+  const key = (r: unknown) => JSON.stringify(r && typeof r === 'object' ? { ...r, name: (r as { name?: string }).name || undefined } : r);
   // Back to what is saved whenever the saved recipe changes (saved here, or by a manager).
-  const savedKey = JSON.stringify(saved);
+  const savedKey = key(saved);
   useEffect(() => {
     setKind(saved?.kind ?? 'link');
     setUrl(saved?.kind === 'link' ? saved.url : '');
     setText(saved?.kind === 'text' ? saved.text : '');
     setServings(saved?.kind === 'text' ? String(saved.servings) : '');
+    setName(saved?.name ?? slot.menu ?? '');
     setTouched(false);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- reset only when the saved recipe changes
   }, [savedKey]);
 
-  const draft: unknown = kind === 'link' ? { kind, url: url.trim() } : { kind, text, servings: servings.trim() === '' ? NaN : Number(servings) };
+  const draft: unknown = kind === 'link' ? { kind, url: url.trim(), name: name.trim() } : { kind, text, servings: servings.trim() === '' ? NaN : Number(servings), name: name.trim() };
   const parsed = recipeSchema.safeParse(draft);
   const valid = parsed.success && parsed.data !== null;
-  const changed = JSON.stringify(parsed.success ? parsed.data : draft) !== savedKey;
+  const changed = key(parsed.success ? parsed.data : draft) !== savedKey;
   const urlBad = kind === 'link' && touched && !valid;
   const textBad = kind === 'text' && touched && text.trim() === '';
   const n = Number(servings);
@@ -56,6 +60,10 @@ export function RecipeEditor({ slot, mealName, locked, confirmRemove }: {
       <p className="small mb-2">{t('q.recipeHint')}</p>
       <fieldset disabled={locked || setRecipe.isPending}>
         <Stack gap={2}>
+          <Form.Group controlId={`recipe-${slot.id}-name`}>
+            <Form.Label className="small fw-semibold mb-1">{t('q.recipeName')}</Form.Label>
+            <Form.Control maxLength={RECIPE_MAX_NAME} placeholder={t('q.recipeNamePlaceholder')} value={name} onChange={(e) => setName(e.target.value)} />
+          </Form.Group>
           <div>
             {(['link', 'text'] as const).map((k) => (
               <Form.Check key={k} inline type="radio" id={`recipe-${slot.id}-${k}`} name={`recipe-${slot.id}`} checked={kind === k}

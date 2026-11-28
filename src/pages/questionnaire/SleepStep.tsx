@@ -22,7 +22,7 @@ export function SleepStep({ p, trip, save, people, locked }: { p: Participant; t
   );
 }
 
-/** Roommate wishes (see WishList): names suggested while typing; an exact match is stored as that colleague. */
+/** Roommate wishes (see WishList): picked from everyone invited, stored as person ids. */
 function Roommates({ people, locked }: { people: People; locked: boolean }) {
   const { t } = useTranslation();
   const me = useMe();

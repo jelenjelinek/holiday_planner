@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Alert, Badge, Card, Form, Stack, Table } from 'react-bootstrap';
 import { useTranslation } from 'react-i18next';
 import { helpPlaces, isEverybodyMeal, menuNeedsSync } from '../../../shared/constants';
-import { MAX_MEAL_PLACES, recipeOf } from '../../../shared/schema';
+import { MAX_MEAL_PLACES, recipeOf, recipeTitle } from '../../../shared/schema';
 import type { KitchenSlot } from '../../../shared/types';
 import { useKitchen, usePeople, useSetMealPlaces } from '../../api/hooks';
 import { errorText } from '../../lib/errors';
@@ -26,16 +26,15 @@ export function Kitchen() {
       <Card>
         {/* Days in alternating light grey bands, like the questionnaire's shift table. */}
         <Table className="mb-0 mgr-table kitchen-table">
-          <colgroup><col /><col /><col style={{ width: 200 }} /><col style={{ width: 170 }} /><col style={{ width: 130 }} /><col style={{ width: 130 }} /></colgroup>
+          <colgroup><col /><col /><col style={{ width: 170 }} /><col style={{ width: 130 }} /><col style={{ width: 130 }} /></colgroup>
           {/* The first column (day and meal) has no visible heading. */}
-          <thead><tr><th><span className="visually-hidden">{t('m.meal')}</span></th><th>{t('m.shopMenu')}</th><th>{t('m.recipe')}</th><th>{t('m.chef')}</th><th>{t('m.cooks')}</th><th>{t('m.cleaners')}</th></tr></thead>
+          <thead><tr><th><span className="visually-hidden">{t('m.meal')}</span></th><th>{t('m.recipe')}</th><th>{t('m.chef')}</th><th>{t('m.cooks')}</th><th>{t('m.cleaners')}</th></tr></thead>
           <tbody>
             {slots.map((s) => (
               <tr key={s.id} className={[days.indexOf(s.day) % 2 === 1 ? 'kitchen-day-alt' : '', slots.find((x) => x.day === s.day) === s ? 'kitchen-day-start' : ''].filter(Boolean).join(' ') || undefined}>
                 <td className="fw-semibold">{t(`days.${s.day}`)} · {t(`slots.${s.slot}`, { defaultValue: s.slot })}</td>
-                {/* Only the chef's menu, once written (the template's planned dish is not shown). */}
-                <td className="kitchen-menu">{s.menu || '—'}{s.menu && menuNeedsSync(s) && <Badge bg="warning" className="ms-2">{t('m.menuChanged')}</Badge>}</td>
-                <td><RecipeCell slot={s} /></td>
+                {/* The chef's recipe (menu and recipe are one): its name, the link or the typed recipe; the template's dish is not shown. */}
+                <td className="kitchen-menu"><RecipeCell slot={s} />{s.menu && menuNeedsSync(s) && <Badge bg="warning" className="ms-2">{t('m.menuChanged')}</Badge>}</td>
                 <td>{names(s.chef) || '—'}</td>
                 {/* Like the questionnaire's "Help 2/3": the cooking crew (chef included) against what the meal needs. */}
                 {/* Like the questionnaire's "Help 2/3": taken / places; a manager changes the places (never below taken). */}
@@ -64,19 +63,24 @@ export function Kitchen() {
   );
 }
 
-/** The chef's recipe, read only: a link opens in a new tab; a typed recipe unfolds with its servings. */
+/** The chef's recipe, read only: its name, then a link that opens in a new tab, or the typed recipe that unfolds. */
 function RecipeCell({ slot }: { slot: KitchenSlot }) {
   const { t } = useTranslation();
   const r = recipeOf(slot);
-  if (!r) return <>—</>;
-  if (r.kind === 'link') {
-    return <a href={r.url} target="_blank" rel="noopener noreferrer" title={r.url}>{t('m.recipeOpen')} ({new URL(r.url).hostname})</a>;
-  }
+  const name = recipeTitle(slot);
+  if (!r) return <>{name || '—'}</>;
   return (
-    <details>
-      <summary>{t('m.recipeServes', { count: r.servings })}</summary>
-      <div className="small mt-1" style={{ whiteSpace: 'pre-wrap' }}>{r.text}</div>
-    </details>
+    <div>
+      {r.name && <div className="fw-semibold">{r.name}</div>}
+      {r.kind === 'link'
+        ? <a href={r.url} target="_blank" rel="noopener noreferrer" title={r.url}>{t('m.recipeOpen')} ({new URL(r.url).hostname})</a>
+        : (
+          <details>
+            <summary>{t('m.recipeServes', { count: r.servings })}</summary>
+            <div className="small mt-1" style={{ whiteSpace: 'pre-wrap' }}>{r.text}</div>
+          </details>
+        )}
+    </div>
   );
 }
 

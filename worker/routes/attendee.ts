@@ -7,7 +7,7 @@ import { bedSchema, gearSchema, mealsMissingRecipe, menuSchema, participantPatch
 import { byMealTime, isEverybodyMeal, KITCHEN_STEP } from '../../shared/constants';
 import { travelGroups } from '../../shared/routes';
 import { groupStarts } from '../../shared/startPlaces';
-import type { BedHold, BedTaken, Kitchen, Me, MyRide, People, RideLeg, StartGroupCount, TravelGroupCount, Trip, Wishes } from '../../shared/types';
+import type { BedHold, BedTaken, Kitchen, Me, MyRide, People, PersonId, RideLeg, StartGroupCount, TravelGroupCount, Trip, Wishes } from '../../shared/types';
 import { kitchenByPerson, loadPeople, personIdOf, wishIn, wishOut, type PeopleIndex } from '../services/people';
 import { audit } from '../services/audit';
 import { bedHolds } from '../services/beds';
@@ -79,6 +79,14 @@ attendee.get('/people', async (c) => {
   const db = c.get('db');
   const trip = await ensureTrip(db);
   const body: People = (await loadPeople(db, trip.id)).byId;
+  return c.json(body);
+});
+
+/** Everyone invited (active on the employee list), as person ids: the roommate and ride pickers offer these. */
+attendee.get('/invited', async (c) => {
+  const db = c.get('db');
+  const trip = await ensureTrip(db);
+  const body: PersonId[] = (await loadPeople(db, trip.id)).invited;
   return c.json(body);
 });
 
@@ -349,9 +357,17 @@ attendee.put('/meals/:id/recipe', zValidator('json', recipeSchema, (r, c) => {
   const found = await chefsMeal(db, c.get('user'), c.req.param('id'));
   if ('error' in found) return c.json({ error: found.error }, found.status);
   const recipe = c.req.valid('json');
-  const set = recipe?.kind === 'link' ? { recipeUrl: recipe.url, recipeText: null, recipeServings: null }
+  const user = c.get('user');
+  const set: Partial<typeof t.meals.$inferInsert> = recipe?.kind === 'link' ? { recipeUrl: recipe.url, recipeText: null, recipeServings: null }
     : recipe?.kind === 'text' ? { recipeUrl: null, recipeText: recipe.text, recipeServings: recipe.servings }
     : { recipeUrl: null, recipeText: null, recipeServings: null };
+  // The name of the dish is the meal's menu (one thing). Removing the recipe removes its name; a recipe sent without a
+  // name keeps the one there. A chef's new name waits for the managers like a menu change did; a manager's counts as synced.
+  const name = recipe ? recipe.name : '';
+  if (name !== undefined && name !== found.meal.menu) {
+    const now = new Date().toISOString();
+    Object.assign(set, { menu: name }, !name ? { menuChangedBy: null, menuChangedAt: null } : user.isManager ? { menuSyncedAt: now } : { menuChangedBy: user.email, menuChangedAt: now });
+  }
   // Without its recipe the meal's chef can no longer be registered: a submitted chef is withdrawn (submit again later).
   const chef = recipe ? undefined : (await db.select().from(t.shifts)
     .where(and(eq(t.shifts.tripId, found.meal.tripId), eq(t.shifts.mealId, found.meal.id), eq(t.shifts.role, 'chef'))))[0];

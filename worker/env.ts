@@ -16,8 +16,6 @@ export interface Bindings {
   ACCESS_TEAM_DOMAIN?: string;
   ACCESS_AUD?: string;
   DEV_USER_EMAIL?: string;
-  /** Claude API key for suggested shopping lines; without it the Suggest button is hidden. */
-  ANTHROPIC_API_KEY?: string;
   /** "Update my Excel" (all three, or the cron does nothing and the button is disabled): the trip's Google Sheet, */
   GOOGLE_SHEET_ID?: string;
   /** the trip's Drive folder (gets a "version history" subfolder), */

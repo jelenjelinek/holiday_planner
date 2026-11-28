@@ -1,7 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Alert, Badge, Button, Card, Form, Modal, Stack, Table } from 'react-bootstrap';
 import { useTranslation } from 'react-i18next';
-import { useClearEmployees, useEmployees, useImportEmployees, useSetEmployeeNickname } from '../../api/hooks';
+import { useClearEmployees, useEmployees, useImportEmployees } from '../../api/hooks';
 import { errorText } from '../../lib/errors';
 import { readEmployees, type EmployeeFile } from '../../lib/xlsx';
 
@@ -13,7 +13,6 @@ export function Employees() {
   const list = useEmployees();
   const doImport = useImportEmployees();
   const clear = useClearEmployees();
-  const setNickname = useSetEmployeeNickname();
   const [confirmClear, setConfirmClear] = useState(false);
   const count = list.data?.length ?? 0;
   const [preview, setPreview] = useState<EmployeeFile | null>(null);
@@ -64,18 +63,14 @@ export function Employees() {
         {doImport.error && <Alert variant="danger" className="mt-3 mb-0">{errorText(t, doImport.error)}</Alert>}
         {doImport.data && <Alert variant="success" className="mt-3 mb-0">{t('m.importDone', doImport.data)}</Alert>}
       </Card>
-      {setNickname.error && <Alert variant="warning" className="mb-0" dismissible onClose={() => setNickname.reset()}>{errorText(t, setNickname.error)}</Alert>}
       <Card>
-        {/* The admin source: full name, nickname (what the app shows everywhere; a manager can correct it), email. */}
+        {/* The admin source: the nickname (what the app shows everywhere, from the file) in bold, then the name; the email. */}
         <Table hover className="mb-0 mgr-table">
-          <thead><tr><th>{t('m.name')}</th><th>{t('m.nickname')}</th><th>{t('m.email')}</th><th>{t('m.status')}</th></tr></thead>
+          <thead><tr><th>{t('m.name')}</th><th>{t('m.email')}</th><th>{t('m.status')}</th></tr></thead>
           <tbody>
             {list.data?.map((e) => (
               <tr key={e.email} className={e.active ? '' : 'text-body-tertiary'}>
-                <td className="mgr-name">{e.firstName} {e.lastName}</td>
-                <td><NicknameInput value={e.nickname ?? ''} label={t('m.nicknameOf', { name: `${e.firstName} ${e.lastName}`.trim() })}
-                  placeholder={e.firstName} disabled={setNickname.isPending}
-                  onSave={(nickname) => setNickname.mutate({ email: e.email, nickname: nickname || null })} /></td>
+                <td className="mgr-name">{e.nickname && <span className="fw-semibold me-2">{e.nickname}</span>}{e.firstName} {e.lastName}</td>
                 <td>{e.email}</td>
                 <td>
                   {!e.active ? <Badge bg="secondary">{t('m.inactive')}</Badge>
@@ -90,15 +85,3 @@ export function Employees() {
   );
 }
 
-/** A nickname cell: saved when the manager leaves the box or presses Enter; empty means none (the first name is used). */
-function NicknameInput({ value, label, placeholder, disabled, onSave }: {
-  value: string; label: string; placeholder: string; disabled: boolean; onSave: (nickname: string) => void;
-}) {
-  const [text, setText] = useState(value);
-  useEffect(() => setText(value), [value]);
-  return (
-    <Form.Control size="sm" value={text} maxLength={60} aria-label={label} placeholder={placeholder} disabled={disabled} style={{ maxWidth: 200 }}
-      onChange={(e) => setText(e.target.value)} onBlur={() => { if (text.trim() !== value) onSave(text.trim()); }}
-      onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur(); }} />
-  );
-}

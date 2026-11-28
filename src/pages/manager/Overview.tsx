@@ -1,8 +1,9 @@
-import { Button, ButtonGroup, Card, Col, Row, Stack, Table } from 'react-bootstrap';
-import type { CSSProperties } from 'react';
+import { Alert, Button, ButtonGroup, Card, Col, Form, Row, Stack, Table } from 'react-bootstrap';
+import { useState, type CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { Trip } from '../../../shared/types';
-import { timelinePos } from '../../lib/registration';
+import { DAY_MS, dragTo, sliderSpan, timelinePos } from '../../lib/registration';
+import { errorText } from '../../lib/errors';
 import { useMenuSynced, useOverview, useTrip, useUpdateTrip } from '../../api/hooks';
 
 export function Overview() {
@@ -43,7 +44,8 @@ export function Overview() {
           </Table>
         </Card>
       )}
-      <RegistrationStatus trip={trip.data} fmt={fmt} busy={update.isPending} onMode={(registrationOverride) => update.mutate({ registrationOverride })} />
+      <RegistrationStatus trip={trip.data} fmt={fmt} busy={update.isPending} error={update.error}
+        onMode={(registrationOverride) => update.mutate({ registrationOverride })} onDates={(dates, done) => update.mutate(dates, { onSuccess: done })} />
     </Stack>
   );
 }
@@ -52,10 +54,20 @@ export function Overview() {
  * Registration: the state (pill and what it means), the dates with where today sits between them, then the three
  * modes as a footer (docs/design.md "Grouping").
  */
-function RegistrationStatus({ trip, fmt, busy, onMode }: {
-  trip: Trip; fmt: (iso: string) => string; busy: boolean; onMode: (mode: 'open' | 'closed' | null) => void;
+function RegistrationStatus({ trip, fmt, busy, error, onMode, onDates }: {
+  trip: Trip; fmt: (iso: string) => string; busy: boolean; error: unknown; onMode: (mode: 'open' | 'closed' | null) => void;
+  onDates: (dates: { registrationOpens: string; registrationCloses: string }, done: () => void) => void;
 }) {
   const { t } = useTranslation();
+  // Dragging the handles changes a draft; nothing is saved until the manager confirms (or it is cancelled).
+  const saved = { opens: Date.parse(trip.registrationOpens), closes: Date.parse(trip.registrationCloses) };
+  const [draft, setDraft] = useState<{ opens: number; closes: number } | null>(null);
+  const dates = draft ?? saved;
+  const span = sliderSpan(saved.opens, saved.closes, Date.parse(trip.startDate));
+  const days = Math.round((span.max - span.min) / DAY_MS);
+  const dayOf = (ms: number) => Math.round((ms - span.min) / DAY_MS);
+  const iso = (ms: number) => new Date(ms).toISOString();
+  const changed = !!draft && (draft.opens !== saved.opens || draft.closes !== saved.closes);
   const state = trip.registration;
   const mode = trip.registrationOverride ?? 'auto';
   const modes = [[null, 'm.auto'], ['open', 'm.openNow'], ['closed', 'm.closeNow']] as const;
@@ -69,11 +81,29 @@ function RegistrationStatus({ trip, fmt, busy, onMode }: {
         </div>
         <div>
           <dl className="status-dates">
-            <div><dt>{t('m.opens')}</dt><dd>{fmt(trip.registrationOpens)}</dd></div>
-            <div><dt>{t('m.closes')}</dt><dd>{fmt(trip.registrationCloses)}</dd></div>
+            <div><dt>{t('m.opens')}</dt><dd>{fmt(iso(dates.opens))}</dd></div>
+            <div><dt>{t('m.closes')}</dt><dd>{fmt(iso(dates.closes))}</dd></div>
           </dl>
           <div className="status-timeline" role="img" aria-label={t('m.statusToday')}
-            style={{ '--pos': `${timelinePos(trip.registrationOpens, trip.registrationCloses)}%` } as CSSProperties} />
+            style={{ '--pos': `${timelinePos(iso(dates.opens), iso(dates.closes))}%` } as CSSProperties} />
+          {/* The dates as two handles (plain range inputs until Design's slider lands): arrows move a day, Page Up/Down further. */}
+          <div className="status-slider mt-3" style={{ maxWidth: 520 }}>
+            {(['opens', 'closes'] as const).map((which) => (
+              <Form.Group key={which} controlId={`reg-${which}`} className="mb-1">
+                <Form.Label className="small mb-0">{t(which === 'opens' ? 'm.sliderOpens' : 'm.sliderCloses')}</Form.Label>
+                <Form.Range min={0} max={days} step={1} value={dayOf(dates[which])} disabled={busy} aria-valuetext={fmt(iso(dates[which]))}
+                  onChange={(e) => setDraft(dragTo(which, Number(e.target.value), dates, span.min))} />
+              </Form.Group>
+            ))}
+          </div>
+          {changed && (
+            <div className="d-flex align-items-center gap-2 flex-wrap mt-2" role="status">
+              <span className="small">{t('m.sliderConfirm', { opens: fmt(iso(dates.opens)), closes: fmt(iso(dates.closes)) })}</span>
+              <Button size="sm" disabled={busy} onClick={() => onDates({ registrationOpens: iso(dates.opens), registrationCloses: iso(dates.closes) }, () => setDraft(null))}>{t('m.sliderSave')}</Button>
+              <Button size="sm" variant="outline-secondary" disabled={busy} onClick={() => setDraft(null)}>{t('common.cancel')}</Button>
+            </div>
+          )}
+          {error != null && <Alert variant="warning" className="mt-2 mb-0">{errorText(t, error)}</Alert>}
         </div>
         <div className="status-actions">
           <span className="status-actions-label">{t('m.statusMode')}</span>

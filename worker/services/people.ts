@@ -65,6 +65,8 @@ export interface PeopleIndex {
   emailOf: (id: string) => string | undefined;
   /** Everyone known, as id -> display name (attendees' People). */
   byId: Record<string, string>;
+  /** Person ids of everyone invited (active on the employee list), for the roommate and ride pickers. */
+  invited: string[];
 }
 
 /** Everyone on the employee list (active or not) or registered for this trip, with names and ids. */
@@ -85,6 +87,7 @@ export async function loadPeople(db: Db, tripId: string): Promise<PeopleIndex> {
     idOf: (email) => ids.get(email) ?? null,
     emailOf: (id) => emails.get(id),
     byId: Object.fromEntries([...listed].map((email) => [ids.get(email)!, names.get(email)!])),
+    invited: employees.filter((e) => e.active).map((e) => ids.get(e.email)!),
   };
 }
 
