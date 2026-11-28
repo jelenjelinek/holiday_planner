@@ -14,11 +14,11 @@ const move = (email: string, vehicleId: string, seatIndex: number) => ({ directi
 const name = (email: string) => ({ email, name: email.split('@')[0]!, area: null, travelMode: null, licence: null, vanDriver: false, rideWith: [] });
 
 describe('the cargo van', () => {
-  it('is a company van with 2 + 3 seats, drawn as a van for now', () => {
+  it('is a company van with 2 + 3 seats, drawn as the cargo van', () => {
     expect(isCompanyVan('cargo')).toBe(true);
     expect(isCompanyVan('van')).toBe(true);
     expect(isCompanyVan('car')).toBe(false);
-    expect(vehicleArt('cargo')).toBe('van');
+    expect(vehicleArt('cargo')).toBe('cargo');
     expect(vehicleArt('car')).toBe('car');
   });
   it('has seats 0–4 (driver + 4)', () => {

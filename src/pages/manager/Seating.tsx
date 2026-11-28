@@ -7,7 +7,7 @@ import { errorText } from '../../lib/errors';
 import { isCompanyVan } from '../../../shared/constants';
 import { vanName } from '../../lib/seedText';
 import { vehicleArt } from '../../lib/vehicles';
-import { CAR, CarBody, SEAT, VAN, VanBody, carHeight, seatRows, vanHeight } from './VehicleArt';
+import { SEAT, VAN, VehicleBody, seatRows, vehicleLayout } from './VehicleArt';
 
 type Direction = 'to' | 'back';
 const DRAG_TYPE = 'text/x-holiday-person';
@@ -123,11 +123,8 @@ function Vehicle({ v, areas, areaName, vanRows, picked, chip, onSeat, allowDrop,
   const car = v.kind === 'car';
   const title = car ? t('trip.carName', { name: v.name }) : vanName(t, v);
   const taken = v.slots.filter(Boolean).length + v.extra.length;
-  const rows = seatRows(vehicleArt(v.kind), v.seats);
-  const size = car ? { width: CAR.w, height: carHeight(rows.length) } : { width: VAN.w, height: vanHeight(vanRows) };
-  const cabin = car
-    ? { left: (CAR.w - (2 * SEAT.w + SEAT.gap)) / 2, top: CAR.cabin.top, width: 2 * SEAT.w + SEAT.gap }
-    : { left: VAN.cabin.left, top: VAN.cabin.top, width: VAN.cabin.width, height: size.height - VAN.cabin.top - 18 };
+  const { rows, width, height, cabin } = vehicleLayout(vehicleArt(v.kind), v.seats, vanRows);
+  const size = { width, height };
   return (
     <div className="lot-bay">
       <div className="lot-bay-head">
@@ -135,8 +132,8 @@ function Vehicle({ v, areas, areaName, vanRows, picked, chip, onSeat, allowDrop,
         <Badge bg={taken > v.seats ? 'danger' : taken === v.seats ? 'success' : 'light'} text={taken < v.seats ? 'dark' : undefined} className="border">{taken}/{v.seats}</Badge>
       </div>
       {/* Drawn from above, front at the top; seats sit over the cabin. */}
-      <div className={`vehicle ${car ? 'vehicle-car' : 'vehicle-van'}`} style={size}>
-        {car ? <CarBody rows={rows.length} /> : <VanBody h={size.height} />}
+      <div className={`vehicle vehicle-${car ? 'car' : v.kind === 'cargo' ? 'cargo' : 'van'}`} style={size}>
+        <VehicleBody kind={vehicleArt(v.kind)} rows={rows.length} h={height} />
         <div className="vehicle-cabin" style={cabin}>
           {rows.map((row, r) => (
             <div key={r} className={`seat-row${r === 0 ? ' seat-row-front' : ''}`}
@@ -164,7 +161,7 @@ function Vehicle({ v, areas, areaName, vanRows, picked, chip, onSeat, allowDrop,
               })}
             </div>
           ))}
-          {/* Vans: what is left behind the last row is for luggage; the cargo van's is a large cargo area. */}
+          {/* Vans: what is left behind the last row is for luggage; the cargo van's label stretches over its cargo area. */}
           {!car && <div className="vehicle-luggage">{t(v.kind === 'cargo' ? 'm.seatCargo' : 'm.seatLuggage')}</div>}
         </div>
       </div>

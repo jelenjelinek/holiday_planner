@@ -2,11 +2,12 @@ import { useTranslation } from 'react-i18next';
 import { Navigate, Route, Routes } from 'react-router';
 import { ACCESS_REQUIRED, ApiError } from './api/client';
 import { errorText } from './lib/errors';
-import { useMe, useMyParticipant } from './api/hooks';
+import { useMe } from './api/hooks';
 import { AppShell } from './components/AppShell';
 import { LoginPage } from './components/LoginPage';
 import { SignInAgain } from './components/SignInAgain';
 import { SgSpinner } from './components/sgraffito/Ornaments';
+import { Crossroads } from './pages/Crossroads';
 import { MyTrip } from './pages/MyTrip';
 import { Questionnaire } from './pages/Questionnaire';
 import { ManagerLayout } from './pages/manager/ManagerLayout';
@@ -29,7 +30,8 @@ export function App() {
   return (
     <AppShell me={user}>
       <Routes>
-        <Route index element={<Home />} />
+        {/* After sign-in, on every visit: the crossroads (questionnaire or My trip, and the organisers' door). */}
+        <Route index element={<Crossroads />} />
         <Route path="questionnaire" element={<Questionnaire />} />
         <Route path="my-trip" element={<MyTrip />} />
         {user.isManager && (
@@ -50,8 +52,3 @@ export function App() {
   );
 }
 
-function Home() {
-  const p = useMyParticipant();
-  if (p.isPending) return null;
-  return <Navigate to={p.data?.submittedAt ? '/my-trip' : '/questionnaire'} replace />;
-}

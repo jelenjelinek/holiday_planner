@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react';
 import { Alert, Badge, Button, Card, Form, Modal, Stack } from 'react-bootstrap';
 import { Trans, useTranslation } from 'react-i18next';
-import { Link, useLocation, useSearchParams } from 'react-router';
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router';
+import { OutroScene } from '../components/sgraffito/Outro';
+import { afterSubmit } from '../lib/doors';
 import { ACTIVITIES, ARRIVE, GOING, KITCHEN_STEP, QUESTIONNAIRE_STEPS as STEPS, SKIPASS_DAYS } from '../../shared/constants';
 import { hasRequiredShifts, mealsMissingRecipe, type ParticipantPatch } from '../../shared/schema';
 import { useMe, useMyParticipant, useMyShifts, usePeople, useSaveParticipant, useStartOver, useSubmit, useTrip } from '../api/hooks';
-import { Choice, dayAnswer, skipassAnswer } from './questionnaire/fields';
+import { Choice, dayAnswer, LeadChoice, skipassAnswer } from './questionnaire/fields';
 import { FoodStep } from './questionnaire/FoodStep';
 import { GearStep } from './questionnaire/GearStep';
 import { mealNames, ReviewStep } from './questionnaire/ReviewStep';
@@ -25,9 +27,13 @@ export function Questionnaire() {
   const save = useSaveParticipant();
   const submit = useSubmit();
   const [justSubmitted, setJustSubmitted] = useState(false);
-  // After submitting, glide up to the "Registered" banner that appears at the top (instantly if motion is reduced).
+  const navigate = useNavigate();
+  // Coming: the outro scene plays, then My trip (a click or Escape skips to it). Not coming: glide up to the
+  // "Thank you" banner that appears at the top (instantly if motion is reduced).
+  const [outro, setOutro] = useState(false);
   const submitAndShow = () => submit.mutate(undefined, {
-    onSuccess: () => {
+    onSuccess: (p) => {
+      if (afterSubmit(p) === 'outro') return setOutro(true);
       setJustSubmitted(true);
       const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       requestAnimationFrame(() => requestAnimationFrame(() => window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' })));
@@ -78,6 +84,10 @@ export function Questionnaire() {
 
   return (
     <Stack gap={3}>
+      {outro && (
+        <OutroScene title={t('outro.title')} sub={t('outro.sub')} mainSign={t('crossroads.attendees')} sideSign={t('crossroads.organisers')}
+          onDone={() => { setOutro(false); navigate('/my-trip'); }} />
+      )}
       <Card body>
         <div className="d-flex justify-content-between align-items-center mb-2">
           <h1 className="h3 mb-0 sg-plain">{t('app.tagline')}</h1>
@@ -134,7 +144,7 @@ export function Questionnaire() {
         <fieldset disabled={locked} key={fresh}>
           {STEPS[current] === 'attend' ? (
             <Stack gap={3}>
-              <Choice label={t('q.going')} value={p.going} options={GOING.map((v) => [v, t(`q.${v}`)])} onChange={(going) => set({ going: going as typeof GOING[number] })} />
+              <LeadChoice label={t('q.going')} hint={t('q.goingHint')} value={p.going} options={GOING.map((v) => [v, t(`q.${v}`)])} onChange={(going) => set({ going: going as typeof GOING[number] })} />
               {!notComing && <>
               <Choice label={t('q.arrive')} value={p.arrive} options={ARRIVE.map((v) => [v, dayAnswer(t, v)])} onChange={(arrive) => set({ arrive: arrive as typeof ARRIVE[number] })} />
               <Choice label={t('q.depart')} value={p.depart} options={['Wed', 'own'].map((v) => [v, dayAnswer(t, v)])} onChange={(depart) => set({ depart: depart as 'Wed' | 'own' })} />
