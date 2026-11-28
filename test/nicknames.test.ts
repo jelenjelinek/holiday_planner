@@ -1,4 +1,3 @@
-import { env } from 'cloudflare:workers';
 import { describe, expect, it } from 'vitest';
 import { employeesFromSheet } from '../src/lib/employeeSheet';
 import { displayNames } from '../worker/services/people';
@@ -69,20 +68,25 @@ describe('the employee import', () => {
   });
 });
 
-describe('a manager corrects a nickname', () => {
-  it('managers only, audited; the new nickname is the name everyone sees', async () => {
+describe('nicknames come from the employee file only', () => {
+  it('there is no route to edit one; re-importing the file is how they change', async () => {
     await call('/manager/employees/import', { as: M, method: 'POST', body: { employees: [{ email: CHARLIE, firstName: 'Charlie', lastName: 'Sample', nickname: 'Charli' }] } });
-    expect((await call(`/manager/employees/${CHARLIE}`, { as: ALPHA, method: 'PATCH', body: { nickname: 'X' } })).status).toBe(403);
-    expect((await call(`/manager/employees/${CHARLIE}`, { as: M, method: 'PATCH', body: { nickname: 'x'.repeat(61) } })).json.error).toBe('nickname_invalid');
-    expect((await call('/manager/employees/nobody@maptiler.com', { as: M, method: 'PATCH', body: { nickname: 'X' } })).status).toBe(404);
-    expect(await call(`/manager/employees/${CHARLIE}`, { as: M, method: 'PATCH', body: { nickname: 'Charlo' } })).toMatchObject({ status: 200, json: { nickname: 'Charlo' } });
+    expect((await call(`/manager/employees/${CHARLIE}`, { as: M, method: 'PATCH', body: { nickname: 'Charlo' } })).status).toBe(404);
+    expect((await call('/me', { as: CHARLIE })).json).toMatchObject({ name: 'Charli', listNickname: true });
+    await call('/manager/employees/import', { as: M, method: 'POST', body: { employees: [{ email: CHARLIE, firstName: 'Charlie', lastName: 'Sample', nickname: 'Charlo' }] } });
     expect((await call('/me', { as: CHARLIE })).json).toMatchObject({ name: 'Charlo', listNickname: true });
-    expect(Object.values((await call('/people', { as: ALPHA })).json)).toContain('Charlo');
-    const log = await env.DB.prepare("SELECT actor, entity_id AS who, data FROM audit_log WHERE action = 'employee.nickname' ORDER BY id DESC LIMIT 1").first<{ actor: string; who: string; data: string }>();
-    expect(log).toMatchObject({ actor: M, who: CHARLIE });
-    // Cleared: back to the first name.
-    await call(`/manager/employees/${CHARLIE}`, { as: M, method: 'PATCH', body: { nickname: '' } });
-    expect((await call('/me', { as: CHARLIE })).json).toMatchObject({ name: 'Charlie', listNickname: false });
+  });
+});
+
+describe('the people pickers offer everyone invited', () => {
+  it('/invited: person ids of the active employee list, no emails', async () => {
+    await call('/manager/employees/import', { as: M, method: 'POST', body: { employees: [
+      { email: ALPHA, firstName: 'Alpha', lastName: 'Tester', nickname: 'Alfi' }, { email: REHOR, firstName: 'Řehoř', lastName: 'Zkušební', nickname: 'Řeďa' },
+    ] } });
+    const invited = (await call('/invited', { as: ALPHA })).json as string[];
+    const people = (await call('/people', { as: ALPHA })).json as Record<string, string>;
+    expect(invited.map((p) => people[p]).sort()).toEqual(['Alfi', 'Řeďa']); // the import above made the others inactive
+    expect(JSON.stringify(invited)).not.toContain('@');
   });
 });
 
@@ -139,5 +143,24 @@ describe('emails: managers on the Attendees page only', () => {
     for (const path of ['/people', '/kitchen', '/beds', '/bed-holds', '/me/roommates', '/me/ridemates']) {
       expect([path, JSON.stringify((await call(path, { as: ALPHA })).json).includes('@')]).toEqual([path, false]);
     }
+  });
+});
+
+describe('people see who chose them', () => {
+  it('/me/wished-by: the colleagues who picked me as a roommate or travel companion, as person ids', async () => {
+    await call('/manager/trip', { as: M, method: 'PATCH', body: { registrationOverride: 'open' } });
+    await call('/manager/employees/import', { as: M, method: 'POST', body: { employees: [
+      { email: ALPHA, firstName: 'Alpha', lastName: 'Tester', nickname: 'Alfi' }, { email: REHOR, firstName: 'Řehoř', lastName: 'Zkušební', nickname: 'Řeďa' },
+      { email: DELTA, firstName: 'Delta', lastName: 'Exampleová', nickname: 'Delti' },
+    ] } });
+    const people = (await call('/people', { as: REHOR })).json as Record<string, string>;
+    const id = (name: string) => Object.keys(people).find((k) => people[k] === name)!;
+    await call('/me/participant', { as: REHOR, method: 'PATCH', body: { going: 'yes' } });
+    await call('/me/roommates', { as: REHOR, method: 'PUT', body: { people: [id('Alfi')] } });
+    await call('/me/ridemates', { as: DELTA, method: 'PUT', body: { people: [id('Alfi')] } });
+    const r = await call('/me/wished-by', { as: ALPHA });
+    expect(r.json).toEqual({ roommates: [id('Řeďa')], ride: [id('Delti')] });
+    expect(JSON.stringify(r.json)).not.toContain('@');
+    expect((await call('/me/wished-by', { as: CHARLIE })).json).toEqual({ roommates: [], ride: [] }); // nobody picked Charlie
   });
 });

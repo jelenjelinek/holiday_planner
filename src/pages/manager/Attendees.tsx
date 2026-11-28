@@ -49,7 +49,7 @@ export function Attendees() {
             <tbody>
               {shown.map((r) => (
                 <tr key={r.email} className={r.status === 'notGoing' ? 'text-body-secondary' : undefined}>
-                  {/* The name everyone sees, the email on a smaller second line (managers only); the registration date next to the badge. */}
+                  {/* The name everyone sees (no email: only the Employees page shows those); the registration date next to the badge. */}
                   <td className="text-nowrap"><Name r={r} /></td>
                   <td><Badge bg={STATUS_BADGE[r.status]}>{t(`m.attStatus.${r.status}`)}</Badge></td>
                   {/* When the registration was submitted; the time shows on hover. */}
@@ -77,14 +77,9 @@ export function Attendees() {
   );
 }
 
-/** The name everyone sees (the list is ordered by it) and, for the managers, the email under it. */
+/** The name everyone sees (nickname only; the list is ordered by it). */
 function Name({ r }: { r: AttendeeRow }) {
-  return (
-    <>
-      <div className="fw-semibold">{r.name}</div>
-      <div className="small text-body-secondary">{r.email}</div>
-    </>
-  );
+  return <span className="fw-semibold">{r.name}</span>;
 }
 
 function Travel({ r }: { r: AttendeeRow }) {
@@ -94,14 +89,16 @@ function Travel({ r }: { r: AttendeeRow }) {
   return <>—</>;
 }
 
-/** Both shifts: a quiet tick; otherwise what is still missing (only flagged once the person is registered). */
+/** How many kitchen shifts the person has; a registered person still missing a required one is flagged. */
 function Kitchen({ r }: { r: AttendeeRow }) {
   const { t } = useTranslation();
-  if (r.cook && r.clean) return <span className="small">{t('m.attShiftsOk')}</span>;
   const missing = [!r.cook && t('m.attCooking'), !r.clean && t('m.attCleaning')].filter(Boolean).join(', ');
-  return r.status === 'registered'
-    ? <Badge bg="warning">{t('m.attMissing', { what: missing })}</Badge>
-    : <span className="small text-body-secondary">{t('m.attMissing', { what: missing })}</span>;
+  return (
+    <>
+      <span className="small">{t('m.attShiftCount', { count: r.shifts })}</span>
+      {missing && r.status === 'registered' && <Badge bg="warning" className="ms-2">{t('m.attMissing', { what: missing })}</Badge>}
+    </>
+  );
 }
 
 function diet(t: (k: string) => string, r: AttendeeRow) {

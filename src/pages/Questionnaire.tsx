@@ -2,9 +2,9 @@ import { useEffect, useState } from 'react';
 import { Alert, Badge, Button, Card, Form, Modal, Stack } from 'react-bootstrap';
 import { Trans, useTranslation } from 'react-i18next';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router';
-import { OutroScene } from '../components/sgraffito/Outro';
 import { afterSubmit } from '../lib/doors';
-import { ACTIVITIES, ARRIVE, GOING, KITCHEN_STEP, QUESTIONNAIRE_STEPS as STEPS, SKIPASS_DAYS } from '../../shared/constants';
+
+import { ACTIVITIES, ARRIVE, byMealTime, GOING, KITCHEN_STEP, QUESTIONNAIRE_STEPS as STEPS, SKIPASS_DAYS } from '../../shared/constants';
 import { hasRequiredShifts, mealsMissingRecipe, type ParticipantPatch } from '../../shared/schema';
 import { useMe, useMyParticipant, useMyShifts, usePeople, useSaveParticipant, useStartOver, useSubmit, useTrip } from '../api/hooks';
 import { BlurText, Choice, dayAnswer, LeadChoice, skipassAnswer } from './questionnaire/fields';
@@ -28,12 +28,12 @@ export function Questionnaire() {
   const submit = useSubmit();
   const [justSubmitted, setJustSubmitted] = useState(false);
   const navigate = useNavigate();
-  // Coming: the outro scene plays, then My trip (a click or Escape skips to it). Not coming: glide up to the
+  // Coming: straight to the house (the crossroads), its plaque saying "See you in Scuol!", where the person decides
+  // where to go next (no scene in between, so nothing flashes). Not coming: glide up to the
   // "Thank you" banner that appears at the top (instantly if motion is reduced).
-  const [outro, setOutro] = useState(false);
   const submitAndShow = () => submit.mutate(undefined, {
     onSuccess: (p) => {
-      if (afterSubmit(p) === 'outro') return setOutro(true);
+      if (afterSubmit(p) === 'house') return navigate('/', { state: { registered: true } });
       setJustSubmitted(true);
       const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       requestAnimationFrame(() => requestAnimationFrame(() => window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' })));
@@ -41,6 +41,8 @@ export function Questionnaire() {
   });
   const startOver = useStartOver();
   const [confirmStartOver, setConfirmStartOver] = useState(false);
+  // Switching from Yes to No gives up shifts, bed, seats, gear and a chef's recipe on the server: ask first.
+  const [confirmNo, setConfirmNo] = useState(false);
   // Bumped on start over: remounts the step so no typed-in text survives from before.
   const [fresh, setFresh] = useState(0);
   const doStartOver = () => startOver.mutate(undefined, {
@@ -59,7 +61,7 @@ export function Questionnaire() {
   // Follow ?step= on every navigation, also a repeated click on the same link (the location key changes each time).
   const location = useLocation();
   useEffect(() => {
-    if (urlStep >= 0) { setStep(urlStep); window.scrollTo({ top: 0 }); }
+    if (urlStep >= 0) { setStep(urlStep); if (!location.hash) window.scrollTo({ top: 0 }); }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- run per navigation, not per render
   }, [location.key]);
   if (!me.data || !trip.data) return null;
@@ -75,7 +77,7 @@ export function Questionnaire() {
   const kitchenBlocked = !locked && p.going === 'yes' && !hasRequiredShifts(shifts.data ?? []);
   const lastStep = kitchenBlocked ? KITCHEN_STEP : steps.length - 1;
   // A chef submits only with a recipe for each meal they cook as chef (the API enforces it too).
-  const noRecipe = p.going === 'yes' ? mealsMissingRecipe(shifts.data ?? [], trip.data.meals) : [];
+  const noRecipe = p.going === 'yes' ? mealsMissingRecipe(shifts.data ?? [], trip.data.meals).sort(byMealTime) : [];
   const current = notComing ? 0 : Math.min(step ?? p.step, lastStep, steps.length - 1);
   const set = (patch: ParticipantPatch) => save.save(patch);
   // Moving between steps is remembered on the server only when the person can edit (no failing saves when locked).
@@ -84,10 +86,6 @@ export function Questionnaire() {
 
   return (
     <Stack gap={3}>
-      {outro && (
-        <OutroScene title={t('outro.title')} sub={t('outro.sub')} mainSign={t('crossroads.attendees')} sideSign={t('crossroads.organisers')}
-          onDone={() => { setOutro(false); navigate('/my-trip'); }} />
-      )}
       <Card body>
         <div className="d-flex justify-content-between align-items-center mb-2">
           <h1 className="h3 mb-0 sg-plain">{t('app.tagline')}</h1>
@@ -144,7 +142,7 @@ export function Questionnaire() {
         <fieldset disabled={locked} key={fresh}>
           {STEPS[current] === 'attend' ? (
             <Stack gap={3}>
-              <LeadChoice label={t('q.going')} hint={t('q.goingHint')} value={p.going} options={GOING.map((v) => [v, t(`q.${v}`)])} onChange={(going) => set({ going: going as typeof GOING[number] })} />
+              <LeadChoice label={t('q.going')} hint={t('q.goingHint')} value={p.going} options={GOING.map((v) => [v, t(`q.${v}`)])} onChange={(going) => (going === 'no' && p.going === 'yes' ? setConfirmNo(true) : set({ going: going as typeof GOING[number] }))} />
               {/* The app calls everyone by the nickname from the employee list; only people it gives none may pick one. */}
               {user.data && !user.data.listNickname && (
                 <BlurText id="nickname" label={t('q.nickname')} placeholder={user.data.name} value={p.nickname ?? ''}
@@ -191,7 +189,7 @@ export function Questionnaire() {
           )}
         </fieldset>
         {current === steps.length - 1 && p.submittedAt ? (
-          // Submitted: the last step ends with a single confirmation instead of Back / Submit / Start over.
+          // Submitted: the last step ends with a single confirmation instead of Back / Submit / Erase my answers.
           <div className="q-actions q-actions-review"><span className="btn btn-success pe-none" role="status">{t(notComing ? 'q.submittedNoButton' : 'q.submittedButton')}</span></div>
         ) : (
         <div className={`d-flex gap-2 q-actions${STEPS[current] === 'review' ? ' q-actions-review' : ''}`}>
@@ -204,14 +202,31 @@ export function Questionnaire() {
               {noRecipe.length > 0 && !locked && <span id="q-submit-blocked" className="align-self-center small fw-semibold">{t('q.recipeNeeded', { meals: mealNames(t, noRecipe) })}</span>}
             </>}
           {current + 1 > lastStep && current < steps.length - 1 && <span id="q-next-blocked" className="align-self-center small fw-semibold">{t('q.shiftsNeeded')}</span>}
-          <span className="ms-auto align-self-center small" role="status">{save.isError ? <span className="text-danger">{errorText(t, save.error)}</span> : save.isSuccess && t('q.saved')}</span>
-          <Button variant="link" className={locked ? undefined : 'text-danger'} disabled={locked} onClick={() => setConfirmStartOver(true)}>
-            {t('q.startOver')}
-          </Button>
+          {/* Right side: the save status as a word, centred on the Erase my answers button beside it. */}
+          <div className="ms-auto d-flex align-items-center gap-3" role="status" aria-live="polite">
+            {save.isError
+              ? <span className="small text-danger">{errorText(t, save.error)}</span>
+              : save.isSuccess && <span className="small">{t('q.saved')}</span>}
+            <Button variant="outline-danger" disabled={locked} onClick={() => setConfirmStartOver(true)}>{t('q.startOver')}</Button>
+          </div>
         </div>
         )}
         {submit.error && <Alert variant="warning" className="mt-3">{errorText(t, submit.error)}</Alert>}
       </Card>
+      <Modal show={confirmNo} onHide={() => setConfirmNo(false)} centered>
+        <Modal.Header closeButton><Modal.Title as="h2" className="h5">{t('q.noTitle')}</Modal.Title></Modal.Header>
+        <Modal.Body>
+          <p className="mb-2">{t(p.submittedAt ? 'q.noBodySubmitted' : 'q.noBody')}</p>
+          <ul className="mb-2">
+            {(['noShifts', 'noBed', 'noSeats', 'noGear'] as const).map((k) => <li key={k}>{t(`q.${k}`)}</li>)}
+          </ul>
+          <p className="mb-0">{t('q.noNote')}</p>
+        </Modal.Body>
+        <Modal.Footer>
+          <Button variant="outline-secondary" onClick={() => setConfirmNo(false)}>{t('common.cancel')}</Button>
+          <Button variant="danger" onClick={() => { setConfirmNo(false); set({ going: 'no' }); }}>{t('q.noYes')}</Button>
+        </Modal.Footer>
+      </Modal>
       <Modal show={confirmStartOver} onHide={() => setConfirmStartOver(false)} centered>
         <Modal.Header closeButton><Modal.Title as="h2" className="h5">{t('q.startOverConfirm')}</Modal.Title></Modal.Header>
         <Modal.Body>

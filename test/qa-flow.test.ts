@@ -83,7 +83,7 @@ describe('a whole attendee registration through the API', () => {
     expect((await me(WHO)).json.submittedAt).toBeNull();
     expect((await attendeeRow(WHO))?.status).toBe('inProgress');
     // the recipe stays: still the chef
-    expect(recipeOf(await kitchenSlot('sat-d'))).toEqual({ kind: 'link', url: 'https://example.com/wraps' });
+    expect(recipeOf(await kitchenSlot('sat-d'))).toMatchObject({ kind: 'link', url: 'https://example.com/wraps' }); // the recipe now also carries its name (the menu)
     await call('/me/shifts', { as: WHO, method: 'PUT', body: { shifts: [{ mealId: 'sat-d', role: 'chef' }, { mealId: 'sun-b', role: 'clean' }] } });
     expect((await call('/me/submit', { as: WHO, method: 'POST' })).status).toBe(200);
   });
@@ -138,7 +138,7 @@ describe('manager vs attendee on the Wave 1 endpoints', () => {
   const ATT = 'qa.perm.attendee@maptiler.com';
 
   it('every manager page and action is refused to attendees and to signed-out callers', async () => {
-    const reads = ['/overview', '/participants', '/attendees', '/employees', '/kitchen', '/shopping', '/shopping/menus', '/shopping/suggest', '/transport', '/seating', '/excel'];
+    const reads = ['/overview', '/participants', '/attendees', '/employees', '/kitchen', '/shopping', '/shopping/menus', '/transport', '/seating', '/excel'];
     for (const path of reads) {
       expect([path, (await call(`/manager${path}`, { as: ATT })).status]).toEqual([path, 403]);
       expect([path, (await call(`/manager${path}`)).status]).toEqual([path, 401]);

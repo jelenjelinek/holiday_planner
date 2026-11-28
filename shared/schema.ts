@@ -56,49 +56,62 @@ export const shoppingLineSchema = z.object({
   shop: z.union([z.enum(SHOPS), z.literal('')]),
 }).strict();
 
-/** Several lines of one menu saved at once (suggestions a manager keeps); each line number at most once. */
-export const shoppingLinesSchema = z.object({
-  lines: z.array(shoppingLineSchema.extend({ line: z.number().int().min(0).max(SHOPPING_MAX_LINES - 1) }).strict())
-    .min(1).max(SHOPPING_MAX_LINES)
-    .refine((ls) => new Set(ls.map((l) => l.line)).size === ls.length, 'line numbers repeat'),
-}).strict();
-
-/** Units a suggested line uses (people typing a line may use any unit). */
-export const SUGGEST_UNITS = ['g', 'kg', 'ml', 'l', 'pcs', 'pack'] as const;
-/**
- * Ask Claude for a menu's ingredients; item names come back in this language. `current` is the menu's list so far
- * (saved and suggested lines): asking again sends it, and Claude returns an improved list.
- */
-export const suggestRequestSchema = z.object({
-  lang: z.enum(['en', 'cs']),
-  current: z.array(shoppingLineSchema).max(SHOPPING_MAX_LINES).default([]),
-}).strict();
-
 /** Longest typed recipe and largest number of servings a chef can enter. */
 export const RECIPE_MAX_TEXT = 4000;
 export const RECIPE_MAX_SERVINGS = 200;
+/** Longest recipe name (the dish, e.g. "Goulash with dumplings"). */
+export const RECIPE_MAX_NAME = 200;
+const recipeName = z.string().trim().max(RECIPE_MAX_NAME).optional();
+/** "www.example.com/x" -> "https://www.example.com/x"; anything that already has a scheme is left as it is. */
+const withScheme = (v: unknown) => {
+  if (typeof v !== 'string') return v;
+  const s = v.trim();
+  return s && !/^[a-z][a-z0-9+.-]*:/i.test(s) ? `https://${s}` : s;
+};
 /**
  * The chef's recipe for their meal (step 1 of the chef workflow, during registration): either a link to a recipe,
- * or the recipe typed in with the number of servings it makes. Null removes it.
+ * or the recipe typed in with the number of servings it makes, each with an optional name of the dish. The menu and
+ * the recipe are one thing: the name is stored as the meal's `menu`. Null removes the recipe and its name.
  */
 export const recipeSchema = z.discriminatedUnion('kind', [
   z.object({
     kind: z.literal('link'),
-    url: z.string().trim().max(500).url().refine((u) => /^https?:\/\//i.test(u), 'recipe_url_invalid'),
+    // A web address; one typed without a scheme ("www.example.com/goulash") gets https://. Only http(s) links.
+    url: z.preprocess(withScheme, z.string().max(508).url().refine((u) => /^https?:\/\//i.test(u), 'recipe_url_invalid')),
+    name: recipeName,
   }).strict(),
   z.object({
     kind: z.literal('text'),
+    // Ingredients with amounts; the amounts are scaled once the head count is known, so servings are optional
+    // (older recipes have them).
     text: z.string().trim().min(1).max(RECIPE_MAX_TEXT),
-    servings: z.number().int().min(1).max(RECIPE_MAX_SERVINGS),
+    servings: z.number().int().min(1).max(RECIPE_MAX_SERVINGS).optional(),
+    name: recipeName,
   }).strict(),
 ]).nullable();
 export type Recipe = NonNullable<z.infer<typeof recipeSchema>>;
 
-/** A meal's recipe columns as a Recipe, or null when the chef has not added one. */
-export function recipeOf(m: { recipeUrl?: string | null; recipeText?: string | null; recipeServings?: number | null }): Recipe | null {
-  if (m.recipeUrl) return { kind: 'link', url: m.recipeUrl };
-  if (m.recipeText && m.recipeServings) return { kind: 'text', text: m.recipeText, servings: m.recipeServings };
+type RecipeColumns = { recipeUrl?: string | null; recipeText?: string | null; recipeServings?: number | null; menu?: string | null };
+const withName = <R extends object>(r: R, menu?: string | null) => (menu?.trim() ? { ...r, name: menu.trim() } : r);
+
+/** A meal's recipe columns as a Recipe (with its name, the meal's menu, when there is one), or null without one. */
+export function recipeOf(m: RecipeColumns): Recipe | null {
+  if (m.recipeUrl) return withName({ kind: 'link' as const, url: m.recipeUrl }, m.menu);
+  if (m.recipeText) return withName({ kind: 'text' as const, text: m.recipeText, ...(m.recipeServings ? { servings: m.recipeServings } : {}) }, m.menu);
   return null;
+}
+
+/**
+ * A short title for a chef's recipe: its name, else the link's site, else the first line of the typed recipe; the
+ * stored menu of older entries without a recipe counts too. Empty when there is nothing.
+ */
+export function recipeTitle(m: RecipeColumns): string {
+  const r = recipeOf(m);
+  if (r?.name) return r.name;
+  if (m.menu?.trim()) return m.menu.trim();
+  if (r?.kind === 'link') { try { return new URL(r.url).hostname; } catch { return r.url; } }
+  if (r?.kind === 'text') return r.text.split('\n')[0]!.slice(0, 80);
+  return '';
 }
 
 /**
@@ -122,17 +135,6 @@ export const requiredShiftsSchema = z.array(z.object({ role: z.enum(SHIFT_ROLES)
   .refine((s) => s.some((x) => x.role === 'chef' || x.role === 'cook'), 'shifts_required')
   .refine((s) => s.some((x) => x.role === 'clean'), 'shifts_required');
 export const hasRequiredShifts = (shifts: { role: string }[]) => requiredShiftsSchema.safeParse(shifts).success;
-
-/** Most helper or cleaning places a manager can give one meal. */
-export const MAX_MEAL_PLACES = 30;
-/**
- * A manager changes a meal's kitchen places: cooking helpers (the chef's place comes on top) and cleaners. Never below
- * the places already taken (checked by the route).
- */
-export const mealPlacesSchema = z.object({
-  helpers: z.number().int().min(0).max(MAX_MEAL_PLACES),
-  cleaners: z.number().int().min(0).max(MAX_MEAL_PLACES),
-}).partial().strict().refine((v) => v.helpers !== undefined || v.cleaners !== undefined, 'nothing to change');
 
 export const shiftsSchema = z.object({
   shifts: z.array(z.object({ mealId: z.string().max(40), role: z.enum(SHIFT_ROLES) })).max(10),
@@ -160,9 +162,6 @@ export const employeeImportSchema = z.object({
     .max(2000),
 });
 export type EmployeeImport = z.infer<typeof employeeImportSchema>;
-
-/** A manager corrects one person's nickname on the employee list (empty: none, the app then uses the first name). */
-export const employeeNicknameSchema = z.object({ nickname: z.string().trim().max(60).nullable() }).strict();
 
 export const tripSettingsSchema = z
   .object({

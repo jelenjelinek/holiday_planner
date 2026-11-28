@@ -1,8 +1,9 @@
-import { Button, ButtonGroup, Card, Col, Row, Stack, Table } from 'react-bootstrap';
-import type { CSSProperties } from 'react';
+import { Alert, Button, ButtonGroup, Card, Col, Row, Stack, Table } from 'react-bootstrap';
+import { useRef, useState, type CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { Trip } from '../../../shared/types';
-import { timelinePos } from '../../lib/registration';
+import { DAY_MS, dragTo, sliderSpan } from '../../lib/registration';
+import { errorText } from '../../lib/errors';
 import { useMenuSynced, useOverview, useTrip, useUpdateTrip } from '../../api/hooks';
 
 export function Overview() {
@@ -43,7 +44,8 @@ export function Overview() {
           </Table>
         </Card>
       )}
-      <RegistrationStatus trip={trip.data} fmt={fmt} busy={update.isPending} onMode={(registrationOverride) => update.mutate({ registrationOverride })} />
+      <RegistrationStatus trip={trip.data} fmt={fmt} busy={update.isPending} error={update.error}
+        onMode={(registrationOverride) => update.mutate({ registrationOverride })} onDates={(dates, done) => update.mutate(dates, { onSuccess: done })} />
     </Stack>
   );
 }
@@ -52,10 +54,30 @@ export function Overview() {
  * Registration: the state (pill and what it means), the dates with where today sits between them, then the three
  * modes as a footer (docs/design.md "Grouping").
  */
-function RegistrationStatus({ trip, fmt, busy, onMode }: {
-  trip: Trip; fmt: (iso: string) => string; busy: boolean; onMode: (mode: 'open' | 'closed' | null) => void;
+function RegistrationStatus({ trip, fmt, busy, error, onMode, onDates }: {
+  trip: Trip; fmt: (iso: string) => string; busy: boolean; error: unknown; onMode: (mode: 'open' | 'closed' | null) => void;
+  onDates: (dates: { registrationOpens: string; registrationCloses: string }, done: () => void) => void;
 }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  // Dragging the handles changes a draft; nothing is saved until the manager confirms (or it is cancelled).
+  const saved = { opens: Date.parse(trip.registrationOpens), closes: Date.parse(trip.registrationCloses) };
+  const [draft, setDraft] = useState<{ opens: number; closes: number } | null>(null);
+  const dates = draft ?? saved;
+  const span = sliderSpan(saved.opens, saved.closes, Date.parse(trip.startDate));
+  const days = Math.round((span.max - span.min) / DAY_MS);
+  const dayOf = (ms: number) => Math.round((ms - span.min) / DAY_MS);
+  const iso = (ms: number) => new Date(ms).toISOString();
+  const changed = !!draft && (draft.opens !== saved.opens || draft.closes !== saved.closes);
+  // Dates <-> percent of the bar, and a pointer position -> a day.
+  const pct = (ms: number) => Math.min(100, Math.max(0, ((ms - span.min) / (span.max - span.min)) * 100));
+  const bar = useRef<HTMLDivElement>(null);
+  const [dragging, setDragging] = useState<'opens' | 'closes' | null>(null);
+  const dayAt = (clientX: number) => {
+    const r = bar.current!.getBoundingClientRect();
+    return Math.round(Math.min(1, Math.max(0, (clientX - r.left) / r.width)) * days);
+  };
+  const moveTo = (edge: 'opens' | 'closes', day: number) => setDraft(dragTo(edge, Math.min(days, Math.max(0, day)), dates, span.min));
+  const fmtShort = (ms: number) => new Date(ms).toLocaleDateString(i18n.language, { day: 'numeric', month: 'short' });
   const state = trip.registration;
   const mode = trip.registrationOverride ?? 'auto';
   const modes = [[null, 'm.auto'], ['open', 'm.openNow'], ['closed', 'm.closeNow']] as const;
@@ -69,11 +91,43 @@ function RegistrationStatus({ trip, fmt, busy, onMode }: {
         </div>
         <div>
           <dl className="status-dates">
-            <div><dt>{t('m.opens')}</dt><dd>{fmt(trip.registrationOpens)}</dd></div>
-            <div><dt>{t('m.closes')}</dt><dd>{fmt(trip.registrationCloses)}</dd></div>
+            <div><dt>{t('m.opens')}</dt><dd>{fmt(iso(dates.opens))}</dd></div>
+            <div><dt>{t('m.closes')}</dt><dd>{fmt(iso(dates.closes))}</dd></div>
           </dl>
-          <div className="status-timeline" role="img" aria-label={t('m.statusToday')}
-            style={{ '--pos': `${timelinePos(trip.registrationOpens, trip.registrationCloses)}%` } as CSSProperties} />
+          {/* The registration window as Design's editable timeline: drag a handle, or use the keys (arrows: a day,
+              Page Up/Down: a week, Home/End: the ends of the bar). Nothing is saved until the manager confirms. */}
+          <div className={`status-timeline is-editable${dragging ? ' is-dragging' : ''}`} ref={bar}
+            style={{ '--from': `${pct(dates.opens)}%`, '--to': `${pct(dates.closes)}%`, '--pos': `${pct(Date.now())}%` } as CSSProperties}>
+            <span className="status-timeline-range" />
+            <span className="status-timeline-today"><span className="status-timeline-today-label">{t('m.statusToday')}</span></span>
+            {(['opens', 'closes'] as const).map((edge) => (
+              <button key={edge} type="button" role="slider" data-edge={edge} disabled={busy}
+                className={`status-handle${dragging === edge ? ' is-dragging' : ''}`}
+                aria-label={t(edge === 'opens' ? 'm.sliderOpens' : 'm.sliderCloses')} aria-valuemin={0} aria-valuemax={days}
+                aria-valuenow={dayOf(dates[edge])} aria-valuetext={fmt(iso(dates[edge]))}
+                onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); setDragging(edge); }}
+                onPointerMove={(e) => { if (dragging === edge) moveTo(edge, dayAt(e.clientX)); }}
+                onPointerUp={(e) => { e.currentTarget.releasePointerCapture(e.pointerId); setDragging(null); }}
+                onPointerCancel={() => setDragging(null)}
+                onKeyDown={(e) => {
+                  const now = dayOf(dates[edge]);
+                  const to = { ArrowLeft: now - 1, ArrowDown: now - 1, ArrowRight: now + 1, ArrowUp: now + 1, PageDown: now - 7, PageUp: now + 7, Home: 0, End: days }[e.key];
+                  if (to === undefined) return;
+                  e.preventDefault();
+                  moveTo(edge, to);
+                }}>
+                <span className="status-handle-label">{fmtShort(dates[edge])}</span>
+              </button>
+            ))}
+          </div>
+          {changed && (
+            <div className="d-flex align-items-center gap-2 flex-wrap mt-2" role="status">
+              <span className="small">{t('m.sliderConfirm', { opens: fmt(iso(dates.opens)), closes: fmt(iso(dates.closes)) })}</span>
+              <Button size="sm" disabled={busy} onClick={() => onDates({ registrationOpens: iso(dates.opens), registrationCloses: iso(dates.closes) }, () => setDraft(null))}>{t('m.sliderSave')}</Button>
+              <Button size="sm" variant="outline-secondary" disabled={busy} onClick={() => setDraft(null)}>{t('common.cancel')}</Button>
+            </div>
+          )}
+          {error != null && <Alert variant="warning" className="mt-2 mb-0">{errorText(t, error)}</Alert>}
         </div>
         <div className="status-actions">
           <span className="status-actions-label">{t('m.statusMode')}</span>

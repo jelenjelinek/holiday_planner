@@ -1,5 +1,6 @@
 // Response shapes of the JSON API (API_BASE_PATH in constants.ts, /api/*).
 import type { ShiftRole, VehicleKind } from './constants';
+import type { Recipe } from './schema';
 
 export type RegistrationState = 'scheduled' | 'open' | 'closed';
 
@@ -89,10 +90,14 @@ export interface Shift { mealId: string; email: string; role: ShiftRole }
 export interface ShoppingLine { line: number; item: string; qty: number | null; unit: string; shop: string }
 /** A chef's menu with its shopping lines: SHOPPING_LINES, or up to the last saved line if that is further down. */
 export interface ShoppingMenu { mealId: string; day: string; slot: string; menu: string; chef: string | null; lines: ShoppingLine[] }
-/** A shopping line without its place in the table (a suggestion from Claude). */
-export type ShoppingDraft = Omit<ShoppingLine, 'line'>;
-/** Claude's suggested ingredients for one menu (not saved). */
-export interface ShoppingSuggestion { lines: ShoppingDraft[] }
+/** A shopping line's values without its place in the table. */
+export type ShoppingLineValues = Omit<ShoppingLine, 'line'>;
+/**
+ * What one chef gave during registration, for the Shopping page: the meal, the chef (name), the recipe (name, link
+ * or typed text with servings; `name` is its title, also for older menus without a recipe) and the head count
+ * expected for that meal.
+ */
+export interface ChefInput { mealId: string; day: string; slot: string; chef: string | null; recipe: Recipe | null; name: string; eaters: number }
 
 export interface ShoppingRow { shop: string; item: string; unit: string; qty: number; mealIds: string[] }
 
@@ -117,6 +122,8 @@ export interface Kitchen { slots: KitchenSlot[]; missing: { person: PersonId; ne
 export type People = Record<PersonId, string>;
 /** Wished roommates or travel companions: person ids, or names as typed. */
 export interface Wishes { people: string[] }
+/** Colleagues who picked me as a roommate or as a travel companion (person ids, named through People). */
+export interface WishedBy { roommates: PersonId[]; ride: PersonId[] }
 
 /** My seat in one direction: the vehicle, when it leaves, who drives and who else rides (names). */
 export interface RideLeg { vehicleId: string; name: string; kind: VehicleKind; departs: string; isDriver: boolean; driver: string | null; others: string[] }
@@ -136,7 +143,7 @@ export interface AttendeeRow {
   status: AttendeeStatus; submittedAt: string | null; arrive: string | null; depart: string | null; homePlace: string | null;
   travelMode: 'ride' | 'car' | null; carSeats: number | null; vanDriver: boolean;
   /** chef: chef of at least one meal; cook: any cooking shift (chef or helper); clean: a cleaning shift. */
-  chef: boolean; cook: boolean; clean: boolean; room: string | null; diet: string[]; allergy: string;
+  chef: boolean; cook: boolean; clean: boolean; shifts: number; room: string | null; diet: string[]; allergy: string;
   going: 'yes' | 'no' | 'maybe' | null; activities: string[]; skipassDays: 0 | 1 | 2 | null;
 }
 

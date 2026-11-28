@@ -6,6 +6,7 @@ import { useMe } from './api/hooks';
 import { AppShell } from './components/AppShell';
 import { LoginPage } from './components/LoginPage';
 import { SignInAgain } from './components/SignInAgain';
+import { ScrollToTop } from './components/ScrollToTop';
 import { SgSpinner } from './components/sgraffito/Ornaments';
 import { Crossroads } from './pages/Crossroads';
 import { MyTrip } from './pages/MyTrip';
@@ -29,6 +30,7 @@ export function App() {
   const user = me.data;
   return (
     <AppShell me={user}>
+      <ScrollToTop />
       <Routes>
         {/* After sign-in, on every visit: the crossroads (questionnaire or My trip, and the organisers' door). */}
         <Route index element={<Crossroads />} />

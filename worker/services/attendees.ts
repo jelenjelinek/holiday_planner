@@ -47,6 +47,7 @@ export function buildAttendees(
       chef: mine.some((s) => s.role === 'chef'),
       cook: mine.some((s) => s.role === 'chef' || s.role === 'cook'),
       clean: mine.some((s) => s.role === 'clean'),
+      shifts: mine.length,
       room: bed ? rooms.find((r) => r.id === bed.roomId)?.name ?? null : null,
       diet: p.diet,
       allergy: p.allergy,
