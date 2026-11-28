@@ -13,7 +13,7 @@ D1 (SQLite). Source of truth: `worker/db/schema.ts`. All trip data is keyed by `
 | `meals` | trip, id | Day, slot, times, planned `dish` (template), the chef's `menu` (blank until written), cooks/cleaners needed, base servings, veg/vegan option; `menu_changed_by/at` and `menu_synced_at` flag a chef's menu change until a manager has synced the ingredients |
 | `meal_ingredients` | id | Per meal: item, qty for `base_servings`, unit, shop |
 | `shifts` | trip, meal, email | Role `chef` / `cook` / `clean`. A chef counts as a cook |
-| `vehicles` | trip, id | Rented vans (template) and own cars (`kind = car`, `owner_email`) |
+| `vehicles` | trip, id | Rented vans from the template: passenger vans (`kind = van`, 2 + 3 + 3 seats) and the cargo van (`kind = cargo`, 2 + 3 seats and a large cargo area); own cars (`kind = car`, `owner_email`, 2 + 2) |
 | `seats` | trip, direction, email | Who rides in which vehicle, `to` and `back`, and who drives |
 | `gear_items` | trip, id | Things from the Brno or Swiss office, carrier, at house / back home |
 | `shopping_extras` | id | Coffee, drinks, snacks and other non-meal shopping, buyer, bought |

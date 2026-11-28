@@ -1,5 +1,5 @@
 // Response shapes of the JSON API (API_BASE_PATH in constants.ts, /api/*).
-import type { ShiftRole } from './constants';
+import type { ShiftRole, VehicleKind } from './constants';
 
 export type RegistrationState = 'scheduled' | 'open' | 'closed';
 
@@ -49,7 +49,7 @@ export interface Meal {
 
 /** A chef's menu change the managers still have to sync (ingredients are not regenerated automatically). */
 export interface MenuChange { mealId: string; day: string; slot: string; menu: string; changedBy: string; changedAt: string }
-export interface Vehicle { id: string; kind: 'van' | 'car'; name: string; seats: number; ownerEmail: string | null; fromPlace: string; departTo: string; departBack: string }
+export interface Vehicle { id: string; kind: VehicleKind; name: string; seats: number; ownerEmail: string | null; fromPlace: string; departTo: string; departBack: string }
 export interface GearItem { id: string; name: string; source: 'brno' | 'swiss'; carrierEmail: string | null }
 export interface Place { name: string; lon: number; lat: number }
 
@@ -103,7 +103,7 @@ export interface Kitchen { slots: KitchenSlot[]; missing: { email: string; needs
 export type People = Record<string, string>;
 
 /** My seat in one direction: the vehicle, when it leaves, who drives and who else rides (names). */
-export interface RideLeg { vehicleId: string; name: string; kind: 'van' | 'car'; departs: string; isDriver: boolean; driver: string | null; others: string[] }
+export interface RideLeg { vehicleId: string; name: string; kind: VehicleKind; departs: string; isDriver: boolean; driver: string | null; others: string[] }
 export interface MyRide { to: RideLeg | null; back: RideLeg | null }
 
 export interface BedTaken { roomId: string; bedIndex: number; email: string }
@@ -134,7 +134,7 @@ export interface TravelGroupCount { key: string; name: string; count: number; to
 export interface TransportPerson {
   email: string; name: string; homePlace: string | null; travelMode: 'ride' | 'car' | null;
   carSeats: number | null; roofBox: boolean; licence: boolean | null; vanDriver: boolean;
-  rideTo: { kind: 'van' | 'car'; name: string; driver: boolean } | null;
+  rideTo: { kind: VehicleKind; name: string; driver: boolean } | null;
 }
 export interface TransportGroup { key: string; name: string; lon: number | null; lat: number | null; members: TransportPerson[] }
 export interface Transport { groups: TransportGroup[]; noStart: TransportPerson[] }
@@ -146,7 +146,7 @@ export interface SeatArea { key: string; name: string }
 export interface SeatPerson { email: string; name: string; area: SeatArea | null; travelMode: 'ride' | 'car' | null; licence: boolean | null; vanDriver: boolean; rideWith: string[] }
 /** A vehicle on the seating plan: slots[0] is the driver's seat, then front to back; extra = people beyond its size. */
 export interface SeatingVehicle {
-  id: string; kind: 'van' | 'car'; name: string; seats: number; ownerEmail: string | null; fromPlace: string; depart: string;
+  id: string; kind: VehicleKind; name: string; seats: number; ownerEmail: string | null; fromPlace: string; depart: string;
   /** Where it is parked: a van's departure town, an own car's owner's travel group. */
   area: SeatArea | null;
   slots: (SeatPerson | null)[]; extra: SeatPerson[];

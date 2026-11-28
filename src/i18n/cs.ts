@@ -90,7 +90,7 @@ export const cs: Strings = {
     seatTitle: 'Vozidla', seatTo: 'Do Scuolu', seatBack: 'Zpět domů', seatWaiting: 'Čekají na místo', seatNobody: 'Všichni mají místo.',
     seatSummary: 'usazeno: {{seated}} · čeká: {{waiting}} · po své ose: {{own}}',
     seatHint: 'Parkoviště je rozdělené podle místa odjezdu. Přetáhněte lidi na sedadla (v kterékoli části), nebo klikněte na člověka a pak na volné sedadlo. Z vozidla člověka vyjmete přetažením mezi čekající, nebo kliknutím na něj a pak na „Přesunout mezi čekající“. Volbou „Odjíždí z“ přesunete dodávku do jiné části parkoviště.',
-    seatDirection: 'Směr', seatToWaiting: 'Přesunout mezi čekající', seatOver: 'Nad kapacitu', seatLuggage: 'Zavazadla', seatDriverShort: 'Řidič',
+    seatDirection: 'Směr', seatToWaiting: 'Přesunout mezi čekající', seatOver: 'Nad kapacitu', seatLuggage: 'Zavazadla', seatCargo: 'Nákladový prostor', seatDriverShort: 'Řidič',
     lotAreaSummary: 'čeká: {{waiting}} · volných míst: {{free}}', lotEmpty: 'Zatím tu neparkuje žádné vozidlo.', lotDepartsFrom: '{{vehicle}} odjíždí z', lotFrom: 'Odjíždí z: {{name}}',
     seatFree: 'volno', seatVanDriver: 'řidič dodávky', seatRideWith: 's: {{names}}', seatDriverOf: 'Místo řidiče, {{vehicle}}', seatFreeOf: 'Volné sedadlo {{n}}, {{vehicle}}',
     seatNoGroup: 'Bez místa startu', seatOwnerStays: 'Vlastní auto řídí jeho majitel.',

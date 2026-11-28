@@ -31,6 +31,16 @@ export type SkipassDays = (typeof SKIPASS_DAYS)[number];
 export const TRAVEL_MODES = ['ride', 'car'] as const;
 
 /**
+ * Vehicles: rented passenger vans (2 + 3 + 3 seats), the rented cargo van (2 + 3 seats and a large cargo area) and
+ * people's own cars (2 + 2). Vans and the cargo van are the company's: they park in a departure area and are named
+ * in the template; a car belongs to its driver.
+ */
+export const VEHICLE_KINDS = ['van', 'cargo', 'car'] as const;
+export type VehicleKind = (typeof VEHICLE_KINDS)[number];
+/** A rented van of either kind (not someone's own car). */
+export const isCompanyVan = (kind: VehicleKind) => kind !== 'car';
+
+/**
  * Where someone is in registering, the same on every manager page: "not going" is final (submitted or not);
  * otherwise registered once submitted while going, else in progress (an old "maybe" has to be answered again).
  */

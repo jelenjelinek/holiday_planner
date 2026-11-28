@@ -395,7 +395,7 @@ manager.patch('/vehicles/:id', zValidator('json', vehicleAreaSchema), async (c) 
   const { area } = c.req.valid('json');
   const target = seatAreas().find((a) => a.key === area);
   if (!target) return c.json({ error: 'vehicle_invalid' }, 400);
-  const van = (await db.select().from(t.vehicles).where(and(eq(t.vehicles.tripId, trip.id), eq(t.vehicles.id, id), eq(t.vehicles.kind, 'van'))))[0];
+  const van = (await db.select().from(t.vehicles).where(and(eq(t.vehicles.tripId, trip.id), eq(t.vehicles.id, id), ne(t.vehicles.kind, 'car'))))[0];
   if (!van) return c.json({ error: 'vehicle_invalid' }, 404);
   // The departure text names the place: keep the time, put in the new area ("Sat 08:00 · Brno office" -> "Sat 08:00 · Praha").
   const departTo = `${van.departTo.split(' · ')[0] || ''} · ${target.name}`.replace(/^ · /, '');

@@ -2,6 +2,7 @@
 // After changing this file run `npm run db:generate` to create a new SQL migration in ./migrations.
 import { sql } from 'drizzle-orm';
 import { integer, primaryKey, real, sqliteTable, text, uniqueIndex } from 'drizzle-orm/sqlite-core';
+import { VEHICLE_KINDS } from '../../shared/constants';
 
 const now = sql`(strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))`;
 const bool = (name: string) => integer(name, { mode: 'boolean' });
@@ -168,7 +169,7 @@ export const vehicles = sqliteTable(
   {
     tripId: text('trip_id').notNull(),
     id: text('id').notNull(),
-    kind: text('kind', { enum: ['van', 'car'] }).notNull(),
+    kind: text('kind', { enum: VEHICLE_KINDS }).notNull(),
     name: text('name').notNull(),
     seats: integer('seats').notNull(),
     ownerEmail: text('owner_email'),

@@ -88,7 +88,7 @@ export const en = {
     seatTitle: 'Vehicles', seatTo: 'To Scuol', seatBack: 'Back home', seatWaiting: 'Waiting for a seat', seatNobody: 'Everyone has a seat.',
     seatSummary: '{{seated}} seated · {{waiting}} waiting · {{own}} on their own',
     seatHint: 'The parking lot is divided by departure location. Drag people onto seats (any area), or click a person and then a free seat. To take someone out, drag them to a waiting list, or click them and then “Move to waiting”. A van’s “Departs from” moves it to another area.',
-    seatDirection: 'Direction', seatToWaiting: 'Move to waiting', seatOver: 'Over capacity', seatLuggage: 'Luggage', seatDriverShort: 'Driver',
+    seatDirection: 'Direction', seatToWaiting: 'Move to waiting', seatOver: 'Over capacity', seatLuggage: 'Luggage', seatCargo: 'Cargo area', seatDriverShort: 'Driver',
     lotAreaSummary: '{{waiting}} waiting · {{free}} free seats', lotEmpty: 'No vehicle parked here yet.', lotDepartsFrom: '{{vehicle}} departs from', lotFrom: 'Departs from {{name}}',
     seatFree: 'free', seatVanDriver: 'van driver', seatRideWith: 'with {{names}}', seatDriverOf: 'Driver’s seat, {{vehicle}}', seatFreeOf: 'Free seat {{n}}, {{vehicle}}',
     seatNoGroup: 'No start place yet', seatOwnerStays: 'The owner drives their own car.',

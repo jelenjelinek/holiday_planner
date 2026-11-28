@@ -827,14 +827,16 @@
   "vehicles": [
     {
       "id": "v1",
-      "name": "Van 1",
-      "seats": 6,
+      "kind": "cargo",
+      "name": "Cargo van",
+      "seats": 5,
       "from": "brno",
       "departTo": "Sat 08:00 · Brno office",
       "departBack": "Wed 10:00 · Scuol"
     },
     {
       "id": "v2",
+      "kind": "van",
       "name": "Van 2",
       "seats": 8,
       "from": "brno",
@@ -843,6 +845,7 @@
     },
     {
       "id": "v3",
+      "kind": "van",
       "name": "Van 3",
       "seats": 8,
       "from": "brno",

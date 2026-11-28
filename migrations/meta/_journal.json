@@ -64,6 +64,13 @@
       "when": 1795748004382,
       "tag": "0008_ride_wishes",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "6",
+      "when": 1795873352108,
+      "tag": "0009_cargo_van",
+      "breakpoints": true
     }
   ]
 }
