@@ -99,6 +99,9 @@ in a "version history" subfolder through the Drive API, as a service account.
 5. The sheet must be a native Google Sheet, not an uploaded `.xlsx` file.
 6. Set `GOOGLE_SHEET_ID`, `GOOGLE_DRIVE_FOLDER_ID` and `GOOGLE_SERVICE_ACCOUNT_KEY` (section 3).
 
+Before the service account exists, a manager can see what would be written: `GET /api/manager/excel/preview` returns
+the workbook's tabs as JSON (manager only, no Google calls). The Shopping tab holds each meal's free-text shopping list.
+
 ## 5. MapTiler key
 Create a key in MapTiler Cloud restricted to the HTTP origin `https://skiing.maptiler.dev`, and a separate key for
 `http://localhost:5173`. It is public by nature (it ships in the JS), so keep the origin restriction.

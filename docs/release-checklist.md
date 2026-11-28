@@ -59,12 +59,12 @@ If wrangler asks to create the Worker because it does not exist yet, answer yes 
 
 ### Code
 - [ ] **Owner:** `main` has `"AUTH_MODE": "access"` in `wrangler.jsonc`, the real `database_id`, and migrations
-  `0000`–`0012` in `migrations/`. CI on the last merge is green.
+  `0000`–`0014` in `migrations/`. CI on the last merge is green.
 
 ## 2. Deploy
 - [ ] **Owner:** GitHub → Actions → **Deploy** → *Run workflow*, branch **`main`**.
-- [ ] **Owner:** the run is green. In the log: *Apply D1 migrations* lists `0000_init.sql` to `0012_employee_nicknames.sql`,
-  applied in that order to the empty database; *Deploy Worker* shows the custom domain `skiing.maptiler.dev` and the two
+- [ ] **Owner:** the run is green. In the log: *Apply D1 migrations* lists `0000_init.sql` to `0014_meal_shopping_text.sql`,
+  applied in that order to the empty database (all additive); *Deploy Worker* shows the custom domain `skiing.maptiler.dev` and the two
   cron triggers (`0 3 * * 1`, `0 * * * *`).
   - If the custom domain fails with a permission error: **colleague** adds *Zone → DNS → Edit* for `maptiler.dev` to
     the token, **owner** re-runs the workflow (migrations already applied are skipped).
@@ -76,31 +76,48 @@ Use a private browser window for each person, so the Access sessions don't mix.
 - [ ] **Owner:** `https://skiing.maptiler.dev/api/health` in a browser: Access asks to sign in, then `{"ok":true}`.
   (`curl -sI https://skiing.maptiler.dev/api/health` without a sign-in answers with a redirect to
   `<team>.cloudflareaccess.com`: Access is in front.)
-- [ ] **Owner:** sign in through Access as a **manager**: the app opens signed in (no login page of its own) on the
-  **crossroads** ("Where to?"). The main door **Registration** leads to the questionnaire; the side door **Organisers**
-  is open and leads to the manager pages. The ground-floor window is closed (art only) until the owner has registered.
-- [ ] **Colleague (or any non-manager):** sign in as an **attendee**: on the crossroads the **Organisers** door is locked
-  and greyed out ("Only for the organisers"); **Registration** opens the questionnaire, which says registration is not
-  open and cannot be answered yet. `https://skiing.maptiler.dev/api/manager/overview` answers `{"error":"forbidden"}`.
+- [ ] **Colleague (or any non-manager):** sign in through Access as an **attendee**: the app opens signed in (no login
+  page of its own) on the **crossroads** ("Where to?").
+  - The **Registration** door leads to the questionnaire, which says registration is not open and cannot be answered
+    yet.
+  - The **"MY TRIP"** sign is shown; the window under it stays shut (not a link) until the person has registered.
+  - The **Organisers** door is locked: padlock and bar, greyed out ("Only for the organisers").
+  - `https://skiing.maptiler.dev/api/manager/overview` answers `{"error":"forbidden"}`.
+- [ ] **Owner:** sign in through Access as a **manager**: the crossroads again; the **Organisers** door is open, with a
+  white hall behind it, and leads to the manager pages.
+  - The top bar has no *Event manager* link any more.
+  - The manager menu has **Exit**, a dark button: it fades back to the house (the crossroads).
 - [ ] **Owner:** the trip was created on the first request (manager Overview shows the trip, rooms, vans and meals from
-  the template). Registration shows as **scheduled** ("Registration opens soon", opens 7 Dec 09:00) or closed.
-- [ ] **Owner:** Overview → registration window → **Close now**. Registration shows **closed**, so it cannot open by
-  itself on the scheduled date before the manager decides.
+  the template). Registration follows the template dates: **Opens soon**, opens **7 Dec 09:00**, closes
+  **24 Dec 23:59**.
+- [ ] **Owner, right after the deploy:** Overview → **Close now**. The status shows **Closed** ("Closed now, whatever the
+  dates say"), so registration cannot open by itself on 7 Dec before the manager decides. (There is no "Follow dates"
+  button: pressing Close now again would return to the dates, so don't press it twice.)
 - [ ] **Owner:** Employees → import the invite list from the local `.xlsx` (it stays on the owner's machine, never in
   git). The file has the columns **Name, Surname, Nickname, Email**. The preview says **"Rows ready to import: 78"**
   and lists no left-out rows; after *Import*, the list shows each person's nickname in bold before the name.
 - [ ] **Owner:** Kitchen: the help and cleaning places per meal are **view only** ("taken / places", from the
   template); there is no way to edit them.
+- [ ] **Owner:** Shopping: each meal has a **free-text** shopping field (no item rows). A test word typed there is kept
+  after a reload; delete it again.
+- [ ] **Owner:** Accommodation: a manager can place a person in a normal room; a **ladies-only** room cannot be changed
+  by the manager (its beds are the ladies' own). In the questionnaire's sleeping step the question
+  **"Do you want to be in a ladies-only room?"** is shown.
+- [ ] **Owner:** `https://skiing.maptiler.dev/api/manager/excel/preview` (manager only; an attendee gets
+  `{"error":"forbidden"}`) returns the workbook as JSON: the tabs Attendees, Rooms, Transport, Kitchen, Shopping, Gear,
+  with the meals' shopping text on the Shopping tab. It needs no Google secrets.
 - [ ] **Owner:** "Update my Excel" (manager menu) shows **"Not set up yet"** while the three Google secrets are missing.
 - [ ] **Owner:** set the three Google secrets now if not done (section 1), reload, press **Update my Excel** once:
-  - the trip's Google Sheet has the tabs Attendees, Rooms, Transport, Kitchen, Shopping, Gear;
+  - the trip's Google Sheet has the tabs Attendees, Rooms, Transport, Kitchen, Shopping (the meals' shopping text),
+    Gear;
   - the Drive folder has a **"version history"** subfolder (it holds a copy when the sheet had content before; copies
     older than 48 hours go to the trash);
   - a second press right away says nothing has changed (or asks to wait a minute).
 - [ ] **Owner (optional, real data):** managers can register while registration is closed. If the owner registers
   for the trip now: after *Submit* the app goes straight to the **crossroads**, whose plaque reads **"See you in Scuol! /
   Registered"**. The ground-floor **window** now has its "My trip" plate and its shutters swing open; it leads to
-  **My trip**. Otherwise check this after registration opens.
+  **My trip**. If the owner travels from or near Brno, My trip shows the **Brno office stop** on the route (nothing to
+  configure). Otherwise check this after registration opens.
 - [ ] **Owner:** **Sign out**: the browser lands on `https://skiing.maptiler.dev/cdn-cgi/access/logout`; opening the app
   again asks to sign in through Access.
 - [ ] **Colleague:** Workers → `holiday-planner` → Observability / Logs: no errors, in particular no
@@ -130,5 +147,6 @@ Use a private browser window for each person, so the Access sessions don't mix.
 
 ## 6. After
 - [ ] **Owner:** report the result to HQ (what passed, anything skipped).
-- [ ] **Manager (Wave 3, after the redeploy):** opens registration from the Overview (**Open now**, or **Follow
-  dates** to open on the template date).
+- [ ] **Manager (Wave 3, after the redeploy):** opens registration from the Overview: **Open now** opens it at once;
+  pressing **Close now** again instead returns to the dates (opens 7 Dec 09:00, closes 24 Dec 23:59; if 7 Dec has
+  passed, that means open).
