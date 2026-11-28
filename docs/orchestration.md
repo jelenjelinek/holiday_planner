@@ -52,9 +52,10 @@ Kept outside git, in the main checkout only: the presentation, reference images 
   basename, assets base path, API base path, cookies, sign-in redirect, `PUBLIC_BASE_URL`). Home:
   `skiing.maptiler.dev`. The old address is dropped.
 - Design: buttons with the size and proportions of the primary buttons on maptiler.com, in the Engadin palette; layout
-  pass; crossroads and outro scenes in the house style of the presentation; vehicle drawings.
+  pass; the crossroads scene in the house style of the presentation (an outro was built, then dropped by the owner);
+  vehicle drawings.
 - Application: kitchen step cannot be finished without one cooking and one cleaning shift (UI and API); chef recipe
-  input; crossroads and outro wired in; "Update my Excel" built but off until its secrets exist.
+  input; crossroads wired in; "Update my Excel" built but off until its secrets exist.
 - QA: tests for the above; pre-production run.
 
 **Wave 2, auth and deploy (Tue 1 Dec, afternoon, with a colleague)**
@@ -69,19 +70,31 @@ Kept outside git, in the main checkout only: the presentation, reference images 
 
 ## Product decisions
 
-- **Crossroads** after sign-in, on every visit: the main door leads to the questionnaire (or My Trip once submitted);
-  the side door leads to the manager pages. Attendees see the side door locked and greyed out, labelled
-  "Organisers". The server decides access (`MANAGER_EMAILS`), never the door.
-- **Outro**: after submitting the registration, a fade to a house scene, then My Trip.
+- **Crossroads** after sign-in, on every visit, and from the header brand on every page: the main door, signed
+  "Registration", always leads to the questionnaire; the side door, signed "Organisers", leads to the manager pages.
+  Attendees see the side door locked and greyed out. Once registered, the ground-floor window carries a "My trip"
+  plate, its shutters open on hover, and it leads to My Trip. The server decides access (`MANAGER_EMAILS`), never the
+  door.
+- **No outro**: after submitting, the person lands on the crossroads, whose plaque reads "See you in Scuol! /
+  Registered". (`OutroScene` exists but is unused.)
+- **Nicknames**: the employee list (Name, Surname, Nickname, Email) is imported on the Employees page; the app shows
+  only nicknames everywhere. Emails appear only on the Employees page. Attendees never receive colleagues' emails
+  (opaque person ids). Roommate and ride wishes are drop-downs of everyone invited.
 - The app's own login page is not shown in production (Access shows its own); no design work on it.
 - **Vehicles**: two passenger vans with 2 + 3 + 3 seats; one cargo van with 2 + 3 seats and a large cargo area (a
   new vehicle type); every car 2 + 2.
-- **Chefs**: step 1, during registration, the chef adds a recipe link or types the recipe with its number of
-  servings. Step 2, after registration closes, the Kitchen page lists chefs with recipe, head count for the meal and
-  a status (contacted, amounts agreed), with a prefilled email; the manager agrees amounts with each chef.
+- **Kitchen**: everyone going takes one cooking and one cleaning shift. The template has enough places for every bed
+  (56 / 56 for 49 beds); places are view-only for managers.
+- **Chefs**: step 1, during registration, the chef gives the dish a name and adds a recipe link or types the recipe
+  (servings optional). A chef cannot submit without a recipe. Menu and recipe are one thing. Step 2, after
+  registration closes, the manager works from Shopping, which lists per meal the chef, what the chef submitted and the
+  head count, and agrees amounts with each chef. "Suggest ingredients" was removed.
 - **Excel**: one workbook (Attendees, Rooms, Transport, Kitchen, Shopping, Gear) built on the server and written into
   the trip's Google Sheet in Drive through the Sheets API. Hourly cron plus the manager's **"Update my Excel"** button
   (cs: "Aktualizovat můj Excel"), rate-limited. Only when the data changed: the sheet is first copied into a
   "version history" subfolder; copies older than 48 hours are deleted. Sheet ID, folder ID and service-account key
   are secrets. The separate `.xlsx` downloads on the manager pages are removed; the employee import stays.
-- Registration stays closed after deploy until the manager opens it from the Overview.
+- Registration stays closed after deploy until the manager opens it from the Overview (template opening date: Mon 7
+  Dec; the dates can be dragged on the Overview timeline).
+- **Deploys** run only by hand (GitHub Actions → Deploy, on `main`). HQ opens PRs and merges them with the GitHub CLI
+  after the owner's yes in chat.
