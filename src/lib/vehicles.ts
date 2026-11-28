@@ -1,7 +1,4 @@
 import type { VehicleKind } from '../../shared/constants';
 
-/**
- * Which drawing (and seat layout) of VehicleArt a vehicle uses. The cargo van is drawn as a van (2 + 3 seats) until
- * VehicleArt has its own cargo body; then this becomes `kind`.
- */
-export const vehicleArt = (kind: VehicleKind): 'car' | 'van' => (kind === 'car' ? 'car' : 'van');
+/** Which drawing (and seat layout) of VehicleArt a vehicle uses: one per kind (van, cargo van, car). */
+export const vehicleArt = (kind: VehicleKind): VehicleKind => kind;
