@@ -27,8 +27,9 @@ export interface CrossroadsSceneProps {
   /** A date carved over the main door like the facade's "A◎D◈1✺9✦7◎9", e.g. "AD1979". */
   date?: string;
   /**
-   * The ground-floor window as a way in (e.g. to My trip once registered): with both set, it gets a plate saying
-   * `windowLabel` and its shutters open on hover and focus; without them it is a closed window, art only.
+   * The ground-floor window. `windowLabel` alone shows its sign (e.g. "My trip") over a shut, inert window;
+   * with `onWindow` too, the window becomes a button named by the label: hover or focus opens the shutters and a
+   * click calls `onWindow` (e.g. once registered). Without `windowLabel`: a closed window, no sign.
    */
   windowLabel?: string;
   onWindow?: () => void;
@@ -83,10 +84,11 @@ export function HouseLettering({ title, sub, subCase = 'caps', mainSign, sideSig
 }
 
 /**
- * The ground-floor window. With `label` and `onClick` it leads somewhere: a lettered sign above it carries the label
- * (the side door's tablet and capitals, level with it), and a real `<button>` named by the label covers only the
- * window itself (frame, shutters and sill, HOUSE.windowHit): hovering or focusing it opens the shutters, leaving
- * closes them. The sign and the wall round the window are not interactive. Otherwise: closed, art only.
+ * The ground-floor window. With `label` a lettered sign above it carries the label (the side door's tablet and
+ * capitals, level with it). With `onClick` as well it leads somewhere: a real `<button>` named by the label covers
+ * only the window itself (frame, shutters and sill, HOUSE.windowHit); hovering or focusing it opens the shutters,
+ * leaving closes them. Without `onClick` the window stays shut and inert (no hover, no click, no pointer cursor).
+ * The sign and the wall round the window are never interactive.
  */
 export function GroundWindow({ label, onClick }: { label?: string; onClick?: () => void }) {
   const live = Boolean(label && onClick);
@@ -99,7 +101,7 @@ export function GroundWindow({ label, onClick }: { label?: string; onClick?: () 
           width: `${(hit.w / box.w) * 100}%`, height: `${(hit.h / box.h) * 100}%`,
         }} />
       )}
-      {live && (
+      {label && (
         <span className="sg-window-plate" aria-hidden>
           <svg viewBox={`0 0 ${HOUSE.windowSign.w} ${HOUSE.windowSign.h}`} className="sg-window-plate-frame" fill="none" stroke="currentColor" strokeWidth={2}>
             <DoorSign x={0} y={0} w={HOUSE.windowSign.w} h={HOUSE.windowSign.h} />

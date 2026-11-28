@@ -159,17 +159,17 @@ house shows when the scene is wider than the house (for example a 760px house in
 
 **The ground-floor window** (`GroundWindow`, `ShutteredWindowArt`), left of the main door on the centre line of the
 upper-left window, has its shutters closed.
-Pass `windowLabel` and `onWindow` to `CrossroadsScene` (once the person has registered, to open My trip) and it
-gets a lettered sign above it (the side door's tablet and capitals, level with it and as tall, a little shorter) and
-a real `<button>` named by `windowLabel`. The button covers **only the window itself**: its frame with the shutters
-and the sill (`HOUSE.windowHit`); the sign, the cornice and the wall round it are not interactive
-(`pointer-events: none`). The shutters stay closed at rest, swing open on hover or keyboard focus of that area onto
-the lit panes with a glow (the sign turns blue), and close again when the pointer leaves. Click, Enter or Space calls
-`onWindow`. Without both props it is a closed window, art only. With reduced motion the shutters just show open on
-hover and focus, without the swing.
+`windowLabel` shows the window's sign (the side door's tablet and capitals, level with it and as tall, a little
+shorter) over a **shut, inert** window: no hover swing, no click, no pointer cursor. Add `onWindow` (once the person has
+registered) and the window becomes a real `<button>` named by `windowLabel`, covering **only the window itself**: its
+frame with the shutters and the sill (`HOUSE.windowHit`); the sign, the cornice and the wall round it are never
+interactive (`pointer-events: none`). The shutters stay closed at rest, swing open on hover or keyboard focus of that
+area onto the lit panes with a glow (the sign turns blue), and close again when the pointer leaves. Click, Enter or
+Space calls `onWindow`. Without `windowLabel`: a closed window, no sign. With reduced motion the shutters just show
+open on hover and focus, without the swing.
 
 ```tsx
-<CrossroadsScene … windowLabel={submitted ? t('nav.myTrip') : undefined} onWindow={submitted ? () => navigate('/my-trip') : undefined} />
+<CrossroadsScene … windowLabel={t('nav.myTrip')} onWindow={submitted ? () => navigate('/my-trip') : undefined} />
 ```
 
 The doors carry no caption: the signs say who each door is for, `mainLabel` / `sideLabel` name the buttons (screen
