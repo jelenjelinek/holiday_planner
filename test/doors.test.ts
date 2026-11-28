@@ -3,17 +3,19 @@ import { afterSubmit, doorTargets } from '../src/lib/doors';
 import { timelinePos } from '../src/lib/registration';
 
 describe('the crossroads doors', () => {
-  it('main door: always the questionnaire; the window: My trip once submitted, nothing before', () => {
-    for (const p of [undefined, { submittedAt: null }, { submittedAt: '2026-12-08T10:00:00Z' }]) {
+  it('main door: always the questionnaire; the window opens into My trip once registered (submitted, coming), shut before', () => {
+    const sent = '2026-12-08T10:00:00Z';
+    for (const p of [undefined, { submittedAt: null, going: 'yes' }, { submittedAt: sent, going: 'yes' }]) {
       expect(doorTargets({ isManager: false }, p).main).toBe('/questionnaire');
     }
     expect(doorTargets({ isManager: false }, undefined).window).toBeNull();
-    expect(doorTargets({ isManager: false }, { submittedAt: null }).window).toBeNull();
-    expect(doorTargets({ isManager: false }, { submittedAt: '2026-12-08T10:00:00Z' }).window).toBe('/my-trip');
+    expect(doorTargets({ isManager: false }, { submittedAt: null, going: 'yes' }).window).toBeNull(); // half-way
+    expect(doorTargets({ isManager: false }, { submittedAt: sent, going: 'no' }).window).toBeNull(); // not coming
+    expect(doorTargets({ isManager: false }, { submittedAt: sent, going: 'yes' }).window).toBe('/my-trip');
   });
   it('side door: the manager pages for managers; locked (no target) for attendees', () => {
     expect(doorTargets({ isManager: true }, undefined).side).toBe('/manager');
-    expect(doorTargets({ isManager: false }, { submittedAt: '2026-12-08T10:00:00Z' }).side).toBeNull();
+    expect(doorTargets({ isManager: false }, { submittedAt: '2026-12-08T10:00:00Z', going: 'yes' }).side).toBeNull();
   });
 });
 
