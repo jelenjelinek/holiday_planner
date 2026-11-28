@@ -3,7 +3,9 @@ import { Alert, Button, Form, Stack } from 'react-bootstrap';
 import { useTranslation } from 'react-i18next';
 import type { ParticipantPatch } from '../../../shared/schema';
 import type { Participant, People, Room, Trip } from '../../../shared/types';
-import { useBedHolds, useBeds, useMe, useMyRoommates, useSetBed, useSetRoommates, useWishedBy } from '../../api/hooks';
+import { useBedHolds, useBeds, useMe, useMyRoommates, useRoomSleep, useSetBed, useSetRoommates, useWishedBy } from '../../api/hooks';
+import { fitsRoom, type RoomSleep } from '../../../shared/rooms';
+import { RoomSleepMark } from '../../components/RoomSleepMark';
 import { MAX_ROOMMATES } from '../../../shared/constants';
 import { errorText } from '../../lib/errors';
 import { FLOOR_PLANS } from './housePlans';
@@ -18,7 +20,7 @@ export function SleepStep({ p, trip, save, people, locked }: { p: Participant; t
         <Form.Check type="switch" id="snores" label={t('q.snores')} checked={p.snores} onChange={(e) => save({ snores: e.target.checked })} />
       </div>
       <Roommates people={people} locked={locked} />
-      <HousePlan trip={trip} people={people} locked={locked} />
+      <HousePlan trip={trip} people={people} locked={locked} snores={p.snores} />
     </Stack>
   );
 }
@@ -38,10 +40,11 @@ function Roommates({ people, locked }: { people: People; locked: boolean }) {
 }
 
 /** House plan: each floor's drawing with clickable rooms, next to that floor's rooms and beds. */
-function HousePlan({ trip, people, locked }: { trip: Trip; people: People; locked: boolean }) {
+function HousePlan({ trip, people, locked, snores }: { trip: Trip; people: People; locked: boolean; snores: boolean }) {
   const { t } = useTranslation();
   const beds = useBeds();
   const holds = useBedHolds();
+  const sleep = useRoomSleep();
   const wishes = useMyRoommates();
   const setBed = useSetBed();
   const me = useMe();
@@ -78,13 +81,23 @@ function HousePlan({ trip, people, locked }: { trip: Trip; people: People; locke
     document.getElementById(`room-${id}`)?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   };
 
-  const room = (r: Room) => (
+  // The room's other sleepers (without me): snorers and non-snorers sleep apart, so a room of the other kind is closed to me.
+  const othersIn = (id: string): RoomSleep | undefined => {
+    const s = sleep.data?.[id];
+    if (!s || myRoom !== id) return s;
+    return snores ? { ...s, snore: s.snore - 1 } : { ...s, quiet: s.quiet - 1 };
+  };
+  const room = (r: Room) => {
+    const fits = fitsRoom(othersIn(r.id), snores);
+    return (
     <div key={r.id} id={`room-${r.id}`}
       className={`room-card ${wishRooms.has(r.id) ? 'room-wish' : ''} ${r.ladiesOnly ? 'room-ladies' : ''} ${focus === r.id ? 'room-focus' : ''}`}>
       <div className="d-flex flex-wrap column-gap-2 justify-content-between align-items-baseline">
         <span className="fw-semibold">{r.name}</span>
         {r.ladiesOnly && <span className="small">{t('q.ladiesOnly')}</span>}
       </div>
+      <div className="d-flex flex-wrap gap-1 mt-1"><RoomSleepMark sleep={sleep.data?.[r.id]} /></div>
+      {!fits && <div className="small mt-1">{t(snores ? 'q.roomNotForSnorer' : 'q.roomNotForQuiet')}</div>}
       <div className="d-flex flex-wrap gap-1 mt-2">
         {Array.from({ length: r.beds + r.extraBeds }, (_, i) => {
           const who = taken.get(`${r.id}/${i}`);
@@ -92,7 +105,7 @@ function HousePlan({ trip, people, locked }: { trip: Trip; people: People; locke
           const hold = who ? undefined : held.get(`${r.id}/${i}`);
           const forMe = hold?.forPerson === myId;
           const byMe = hold?.byPerson === myId;
-          const blocked = (!!who && !isMine) || (!!hold && !forMe);
+          const blocked = (!!who && !isMine) || (!!hold && !forMe) || (!who && !fits);
           const cls = isMine ? 'bed-mine' : who ? 'bed-taken' : forMe || byMe ? 'bed-held' : hold ? 'bed-taken' : '';
           const label = isMine ? myName
             : who ? nameOf(who)
@@ -101,7 +114,8 @@ function HousePlan({ trip, people, locked }: { trip: Trip; people: People; locke
             : i >= r.beds ? t('q.bedExtra') : t('q.bedFree');
           const title = isMine ? t('q.bedMine') : who ? nameOf(who)
             : forMe ? t('q.bedHeldForYouTitle', { name: nameOf(hold!.byPerson) })
-            : hold ? t('q.bedHeldTitle', { name: nameOf(hold.forPerson), by: nameOf(hold.byPerson) }) : label;
+            : hold ? t('q.bedHeldTitle', { name: nameOf(hold.forPerson), by: nameOf(hold.byPerson) })
+            : !fits ? t(snores ? 'q.roomNotForSnorer' : 'q.roomNotForQuiet') : label;
           return (
             <button key={i} type="button" className={`bed ${cls} ${i >= r.beds ? 'bed-extra' : ''}`}
               disabled={locked || blocked || setBed.isPending} title={title}
@@ -112,7 +126,8 @@ function HousePlan({ trip, people, locked }: { trip: Trip; people: People; locke
         })}
       </div>
     </div>
-  );
+    );
+  };
 
   return (
     <div>

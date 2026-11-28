@@ -5,8 +5,8 @@ import { useClearEmployees, useEmployees, useImportEmployees } from '../../api/h
 import { errorText } from '../../lib/errors';
 import { readEmployees, type EmployeeFile } from '../../lib/xlsx';
 
-/** Same statuses and colours as the Attendees page, plus people who have not opened the questionnaire yet. */
-const STATUS_BADGE = { registered: 'success', inProgress: 'warning', notGoing: 'secondary', notStarted: 'light' } as const;
+/** The three invitation statuses (see inviteStatus), the same as the Overview counts. */
+const STATUS_BADGE = { invited: 'light', going: 'success', notGoing: 'secondary' } as const;
 
 export function Employees() {
   const { t } = useTranslation();
@@ -70,11 +70,14 @@ export function Employees() {
           <tbody>
             {list.data?.map((e) => (
               <tr key={e.email} className={e.active ? '' : 'text-body-tertiary'}>
-                <td className="mgr-name">{e.nickname && <span className="fw-semibold me-2">{e.nickname}</span>}{e.firstName} {e.lastName}</td>
+                <td className="mgr-name">
+                  {e.nickname && <span className="fw-semibold me-2">{e.nickname}</span>}{e.firstName} {e.lastName}
+                  {!e.onList && <Badge bg="light" text="dark" className="border ms-2 fw-normal">{t('m.notOnList')}</Badge>}
+                </td>
                 <td>{e.email}</td>
                 <td>
                   {!e.active ? <Badge bg="secondary">{t('m.inactive')}</Badge>
-                    : <Badge bg={STATUS_BADGE[e.status]} text={e.status === 'notStarted' ? 'dark' : undefined} className={e.status === 'notStarted' ? 'border' : undefined}>{t(`m.attStatus.${e.status}`)}</Badge>}
+                    : <Badge bg={STATUS_BADGE[e.status]} text={e.status === 'invited' ? 'dark' : undefined} className={e.status === 'invited' ? 'border' : undefined}>{t(`m.inviteStatus.${e.status}`)}</Badge>}
                 </td>
               </tr>
             ))}

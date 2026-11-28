@@ -15,7 +15,16 @@ describe('seat rules', () => {
     expect(checkSeat(move('a@example.com', 'v1', 3), going('a@example.com'), [van], [seat('b@example.com', 'v1', 3)])).toBe('seat_taken');
     expect(checkSeat(move('a@example.com', 'v1', 8), going('a@example.com'), [van], [])).toBe('seat_invalid'); // seats 0–7
     expect(checkSeat(move('a@example.com', 'v9', 1), going('a@example.com'), [van], [])).toBe('seat_invalid');
-    expect(checkSeat(move('a@example.com', 'v1', 0), going('a@example.com'), [van], [seat('d@example.com', 'v1', 0)])).toBe('seat_taken'); // one driver
+    expect(checkSeat(move('a@example.com', 'v1', 0), { ...going('a@example.com'), licence: true }, [van], [seat('d@example.com', 'v1', 0)])).toBe('seat_taken'); // one driver
+  });
+  it('gives a van\'s driver seat only to someone with a driving licence (own-car drivers have one)', () => {
+    expect(checkSeat(move('a@example.com', 'v1', 0), going('a@example.com'), [van], [])).toBe('no_licence'); // not answered
+    expect(checkSeat(move('a@example.com', 'v1', 0), { ...going('a@example.com'), licence: false }, [van], [])).toBe('no_licence');
+    expect(checkSeat(move('a@example.com', 'v1', 0), { ...going('a@example.com'), licence: true }, [van], [])).toBeNull();
+    expect(checkSeat(move('a@example.com', 'v1', 0), { ...going('a@example.com'), travelMode: 'car' }, [van], [])).toBeNull();
+    // Without a licence any other seat is fine; an own car's wheel stays its owner's whatever the answer.
+    expect(checkSeat(move('a@example.com', 'v1', 1), { ...going('a@example.com'), licence: false }, [van], [])).toBeNull();
+    expect(checkSeat(move('o@example.com', car.id, 0), going('o@example.com'), [van, car], [])).toBeNull();
   });
   it('refuses people not going or travelling on their own that way', () => {
     expect(checkSeat(move('a@example.com', 'v1', 1), { ...going('a@example.com'), going: 'no' }, [van], [])).toBe('not_going');

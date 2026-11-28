@@ -48,6 +48,21 @@ export function attendeeStatus(p: { going: string | null; submittedAt: string | 
   if (p.going === 'no') return 'notGoing';
   return p.going === 'yes' && p.submittedAt ? 'registered' : 'inProgress';
 }
+/**
+ * Invitation status (Invitations and Overview): only three. Going = registered (submitted, coming); Not going = said
+ * no; Invited = everyone else on the list, including people who have not opened the questionnaire or are half-way.
+ */
+export type InviteStatus = 'invited' | 'going' | 'notGoing';
+export function inviteStatus(p: { going: string | null; submittedAt: string | null } | undefined): InviteStatus {
+  if (!p) return 'invited';
+  const s = attendeeStatus(p);
+  return s === 'registered' ? 'going' : s === 'notGoing' ? 'notGoing' : 'invited';
+}
+/**
+ * Who may take a van's driver seat: people with a driving licence. Own-car drivers have one (the questionnaire does
+ * not ask them); a licence that is not answered counts as none.
+ */
+export const canDrive = (p: { licence: boolean | null; travelMode: string | null }) => p.licence === true || p.travelMode === 'car';
 /** Seats in an own car, including the driver. */
 /** Personal cars: at most 4 seats including the driver (2 front + 2 back on the transport plan). */
 export const MAX_CAR_SEATS = 4;

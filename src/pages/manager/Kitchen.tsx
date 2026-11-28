@@ -2,6 +2,7 @@ import { Badge, Card, Stack, Table } from 'react-bootstrap';
 import { useTranslation } from 'react-i18next';
 import { helpPlaces, isEverybodyMeal, menuNeedsSync } from '../../../shared/constants';
 import { recipeOf, recipeTitle } from '../../../shared/schema';
+import { shortUrl } from '../../lib/shortUrl';
 import type { KitchenSlot } from '../../../shared/types';
 import { useKitchen, usePeople } from '../../api/hooks';
 
@@ -50,7 +51,7 @@ export function Kitchen() {
   );
 }
 
-/** The chef's recipe, read only: its name, then a link that opens in a new tab, or the typed recipe that unfolds. */
+/** The chef's recipe, read only: its name, then the link itself (shortened, opens in a new tab), or the typed recipe that unfolds. */
 function RecipeCell({ slot }: { slot: KitchenSlot }) {
   const { t } = useTranslation();
   const r = recipeOf(slot);
@@ -60,7 +61,7 @@ function RecipeCell({ slot }: { slot: KitchenSlot }) {
     <div>
       {r.name && <div className="fw-semibold">{r.name}</div>}
       {r.kind === 'link'
-        ? <a href={r.url} target="_blank" rel="noopener noreferrer" title={r.url}>{t('m.recipeOpen')} ({new URL(r.url).hostname})</a>
+        ? <a href={r.url} target="_blank" rel="noopener noreferrer" title={r.url} className="small text-break">{shortUrl(r.url)}</a>
         : (
           <details>
             <summary>{r.servings ? t('m.recipeServes', { count: r.servings }) : t('m.recipeTyped')}</summary>

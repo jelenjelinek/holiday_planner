@@ -247,7 +247,10 @@ describe('employees import', () => {
     const r = await call('/manager/employees', { as: MANAGER, method: 'DELETE' });
     expect(r.status).toBe(200);
     expect(r.json.removed).toBeGreaterThan(0);
-    expect((await call('/manager/employees', { as: MANAGER })).json).toEqual([]);
+    // Nobody is on the list any more; people who answered still show, marked as not on it.
+    const rows = (await call('/manager/employees', { as: MANAGER })).json as { email: string; onList: boolean }[];
+    expect(rows.filter((x) => x.onList)).toEqual([]);
+    expect(rows.find((x) => x.email === 'c@maptiler.com')).toMatchObject({ onList: false, status: 'invited' });
     expect((await call('/me/participant', { as: 'c@maptiler.com' })).json).toMatchObject({ going: 'yes' });
     expect((await call('/manager/attendees', { as: MANAGER })).json.find((a: { email: string }) => a.email === 'c@maptiler.com')).toMatchObject({ invited: false });
   });

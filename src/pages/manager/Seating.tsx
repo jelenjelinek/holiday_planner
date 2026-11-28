@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import type { SeatArea, SeatPerson, SeatingVehicle } from '../../../shared/types';
 import { useMoveSeat, useMoveVehicle, useSeating } from '../../api/hooks';
 import { errorText } from '../../lib/errors';
-import { isCompanyVan } from '../../../shared/constants';
+import { canDrive, isCompanyVan } from '../../../shared/constants';
 import { vanName } from '../../lib/seedText';
 import { vehicleArt } from '../../lib/vehicles';
 import { SEAT, VAN, VehicleBody, seatRows, vehicleLayout } from './VehicleArt';
@@ -26,13 +26,21 @@ export function SeatingPlan() {
   const move = useMoveSeat();
   const moveVan = useMoveVehicle();
   const [picked, setPicked] = useState<string | null>(null);
+  // A move refused here before asking the server (the same rule the server checks).
+  const [refused, setRefused] = useState<string | null>(null);
   const data = plan.data;
   const seatedEmails = new Set(data?.vehicles.flatMap((v) => [...v.slots, ...v.extra].filter(Boolean).map((p) => p!.email)) ?? []);
   const pickedSeated = !!picked && seatedEmails.has(picked);
+  const everyone = new Map([...(data?.waiting ?? []), ...(data?.vehicles ?? []).flatMap((v) => [...v.slots, ...v.extra]).filter((p): p is SeatPerson => !!p)].map((p) => [p.email, p]));
+  // A van's driver seat needs a driving licence: not offered to (and no drop for) someone without one.
+  const mayDrive = (email: string | null) => { const p = email ? everyone.get(email) : undefined; return !p || canDrive(p); };
 
   const place = (email: string, vehicleId: string | null, seatIndex: number | null) => {
     setPicked(null);
+    setRefused(null);
     if (vehicleId === null && !seatedEmails.has(email)) return; // already waiting
+    const v = data?.vehicles.find((x) => x.id === vehicleId);
+    if (v && v.kind !== 'car' && seatIndex === 0 && !mayDrive(email)) { setRefused(t('errors.no_licence')); return; }
     move.mutate({ direction, email, vehicleId, seatIndex });
   };
   const allowDrop = (e: DragEvent) => { if (e.dataTransfer.types.includes(DRAG_TYPE)) e.preventDefault(); };
@@ -78,8 +86,8 @@ export function SeatingPlan() {
         </ButtonGroup>
       </div>
       <p className="small mb-3">{t('m.seatHint')}</p>
-      {(move.error || moveVan.error) && (
-        <Alert variant="warning" className="py-2" dismissible onClose={() => { move.reset(); moveVan.reset(); }}>{errorText(t, move.error ?? moveVan.error)}</Alert>
+      {(refused || move.error || moveVan.error) && (
+        <Alert variant="warning" className="py-2" dismissible onClose={() => { setRefused(null); move.reset(); moveVan.reset(); }}>{refused ?? errorText(t, move.error ?? moveVan.error)}</Alert>
       )}
       {data && keys.map((key) => {
         const waiting = data.waiting.filter((p) => (p.area?.key ?? NO_AREA) === key);
@@ -101,7 +109,7 @@ export function SeatingPlan() {
               <div className="lot-bays">
                 {parked.length === 0 && <div className="lot-empty small">{t('m.lotEmpty')}</div>}
                 {parked.map((v) => (
-                  <Vehicle key={v.id} v={v} areas={data.areas} areaName={areaName} vanRows={vanRows} picked={picked} chip={chip} allowDrop={allowDrop}
+                  <Vehicle key={v.id} v={v} areas={data.areas} areaName={areaName} vanRows={vanRows} picked={picked} pickedMayDrive={mayDrive(picked)} chip={chip} allowDrop={allowDrop}
                     onSeat={(i) => picked && place(picked, v.id, i)} dropTo={(i) => dropTo(v.id, i)}
                     onArea={(area) => moveVan.mutate({ id: v.id, area })} />
                 ))}
@@ -114,8 +122,8 @@ export function SeatingPlan() {
   );
 }
 
-function Vehicle({ v, areas, areaName, vanRows, picked, chip, onSeat, allowDrop, dropTo, onArea }: {
-  v: SeatingVehicle; areas: SeatArea[]; areaName: (a: SeatArea) => string; vanRows: number; picked: string | null; chip: (p: SeatPerson, fixed?: boolean) => ReactElement;
+function Vehicle({ v, areas, areaName, vanRows, picked, pickedMayDrive, chip, onSeat, allowDrop, dropTo, onArea }: {
+  v: SeatingVehicle; areas: SeatArea[]; areaName: (a: SeatArea) => string; vanRows: number; picked: string | null; pickedMayDrive: boolean; chip: (p: SeatPerson, fixed?: boolean) => ReactElement;
   onSeat: (seatIndex: number) => void; allowDrop: (e: DragEvent) => void; dropTo: (seatIndex: number) => (e: DragEvent) => void;
   onArea: (area: string) => void;
 }) {
@@ -146,13 +154,15 @@ function Vehicle({ v, areas, areaName, vanRows, picked, chip, onSeat, allowDrop,
               {row.map((i) => {
                 const p = v.slots[i] ?? null;
                 const driver = i === 0;
-                const label = driver ? t('m.seatDriverOf', { vehicle: title }) : t('m.seatFreeOf', { n: i, vehicle: title });
+                // The picked person has no driving licence: the van's driver seat is not offered.
+                const closed = !car && driver && !!picked && !pickedMayDrive;
+                const label = closed ? t('errors.no_licence') : driver ? t('m.seatDriverOf', { vehicle: title }) : t('m.seatFreeOf', { n: i, vehicle: title });
                 return (
-                  <div key={i} className={`seat${driver ? ' seat-driver' : ''}${!p && picked ? ' seat-target' : ''}`}
+                  <div key={i} className={`seat${driver ? ' seat-driver' : ''}${!p && picked && !closed ? ' seat-target' : ''}`}
                     onDragOver={p ? undefined : allowDrop} onDrop={p ? undefined : dropTo(i)}>
                     {driver && <span className="steering" aria-hidden="true" />}
                     {p ? chip(p, car && driver) : (
-                      <button type="button" className="seat-free" disabled={!picked} aria-label={label} title={label} onClick={() => onSeat(i)}>
+                      <button type="button" className="seat-free" disabled={!picked || closed} aria-label={label} title={label} onClick={() => onSeat(i)}>
                         {driver ? t('m.seatDriverShort') : t('m.seatFree')}
                       </button>
                     )}

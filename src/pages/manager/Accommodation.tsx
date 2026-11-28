@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { Badge, Card, Stack } from 'react-bootstrap';
 import { useTranslation } from 'react-i18next';
 import type { Room } from '../../../shared/types';
-import { useAttendees, useBedHolds, useBeds, usePeople, useTrip } from '../../api/hooks';
+import { useAttendees, useBedHolds, useBeds, usePeople, useRoomSleep, useTrip } from '../../api/hooks';
+import { RoomSleepMark } from '../../components/RoomSleepMark';
 import { FLOOR_PLANS } from '../questionnaire/housePlans';
 
 /**
@@ -15,6 +16,7 @@ export function Accommodation() {
   const trip = useTrip();
   const beds = useBeds();
   const holds = useBedHolds();
+  const sleep = useRoomSleep();
   const people = usePeople();
   const attendees = useAttendees();
   const [focus, setFocus] = useState<string | null>(null);
@@ -87,6 +89,7 @@ export function Accommodation() {
                         <Badge bg={used(r) >= size(r) ? 'success' : 'light'} text={used(r) >= size(r) ? undefined : 'dark'} className="border">{used(r)}/{size(r)}</Badge>
                       </div>
                       {r.ladiesOnly && <div className="small">{t('q.ladiesOnly')}</div>}
+                      <div className="mt-1"><RoomSleepMark sleep={sleep.data?.[r.id]} /></div>
                       <ol className="acc-beds">
                         {Array.from({ length: size(r) }, (_, i) => {
                           const who = taken.get(`${r.id}/${i}`);

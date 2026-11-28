@@ -7,7 +7,7 @@ import type { AppEnv, Db } from '../env';
 import { employeeImportSchema, participantPatchSchema, recipeOf, recipeTitle, seatSchema, SHOPPING_LINES, SHOPPING_MAX_LINES, shoppingLineSchema, tripSettingsSchema, vehicleAreaSchema } from '../../shared/schema';
 import { groupStarts, ownStart, startGroup, startHubs } from '../../shared/startPlaces';
 import type { AttendeeRow, ChefInput, EmployeeRow, ExcelSyncResult, Kitchen, Overview, SeatArea, SeatPerson, ShoppingLine, ShoppingMenu, Transport, TransportPerson } from '../../shared/types';
-import { attendeeStatus, byMealTime, isEverybodyMeal, menuNeedsSync } from '../../shared/constants';
+import { byMealTime, inviteStatus, isEverybodyMeal, menuNeedsSync, type InviteStatus } from '../../shared/constants';
 import { buildAttendees } from '../services/attendees';
 import { buildSeating, checkSeat, withoutSeat, type Direction } from '../services/seating';
 import { audit } from '../services/audit';
@@ -38,15 +38,14 @@ manager.get('/overview', async (c) => {
   const kitchen = buildKitchen([], shifts, going.map((p) => p.email));
   const { nameOf } = await loadPeople(db, trip.id);
   const bedSet = new Set(beds.map((b) => b.email));
-  const byEmail = new Set(people.map((p) => p.email));
+  // The three invitation statuses, as on the Invitations page: everyone on the list, plus anyone else who answered.
+  const answers = new Map(people.map((p) => [p.email, p]));
+  const statuses = [...new Set([...emps.map((e) => e.email), ...answers.keys()])].map((e) => inviteStatus(answers.get(e)));
+  const n = (s: InviteStatus) => statuses.filter((x) => x === s).length;
   const o: Overview = {
-    invited: emps.length,
-    // Same status rule as the Attendees and Invitations pages.
-    registered: people.filter((p) => attendeeStatus(p) === 'registered').length,
-    inProgress: people.filter((p) => attendeeStatus(p) === 'inProgress').length,
-    notGoing: people.filter((p) => attendeeStatus(p) === 'notGoing').length,
-    notStarted: emps.filter((e) => !byEmail.has(e.email)).length,
-    going: going.length,
+    invited: n('invited'),
+    going: n('going'),
+    notGoing: n('notGoing'),
     missingShifts: kitchen.missing.length,
     withoutBed: going.filter((p) => !bedSet.has(p.email)).length,
     // Same rule as the seating plan: a seat each way, unless travelling on their own that way.
@@ -102,12 +101,13 @@ manager.get('/employees', async (c) => {
   ]);
   const byEmail = new Map(people.map((p) => [p.email, p]));
   const cs = new Intl.Collator('cs', { sensitivity: 'base' });
-  const rows: EmployeeRow[] = emps
-    .map((e) => {
-      const p = byEmail.get(e.email);
-      return { email: e.email, firstName: e.firstName, lastName: e.lastName, nickname: e.nickname, active: e.active, status: p ? attendeeStatus(p) : 'notStarted' as const };
-    })
-    .sort((a, b) => cs.compare(a.lastName, b.lastName) || cs.compare(a.firstName, b.firstName));
+  const listed = new Set(emps.map((e) => e.email));
+  const { nameOf } = await loadPeople(db, trip.id);
+  const rows: EmployeeRow[] = [
+    ...emps.map((e) => ({ email: e.email, firstName: e.firstName, lastName: e.lastName, nickname: e.nickname, active: e.active, onList: true, status: inviteStatus(byEmail.get(e.email)) })),
+    // People who answered without being on the list: shown (and counted on the Overview) too, at the end.
+    ...people.filter((p) => !listed.has(p.email)).map((p) => ({ email: p.email, firstName: '', lastName: '', nickname: nameOf(p.email), active: true, onList: false, status: inviteStatus(p) })),
+  ].sort((a, b) => Number(b.onList) - Number(a.onList) || cs.compare(a.lastName, b.lastName) || cs.compare(a.firstName, b.firstName) || cs.compare(a.email, b.email));
   return c.json(rows);
 });
 

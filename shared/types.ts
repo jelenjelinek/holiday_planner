@@ -1,5 +1,5 @@
 // Response shapes of the JSON API (API_BASE_PATH in constants.ts, /api/*).
-import type { ShiftRole, VehicleKind } from './constants';
+import type { InviteStatus, ShiftRole, VehicleKind } from './constants';
 import type { Recipe } from './schema';
 
 export type RegistrationState = 'scheduled' | 'open' | 'closed';
@@ -104,12 +104,10 @@ export interface ChefInput { mealId: string; day: string; slot: string; chef: st
 export interface ShoppingRow { shop: string; item: string; unit: string; qty: number; mealIds: string[] }
 
 export interface Overview {
+  /** The three invitation statuses (see inviteStatus): invite list and anyone else who has answered. */
   invited: number;
-  registered: number;
-  inProgress: number;
-  notGoing: number;
-  notStarted: number;
   going: number;
+  notGoing: number;
   missingShifts: number;
   withoutBed: number;
   withoutSeat: number;
@@ -154,7 +152,8 @@ export interface ExcelStatus { enabled: boolean; sheetUrl: string | null; lastWr
 /** Result of pressing "Update my Excel": written, or nothing had changed since the last write. */
 export interface ExcelSyncResult extends ExcelStatus { outcome: 'written' | 'unchanged' }
 
-export interface EmployeeRow { email: string; firstName: string; lastName: string; nickname: string | null; active: boolean; status: AttendeeStatus | 'notStarted' }
+/** A row of the Invitations page: someone on the employee list, or (onList false) someone who answered without being on it. */
+export interface EmployeeRow { email: string; firstName: string; lastName: string; nickname: string | null; active: boolean; onList: boolean; status: InviteStatus }
 
 /** How many people going start in each pickup group (no names: attendees see counts only). */
 export interface StartGroupCount { key: string; name: string; count: number }

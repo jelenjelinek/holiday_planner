@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Alert, Badge, Button, Card, Dropdown, Form, Stack, Table } from 'react-bootstrap';
+import { shortUrl } from '../../lib/shortUrl';
 import { useTranslation } from 'react-i18next';
 import { SHOPS } from '../../../shared/constants';
 import { SHOPPING_MAX_LINES } from '../../../shared/schema';
@@ -86,7 +87,7 @@ function ChefRecipe({ c }: { c: ChefInput }) {
     <div>
       {/* The dish's name (or an older menu without a recipe); a bare link or typed recipe shows as itself. */}
       {(r ? r.name : c.name) && <div className="fw-semibold">{r ? r.name : c.name}</div>}
-      {r?.kind === 'link' && <a href={r.url} target="_blank" rel="noopener noreferrer" className="text-break">{r.url}</a>}
+      {r?.kind === 'link' && <a href={r.url} target="_blank" rel="noopener noreferrer" title={r.url} className="text-break">{shortUrl(r.url)}</a>}
       {r?.kind === 'text' && (
         <details>
           <summary>{r.servings ? t('m.recipeServes', { count: r.servings }) : t('m.recipeTyped')}</summary>
