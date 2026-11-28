@@ -6,7 +6,7 @@ const row = (name: string, more: Partial<AttendeeRow> = {}): AttendeeRow => ({
   name, email: `${name.toLowerCase()}@example.com`, firstName: name, lastName: 'Example', nickname: null, invited: true,
   status: 'registered', submittedAt: '2026-12-01T10:00:00Z', arrive: 'Sat', depart: 'Wed', homePlace: 'Brno',
   travelMode: 'ride', carSeats: null, vanDriver: false, chef: false, cook: true, clean: true, shifts: 2, room: 'Uors',
-  diet: [], allergy: '', going: 'yes', activities: [], activityOther: null, skipassDays: null, ...more,
+  diet: [], allergy: '', going: 'yes', activities: [], skipassDays: null, ...more,
 });
 const names = (rows: AttendeeRow[]) => rows.map((r) => r.name);
 
