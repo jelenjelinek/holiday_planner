@@ -130,7 +130,7 @@ export function Shopping() {
               <span className="small text-body-secondary">{meal(m)}{m.chef && <> · {t('m.shopChef', { name: m.chef })}</>}</span>
               {enabled.data?.enabled && (
                 <Button size="sm" variant="outline-primary" className="ms-auto shopping-suggest" disabled={busy} onClick={() => void ask(m)}>
-                  {busy ? <><Spinner size="sm" className="me-2" aria-hidden />{t('m.shopSuggesting')}</> : t(hasList ? 'm.shopImprove' : 'm.shopSuggest')}
+                  {busy ? <><Spinner size="sm" aria-hidden />{t('m.shopSuggesting')}</> : t(hasList ? 'm.shopImprove' : 'm.shopSuggest')}
                 </Button>
               )}
             </Card.Header>
