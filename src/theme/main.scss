@@ -23,6 +23,11 @@ $gray-800: $mt-gray-800;
 $gray-900: $mt-gray-900;
 
 $body-color: $sg-slate;
+// No pitch black: Bootstrap's "emphasis" colour (table text, emphasised text) and the dark text it picks for light
+// backgrounds (table variants, light buttons and badges) are the palette's dark grey instead of #000 (13.8:1 on white).
+$body-emphasis-color: $sg-graphite;
+$color-contrast-dark: $sg-graphite;
+$table-color: $sg-graphite;
 $body-bg: #ffffff;
 $headings-color: $sg-graphite;
 $headings-font-family: $mt-font-heading;
@@ -289,15 +294,19 @@ body { min-width: 1200px; }
 .seat-free { background: $p-mist; color: $sg-slate; }
 .seat-free:disabled { cursor: default; opacity: 1; }
 .seat.seat-target .seat-free { border-color: $p-blue; color: $p-blue; background: $p-blue-light; cursor: pointer; }
-.seat-person { background: $p-white; color: $sg-graphite; cursor: grab; }
+// A seat with someone in it stands out: light blue with a blue rim and backrest, the name bold in dark blue (6.6:1).
+// Empty seats stay quiet grey. A picked person (about to be moved) is solid blue with white text.
+.seat-person { background: $p-blue-light; border-color: rgba($p-blue, 0.55); border-bottom-color: $p-blue; color: $p-blue-dark; cursor: grab; font-weight: 700; }
+.seat .seat-person { font-size: 10px; letter-spacing: -0.01em; }
 .seat-name { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
 .seat-tag { display: block; font-size: 8px; color: $p-purple; }
 .seat .seat-tag { display: none; }
 .lot-waiting .seat-person, .lot-bay .mt-2 .seat-person { width: auto; height: auto; max-width: 100%; padding: 3px 7px; border-bottom-width: 1.2px; border-radius: $mt-radius-sm; font-size: 12px; text-align: left; }
 .lot-waiting .seat-tag, .lot-bay .mt-2 .seat-tag { display: block; font-size: 10px; }
 .seat-driver .seat-person, .seat-driver .seat-free { border-color: $p-blue; padding-top: 12px; }
-.seat-person.picked { outline: 2px solid $p-blue; outline-offset: 1px; background: $p-blue-light; }
-.seat-person:disabled { cursor: default; opacity: 1; background: $p-blue-light; }
+.seat-person.picked { outline: 2px solid $p-blue-dark; outline-offset: 1px; background: $p-blue; border-color: $p-blue-dark; color: $p-white; }
+.seat-person.picked .seat-tag { color: $p-white; }
+.seat-person:disabled { cursor: default; opacity: 1; }
 // The steering wheel, in front of the driver.
 .steering { position: absolute; top: 2px; left: 50%; z-index: 1; width: 10px; height: 10px; margin-left: -5px; border: 1.5px solid $sg-ink; border-radius: 50%; pointer-events: none; }
 .steering::after { content: ''; position: absolute; left: 50%; top: 50%; width: 3px; height: 3px; margin: -1.5px 0 0 -1.5px; border-radius: 50%; background: $sg-ink; }

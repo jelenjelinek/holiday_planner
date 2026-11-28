@@ -12,7 +12,9 @@ MapTiler tokens still give the type (Ubuntu, Open Sans), radii and spacing.
 
 ## Palette
 
-Five colour families only: **white, very light grey, dark grey, blue and purple**. Raw values live once, as `$p-*` in
+Five colour families only: **white, very light grey, dark grey, blue and purple**. No pure black anywhere: text that Bootstrap
+would set in black (table cells, emphasised text, dark text on light badges and buttons) uses the dark grey
+`$sg-graphite` (`$body-emphasis-color`, `$color-contrast-dark`, `$table-color`). Raw values live once, as `$p-*` in
 `src/theme/_engadin-tokens.scss`; everything else refers to role tokens (`$sg-*`). Text contrast is checked against WCAG AA
 (4.5:1 for normal text).
 
@@ -257,7 +259,8 @@ from above.
 
 Every Vito on the plan has the same length. `seatRows(kind, seats)` takes all three kinds. `vehicleLayout(kind, seats, vanRows)` returns the rows, the outer size and
 the cabin box, and `VehicleBody` picks the drawing; the parking lot can use those two instead of branching on the kind.
-A long vehicle name in the bay header (`.lot-bay-head`) wraps onto a second line instead of being cut off. A cargo
+An occupied seat stands out (light blue with a blue rim and backrest, the name bold in dark blue); empty seats stay
+quiet grey; a picked person is solid blue with white text. A long vehicle name in the bay header (`.lot-bay-head`) wraps onto a second line instead of being cut off. A cargo
 van uses the van's markup with the class `vehicle-cargo` instead of `vehicle-van`; its `.vehicle-luggage`
 box (labelled "Cargo") stretches over the cargo area. The seats' cabin box always ends 18px before the back.
 
@@ -302,10 +305,10 @@ back, and owns dragging, keyboard steps and saving. The theme only draws.
 | `--from`, `--to`, `--pos` on `.status-timeline` | opens, closes and today, in % of the bar |
 | `.status-timeline-range` | the purple window between the handles |
 | `.status-timeline-today` (+ `-label`) | a fixed tick with "Today" above it |
-| `button.status-handle[role=slider][data-edge=opens\|closes]` | a 32px hit area placed at `--from` / `--to`; its knob is lime with a blue rim and grip lines; grab cursor |
-| `.status-handle-label` | the date under the handle |
-| `.is-dragging` on the handle (and the timeline) | knob enlarged on light blue, grabbing cursor, label blue and bold |
-| `:hover`, `:focus-visible`, `:disabled` / `aria-disabled` | knob grows; blue focus ring; grey and still |
+| `button.status-handle[role=slider][data-edge=opens\|closes]` | a 32px hit area placed at `--from` / `--to`; its knob is a solid 18px dot in the range's purple with a thin lime rim; grab cursor |
+| `.status-handle-label` | the date under the handle, in the grey of the "Opens"/"Closes" titles |
+| `.is-dragging` on the handle (and the timeline) | knob enlarged in dark purple, grabbing cursor, label purple and bold |
+| `:hover`, `:focus-visible`, `:disabled` / `aria-disabled` | knob grows; purple focus ring; grey and still |
 
 Keyboard (in the page): arrow keys move a handle by one step (an hour or a day), Page Up/Down by a larger step,
 Home/End to the bar's ends; keep `aria-valuenow` and `aria-valuetext` current. Without `is-editable` the timeline

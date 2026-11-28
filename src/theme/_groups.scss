@@ -55,36 +55,36 @@
   position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%); margin-bottom: 3px;
   font-size: 11px; font-weight: 600; color: $sg-graphite; letter-spacing: 0.04em; text-transform: uppercase; white-space: nowrap;
 }
-// Handles: the button is a 32px hit area; its knob (::before) is lime with a blue rim and two grip lines, like the
-// app's other controls. The knob grows on hover and while dragged; the date label under it stays still.
+// Handles: the button is a 32px hit area; its knob (::before) is a solid 18px dot in the bar's purple with a thin lime
+// rim, so it reads as the end of the range. It grows a little on hover and while dragged; the date label under it,
+// in the grey of the "Opens"/"Closes" titles, stays still.
 .status-handle {
   position: absolute; top: 50%; left: var(--at, 0%); z-index: 1; width: 32px; height: 32px; margin: -16px 0 0 -16px; padding: 0;
   border: 0; border-radius: 50%; background: none; cursor: grab; touch-action: none;
 }
 .status-handle::before {
-  content: ''; position: absolute; inset: 4px; border: 3px solid $sg-ink-dark; border-radius: 50%;
-  background: linear-gradient(90deg, transparent 7px, $sg-ink-dark 7px 8.5px, transparent 8.5px 9.5px, $sg-ink-dark 9.5px 11px, transparent 11px) $sg-lime;
-  box-shadow: $mt-shadow-sm; transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.12s ease;
+  content: ''; position: absolute; inset: 7px; border: 2px solid $sg-lime; border-radius: 50%; background: $sg-larch;
+  box-shadow: 0 0 0 1px $sg-larch, $mt-shadow-sm; transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.12s ease;
 }
 .status-handle[data-edge='opens'] { --at: var(--from, 0%); }
 .status-handle[data-edge='closes'] { --at: var(--to, 100%); }
-.status-handle:hover::before { transform: scale(1.12); box-shadow: 0 0 0 6px rgba($sg-ink-dark, 0.12), $mt-shadow-sm; }
+.status-handle:hover::before { transform: scale(1.15); box-shadow: 0 0 0 1px $sg-larch, 0 0 0 6px rgba($sg-larch, 0.15), $mt-shadow-sm; }
 .status-handle:focus { outline: none; }
-.status-handle:focus-visible::before { box-shadow: 0 0 0 4px rgba($sg-ink-dark, 0.4), $mt-shadow-sm; }
+.status-handle:focus-visible::before { box-shadow: 0 0 0 1px $sg-larch, 0 0 0 5px rgba($sg-larch, 0.4), $mt-shadow-sm; }
 .status-handle.is-dragging, .status-handle:active { cursor: grabbing; }
 .status-handle.is-dragging::before, .status-handle:active::before {
-  transform: scale(1.18); background-color: $p-blue-light; box-shadow: 0 0 0 8px rgba($sg-ink-dark, 0.16), $mt-shadow-sm;
+  transform: scale(1.2); background-color: $sg-larch-dark; box-shadow: 0 0 0 1px $sg-larch-dark, 0 0 0 8px rgba($sg-larch, 0.18), $mt-shadow-sm;
 }
 .status-handle.is-dragging { z-index: 2; }
 .status-timeline.is-dragging, .status-timeline.is-dragging * { cursor: grabbing; }
 .status-handle:disabled, .status-handle[aria-disabled='true'] { cursor: default; }
-.status-handle:disabled::before, .status-handle[aria-disabled='true']::before { border-color: $mt-gray-500; transform: none; box-shadow: none; }
-// The date under each handle; it turns blue and bold while its handle is moved.
+.status-handle:disabled::before, .status-handle[aria-disabled='true']::before { background: $mt-gray-500; box-shadow: 0 0 0 1px $mt-gray-500; transform: none; }
+// The date under each handle, in the titles' grey; it turns purple and bold while its handle is moved or focused.
 .status-handle-label {
   position: absolute; top: calc(100% + 4px); left: 50%; transform: translateX(-50%);
-  font: 500 12px/1.2 $mt-font-heading; color: $sg-graphite; white-space: nowrap; font-variant-numeric: tabular-nums; pointer-events: none;
+  font: 500 12px/1.2 $mt-font-heading; color: $sg-slate; white-space: nowrap; font-variant-numeric: tabular-nums; pointer-events: none;
 }
-.status-handle.is-dragging .status-handle-label, .status-handle:focus-visible .status-handle-label { color: $sg-ink-dark; font-weight: 700; }
+.status-handle.is-dragging .status-handle-label, .status-handle:focus-visible .status-handle-label { color: $sg-larch-dark; font-weight: 700; }
 @media (prefers-reduced-motion: reduce) { .status-handle::before { transition: none; } }
 
 .status-actions {
