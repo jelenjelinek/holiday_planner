@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { Alert, Badge, Button, Form, Modal, Stack, Table } from 'react-bootstrap';
 import { useTranslation } from 'react-i18next';
 import { DIET_NONE, DIETS, withoutRestrictions, DRINKS, arrivalIndex, dayIndex, helpPlaces, isEverybodyMeal, type ShiftRole } from '../../../shared/constants';
-import { hasRequiredShifts, mealsMissingRecipe, recipeTitle, type ParticipantPatch } from '../../../shared/schema';
+import { hasRequiredShifts, mealsMissingRecipe, recipeOf, recipeTitle, type ParticipantPatch } from '../../../shared/schema';
+import { rememberRecipe } from '../../lib/recipeMemory';
 import type { Participant, People } from '../../../shared/types';
 import { useKitchenCrews, useMyShifts, useSetShifts } from '../../api/hooks';
 import { errorText } from '../../lib/errors';
@@ -79,7 +80,14 @@ function ShiftPicker({ arrive, submitted, people, locked }: { arrive: string | n
     const rest = my.filter((s) => s.mealId !== mealId);
     const next = roleAt(mealId) === role ? rest : [...rest, { mealId, role }];
     const reason = breaks(next);
-    const send = () => setShifts.mutate(next, { onSuccess: () => { if (reason) setWithdrawn(reason === 'shifts' ? 'shifts' : 'recipe'); } });
+    const send = () => {
+      // Leaving the chef role clears the meal's recipe on the server: keep it in this browser in case it was a mistake.
+      const slot = slots.find((x) => x.id === mealId);
+      if (roleAt(mealId) === 'chef' && !next.some((s) => s.mealId === mealId && s.role === 'chef') && slot && (recipeOf(slot) || slot.menu)) {
+        rememberRecipe(mealId, { name: slot.menu ?? '', recipe: recipeOf(slot) });
+      }
+      setShifts.mutate(next, { onSuccess: () => { if (reason) setWithdrawn(reason === 'shifts' ? 'shifts' : 'recipe'); } });
+    };
     if (reason) setConfirm({ reason, run: send });
     else send();
   };
@@ -129,7 +137,7 @@ function ShiftPicker({ arrive, submitted, people, locked }: { arrive: string | n
             const dayAlt = days.indexOf(s.day) % 2 === 1;
             const firstOfDay = slots.find((x) => x.day === s.day) === s;
             return (
-              <tr key={s.id} className={[dayAlt ? 'shift-day-alt' : '', firstOfDay ? 'shift-day-start' : '', mineHere ? 'table-active' : ''].filter(Boolean).join(' ') || undefined}>
+              <tr key={s.id} className={[dayAlt ? 'shift-day-alt' : '', firstOfDay ? 'shift-day-start' : '', mineHere === 'chef' ? 'table-active' : ''].filter(Boolean).join(' ') || undefined}>
                 <td className="day-cell">
                   <div className="fw-semibold">{t(`days.${s.day}`)} · {t(`slots.${s.slot}`, { defaultValue: s.slot })}</div>
                   {before && <div className="small"><em>{t('q.beforeArrival')}</em></div>}

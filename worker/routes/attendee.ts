@@ -7,7 +7,7 @@ import { bedSchema, gearSchema, mealsMissingRecipe, menuSchema, participantPatch
 import { byMealTime, isEverybodyMeal, KITCHEN_STEP } from '../../shared/constants';
 import { travelGroups } from '../../shared/routes';
 import { groupStarts } from '../../shared/startPlaces';
-import type { BedHold, BedTaken, Kitchen, Me, MyRide, People, PersonId, RideLeg, StartGroupCount, TravelGroupCount, Trip, Wishes } from '../../shared/types';
+import type { BedHold, BedTaken, Kitchen, Me, MyRide, People, PersonId, RideLeg, StartGroupCount, TravelGroupCount, Trip, WishedBy, Wishes } from '../../shared/types';
 import { kitchenByPerson, loadPeople, personIdOf, wishIn, wishOut, type PeopleIndex } from '../services/people';
 import { audit } from '../services/audit';
 import { bedHolds } from '../services/beds';
@@ -175,6 +175,21 @@ attendee.get('/bed-holds', async (c) => {
   const trip = await ensureTrip(db);
   const [holds, people] = await Promise.all([holdsFor(db, trip.id), loadPeople(db, trip.id)]);
   return c.json(holds.map(({ roomId, bedIndex, forEmail, byEmail }): BedHold => ({ roomId, bedIndex, forPerson: people.idOf(forEmail)!, byPerson: people.idOf(byEmail)! })));
+});
+
+/** Who picked me as a roommate or a travel companion, so I see it when I fill in my own answers (person ids). */
+attendee.get('/me/wished-by', async (c) => {
+  const db = c.get('db');
+  const trip = await ensureTrip(db);
+  const me = c.get('user').email;
+  const [rooms, rides, people] = await Promise.all([
+    db.select({ email: t.roommateWishes.email }).from(t.roommateWishes).where(and(eq(t.roommateWishes.tripId, trip.id), eq(t.roommateWishes.wishEmail, me))),
+    db.select({ email: t.rideWishes.email }).from(t.rideWishes).where(and(eq(t.rideWishes.tripId, trip.id), eq(t.rideWishes.wishEmail, me))),
+    loadPeople(db, trip.id),
+  ]);
+  const ids = (rows: { email: string }[]) => rows.map((r) => people.idOf(r.email)).filter((x): x is string => !!x);
+  const body: WishedBy = { roommates: ids(rooms), ride: ids(rides) };
+  return c.json(body);
 });
 
 attendee.get('/me/roommates', async (c) => {
@@ -359,7 +374,7 @@ attendee.put('/meals/:id/recipe', zValidator('json', recipeSchema, (r, c) => {
   const recipe = c.req.valid('json');
   const user = c.get('user');
   const set: Partial<typeof t.meals.$inferInsert> = recipe?.kind === 'link' ? { recipeUrl: recipe.url, recipeText: null, recipeServings: null }
-    : recipe?.kind === 'text' ? { recipeUrl: null, recipeText: recipe.text, recipeServings: recipe.servings }
+    : recipe?.kind === 'text' ? { recipeUrl: null, recipeText: recipe.text, recipeServings: recipe.servings ?? null }
     : { recipeUrl: null, recipeText: null, recipeServings: null };
   // The name of the dish is the meal's menu (one thing). Removing the recipe removes its name; a recipe sent without a
   // name keeps the one there. A chef's new name waits for the managers like a menu change did; a manager's counts as synced.

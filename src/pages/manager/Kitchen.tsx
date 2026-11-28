@@ -63,7 +63,7 @@ function RecipeCell({ slot }: { slot: KitchenSlot }) {
         ? <a href={r.url} target="_blank" rel="noopener noreferrer" title={r.url}>{t('m.recipeOpen')} ({new URL(r.url).hostname})</a>
         : (
           <details>
-            <summary>{t('m.recipeServes', { count: r.servings })}</summary>
+            <summary>{r.servings ? t('m.recipeServes', { count: r.servings }) : t('m.recipeTyped')}</summary>
             <div className="small mt-1" style={{ whiteSpace: 'pre-wrap' }}>{r.text}</div>
           </details>
         )}

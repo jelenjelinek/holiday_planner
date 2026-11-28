@@ -20,10 +20,11 @@ export const cs: Strings = {
   reg: { scheduled: 'Registrace se brzy otevře', open: 'Registrace je otevřená', closed: 'Registrace je uzavřená' },
   q: {
     recipeTitle: 'Váš recept: {{meal}}', recipeName: 'Název jídla', recipeNamePlaceholder: 'např. Guláš s knedlíkem',
-    recipeHint: 'Jako šéfkuchař pojmenujte své jídlo a přidejte odkaz na recept, nebo ho sem napište i s počtem porcí. Organizátoři podle něj naplánují nákup.',
-    recipeLink: 'Odkaz na recept', recipeWrite: 'Napsat recept', recipeUrl: 'Odkaz na recept', recipeUrlInvalid: 'Zadejte webovou adresu začínající https://',
-    recipeText: 'Recept', recipeTextPlaceholder: 'Suroviny s množstvím, pak postup', recipeTextMissing: 'Napište recept.',
-    recipeServings: 'Počet porcí', recipeServingsHint: 'Pro kolik lidí je recept, jak je napsaný.', recipeServingsInvalid: 'Zadejte celé číslo od 1 do {{max}}.',
+    recipeHint: 'Jako šéfkuchař pojmenujte své jídlo a přidejte odkaz na recept. Můžete také sdílet jen recept a organizátor akce se vám ozve po uzavření registrací kvůli nákupu.',
+    recipeLink: 'Odkaz na recept', recipeWrite: 'Napsat recept', recipeUrl: 'Odkaz na recept', recipeUrlInvalid: 'Zadejte webovou adresu, např. www.example.com/gulas',
+    recipeText: 'Recept', recipeTextPlaceholder: 'Suroviny s množstvím', recipeAmountsNote: 'Přesné množství každé suroviny určíme, až budeme vědět, kolik lidí na akci jede.', recipeUrlPlaceholder: 'www.example.com/vas-recept', recipeRecalled: 'Váš dřívější recept k tomuto jídlu je znovu vyplněný. Uložte ho, ať zůstane.',
+    recipeTextMissing: 'Napište recept.',
+   
     recipeSave: 'Uložit recept', recipeRemove: 'Odebrat recept', recipeSaved: 'Recept uložen', recipeMissing: 'Zatím bez receptu',
     progress: '{{done}} z {{total}} kroků',
     steps: { attend: 'Účast', travel: 'Cesta', food: 'Jídlo a kuchyně', sleep: 'Spaní', gear: 'Vybavení', review: 'Kontrola' },
@@ -71,7 +72,7 @@ export const cs: Strings = {
     snores: 'Chrápu (chrápaly dáváme k sobě)',
     rideMates_one: 'S kým byste chtěli jet? (nejvýš {{count}})', rideMates_few: 'S kým byste chtěli jet? (nejvýš {{count}})', rideMates_other: 'S kým byste chtěli jet? (nejvýš {{count}})',
     rideMatesCar_one: 'Koho byste chtěli vzít do auta? (nejvýš {{count}})', rideMatesCar_few: 'Koho byste chtěli vzít do auta? (nejvýš {{count}})', rideMatesCar_other: 'Koho byste chtěli vzít do auta? (nejvýš {{count}})',
-    rideMateHint: 'Vyberte kolegy ze seznamu. Postaráme se, abyste jeli ve stejném autě.', rideMatesShort: 'Chci jet s', wishPick: 'Vybrat kolegy', wishSearch: 'Hledat podle přezdívky', wishNone: 'Nikdo neodpovídá.',
+    rideMateHint: 'Vyberte kolegy ze seznamu. Postaráme se, abyste jeli ve stejném autě.', rideMatesShort: 'Chci jet s', wishPick: 'Vybrat kolegy', chosenRoom: 'S vámi chce bydlet: {{names}}. Pokud souhlasíte, vyberte je také.', chosenRide: 'S vámi chce jet: {{names}}. Pokud souhlasíte, vyberte je také.', wishSearch: 'Hledat podle přezdívky', wishNone: 'Nikdo neodpovídá.',
     roommates: 'S kým byste chtěli bydlet? (nejvýš 4)', roommateHint: 'Vyberte kolegy ze seznamu všech pozvaných.',
     bed: 'Vyberte si postel', bedHint: 'Klikněte na pokoj v plánku nebo na volnou postel. Pokoje s vašimi spolubydlícími jsou označené.', bedsFree: 'Volných postelí: {{free}} z {{total}}', planAlt: 'Plánek: {{building}}, {{floor}}', bedMine: 'Vaše postel', bedFree: 'volno', bedExtra: 'přistýlka', ladiesOnly: 'jen pro ženy', leaveBed: 'Uvolnit postel',
     bedHeld: 'drženo pro {{name}}', bedHeldMine: 'pro {{name}}', bedHeldForYou: 'drženo pro vás',
@@ -107,7 +108,7 @@ export const cs: Strings = {
   m: {
     excelUpdate: 'Aktualizovat můj Excel', excelUpdating: 'Aktualizuji…', excelOff: 'Zatím nenastaveno: chybí propojení s tabulkou Google zájezdu.', excelUnchanged: 'Od poslední aktualizace se nic nezměnilo.', excelLast: 'Naposledy aktualizováno {{when}}. Aktualizuje se i každou hodinu.', excelNever: 'Zatím neaktualizováno. Aktualizuje se každou hodinu.', excelLastFailed: 'Poslední aktualizace se nepovedla. Zkuste to později.', excelOpen: 'Otevřít tabulku',
     menuChanges: 'Změny receptů od šéfkuchařů', menuChangesHint: 'Suroviny se negenerují znovu. Projděte nový recept s šéfkuchařem, upravte nákup a pak označte jako vyřešené.',
-    recipe: 'Recept', recipeOpen: 'Otevřít recept', recipeServes_one: 'Recept na {{count}} porci', recipeServes_few: 'Recept na {{count}} porce', recipeServes_other: 'Recept na {{count}} porcí',
+    recipe: 'Recept', recipeOpen: 'Otevřít recept', recipeTyped: 'Napsaný recept', recipeServes_one: 'Recept na {{count}} porci', recipeServes_few: 'Recept na {{count}} porce', recipeServes_other: 'Recept na {{count}} porcí',
     menuBy: '{{name}}, {{when}}', menuSynced: 'Suroviny vyřešeny', menuChanged: 'změněný recept',
     seatTitle: 'Vozidla', seatTo: 'Do Scuolu', seatBack: 'Zpět domů', seatWaiting: 'Čekají na místo', seatNobody: 'Všichni mají místo.',
     seatSummary: 'usazeno: {{seated}} · čeká: {{waiting}} · po své ose: {{own}}',

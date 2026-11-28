@@ -62,6 +62,12 @@ export const RECIPE_MAX_SERVINGS = 200;
 /** Longest recipe name (the dish, e.g. "Goulash with dumplings"). */
 export const RECIPE_MAX_NAME = 200;
 const recipeName = z.string().trim().max(RECIPE_MAX_NAME).optional();
+/** "www.example.com/x" -> "https://www.example.com/x"; anything that already has a scheme is left as it is. */
+const withScheme = (v: unknown) => {
+  if (typeof v !== 'string') return v;
+  const s = v.trim();
+  return s && !/^[a-z][a-z0-9+.-]*:/i.test(s) ? `https://${s}` : s;
+};
 /**
  * The chef's recipe for their meal (step 1 of the chef workflow, during registration): either a link to a recipe,
  * or the recipe typed in with the number of servings it makes, each with an optional name of the dish. The menu and
@@ -70,13 +76,16 @@ const recipeName = z.string().trim().max(RECIPE_MAX_NAME).optional();
 export const recipeSchema = z.discriminatedUnion('kind', [
   z.object({
     kind: z.literal('link'),
-    url: z.string().trim().max(500).url().refine((u) => /^https?:\/\//i.test(u), 'recipe_url_invalid'),
+    // A web address; one typed without a scheme ("www.example.com/goulash") gets https://. Only http(s) links.
+    url: z.preprocess(withScheme, z.string().max(508).url().refine((u) => /^https?:\/\//i.test(u), 'recipe_url_invalid')),
     name: recipeName,
   }).strict(),
   z.object({
     kind: z.literal('text'),
+    // Ingredients with amounts; the amounts are scaled once the head count is known, so servings are optional
+    // (older recipes have them).
     text: z.string().trim().min(1).max(RECIPE_MAX_TEXT),
-    servings: z.number().int().min(1).max(RECIPE_MAX_SERVINGS),
+    servings: z.number().int().min(1).max(RECIPE_MAX_SERVINGS).optional(),
     name: recipeName,
   }).strict(),
 ]).nullable();
@@ -88,7 +97,7 @@ const withName = <R extends object>(r: R, menu?: string | null) => (menu?.trim()
 /** A meal's recipe columns as a Recipe (with its name, the meal's menu, when there is one), or null without one. */
 export function recipeOf(m: RecipeColumns): Recipe | null {
   if (m.recipeUrl) return withName({ kind: 'link' as const, url: m.recipeUrl }, m.menu);
-  if (m.recipeText && m.recipeServings) return withName({ kind: 'text' as const, text: m.recipeText, servings: m.recipeServings }, m.menu);
+  if (m.recipeText) return withName({ kind: 'text' as const, text: m.recipeText, ...(m.recipeServings ? { servings: m.recipeServings } : {}) }, m.menu);
   return null;
 }
 

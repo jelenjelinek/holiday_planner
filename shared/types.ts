@@ -122,6 +122,8 @@ export interface Kitchen { slots: KitchenSlot[]; missing: { person: PersonId; ne
 export type People = Record<PersonId, string>;
 /** Wished roommates or travel companions: person ids, or names as typed. */
 export interface Wishes { people: string[] }
+/** Colleagues who picked me as a roommate or as a travel companion (person ids, named through People). */
+export interface WishedBy { roommates: PersonId[]; ride: PersonId[] }
 
 /** My seat in one direction: the vehicle, when it leaves, who drives and who else rides (names). */
 export interface RideLeg { vehicleId: string; name: string; kind: VehicleKind; departs: string; isDriver: boolean; driver: string | null; others: string[] }

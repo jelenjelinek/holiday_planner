@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { ParticipantPatch, Recipe } from '../../shared/schema';
 import type { ShiftRole } from '../../shared/constants';
-import type { ChefInput, ExcelStatus, ExcelSyncResult, Wishes, AttendeeRow, Seating, ShoppingMenu, BedHold, BedTaken, MyRide, EmployeeRow, Kitchen, Me, Overview, Participant, People, PersonId, StartGroupCount, Transport, TravelGroupCount, Trip } from '../../shared/types';
+import type { ChefInput, ExcelStatus, ExcelSyncResult, WishedBy, Wishes, AttendeeRow, Seating, ShoppingMenu, BedHold, BedTaken, MyRide, EmployeeRow, Kitchen, Me, Overview, Participant, People, PersonId, StartGroupCount, Transport, TravelGroupCount, Trip } from '../../shared/types';
 import { api, ApiError } from './client';
 
 const noRetryOnAuth = (n: number, e: unknown) => !(e instanceof ApiError && [401, 403].includes(e.status)) && n < 2;
@@ -131,6 +131,8 @@ export const useBeds = () => useQuery({ queryKey: ['beds'], queryFn: () => api<B
 export const useMyRide = () => useQuery({ queryKey: ['myRide'], queryFn: () => api<MyRide>('/me/ride') });
 export const useBedHolds = () => useQuery({ queryKey: ['bedHolds'], queryFn: () => api<BedHold[]>('/bed-holds') });
 export const useMyShifts = () => useQuery({ queryKey: ['myShifts'], queryFn: () => api<{ mealId: string; role: ShiftRole }[]>('/me/shifts') });
+/** Who picked me as a roommate or travel companion. */
+export const useWishedBy = () => useQuery({ queryKey: ['wishedBy'], queryFn: () => api<WishedBy>('/me/wished-by') });
 export const useMyRoommates = () => useQuery({ queryKey: ['roommates'], queryFn: () => api<Wishes>('/me/roommates') });
 
 /** Mutation that refreshes the given queries afterwards (also on error, so the screen shows the server's truth). */

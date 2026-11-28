@@ -89,7 +89,7 @@ function ChefRecipe({ c }: { c: ChefInput }) {
       {r?.kind === 'link' && <a href={r.url} target="_blank" rel="noopener noreferrer" className="text-break">{r.url}</a>}
       {r?.kind === 'text' && (
         <details>
-          <summary>{t('m.recipeServes', { count: r.servings })}</summary>
+          <summary>{r.servings ? t('m.recipeServes', { count: r.servings }) : t('m.recipeTyped')}</summary>
           <div className="small mt-1" style={{ whiteSpace: 'pre-wrap' }}>{r.text}</div>
         </details>
       )}

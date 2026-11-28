@@ -4,7 +4,10 @@ import { Trans, useTranslation } from 'react-i18next';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router';
 import { OutroScene } from '../components/sgraffito/Outro';
 import { afterSubmit } from '../lib/doors';
-import { ACTIVITIES, ARRIVE, GOING, KITCHEN_STEP, QUESTIONNAIRE_STEPS as STEPS, SKIPASS_DAYS } from '../../shared/constants';
+
+/** How long the outro stays before the house: long enough to take in the lit house (the owner found 3.6 s too quick). */
+const OUTRO_MS = 7000;
+import { ACTIVITIES, ARRIVE, byMealTime, GOING, KITCHEN_STEP, QUESTIONNAIRE_STEPS as STEPS, SKIPASS_DAYS } from '../../shared/constants';
 import { hasRequiredShifts, mealsMissingRecipe, type ParticipantPatch } from '../../shared/schema';
 import { useMe, useMyParticipant, useMyShifts, usePeople, useSaveParticipant, useStartOver, useSubmit, useTrip } from '../api/hooks';
 import { BlurText, Choice, dayAnswer, LeadChoice, skipassAnswer } from './questionnaire/fields';
@@ -28,7 +31,8 @@ export function Questionnaire() {
   const submit = useSubmit();
   const [justSubmitted, setJustSubmitted] = useState(false);
   const navigate = useNavigate();
-  // Coming: the outro scene plays, then My trip (a click or Escape skips to it). Not coming: glide up to the
+  // Coming: the outro scene plays, then the house (the crossroads), where the main door now leads to My trip (a click
+  // or Escape skips to the house). Not coming: glide up to the
   // "Thank you" banner that appears at the top (instantly if motion is reduced).
   const [outro, setOutro] = useState(false);
   const submitAndShow = () => submit.mutate(undefined, {
@@ -77,7 +81,7 @@ export function Questionnaire() {
   const kitchenBlocked = !locked && p.going === 'yes' && !hasRequiredShifts(shifts.data ?? []);
   const lastStep = kitchenBlocked ? KITCHEN_STEP : steps.length - 1;
   // A chef submits only with a recipe for each meal they cook as chef (the API enforces it too).
-  const noRecipe = p.going === 'yes' ? mealsMissingRecipe(shifts.data ?? [], trip.data.meals) : [];
+  const noRecipe = p.going === 'yes' ? mealsMissingRecipe(shifts.data ?? [], trip.data.meals).sort(byMealTime) : [];
   const current = notComing ? 0 : Math.min(step ?? p.step, lastStep, steps.length - 1);
   const set = (patch: ParticipantPatch) => save.save(patch);
   // Moving between steps is remembered on the server only when the person can edit (no failing saves when locked).
@@ -88,7 +92,7 @@ export function Questionnaire() {
     <Stack gap={3}>
       {outro && (
         <OutroScene title={t('outro.title')} sub={t('outro.sub')} mainSign={t('crossroads.attendees')} sideSign={t('crossroads.organisers')}
-          onDone={() => { setOutro(false); navigate('/my-trip'); }} />
+          duration={OUTRO_MS} onDone={() => { setOutro(false); navigate('/'); }} />
       )}
       <Card body>
         <div className="d-flex justify-content-between align-items-center mb-2">
@@ -206,11 +210,11 @@ export function Questionnaire() {
               {noRecipe.length > 0 && !locked && <span id="q-submit-blocked" className="align-self-center small fw-semibold">{t('q.recipeNeeded', { meals: mealNames(t, noRecipe) })}</span>}
             </>}
           {current + 1 > lastStep && current < steps.length - 1 && <span id="q-next-blocked" className="align-self-center small fw-semibold">{t('q.shiftsNeeded')}</span>}
-          {/* Right side, one row of same-size buttons: the save status (not clickable), then Erase my answers. */}
-          <div className="ms-auto d-flex align-items-center gap-2" role="status" aria-live="polite">
+          {/* Right side: the save status as a word, centred on the Erase my answers button beside it. */}
+          <div className="ms-auto d-flex align-items-center gap-3" role="status" aria-live="polite">
             {save.isError
               ? <span className="small text-danger">{errorText(t, save.error)}</span>
-              : save.isSuccess && <span className="btn btn-outline-success pe-none">{t('q.saved')}</span>}
+              : save.isSuccess && <span className="small">{t('q.saved')}</span>}
             <Button variant="outline-danger" disabled={locked} onClick={() => setConfirmStartOver(true)}>{t('q.startOver')}</Button>
           </div>
         </div>

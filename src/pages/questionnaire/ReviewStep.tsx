@@ -1,5 +1,5 @@
 import type { TFunction } from 'i18next';
-import { Fragment } from 'react';
+import { Fragment, type ReactNode } from 'react';
 import { Alert } from 'react-bootstrap';
 import { useTranslation } from 'react-i18next';
 import { gearName } from '../../lib/seedText';
@@ -38,9 +38,9 @@ export function ReviewStep({ p, trip, people }: { p: Participant; trip: Trip; pe
   const miss = missingAnswers(p, { hasCook: my.some((s) => s.role !== 'clean'), hasClean: my.some((s) => s.role === 'clean'), hasBed: !!bed });
   const meal = (id: string) => trip.meals.find((m) => m.id === id);
   // Meals I cook as chef that still need my recipe (required to submit).
-  const noRecipe = p.going === 'yes' ? mealsMissingRecipe(my, trip.meals) : [];
+  const noRecipe = p.going === 'yes' ? mealsMissingRecipe(my, trip.meals).sort(byMealTime) : [];
   const yesNo = (v: boolean | null) => (v == null ? '—' : v ? t('q.yes') : t('q.no'));
-  const rows: [string, string][] = [
+  const rows: [string, ReactNode][] = [
     [t('q.going'), p.going ? t(`q.${p.going}`) : '—'],
     ...(p.going === 'yes' ? ([
       [t('q.arrive'), dayAnswer(t, p.arrive)],
@@ -53,12 +53,14 @@ export function ReviewStep({ p, trip, people }: { p: Participant; trip: Trip; pe
       [t('q.rideMatesShort'), (rideMates.data?.people ?? []).map((e) => people[e] ?? e).join(', ') || '—'],
       [t('q.diet'), [withoutRestrictions(p.diet) ? t('q.dietNone') : p.diet.filter((d) => d !== 'none').map((d) => t(`diets.${d}`)).join(', '), p.allergy].filter(Boolean).join(', ')],
       [t('q.drinks'), p.drinks.map((d) => t(`drinks.${d}`)).join(', ') || '—'],
-      [t('q.shifts'), [...my].sort((a, b) => { const ma = meal(a.mealId), mb = meal(b.mealId); return ma && mb ? byMealTime(ma, mb) : 0; }).map((s) => { const m = meal(s.mealId); return m ? `${t(`days.${m.day}`)} ${t(`slots.${m.slot}`, { defaultValue: m.slot })} · ${t(`q.${s.role}`)}` : ''; }).filter(Boolean).join('; ') || '—'],
+      // One shift per line, in meal order.
+      [t('q.shifts'), my.length ? [...my].sort((a, b) => { const ma = meal(a.mealId), mb = meal(b.mealId); return ma && mb ? byMealTime(ma, mb) : 0; })
+        .map((s) => { const m = meal(s.mealId); return m ? <div key={s.mealId}>{`${t(`days.${m.day}`)} ${t(`slots.${m.slot}`, { defaultValue: m.slot })} · ${t(`q.${s.role}`)}`}</div> : null; }) : '—'],
       [t('q.roommates'), (mates.data?.people ?? []).map((e) => people[e] ?? e).join(', ') || '—'],
       [t('q.bed'), room ? `${room.name} · ${bed!.bedIndex + 1}` : '—'],
       [t('q.gearCarry'), trip.gear.filter((g) => !!myId && g.carrier === myId).map((g) => gearName(t, g)).join(', ') || '—'],
       [t('q.gearNote'), p.gearNote || '—'],
-    ] as [string, string][]) : []),
+    ] as [string, ReactNode][]) : []),
   ];
   return (
     <>

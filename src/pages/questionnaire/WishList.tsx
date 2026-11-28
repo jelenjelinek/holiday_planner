@@ -13,8 +13,10 @@ const fold = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCa
  * Picks are stored as person ids. Names typed in by an older version stay as chips until removed. While a change is
  * saving, the list shown (and built on) is the one just sent, so quick picks do not overwrite each other.
  */
-export function WishList({ id, label, hint, list, people, me, locked, max = 4, saving, error, onChange }: {
+export function WishList({ id, label, hint, list, people, me, locked, max = 4, saving, error, onChange, chosenBy = [], chosenText }: {
   id: string; label: string; hint: string; list: string[]; people: People; me: string | undefined; locked: boolean; max?: number;
+  /** Colleagues who picked me (person ids) and the sentence that names them, e.g. "Would like to share a room with you: {{names}}". */
+  chosenBy?: string[]; chosenText?: (names: string) => string;
   saving: boolean; error: unknown; onChange: (list: string[]) => void;
 }) {
   const { t, i18n } = useTranslation();
@@ -33,19 +35,15 @@ export function WishList({ id, label, hint, list, people, me, locked, max = 4, s
     .sort((a, b) => a[1].localeCompare(b[1], i18n.language));
   const pick = (p: string) => { if (!full) change([...current, p]); setSearch(''); };
 
+  // One row: the picker button, then the chosen colleagues beside it; the hint below with some room.
   return (
     <Form.Group controlId={id}>
       <Form.Label className="fw-semibold">{label}</Form.Label>
-      <div className="d-flex gap-2 flex-wrap mb-2">
-        {current.map((e) => (
-          <Badge key={e} bg="light" text="dark" className="border d-inline-flex align-items-center gap-2 py-2 px-3 fw-normal">
-            {people[e] ?? e}
-            <CloseButton aria-label={`${people[e] ?? e} ×`} disabled={locked || saving} style={{ fontSize: 9 }} onClick={() => change(current.filter((x) => x !== e))} />
-          </Badge>
-        ))}
-      </div>
-      {!full && (
-        <>
+      {chosenBy.length > 0 && chosenText && (
+        <Alert variant="info" className="py-2">{chosenText(chosenBy.map((p) => people[p] ?? '?').join(', '))}</Alert>
+      )}
+      <div className="d-flex flex-wrap align-items-center gap-3">
+        {!full && (
           <Dropdown autoClose="outside" onToggle={(open) => { if (!open) setSearch(''); }}>
             <Dropdown.Toggle variant="outline-primary" disabled={locked} id={`${id}-pick`}>{t('q.wishPick')}</Dropdown.Toggle>
             <Dropdown.Menu className="wish-menu" style={{ maxHeight: 320, overflowY: 'auto', minWidth: 280 }}>
@@ -58,9 +56,15 @@ export function WishList({ id, label, hint, list, people, me, locked, max = 4, s
               {options.map(([p, name]) => <Dropdown.Item key={p} as="button" type="button" onClick={() => pick(p)}>{name}</Dropdown.Item>)}
             </Dropdown.Menu>
           </Dropdown>
-          <Form.Text className="d-block">{hint}</Form.Text>
-        </>
-      )}
+        )}
+        {current.map((e) => (
+          <Badge key={e} bg="light" text="dark" className="border d-inline-flex align-items-center gap-2 py-2 px-3 fw-normal">
+            {people[e] ?? e}
+            <CloseButton aria-label={`${people[e] ?? e} ×`} disabled={locked || saving} style={{ fontSize: 9 }} onClick={() => change(current.filter((x) => x !== e))} />
+          </Badge>
+        ))}
+      </div>
+      {!full && <Form.Text className="d-block mt-3">{hint}</Form.Text>}
       {error != null && <Alert variant="warning" className="mt-2">{errorText(t, error)}</Alert>}
     </Form.Group>
   );

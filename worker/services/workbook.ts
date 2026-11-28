@@ -114,7 +114,7 @@ export function buildWorkbook(d: WorkbookData): Tab[] {
     const s = kitchen.slots.find((x) => x.id === m.id)!;
     const all = isEverybodyMeal(m);
     const r = recipeOf(m);
-    Kitchen.push([meal(m), m.time, all ? m.dish : m.menu, r?.kind === 'link' ? r.url : '', r?.kind === 'text' ? r.text : '', r?.kind === 'text' ? r.servings : '',
+    Kitchen.push([meal(m), m.time, all ? m.dish : m.menu, r?.kind === 'link' ? r.url : '', r?.kind === 'text' ? r.text : '', r?.kind === 'text' ? r.servings ?? '' : '',
       names(s.chef), all ? 'everybody' : names(s.cooks), all ? '' : Math.max(0, m.needCook - 1), all ? 'everybody' : names(s.cleaners), all ? '' : m.needClean]);
   }
 

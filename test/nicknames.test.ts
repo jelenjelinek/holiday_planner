@@ -145,3 +145,22 @@ describe('emails: managers on the Attendees page only', () => {
     }
   });
 });
+
+describe('people see who chose them', () => {
+  it('/me/wished-by: the colleagues who picked me as a roommate or travel companion, as person ids', async () => {
+    await call('/manager/trip', { as: M, method: 'PATCH', body: { registrationOverride: 'open' } });
+    await call('/manager/employees/import', { as: M, method: 'POST', body: { employees: [
+      { email: ALPHA, firstName: 'Alpha', lastName: 'Tester', nickname: 'Alfi' }, { email: REHOR, firstName: 'Řehoř', lastName: 'Zkušební', nickname: 'Řeďa' },
+      { email: DELTA, firstName: 'Delta', lastName: 'Exampleová', nickname: 'Delti' },
+    ] } });
+    const people = (await call('/people', { as: REHOR })).json as Record<string, string>;
+    const id = (name: string) => Object.keys(people).find((k) => people[k] === name)!;
+    await call('/me/participant', { as: REHOR, method: 'PATCH', body: { going: 'yes' } });
+    await call('/me/roommates', { as: REHOR, method: 'PUT', body: { people: [id('Alfi')] } });
+    await call('/me/ridemates', { as: DELTA, method: 'PUT', body: { people: [id('Alfi')] } });
+    const r = await call('/me/wished-by', { as: ALPHA });
+    expect(r.json).toEqual({ roommates: [id('Řeďa')], ride: [id('Delti')] });
+    expect(JSON.stringify(r.json)).not.toContain('@');
+    expect((await call('/me/wished-by', { as: CHARLIE })).json).toEqual({ roommates: [], ride: [] }); // nobody picked Charlie
+  });
+});

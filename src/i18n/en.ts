@@ -18,10 +18,11 @@ export const en = {
   reg: { scheduled: 'Registration opens soon', open: 'Registration is open', closed: 'Registration is closed' },
   q: {
     recipeTitle: 'Your recipe: {{meal}}', recipeName: 'Name of the dish', recipeNamePlaceholder: 'e.g. Goulash with dumplings',
-    recipeHint: 'As the chef, name your dish and add a link to the recipe, or write the recipe here with the number of servings it makes. The organisers plan the shopping from it.',
-    recipeLink: 'Link to a recipe', recipeWrite: 'Write the recipe', recipeUrl: 'Recipe link', recipeUrlInvalid: 'Enter a web address starting with https://',
-    recipeText: 'Recipe', recipeTextPlaceholder: 'Ingredients with amounts, then the steps', recipeTextMissing: 'Write the recipe.',
-    recipeServings: 'Servings', recipeServingsHint: 'How many people the recipe as written feeds.', recipeServingsInvalid: 'Enter a whole number from 1 to {{max}}.',
+    recipeHint: 'As a chef, name your dish and add a hyperlink to the recipe. You can also share just the recipe and the event organiser will contact you once the registrations are closed to make the shopping.',
+    recipeLink: 'Link to a recipe', recipeWrite: 'Write the recipe', recipeUrl: 'Recipe link', recipeUrlInvalid: 'Enter a web address, e.g. www.example.com/goulash',
+    recipeText: 'Recipe', recipeTextPlaceholder: 'Ingredients with amounts', recipeAmountsNote: 'The exact amount of each ingredient will be determined once we know how many attendees go to the event.', recipeUrlPlaceholder: 'www.example.com/your-recipe', recipeRecalled: 'Your earlier recipe for this meal is filled in again. Save it to keep it.',
+    recipeTextMissing: 'Write the recipe.',
+   
     recipeSave: 'Save recipe', recipeRemove: 'Remove recipe', recipeSaved: 'Recipe saved', recipeMissing: 'No recipe yet',
     progress: '{{done}} of {{total}} steps',
     steps: { attend: 'Attendance', travel: 'Getting there', food: 'Food & kitchen', sleep: 'Sleeping', gear: 'Gear', review: 'Review' },
@@ -69,7 +70,7 @@ export const en = {
     snores: 'I snore (we try to put snorers together)',
     rideMates_one: 'Who would you like to travel with? (up to {{count}})', rideMates_few: 'Who would you like to travel with? (up to {{count}})', rideMates_other: 'Who would you like to travel with? (up to {{count}})',
     rideMatesCar_one: 'Who would you like to take in your car? (up to {{count}})', rideMatesCar_few: 'Who would you like to take in your car? (up to {{count}})', rideMatesCar_other: 'Who would you like to take in your car? (up to {{count}})',
-    rideMateHint: 'Pick colleagues from the list. We make sure you meet in the same car.', rideMatesShort: 'Travel with', wishPick: 'Choose colleagues', wishSearch: 'Search by nickname', wishNone: 'Nobody matches.',
+    rideMateHint: 'Pick colleagues from the list. We make sure you meet in the same car.', rideMatesShort: 'Travel with', wishPick: 'Choose colleagues', chosenRoom: 'Would like to share a room with you: {{names}}. Choose them too if you agree.', chosenRide: 'Would like to travel with you: {{names}}. Choose them too if you agree.', wishSearch: 'Search by nickname', wishNone: 'Nobody matches.',
     roommates: 'Who would you like to share a room with? (up to 4)', roommateHint: 'Pick colleagues from the list of everyone invited.',
     bed: 'Pick your bed', bedHint: 'Click a room on the plan or a free bed. Rooms with your roommate wishes are marked.', bedsFree: '{{free}} of {{total}} beds free', planAlt: 'Floor plan: {{building}}, {{floor}}', bedMine: 'Your bed', bedFree: 'free', bedExtra: 'extra bed', ladiesOnly: 'ladies only', leaveBed: 'Give up my bed',
     bedHeld: 'held for {{name}}', bedHeldMine: 'for {{name}}', bedHeldForYou: 'held for you',
@@ -105,7 +106,7 @@ export const en = {
   m: {
     excelUpdate: 'Update my Excel', excelUpdating: 'Updating…', excelOff: 'Not set up yet: the connection to the trip\'s Google Sheet is missing.', excelUnchanged: 'Nothing has changed since the last update.', excelLast: 'Last updated {{when}}. Also updated every hour.', excelNever: 'Not updated yet. Updated every hour.', excelLastFailed: 'The last update failed. Try again later.', excelOpen: 'Open the sheet',
     menuChanges: 'Recipe changes from chefs', menuChangesHint: 'Ingredients are not regenerated. Go through each new recipe with its chef, update the shopping, then mark it synced.',
-    recipe: 'Recipe', recipeOpen: 'Open recipe', recipeServes_one: 'Recipe for {{count}} serving', recipeServes_few: 'Recipe for {{count}} servings', recipeServes_other: 'Recipe for {{count}} servings',
+    recipe: 'Recipe', recipeOpen: 'Open recipe', recipeTyped: 'Typed recipe', recipeServes_one: 'Recipe for {{count}} serving', recipeServes_few: 'Recipe for {{count}} servings', recipeServes_other: 'Recipe for {{count}} servings',
     menuBy: 'by {{name}}, {{when}}', menuSynced: 'Ingredients synced', menuChanged: 'recipe changed',
     seatTitle: 'Vehicles', seatTo: 'To Scuol', seatBack: 'Back home', seatWaiting: 'Waiting for a seat', seatNobody: 'Everyone has a seat.',
     seatSummary: '{{seated}} seated · {{waiting}} waiting · {{own}} on their own',
