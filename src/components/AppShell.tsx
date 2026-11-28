@@ -15,8 +15,8 @@ export function AppShell({ me, children }: { me: Me; children: ReactNode }) {
     <>
       <Navbar className="app-top" expand>
         <Container fluid className="px-4">
-          {/* Always back to the first questionnaire step (answers are kept). */}
-          <Navbar.Brand as={Link} to="/questionnaire?step=attend">
+          {/* Home: back to the crossroads at "/" from every page. */}
+          <Navbar.Brand as={Link} to="/" aria-label={t('nav.home')}>
             <SunRosette size={30} />
             {t('app.trip', { year: tripYear(trip.data?.startDate) })}
           </Navbar.Brand>
