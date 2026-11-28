@@ -1,5 +1,6 @@
 import { desc, eq } from 'drizzle-orm';
 import template from '../../seed/trip-template.json';
+import { chunkRows } from '../db/chunk';
 import * as t from '../db/schema';
 import type { Db } from '../env';
 import type { VehicleKind } from '../../shared/constants';
@@ -15,8 +16,6 @@ export async function ensureTrip(db: Db) {
   if (existing[0]) return existing[0];
   const tp = template.trip;
   const id = tp.start.slice(0, 4);
-  // D1 allows 100 bound parameters per statement: chunk multi-row inserts (ingredients have 6 columns, extras 5).
-  const chunk = <T,>(rows: T[], size: number) => Array.from({ length: Math.ceil(rows.length / size) }, (_, i) => rows.slice(i * size, i * size + size));
   const ingredients = template.meals.flatMap((m) => m.ingredients.map((i) => ({ tripId: id, mealId: m.id, ...i })));
   const extras = template.extras.map((x) => ({ tripId: id, ...x }));
   await db.batch([
@@ -28,8 +27,8 @@ export async function ensureTrip(db: Db) {
     ...template.meals.map(({ ingredients: _i, ...m }) => db.insert(t.meals).values({ tripId: id, ...m }).onConflictDoNothing()),
     ...template.vehicles.map((v) => db.insert(t.vehicles).values({ tripId: id, kind: v.kind as VehicleKind, fromPlace: v.from, id: v.id, name: v.name, seats: v.seats, departTo: v.departTo, departBack: v.departBack }).onConflictDoNothing()),
     ...template.gear.map((g) => db.insert(t.gearItems).values({ tripId: id, id: g.id, name: g.name, source: g.source as 'brno' | 'swiss' }).onConflictDoNothing()),
-    ...chunk(ingredients, 15).map((rows) => db.insert(t.mealIngredients).values(rows).onConflictDoNothing()),
-    ...chunk(extras, 18).map((rows) => db.insert(t.shoppingExtras).values(rows).onConflictDoNothing()),
+    ...chunkRows(t.mealIngredients, ingredients).map((rows) => db.insert(t.mealIngredients).values(rows).onConflictDoNothing()),
+    ...chunkRows(t.shoppingExtras, extras).map((rows) => db.insert(t.shoppingExtras).values(rows).onConflictDoNothing()),
   ]);
   return (await db.select().from(t.trips).where(eq(t.trips.id, id)))[0]!;
 }

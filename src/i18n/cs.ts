@@ -3,7 +3,7 @@ import type { Strings } from './en';
 // České texty. Klíče musí odpovídat src/i18n/en.ts (kontroluje typ Strings).
 export const cs: Strings = {
   app: { trip: 'MapTiler lyžovačka {{year}}', tagline: 'Přidejte se k velkému zimnímu dobrodružství!' },
-  nav: { questionnaire: 'Dotazník', myTrip: 'Moje cesta', manager: 'Správa akce', logout: 'Odhlásit' },
+  nav: { home: 'Domů', questionnaire: 'Dotazník', myTrip: 'Moje cesta', manager: 'Správa akce', logout: 'Odhlásit' },
   login: {
     endedTitle: 'Jste odhlášeni', endedLead: 'Vaše přihlášení skončilo. Přihlaste se znovu svým MapTiler účtem Google a pokračujte.', endedButton: 'Přihlásit se znovu',
     title: 'MapTiler lyžovačka {{year}}',
