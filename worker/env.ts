@@ -18,6 +18,12 @@ export interface Bindings {
   DEV_USER_EMAIL?: string;
   /** Claude API key for suggested shopping lines; without it the Suggest button is hidden. */
   ANTHROPIC_API_KEY?: string;
+  /** "Update my Excel" (all three, or the cron does nothing and the button is disabled): the trip's Google Sheet, */
+  GOOGLE_SHEET_ID?: string;
+  /** the trip's Drive folder (gets a "version history" subfolder), */
+  GOOGLE_DRIVE_FOLDER_ID?: string;
+  /** and the service account's JSON key, the whole file. */
+  GOOGLE_SERVICE_ACCOUNT_KEY?: string;
 }
 
 export interface User {

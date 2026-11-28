@@ -6,7 +6,7 @@ Served at **https://skiing.maptiler.dev** for MapTiler employees (Sign in with G
 | Part | What |
 |---|---|
 | Attendees | Step-by-step questionnaire, *My trip* page (ride, room, kitchen shifts, map) |
-| Managers | Overview, attendees, employee list import (.xlsx), transport, kitchen shifts, rooms, activities, shopping lists, exports (.xlsx) |
+| Managers | Overview, attendees, employee list import (.xlsx), transport, kitchen shifts, rooms, activities, shopping lists, "Update my Excel" (the trip's Google Sheet) |
 | Stack | React 19 + Vite + react-bootstrap (MapTiler theme) · Cloudflare Worker (Hono) + D1 · MapTiler SDK |
 
 ## Quick start (local)

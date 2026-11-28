@@ -2,6 +2,7 @@ import { Hono } from 'hono';
 import { deleteCookie, getCookie, setCookie } from 'hono/cookie';
 import { API_BASE_PATH, APP_BASE_PATH, APP_ROOT } from '../../shared/constants';
 import type { AppEnv } from '../env';
+import { ACCESS_LOGOUT_PATH } from '../auth/access';
 import { exchangeCode, googleAuthUrl, pkceChallenge, randomToken, verifyGoogleIdToken } from '../auth/google';
 import { isAllowedEmail, isLocalHost } from '../auth/identity';
 import { safeReturnPath } from '../auth/returnPath';
@@ -67,7 +68,7 @@ auth.post('/logout', requireCsrfHeader, (c) => {
   deleteCookie(c, SESSION_COOKIE, { path: COOKIE_PATH });
   deleteCookie(c, DEV_COOKIE, { path: COOKIE_PATH });
   // With Cloudflare Access the session lives at Access; the client then navigates to /cdn-cgi/access/logout.
-  return c.json({ ok: true, accessLogout: c.env.AUTH_MODE === 'access' ? '/cdn-cgi/access/logout' : null });
+  return c.json({ ok: true, accessLogout: c.env.AUTH_MODE === 'access' ? ACCESS_LOGOUT_PATH : null });
 });
 
 // Local development only: pick who you are (e.g. switch between a manager and an attendee).

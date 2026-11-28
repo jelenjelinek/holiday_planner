@@ -37,7 +37,9 @@ describe('trip template', () => {
     const { json } = await call('/trip', { as: ATTENDEE });
     expect(json.rooms.length).toBe(13);
     expect(json.meals.length).toBe(10);
-    expect(json.vehicles.filter((v: { kind: string; seats: number }) => v.kind === 'van').map((v: { seats: number }) => v.seats)).toEqual([6, 8, 8]); // three vans from Brno: 1+5, 1+7, 1+7
+    // Three rented vans from Brno: the cargo van (2 + 3 seats) and two passenger vans (2 + 3 + 3).
+    expect(json.vehicles.filter((v: { kind: string }) => v.kind !== 'car').map((v: { kind: string; seats: number }) => [v.kind, v.seats]))
+      .toEqual([['cargo', 5], ['van', 8], ['van', 8]]);
   });
 });
 

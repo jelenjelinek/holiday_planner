@@ -1,13 +1,14 @@
 // Who sits where: vehicles (vans and own cars) with their numbered seats, and the rules for moving a person.
 // Seat 0 is the driver's; the others go front to back, left to right. A unique index (seat_once) keeps one person
 // per seat, so two managers moving people at the same moment cannot overfill a vehicle.
+import { isCompanyVan, type VehicleKind } from '../../shared/constants';
 import type { SeatArea, SeatPerson, Seating, SeatingVehicle } from '../../shared/types';
 
 export type SeatError = 'not_going' | 'seat_invalid' | 'seat_taken' | 'owner_drives' | 'own_travel';
 export type Direction = 'to' | 'back';
 export const DIRECTIONS: Direction[] = ['to', 'back'];
 
-interface VehicleIn { id: string; kind: 'van' | 'car'; name: string; seats: number; ownerEmail: string | null; fromPlace: string; departTo: string; departBack: string }
+interface VehicleIn { id: string; kind: VehicleKind; name: string; seats: number; ownerEmail: string | null; fromPlace: string; departTo: string; departBack: string }
 interface SeatIn { direction: string; email: string; vehicleId: string; isDriver: boolean; seatIndex: number | null }
 interface PersonIn { email: string; going: string | null; arrive: string | null; depart: string | null }
 
@@ -58,10 +59,12 @@ export function buildSeating(
     return !!owner && ownWay(owner, direction) && !here.some((s) => s.vehicleId === v.id);
   };
   const list: SeatingVehicle[] = vehicles.filter((v) => !ownerAway(v))
-    // Vans first in their order, then own cars by owner name.
-    .sort((a, b) => (a.kind === b.kind
-      ? (a.kind === 'van' ? a.id.localeCompare(b.id, undefined, { numeric: true }) : person(a.ownerEmail ?? '').name.localeCompare(person(b.ownerEmail ?? '').name, 'cs'))
-      : a.kind === 'van' ? -1 : 1))
+    // Vans (passenger and cargo) first in their order, then own cars by owner name.
+    .sort((a, b) => {
+      const van = isCompanyVan(a.kind);
+      if (van !== isCompanyVan(b.kind)) return van ? -1 : 1;
+      return van ? a.id.localeCompare(b.id, undefined, { numeric: true }) : person(a.ownerEmail ?? '').name.localeCompare(person(b.ownerEmail ?? '').name, 'cs');
+    })
     .map((v) => {
       const slots: (SeatPerson | null)[] = Array.from({ length: v.seats }, () => null);
       const loose: SeatPerson[] = [];

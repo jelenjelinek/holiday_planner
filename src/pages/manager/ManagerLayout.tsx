@@ -1,6 +1,7 @@
 import { Nav } from 'react-bootstrap';
 import { useTranslation } from 'react-i18next';
 import { NavLink, Outlet } from 'react-router';
+import { ExcelButton } from './ExcelButton';
 
 const PAGES = [
   ['', 'overview'], ['invitations', 'invitations'], ['attendees', 'attendees'], ['transport', 'transport'],
@@ -15,6 +16,7 @@ export function ManagerLayout() {
         {PAGES.map(([path, key]) => (
           <Nav.Link key={key} as={NavLink} to={path ? `/manager/${path}` : "/manager"} end={path === ''}>{t(`m.nav.${key}`)}</Nav.Link>
         ))}
+        <ExcelButton />
       </Nav>
       <div className="flex-grow-1" style={{ minWidth: 0 }}><Outlet /></div>
     </div>

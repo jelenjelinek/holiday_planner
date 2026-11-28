@@ -2,6 +2,7 @@
 // After changing this file run `npm run db:generate` to create a new SQL migration in ./migrations.
 import { sql } from 'drizzle-orm';
 import { integer, primaryKey, real, sqliteTable, text, uniqueIndex } from 'drizzle-orm/sqlite-core';
+import { VEHICLE_KINDS } from '../../shared/constants';
 
 const now = sql`(strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))`;
 const bool = (name: string) => integer(name, { mode: 'boolean' });
@@ -126,6 +127,10 @@ export const meals = sqliteTable(
     menuChangedBy: text('menu_changed_by'),
     menuChangedAt: text('menu_changed_at'),
     menuSyncedAt: text('menu_synced_at'),
+    // The chef's recipe, also the chef's own (cleared with the menu): a link, or a typed recipe with its servings.
+    recipeUrl: text('recipe_url'),
+    recipeText: text('recipe_text'),
+    recipeServings: integer('recipe_servings'),
     needCook: integer('need_cook').notNull(),
     needClean: integer('need_clean').notNull(),
     baseServings: integer('base_servings').notNull(),
@@ -168,7 +173,7 @@ export const vehicles = sqliteTable(
   {
     tripId: text('trip_id').notNull(),
     id: text('id').notNull(),
-    kind: text('kind', { enum: ['van', 'car'] }).notNull(),
+    kind: text('kind', { enum: VEHICLE_KINDS }).notNull(),
     name: text('name').notNull(),
     seats: integer('seats').notNull(),
     ownerEmail: text('owner_email'),
@@ -252,4 +257,18 @@ export const auditLog = sqliteTable('audit_log', {
   entity: text('entity').notNull(),
   entityId: text('entity_id'),
   data: text('data', { mode: 'json' }),
+});
+
+/**
+ * "Update my Excel": one row ('sheet') remembering the last write into the trip's Google Sheet. The hash of the
+ * workbook written last means a run writes (and keeps a version-history copy) only when the data changed;
+ * lastAttemptAt rate-limits runs (the manager's button and the hourly cron).
+ */
+export const excelSync = sqliteTable('excel_sync', {
+  id: text('id').primaryKey(),
+  lastHash: text('last_hash'),
+  lastAttemptAt: text('last_attempt_at'),
+  lastWrittenAt: text('last_written_at'),
+  lastCheckedAt: text('last_checked_at'),
+  lastError: text('last_error'),
 });

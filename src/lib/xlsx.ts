@@ -1,6 +1,6 @@
-// Excel in the browser: the Worker only ever receives/returns JSON (keeps it within Workers CPU limits).
+// Reading the employee .xlsx in the browser: the Worker only ever receives JSON (keeps it within Workers CPU limits).
+// The managers' workbook is written to Google Sheets by the Worker instead (worker/services/excel.ts).
 import { readSheet } from 'read-excel-file/browser';
-import writeXlsxFile from 'write-excel-file/browser';
 import { z } from 'zod';
 
 export interface EmployeeIn { email: string; firstName: string; lastName: string }
@@ -39,11 +39,4 @@ export async function readEmployees(file: File): Promise<EmployeeFile> {
     rows.push({ email, firstName, lastName: iLast >= 0 ? String(r[iLast] ?? '').trim() : '' });
   });
   return { rows, rejected };
-}
-
-/** Saves a simple table (header row + rows) as an .xlsx download. */
-export async function downloadXlsx(fileName: string, header: string[], rows: (string | number)[][]) {
-  await writeXlsxFile([header.map((h) => ({ value: h, fontWeight: 'bold' as const })), ...rows.map((r) => r.map((value) => ({ value })))], {
-    columns: header.map(() => ({ width: 24 })),
-  }).toFile(fileName);
 }

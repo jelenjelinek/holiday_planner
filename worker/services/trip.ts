@@ -2,6 +2,7 @@ import { desc, eq } from 'drizzle-orm';
 import template from '../../seed/trip-template.json';
 import * as t from '../db/schema';
 import type { Db } from '../env';
+import type { VehicleKind } from '../../shared/constants';
 import type { RegistrationState } from '../../shared/types';
 
 /**
@@ -25,7 +26,7 @@ export async function ensureTrip(db: Db) {
     }).onConflictDoNothing(),
     ...template.rooms.map((r) => db.insert(t.rooms).values({ tripId: id, ...r }).onConflictDoNothing()),
     ...template.meals.map(({ ingredients: _i, ...m }) => db.insert(t.meals).values({ tripId: id, ...m }).onConflictDoNothing()),
-    ...template.vehicles.map((v) => db.insert(t.vehicles).values({ tripId: id, kind: 'van', fromPlace: v.from, id: v.id, name: v.name, seats: v.seats, departTo: v.departTo, departBack: v.departBack }).onConflictDoNothing()),
+    ...template.vehicles.map((v) => db.insert(t.vehicles).values({ tripId: id, kind: v.kind as VehicleKind, fromPlace: v.from, id: v.id, name: v.name, seats: v.seats, departTo: v.departTo, departBack: v.departBack }).onConflictDoNothing()),
     ...template.gear.map((g) => db.insert(t.gearItems).values({ tripId: id, id: g.id, name: g.name, source: g.source as 'brno' | 'swiss' }).onConflictDoNothing()),
     ...chunk(ingredients, 15).map((rows) => db.insert(t.mealIngredients).values(rows).onConflictDoNothing()),
     ...chunk(extras, 18).map((rows) => db.insert(t.shoppingExtras).values(rows).onConflictDoNothing()),

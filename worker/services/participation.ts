@@ -39,10 +39,10 @@ export function validateShifts(requested: ShiftIn[], meals: MealCap[], others: {
   return null;
 }
 
-/** Blanks these meals' menus. A menu belongs to its chef: when the chef leaves, the next one starts from an empty box. */
+/** Blanks these meals' menus and recipes. They belong to the chef: when the chef leaves, the next one starts empty. */
 export const clearMenus = (db: Db, tripId: string, mealIds: string[]): BatchItem<'sqlite'>[] =>
   mealIds.length
-    ? [db.update(t.meals).set({ menu: '', menuChangedBy: null, menuChangedAt: null, menuSyncedAt: null })
+    ? [db.update(t.meals).set({ menu: '', menuChangedBy: null, menuChangedAt: null, menuSyncedAt: null, recipeUrl: null, recipeText: null, recipeServings: null })
         .where(and(eq(t.meals.tripId, tripId), inArray(t.meals.id, mealIds)))]
     : [];
 

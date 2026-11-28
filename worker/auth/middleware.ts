@@ -1,7 +1,7 @@
 import type { Context, MiddlewareHandler } from 'hono';
 import { getCookie } from 'hono/cookie';
 import type { AppEnv } from '../env';
-import { verifyAccessJwt } from './access';
+import { ACCESS_JWT_HEADER, verifyAccessJwt } from './access';
 import { isAllowedEmail, isLocalHost, isManagerEmail } from './identity';
 import { SESSION_COOKIE, verifyToken, type SessionClaims } from './session';
 
@@ -19,8 +19,11 @@ export async function resolveUser(c: Context<AppEnv>) {
     const email = (getCookie(c, DEV_COOKIE) || env.DEV_USER_EMAIL || '').toLowerCase();
     if (isAllowedEmail(email, domain)) who = { email, name: email.split('@')[0] };
   } else if (env.AUTH_MODE === 'access') {
-    if (!env.ACCESS_TEAM_DOMAIN || !env.ACCESS_AUD) return null;
-    who = await verifyAccessJwt(c.req.header('cf-access-jwt-assertion'), env.ACCESS_TEAM_DOMAIN, env.ACCESS_AUD, domain);
+    if (!env.ACCESS_TEAM_DOMAIN || !env.ACCESS_AUD) {
+      console.error('AUTH_MODE=access needs the ACCESS_TEAM_DOMAIN and ACCESS_AUD secrets');
+      return null;
+    }
+    who = await verifyAccessJwt(c.req.header(ACCESS_JWT_HEADER), env.ACCESS_TEAM_DOMAIN, env.ACCESS_AUD, domain);
   } else {
     const s = await verifyToken<SessionClaims>(getCookie(c, SESSION_COOKIE), env.SESSION_SECRET);
     if (s && isAllowedEmail(s.email, domain)) who = { email: s.email, name: s.name, picture: s.picture };
@@ -30,7 +33,8 @@ export async function resolveUser(c: Context<AppEnv>) {
 
 export const requireUser: MiddlewareHandler<AppEnv> = async (c, next) => {
   const user = await resolveUser(c);
-  if (!user) return c.json({ error: 'unauthenticated' }, 401);
+  // With Access the app has no login page of its own: the client offers to sign in again (a reload goes through Access).
+  if (!user) return c.json({ error: c.env.AUTH_MODE === 'access' ? 'access_required' : 'unauthenticated' }, 401);
   c.set('user', user);
   await next();
 };

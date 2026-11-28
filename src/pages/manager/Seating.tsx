@@ -4,6 +4,8 @@ import { useTranslation } from 'react-i18next';
 import type { SeatArea, SeatPerson, SeatingVehicle } from '../../../shared/types';
 import { useMoveSeat, useMoveVehicle, useSeating } from '../../api/hooks';
 import { errorText } from '../../lib/errors';
+import { isCompanyVan } from '../../../shared/constants';
+import { vehicleArt } from '../../lib/vehicles';
 import { CAR, CarBody, SEAT, VAN, VanBody, carHeight, seatRows, vanHeight } from './VehicleArt';
 
 type Direction = 'to' | 'back';
@@ -45,8 +47,8 @@ export function SeatingPlan() {
   for (const v of data?.vehicles ?? []) if (v.area) areaOf.set(v.area.key, v.area);
   const areaName = (a: SeatArea) => t(`places.${a.key}`, { defaultValue: a.name });
   const keys = [...areaOf.keys()].sort((a, b) => areaName(areaOf.get(a)!).localeCompare(areaName(areaOf.get(b)!), i18n.language));
-  // Every van has the same size: long enough for the van with the most rows.
-  const vanRows = Math.max(2, ...(data?.vehicles ?? []).filter((v) => v.kind === 'van').map((v) => seatRows('van', v.seats).length));
+  // Every van (passenger or cargo) has the same size: long enough for the van with the most rows.
+  const vanRows = Math.max(2, ...(data?.vehicles ?? []).filter((v) => isCompanyVan(v.kind)).map((v) => seatRows(vehicleArt(v.kind), v.seats).length));
   if (data && (data.waiting.some((p) => !p.area) || data.vehicles.some((v) => !v.area))) keys.push(NO_AREA);
 
   const chip = (p: SeatPerson, fixed = false) => (
@@ -120,7 +122,7 @@ function Vehicle({ v, areas, areaName, vanRows, picked, chip, onSeat, allowDrop,
   const car = v.kind === 'car';
   const title = car ? t('trip.carName', { name: v.name }) : v.name;
   const taken = v.slots.filter(Boolean).length + v.extra.length;
-  const rows = seatRows(v.kind, v.seats);
+  const rows = seatRows(vehicleArt(v.kind), v.seats);
   const size = car ? { width: CAR.w, height: carHeight(rows.length) } : { width: VAN.w, height: vanHeight(vanRows) };
   const cabin = car
     ? { left: (CAR.w - (2 * SEAT.w + SEAT.gap)) / 2, top: CAR.cabin.top, width: 2 * SEAT.w + SEAT.gap }
@@ -161,8 +163,8 @@ function Vehicle({ v, areas, areaName, vanRows, picked, chip, onSeat, allowDrop,
               })}
             </div>
           ))}
-          {/* Vans: what is left behind the last row is for luggage. */}
-          {!car && <div className="vehicle-luggage">{t('m.seatLuggage')}</div>}
+          {/* Vans: what is left behind the last row is for luggage; the cargo van's is a large cargo area. */}
+          {!car && <div className="vehicle-luggage">{t(v.kind === 'cargo' ? 'm.seatCargo' : 'm.seatLuggage')}</div>}
         </div>
       </div>
       {!car && (

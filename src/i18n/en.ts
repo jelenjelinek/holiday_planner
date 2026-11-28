@@ -3,6 +3,7 @@ export const en = {
   app: { trip: 'MapTiler Ski Holiday {{year}}', tagline: 'Join the great winter adventure!' },
   nav: { questionnaire: 'Questionnaire', myTrip: 'My trip', manager: 'Event manager', logout: 'Sign out' },
   login: {
+    endedTitle: 'You are signed out', endedLead: 'Your sign-in has ended. Sign in again with your MapTiler Google account to continue.', endedButton: 'Sign in again',
     title: 'MapTiler Ski Holiday {{year}}',
     lead: 'Sign in with your MapTiler Google account to register and see your trip.',
     google: 'Sign in with Google',
@@ -14,6 +15,12 @@ export const en = {
   },
   reg: { scheduled: 'Registration opens soon', open: 'Registration is open', closed: 'Registration is closed' },
   q: {
+    recipeTitle: 'Your recipe: {{meal}}',
+    recipeHint: 'As the chef, add a link to your recipe or write it here with the number of servings it makes. The organisers plan the shopping from it.',
+    recipeLink: 'Link to a recipe', recipeWrite: 'Write the recipe', recipeUrl: 'Recipe link', recipeUrlInvalid: 'Enter a web address starting with https://',
+    recipeText: 'Recipe', recipeTextPlaceholder: 'Ingredients with amounts, then the steps', recipeTextMissing: 'Write the recipe.',
+    recipeServings: 'Servings', recipeServingsHint: 'How many people the recipe as written feeds.', recipeServingsInvalid: 'Enter a whole number from 1 to {{max}}.',
+    recipeSave: 'Save recipe', recipeRemove: 'Remove recipe', recipeSaved: 'Recipe saved', recipeMissing: 'No recipe yet',
     progress: '{{done}} of {{total}} steps',
     steps: { attend: 'Attendance', travel: 'Getting there', food: 'Food & kitchen', sleep: 'Sleeping', gear: 'Gear', review: 'Review' },
     going: 'Are you coming?', yes: 'Yes', maybe: 'Maybe', no: 'No',
@@ -83,12 +90,14 @@ export const en = {
     menuYours: 'You are the chef: write the menu in the questionnaire.', menuNotYet: 'The chef has not written the menu yet.', crewNotYet: 'Nobody else on this shift yet.'
   },
   m: {
+    excelUpdate: 'Update my Excel', excelUpdating: 'Updating…', excelOff: 'Not set up yet: the connection to the trip\'s Google Sheet is missing.', excelUnchanged: 'Nothing has changed since the last update.', excelLast: 'Last updated {{when}}. Also updated every hour.', excelNever: 'Not updated yet. Updated every hour.', excelLastFailed: 'The last update failed. Try again later.', excelOpen: 'Open the sheet',
     menuChanges: 'Menu changes from chefs', menuChangesHint: 'Ingredients are not regenerated. Go through each new menu with its chef, update the shopping, then mark it synced.',
+    recipe: 'Recipe', recipeOpen: 'Open recipe', recipeServes_one: 'Recipe for {{count}} serving', recipeServes_few: 'Recipe for {{count}} servings', recipeServes_other: 'Recipe for {{count}} servings',
     menuBy: 'by {{name}}, {{when}}', menuSynced: 'Ingredients synced', menuChanged: 'menu changed',
     seatTitle: 'Vehicles', seatTo: 'To Scuol', seatBack: 'Back home', seatWaiting: 'Waiting for a seat', seatNobody: 'Everyone has a seat.',
     seatSummary: '{{seated}} seated · {{waiting}} waiting · {{own}} on their own',
     seatHint: 'The parking lot is divided by departure location. Drag people onto seats (any area), or click a person and then a free seat. To take someone out, drag them to a waiting list, or click them and then “Move to waiting”. A van’s “Departs from” moves it to another area.',
-    seatDirection: 'Direction', seatToWaiting: 'Move to waiting', seatOver: 'Over capacity', seatLuggage: 'Luggage', seatDriverShort: 'Driver',
+    seatDirection: 'Direction', seatToWaiting: 'Move to waiting', seatOver: 'Over capacity', seatLuggage: 'Luggage', seatCargo: 'Cargo area', seatDriverShort: 'Driver',
     lotAreaSummary: '{{waiting}} waiting · {{free}} free seats', lotEmpty: 'No vehicle parked here yet.', lotDepartsFrom: '{{vehicle}} departs from', lotFrom: 'Departs from {{name}}',
     seatFree: 'free', seatVanDriver: 'van driver', seatRideWith: 'with {{names}}', seatDriverOf: 'Driver’s seat, {{vehicle}}', seatFreeOf: 'Free seat {{n}}, {{vehicle}}',
     seatNoGroup: 'No start place yet', seatOwnerStays: 'The owner drives their own car.',
@@ -120,7 +129,7 @@ export const en = {
     clearDone: 'Invite list cleared ({{count}} people removed).',
     importPreview: 'Rows ready to import: {{count}}', importRejected: 'Rows left out (no valid email): {{rows}}', importDo: 'Import', importDone: 'Imported {{imported}}, skipped {{skipped}}, deactivated {{deactivated}}.',
     name: 'Name', email: 'Email', status: 'Status', active: 'Active', inactive: 'Not on list',
-    export: 'Export .xlsx', meal: 'Meal', chef: 'Chef', cooks: 'Help', cleaners: 'Cleaning', needs: 'Still needs',
+    meal: 'Meal', chef: 'Chef', cooks: 'Help', cleaners: 'Cleaning', needs: 'Still needs',
     shop: 'Where to buy', item: 'Item', qty: 'Quantity', unit: 'Unit', menu: 'Chef\'s menu', needCook: 'cooking', needClean: 'cleaning',
   },
   deco: {
@@ -137,6 +146,8 @@ export const en = {
     satorWords: 'SATOR AREPO TENET OPERA ROTAS', satorReads: 'reads the same in every direction.', satorCheck: 'Check that your answers do too, then submit.',
   },
   errors: {
+    excel_off: 'The Google Sheet connection is not set up yet.', excel_busy: 'The sheet was updated a moment ago. Try again in a minute.', excel_failed: 'Updating the sheet failed. Try again later.',
+    recipe_invalid: 'Add either a recipe link (https://…) or the recipe text with a whole number of servings.',
     menu_invalid: 'That menu does not exist any more. Reload the page.', suggest_off: 'Suggestions are not set up.', suggest_limit: 'Today\'s limit of suggestions is used up. Try again tomorrow.', suggest_busy: 'Claude is busy right now. Try again in a minute.', suggest_failed: 'Claude could not suggest ingredients for this menu. Try again, or fill it in by hand.',
     registration_closed: 'Registration is closed, so changes are not saved.',
     going_required: 'Answer "Are you coming?" first.',

@@ -8,7 +8,6 @@ import { isEmptyLine, placeSuggestions, settleDrafts } from '../../../shared/sho
 import type { ShoppingDraft, ShoppingLine, ShoppingMenu } from '../../../shared/types';
 import { suggestLines, useSaveShoppingLine, useSaveShoppingLines, useShoppingMenus, useSuggestEnabled } from '../../api/hooks';
 import { errorText } from '../../lib/errors';
-import { downloadXlsx } from '../../lib/xlsx';
 
 /**
  * Shopping: one table per meal whose chef wrote a menu in the questionnaire, titled with that menu, with 10 lines
@@ -105,9 +104,6 @@ export function Shopping() {
     setDraft(m.mealId, (drafts[m.mealId] ?? []).flatMap((d) => (d.line !== line ? [d] : isEmptyLine(v) ? [] : [{ line, ...v }])));
 
   const meal = (m: ShoppingMenu) => `${t(`days.${m.day}`)} · ${t(`slots.${m.slot}`, { defaultValue: m.slot })}`;
-  const exportList = () =>
-    downloadXlsx('shopping-list.xlsx', [t('m.shopMenu'), t('m.meal'), t('m.chef'), t('m.item'), t('m.qty'), t('m.unit'), t('m.shop')],
-      menus.data.flatMap((m) => m.lines.filter((l) => l.item || l.qty != null).map((l) => [m.menu, meal(m), m.chef ?? '', l.item, l.qty ?? '', l.unit, l.shop])));
   return (
     <Stack gap={3}>
       <div className="d-flex align-items-center gap-2 mb-2">
@@ -117,7 +113,6 @@ export function Shopping() {
             {t('m.shopSuggestAll')}
           </Button>
         )}
-        <Button onClick={() => void exportList()}>{t('m.export')}</Button>
       </div>
       {save.error && <Alert variant="warning" className="mb-0" dismissible onClose={() => save.reset()}>{errorText(t, save.error)}</Alert>}
       {menus.data.length === 0 && <Card body>{t('m.shopNoMenus')}</Card>}

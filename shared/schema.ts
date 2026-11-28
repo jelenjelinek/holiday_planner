@@ -74,6 +74,33 @@ export const suggestRequestSchema = z.object({
   current: z.array(shoppingLineSchema).max(SHOPPING_MAX_LINES).default([]),
 }).strict();
 
+/** Longest typed recipe and largest number of servings a chef can enter. */
+export const RECIPE_MAX_TEXT = 4000;
+export const RECIPE_MAX_SERVINGS = 200;
+/**
+ * The chef's recipe for their meal (step 1 of the chef workflow, during registration): either a link to a recipe,
+ * or the recipe typed in with the number of servings it makes. Null removes it.
+ */
+export const recipeSchema = z.discriminatedUnion('kind', [
+  z.object({
+    kind: z.literal('link'),
+    url: z.string().trim().max(500).url().refine((u) => /^https?:\/\//i.test(u), 'recipe_url_invalid'),
+  }).strict(),
+  z.object({
+    kind: z.literal('text'),
+    text: z.string().trim().min(1).max(RECIPE_MAX_TEXT),
+    servings: z.number().int().min(1).max(RECIPE_MAX_SERVINGS),
+  }).strict(),
+]).nullable();
+export type Recipe = NonNullable<z.infer<typeof recipeSchema>>;
+
+/** A meal's recipe columns as a Recipe, or null when the chef has not added one. */
+export function recipeOf(m: { recipeUrl?: string | null; recipeText?: string | null; recipeServings?: number | null }): Recipe | null {
+  if (m.recipeUrl) return { kind: 'link', url: m.recipeUrl };
+  if (m.recipeText && m.recipeServings) return { kind: 'text', text: m.recipeText, servings: m.recipeServings };
+  return null;
+}
+
 /** The chef's menu for their meal. */
 export const menuSchema = z.object({ menu: z.string().trim().max(200) });
 

@@ -6,7 +6,7 @@ Browser (desktop)                         Cloudflare (maptiler.dev zone)
 │ React app  /*             │──HTML/JS──▶│ Worker "holiday-planner"                     │
 │  - questionnaire, my trip │            │  custom domain skiing.maptiler.dev           │
 │  - manager pages          │──JSON────▶ │  ├─ Static Assets (the built React app)      │
-│  - xlsx import/export     │ /api       │  └─ Hono API /api/*                          │
+│  - xlsx import            │ /api       │  └─ Hono API /api/*                          │
 │  - MapTiler SDK maps ─────┼──tiles──▶ MapTiler Cloud (key restricted to app origin)   │
 └───────────────────────────┘            │       ├─ D1 "holiday-planner" (SQLite)       │
          ▲   Sign in with Google         │       └─ R2 "holiday-planner-backups" (cron)  │
@@ -45,7 +45,11 @@ weekly cron that writes a JSON snapshot of all tables to the private R2 bucket. 
 React 19, react-router (at the root, `APP_BASE_PATH`), TanStack Query for API state, react-i18next (CZ/EN, choice stored in
 localStorage), react-bootstrap compiled with MapTiler's Bootstrap variables (`src/theme`). Fonts: Ubuntu (headings, buttons)
 and Open Sans (text), self-hosted with Czech glyphs. Maps: `@maptiler/sdk` (winter style), loaded lazily to keep the first
-page small. Excel import and export run in the browser (`read-excel-file`, `write-excel-file`).
+page small. The employee .xlsx import is read in the browser (`read-excel-file`). "Update my Excel" writes the managers'
+workbook (Attendees, Rooms, Transport, Kitchen, Shopping, Gear) into the trip's Google Sheet from the Worker as plain
+value arrays through the Sheets API, with a Google service account (JWT signed with Web Crypto): hourly by cron and on a
+manager's button, only when the data changed, after copying the sheet into a "version history" Drive folder (copies older
+than 48 hours go to the trash). See `worker/services/excel.ts`.
 
 ## Deploy
 Merges to `main` are checked by CI (type check, tests, build). Production deploys run only when someone starts the
