@@ -35,6 +35,8 @@ export const HOUSE = {
    */
   groundWindow: { x: 104, y: 562, w: 192, h: 270 },
   sideSign: { x: 672, y: 562, w: 200, h: 42 },
+  /** The ground-floor window's clickable area: its frame with the closed shutters and the sill (not the cornice or wall). */
+  windowHit: { x: 136, y: 681, w: 128, h: 135 },
   /** The ground-floor window's sign: the side door's lettering and height, a little shorter. */
   windowSign: { w: 176, h: 42 },
 };

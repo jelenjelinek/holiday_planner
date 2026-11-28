@@ -47,12 +47,16 @@ export function CrossroadsScene({ mainLabel, sideLabel, sideLocked, onMain, onSi
         {/* The doors carry no caption on the facade (the signs say who they are for); the labels name the buttons. */}
         <button type="button" className="sg-door-btn sg-door-main" style={houseBox(HOUSE.mainDoor)} onClick={onMain} aria-label={mainLabel} title={mainLabel}>
           <MainDoorArt />
+          {/* Only the two leaves take the pointer (not the fanlight, arch or surround). */}
+          <span className="sg-door-hit" style={{ top: `${(89 / 296) * 100}%` }} />
         </button>
         <button type="button" className={`sg-door-btn sg-door-side${sideLocked ? ' sg-door-locked' : ''}`} style={houseBox(HOUSE.sideDoor)}
           aria-label={sideLocked && sideLockedHint ? `${sideLabel}: ${sideLockedHint}` : sideLabel}
           aria-disabled={sideLocked || undefined} title={sideLocked ? sideLockedHint : sideLabel}
           onClick={sideLocked ? undefined : onSide}>
           <SideDoorArt locked={sideLocked} />
+          {/* Only the leaf takes the pointer, below the shoulders of its low arch. */}
+          <span className="sg-door-hit" style={{ top: `${(18 / 214) * 100}%` }} />
         </button>
       </div>
     </section>
@@ -79,23 +83,31 @@ export function HouseLettering({ title, sub, subCase = 'caps', mainSign, sideSig
 }
 
 /**
- * The ground-floor window. With `label` and `onClick` it is a button: a lettered sign above it, the same tablet and
- * lettering as the side door's and level with it, carries the label (also its accessible name), and its shutters
- * open on hover and keyboard focus. Otherwise: closed, art only.
+ * The ground-floor window. With `label` and `onClick` it leads somewhere: a lettered sign above it carries the label
+ * (the side door's tablet and capitals, level with it), and a real `<button>` named by the label covers only the
+ * window itself (frame, shutters and sill, HOUSE.windowHit): hovering or focusing it opens the shutters, leaving
+ * closes them. The sign and the wall round the window are not interactive. Otherwise: closed, art only.
  */
 export function GroundWindow({ label, onClick }: { label?: string; onClick?: () => void }) {
-  if (!label || !onClick) {
-    return <div className="sg-window" style={houseBox(HOUSE.groundWindow)}><ShutteredWindowArt /></div>;
-  }
+  const live = Boolean(label && onClick);
+  const box = HOUSE.groundWindow, hit = HOUSE.windowHit;
   return (
-    <button type="button" className="sg-window sg-window-btn" style={houseBox(HOUSE.groundWindow)} onClick={onClick} aria-label={label}>
-      <span className="sg-window-plate" aria-hidden>
-        <svg viewBox={`0 0 ${HOUSE.windowSign.w} ${HOUSE.windowSign.h}`} className="sg-window-plate-frame" fill="none" stroke="currentColor" strokeWidth={2}>
-          <DoorSign x={0} y={0} w={HOUSE.windowSign.w} h={HOUSE.windowSign.h} />
-        </svg>
-        <span className="sg-scene-sign sg-scene-sign-side sg-window-plate-text"><span>{label}</span></span>
-      </span>
+    <div className="sg-window" style={houseBox(box)}>
+      {live && (
+        <button type="button" className="sg-window-hit" onClick={onClick} aria-label={label} style={{
+          left: `${((hit.x - box.x) / box.w) * 100}%`, top: `${((hit.y - box.y) / box.h) * 100}%`,
+          width: `${(hit.w / box.w) * 100}%`, height: `${(hit.h / box.h) * 100}%`,
+        }} />
+      )}
+      {live && (
+        <span className="sg-window-plate" aria-hidden>
+          <svg viewBox={`0 0 ${HOUSE.windowSign.w} ${HOUSE.windowSign.h}`} className="sg-window-plate-frame" fill="none" stroke="currentColor" strokeWidth={2}>
+            <DoorSign x={0} y={0} w={HOUSE.windowSign.w} h={HOUSE.windowSign.h} />
+          </svg>
+          <span className="sg-scene-sign sg-scene-sign-side sg-window-plate-text"><span>{label}</span></span>
+        </span>
+      )}
       <ShutteredWindowArt />
-    </button>
+    </div>
   );
 }
