@@ -16,8 +16,6 @@ import { SeatingPlan } from './Seating';
 export function Transport() {
   const { t } = useTranslation();
   const tr = useTransport();
-  const [sort, setSort] = useState<Sort>({ col: 'name', dir: 'asc' });
-  const onSort = (col: Column) => setSort((s) => nextSort(s, col));
   if (!tr.data) return null;
   const { groups, noStart } = tr.data;
   return (
@@ -37,22 +35,25 @@ export function Transport() {
               <h2 className="h5">{t(`places.${g.key}`, { defaultValue: g.name })}</h2>
               <span className="small">{t('m.trSummary', { people: g.members.length, lift, cars: cars.length, seats: freeSeats, vans: vanDrivers })}</span>
             </Card.Header>
-            <People people={g.members} sort={sort} onSort={onSort} />
+            <People people={g.members} />
           </Card>
         );
       })}
       {noStart.length > 0 && (
         <Card className="transport-group">
           <Card.Header><h2 className="h5">{t('m.trNoStart')}</h2></Card.Header>
-          <People people={noStart} sort={sort} onSort={onSort} />
+          <People people={noStart} />
         </Card>
       )}
     </Stack>
   );
 }
 
-function People({ people, sort, onSort }: { people: TransportPerson[]; sort: Sort; onSort: (col: Column) => void }) {
+/** One group's people; each table sorts on its own (clicking a title re-sorts only this group). */
+function People({ people }: { people: TransportPerson[] }) {
   const { t, i18n } = useTranslation();
+  const [sort, setSort] = useState<Sort>({ col: 'name', dir: 'asc' });
+  const onSort = (col: Column) => setSort((s) => nextSort(s, col));
   const trip = useTrip();
   // A rented van by its name in the UI language (the seat answer carries the stored name).
   const van = (name: string) => {

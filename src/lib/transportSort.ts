@@ -1,7 +1,7 @@
 import type { TransportPerson } from '../../shared/types';
 import type { SortDir } from './sortRows';
 
-/** The columns of the groups' tables; each title sorts every group the same way (click again: reversed). */
+/** The columns of the groups' tables; each title sorts its own table (click again: reversed). */
 export const TRANSPORT_COLUMNS = [['name', 'm.name'], ['from', 'm.trFrom'], ['how', 'm.trHow'], ['licence', 'm.trLicence']] as const;
 export type TransportColumn = (typeof TRANSPORT_COLUMNS)[number][0];
 export type TransportSort = { col: TransportColumn; dir: SortDir };

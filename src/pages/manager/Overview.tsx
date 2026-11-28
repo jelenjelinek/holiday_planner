@@ -136,7 +136,10 @@ function RegistrationStatus({ trip, fmt, busy, error, onMode, onDates }: {
           <ButtonGroup>
             {modes.map(([value, label]) => (
               <Button key={label} variant={trip.registrationOverride === value ? 'primary' : 'outline-primary'} disabled={busy}
-                aria-pressed={trip.registrationOverride === value} onClick={() => onMode(trip.registrationOverride === value ? null : value)}>{t(label)}</Button>
+                aria-pressed={trip.registrationOverride === value} onClick={() => onMode(trip.registrationOverride === value ? null : value)}>
+                {/* The pressed one says the state ("Open", "Closed"); the other says what it would do. */}
+                {t(trip.registrationOverride === value ? (value === 'open' ? 'm.openState' : 'm.closedState') : label)}
+              </Button>
             ))}
           </ButtonGroup>
           <span className="status-note">{t(`m.modeNote.${mode}`)}</span>
