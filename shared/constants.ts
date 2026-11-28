@@ -1,5 +1,16 @@
 // Values shared by the Worker API and the React app. Labels live in src/i18n.
 
+/**
+ * URL path the app is served under, without a trailing slash: '' for the root of the host, or e.g. '/holiday'.
+ * Vite's base, the router basename, the API base path, cookie paths and sign-in redirects all derive from it.
+ * wrangler.jsonc (assets.base_path, run_worker_first) must match; test/config.test.ts checks that.
+ */
+export const APP_BASE_PATH = '';
+/** The app's root path with a trailing slash ('/', or e.g. '/holiday/'). */
+export const APP_ROOT = `${APP_BASE_PATH}/`;
+/** Base path of the JSON API ('/api'). */
+export const API_BASE_PATH = `${APP_BASE_PATH}/api`;
+
 export const DAYS = ['Sat', 'Sun', 'Mon', 'Tue', 'Wed'] as const;
 export type Day = (typeof DAYS)[number];
 export const dayIndex = (d: string) => DAYS.indexOf(d as Day);

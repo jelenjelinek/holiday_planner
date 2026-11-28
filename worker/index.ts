@@ -1,6 +1,7 @@
-// Holiday Planner Worker: JSON API under /holiday/api/*; everything else under /holiday is the React app
-// served by Workers Static Assets (see wrangler.jsonc).
+// Holiday Planner Worker: JSON API under API_BASE_PATH (/api/*); every other path is the React app served by
+// Workers Static Assets (see wrangler.jsonc).
 import { Hono } from 'hono';
+import { API_BASE_PATH } from '../shared/constants';
 import { secureHeaders } from 'hono/secure-headers';
 import { getDb } from './db/client';
 import type { AppEnv, Bindings } from './env';
@@ -10,7 +11,7 @@ import { auth } from './routes/auth';
 import { manager } from './routes/manager';
 import { backupToR2 } from './services/backup';
 
-const app = new Hono<AppEnv>().basePath('/holiday/api');
+const app = new Hono<AppEnv>().basePath(API_BASE_PATH);
 
 app.use('*', secureHeaders());
 app.use('*', async (c, next) => {

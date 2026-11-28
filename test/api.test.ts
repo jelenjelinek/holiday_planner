@@ -12,7 +12,7 @@ describe('auth', () => {
     expect((await call('/me', { as: 'someone@gmail.com' })).status).toBe(401);
   });
   it('dev mode only works on localhost', async () => {
-    expect((await call('/me', { as: ATTENDEE, host: 'labs.maptiler.com' })).status).toBe(401);
+    expect((await call('/me', { as: ATTENDEE, host: 'skiing.maptiler.dev' })).status).toBe(401);
   });
   it('identifies managers from MANAGER_EMAILS', async () => {
     expect((await call('/me', { as: ATTENDEE })).json.isManager).toBe(false);

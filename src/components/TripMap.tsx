@@ -1,5 +1,5 @@
 // MapTiler SDK map following MapTiler's React guidance: map instance in a ref, created once, removed on unmount.
-import '@maptiler/sdk/vite-worker'; // bundle the MapLibre web worker under /holiday/ instead of loading it from a CDN
+import '@maptiler/sdk/vite-worker'; // bundle the MapLibre web worker with the app instead of loading it from a CDN
 import '@maptiler/sdk/style.css';
 import { config, FullscreenControl, Language, Map as MtMap, MapStyle, type IControl } from '@maptiler/sdk';
 import { useEffect, useRef, useState } from 'react';

@@ -1,4 +1,4 @@
-// Response shapes of the JSON API (/holiday/api/*).
+// Response shapes of the JSON API (API_BASE_PATH in constants.ts, /api/*).
 import type { ShiftRole } from './constants';
 
 export type RegistrationState = 'scheduled' | 'open' | 'closed';

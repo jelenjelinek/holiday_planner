@@ -1,7 +1,7 @@
 # Roadmap
 
 ## Built (framework)
-- Repo structure, Cloudflare Worker + D1 + Static Assets under `/holiday`, deploy pipeline
+- Repo structure, Cloudflare Worker + D1 + Static Assets at the root of skiing.maptiler.dev, deploy pipeline
 - Sign-in: Google (own OIDC), Cloudflare Access option, local dev mode; managers from a secret
 - Trip created from the template (rooms, meals + ingredients, vans, gear, extras)
 - API: me, trip, my answers (partial save, submit, start over), my shifts, my bed, roommate wishes;
