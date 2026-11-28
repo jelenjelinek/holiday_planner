@@ -1,5 +1,6 @@
 import { Alert, Form, Stack } from 'react-bootstrap';
 import { useTranslation } from 'react-i18next';
+import { gearName } from '../../lib/seedText';
 import type { ParticipantPatch } from '../../../shared/schema';
 import type { Participant, People, Trip } from '../../../shared/types';
 import { useSetGear } from '../../api/hooks';
@@ -25,7 +26,7 @@ export function GearStep({ p, trip, save, people, locked }: { p: Participant; tr
                   return (
                     <Form.Check key={g.id} id={`gear-${g.id}`} disabled={locked || !!other || setGear.isPending} checked={mine.includes(g.id)}
                       onChange={() => setGear.mutate(toggle(mine, g.id))}
-                      label={<>{g.name}{other && <span className="small text-body-secondary"> · {t('q.gearTaken', { name: people[g.carrierEmail!] ?? g.carrierEmail })}</span>}</>} />
+                      label={<>{gearName(t, g)}{other && <span className="small text-body-secondary"> · {t('q.gearTaken', { name: people[g.carrierEmail!] ?? g.carrierEmail })}</span>}</>} />
                   );
                 })}
               </div>

@@ -148,7 +148,11 @@ export const useMenuSynced = () =>
 export const useSetMenu = () =>
   useWrite(({ mealId, menu }: { mealId: string; menu: string }) => api(`/meals/${mealId}/menu`, { method: 'PUT', body: { menu } }), [['kitchen'], ['trip'], ['m', 'kitchen'], ['m', 'overview']]);
 export const useSetRecipe = () =>
-  useWrite(({ mealId, recipe }: { mealId: string; recipe: Recipe | null }) => api(`/meals/${mealId}/recipe`, { method: 'PUT', body: recipe }), [['kitchen'], ['trip'], ['m', 'kitchen']]);
+  useWrite(({ mealId, recipe }: { mealId: string; recipe: Recipe | null }) => api(`/meals/${mealId}/recipe`, { method: 'PUT', body: recipe }), [['kitchen'], ['trip'], ['m', 'kitchen'], ['participant']]);
+/** A manager changes a meal's cooking-helper and/or cleaning places. */
+export const useSetMealPlaces = () =>
+  useWrite(({ mealId, ...body }: { mealId: string; helpers?: number; cleaners?: number }) => api(`/manager/meals/${encodeURIComponent(mealId)}/places`, { method: 'PATCH', body }),
+    [['m', 'kitchen'], ['kitchen'], ['trip'], ['m', 'overview']]);
 export const useSetShifts = () =>
   useWrite((shifts: { mealId: string; role: ShiftRole }[]) => api('/me/shifts', { method: 'PUT', body: { shifts } }), [['myShifts'], ['kitchen'], ['participant']]);
 export const useSetBed = () =>

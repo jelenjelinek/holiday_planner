@@ -3,12 +3,12 @@ import { Alert, Badge, Button, Card, Form, Modal, Stack } from 'react-bootstrap'
 import { Trans, useTranslation } from 'react-i18next';
 import { Link, useLocation, useSearchParams } from 'react-router';
 import { ACTIVITIES, ARRIVE, GOING, KITCHEN_STEP, QUESTIONNAIRE_STEPS as STEPS, SKIPASS_DAYS } from '../../shared/constants';
-import { hasRequiredShifts, type ParticipantPatch } from '../../shared/schema';
+import { hasRequiredShifts, mealsMissingRecipe, type ParticipantPatch } from '../../shared/schema';
 import { useMe, useMyParticipant, useMyShifts, usePeople, useSaveParticipant, useStartOver, useSubmit, useTrip } from '../api/hooks';
 import { Choice, dayAnswer, skipassAnswer } from './questionnaire/fields';
 import { FoodStep } from './questionnaire/FoodStep';
 import { GearStep } from './questionnaire/GearStep';
-import { ReviewStep } from './questionnaire/ReviewStep';
+import { mealNames, ReviewStep } from './questionnaire/ReviewStep';
 import { SleepStep } from './questionnaire/SleepStep';
 import { TravelStep } from './questionnaire/TravelStep';
 import { FlowerVase, SatorKnot } from '../components/sgraffito/Baroque';
@@ -68,6 +68,8 @@ export function Questionnaire() {
   // While locked nothing can be picked, so every step stays open for reading.
   const kitchenBlocked = !locked && p.going === 'yes' && !hasRequiredShifts(shifts.data ?? []);
   const lastStep = kitchenBlocked ? KITCHEN_STEP : steps.length - 1;
+  // A chef submits only with a recipe for each meal they cook as chef (the API enforces it too).
+  const noRecipe = p.going === 'yes' ? mealsMissingRecipe(shifts.data ?? [], trip.data.meals) : [];
   const current = notComing ? 0 : Math.min(step ?? p.step, lastStep, steps.length - 1);
   const set = (patch: ParticipantPatch) => save.save(patch);
   // Moving between steps is remembered on the server only when the person can edit (no failing saves when locked).
@@ -115,12 +117,12 @@ export function Questionnaire() {
           {notComing ? (
             <>
               <Plaque sub={t('deco.notComingSub')}>{t('deco.notComing')}</Plaque>
-              <p className="sg-registered-text mb-0">{t('q.submittedNo')}</p>
+              <p className="sg-registered-text mb-0">{t(locked ? 'q.submittedNoLocked' : 'q.submittedNo')}</p>
             </>
           ) : (
             <>
               <Plaque sub={t('deco.registeredSub')}>{t('deco.registered')}</Plaque>
-              <p className="sg-registered-text mb-0"><Trans i18nKey="q.submitted" components={{ trip: <Link to="/my-trip" /> }} /></p>
+              <p className="sg-registered-text mb-0"><Trans i18nKey={locked ? 'q.submittedLocked' : 'q.submitted'} components={{ trip: <Link to="/my-trip" /> }} /></p>
             </>
           )}
           <DateLine text={`AD${new Date(p.submittedAt).getFullYear()}`} />
@@ -181,10 +183,14 @@ export function Questionnaire() {
           <Button variant="outline-secondary" disabled={current === 0} onClick={() => go(current - 1)}>{t('q.back')}</Button>
           {current < steps.length - 1
             ? <Button disabled={current + 1 > lastStep} aria-describedby={current + 1 > lastStep ? 'q-next-blocked' : undefined} onClick={() => go(current + 1)}>{t('q.next')}</Button>
-            : <Button variant="success" disabled={locked || submit.isPending} onClick={submitAndShow}>{t(notComing ? 'q.submitNo' : 'q.submit')}</Button>}
+            : <>
+              <Button variant="success" disabled={locked || submit.isPending || noRecipe.length > 0} aria-describedby={noRecipe.length ? 'q-submit-blocked' : undefined}
+                onClick={submitAndShow}>{t(notComing ? 'q.submitNo' : 'q.submit')}</Button>
+              {noRecipe.length > 0 && !locked && <span id="q-submit-blocked" className="align-self-center small fw-semibold">{t('q.recipeNeeded', { meals: mealNames(t, noRecipe) })}</span>}
+            </>}
           {current + 1 > lastStep && current < steps.length - 1 && <span id="q-next-blocked" className="align-self-center small fw-semibold">{t('q.shiftsNeeded')}</span>}
           <span className="ms-auto align-self-center small" role="status">{save.isError ? <span className="text-danger">{errorText(t, save.error)}</span> : save.isSuccess && t('q.saved')}</span>
-          <Button variant="link" className="text-danger" disabled={locked} onClick={() => setConfirmStartOver(true)}>
+          <Button variant="link" className={locked ? undefined : 'text-danger'} disabled={locked} onClick={() => setConfirmStartOver(true)}>
             {t('q.startOver')}
           </Button>
         </div>

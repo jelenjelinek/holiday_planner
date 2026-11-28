@@ -12,7 +12,11 @@ type Kind = Recipe['kind'];
  * Chef step 1: the chef of a meal adds a recipe link, or types the recipe with the number of servings it makes.
  * Checked with the same schema as the API before saving.
  */
-export function RecipeEditor({ slot, mealName, locked }: { slot: KitchenSlot; mealName: string; locked: boolean }) {
+export function RecipeEditor({ slot, mealName, locked, confirmRemove }: {
+  slot: KitchenSlot; mealName: string; locked: boolean;
+  /** Runs the removal, after asking first when removing would withdraw the registration; `done` runs after it is saved. */
+  confirmRemove: (remove: (done: () => void) => void) => void;
+}) {
   const { t } = useTranslation();
   const setRecipe = useSetRecipe();
   const saved = recipeOf(slot);
@@ -84,7 +88,7 @@ export function RecipeEditor({ slot, mealName, locked }: { slot: KitchenSlot; me
           )}
           <div className="d-flex gap-2 align-items-center">
             <Button size="sm" disabled={!changed} onClick={save}>{t('q.recipeSave')}</Button>
-            {saved && <Button size="sm" variant="outline-secondary" onClick={() => setRecipe.mutate({ mealId: slot.id, recipe: null })}>{t('q.recipeRemove')}</Button>}
+            {saved && <Button size="sm" variant="outline-secondary" onClick={() => confirmRemove((done) => setRecipe.mutate({ mealId: slot.id, recipe: null }, { onSuccess: done }))}>{t('q.recipeRemove')}</Button>}
             <span className="small" role="status">
               {setRecipe.isError ? errorText(t, setRecipe.error) : saved && !changed ? t('q.recipeSaved') : !saved ? t('q.recipeMissing') : null}
             </span>

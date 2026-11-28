@@ -5,6 +5,7 @@ import type { SeatArea, SeatPerson, SeatingVehicle } from '../../../shared/types
 import { useMoveSeat, useMoveVehicle, useSeating } from '../../api/hooks';
 import { errorText } from '../../lib/errors';
 import { isCompanyVan } from '../../../shared/constants';
+import { vanName } from '../../lib/seedText';
 import { vehicleArt } from '../../lib/vehicles';
 import { CAR, CarBody, SEAT, VAN, VanBody, carHeight, seatRows, vanHeight } from './VehicleArt';
 
@@ -120,7 +121,7 @@ function Vehicle({ v, areas, areaName, vanRows, picked, chip, onSeat, allowDrop,
 }) {
   const { t } = useTranslation();
   const car = v.kind === 'car';
-  const title = car ? t('trip.carName', { name: v.name }) : v.name;
+  const title = car ? t('trip.carName', { name: v.name }) : vanName(t, v);
   const taken = v.slots.filter(Boolean).length + v.extra.length;
   const rows = seatRows(vehicleArt(v.kind), v.seats);
   const size = car ? { width: CAR.w, height: carHeight(rows.length) } : { width: VAN.w, height: vanHeight(vanRows) };
