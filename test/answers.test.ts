@@ -52,21 +52,23 @@ describe('own car seats', () => {
   });
 });
 
-describe('activities: "Other" with a short text', () => {
-  const M = 'manager@maptiler.com';
-  const WHO = 'other.planner@maptiler.com';
-  it('takes up to 200 characters', () => {
-    expect(participantPatchSchema.safeParse({ activities: ['other'], activityOther: 'Curling' }).success).toBe(true);
-    expect(participantPatchSchema.safeParse({ activityOther: 'x'.repeat(201) }).success).toBe(false);
-  });
-  it('is saved, shows on the managers\' list and goes away with "Other"', async () => {
+describe('activities: no "Other" any more', () => {
+  it('is not a choice; an older "other" answer is dropped when read', async () => {
+    expect(participantPatchSchema.safeParse({ activities: ['other'] }).success).toBe(false);
+    const { env } = await import('cloudflare:workers');
+    const { getDb } = await import('../worker/db/client');
+    const t = await import('../worker/db/schema');
+    const { ensureTrip } = await import('../worker/services/trip');
     const { call } = await import('./helpers');
-    const patch = (body: object) => call('/me/participant', { as: WHO, method: 'PATCH', body });
-    await call('/manager/trip', { as: M, method: 'PATCH', body: { registrationOverride: 'open' } });
-    expect((await patch({ going: 'yes', activities: ['ski', 'other'], activityOther: '  Curling  ' })).json).toMatchObject({ activities: ['ski', 'other'], activityOther: 'Curling' });
-    const row = async () => ((await call('/manager/attendees', { as: M })).json as { email: string }[]).find((r) => r.email === WHO);
-    expect(await row()).toMatchObject({ activities: ['ski', 'other'], activityOther: 'Curling' });
-    // Unticking "Other" clears its text; other changes keep it.
-    expect((await patch({ activities: ['ski'] })).json).toMatchObject({ activities: ['ski'], activityOther: null });
+    const db = getDb(env.DB);
+    const trip = await ensureTrip(db);
+    const WHO = 'older.other@maptiler.com';
+    await db.insert(t.participants).values({ tripId: trip.id, email: WHO, going: 'yes', activities: ['ski', 'other'], activityOther: 'Curling' });
+    const me = (await call('/me/participant', { as: WHO })).json;
+    expect(me.activities).toEqual(['ski']);
+    expect(me).not.toHaveProperty('activityOther');
+    const row = ((await call('/manager/attendees', { as: 'manager@maptiler.com' })).json as { email: string }[]).find((r) => r.email === WHO);
+    expect(row).toMatchObject({ activities: ['ski'] });
+    expect(row).not.toHaveProperty('activityOther');
   });
 });

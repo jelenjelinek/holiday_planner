@@ -90,8 +90,6 @@ export async function saveParticipant(db: Db, tripId: string, email: string, pat
   const set: Partial<typeof t.participants.$inferInsert> = { ...patch, updatedAt: now };
   const goingChanged = patch.going !== undefined && patch.going !== (before?.going ?? null);
   if (goingChanged) set.submittedAt = null;
-  // The "Other" text goes with the "Other" activity.
-  if (patch.activities !== undefined && !patch.activities.includes('other')) set.activityOther = null;
 
   const extra: BatchItem<'sqlite'>[] = [];
   if (goingChanged && patch.going !== 'yes') extra.push(...(await releaseEverything(db, tripId, email)));

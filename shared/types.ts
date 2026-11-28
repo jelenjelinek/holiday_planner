@@ -31,8 +31,6 @@ export interface Participant {
   arrive: string | null;
   depart: string | null;
   activities: string[];
-  /** What else they plan to do, when "other" is ticked. */
-  activityOther: string | null;
   skipassDays: 0 | 1 | 2 | null; // ski pass from MapTiler, days (0 = none)
   homePlace: string | null;
   homeLon: number | null;
@@ -144,7 +142,7 @@ export interface AttendeeRow {
   travelMode: 'ride' | 'car' | null; carSeats: number | null; vanDriver: boolean;
   /** chef: chef of at least one meal; cook: any cooking shift (chef or helper); clean: a cleaning shift. */
   chef: boolean; cook: boolean; clean: boolean; shifts: number; room: string | null; diet: string[]; allergy: string;
-  going: 'yes' | 'no' | 'maybe' | null; activities: string[]; activityOther: string | null; skipassDays: 0 | 1 | 2 | null;
+  going: 'yes' | 'no' | 'maybe' | null; activities: string[]; skipassDays: 0 | 1 | 2 | null;
 }
 
 /** "Update my Excel" for the managers: whether it is set up, the sheet, and how the last runs went (ISO times). */

@@ -8,7 +8,7 @@ import { useSubmitFade } from '../components/SubmitFade';
 import { ACTIVITIES, ARRIVE, byMealTime, GOING, KITCHEN_STEP, QUESTIONNAIRE_STEPS as STEPS, SKIPASS_DAYS } from '../../shared/constants';
 import { hasRequiredShifts, mealsMissingRecipe, type ParticipantPatch } from '../../shared/schema';
 import { useMe, useMyParticipant, useMyShifts, usePeople, useSaveParticipant, useStartOver, useSubmit, useTrip } from '../api/hooks';
-import { BlurText, Choice, dayAnswer, LeadChoice, skipassAnswer } from './questionnaire/fields';
+import { BlurText, Choice, dayAnswer, skipassAnswer } from './questionnaire/fields';
 import { FoodStep } from './questionnaire/FoodStep';
 import { GearStep } from './questionnaire/GearStep';
 import { mealNames, ReviewStep } from './questionnaire/ReviewStep';
@@ -143,7 +143,8 @@ export function Questionnaire() {
         <fieldset disabled={locked} key={fresh}>
           {STEPS[current] === 'attend' ? (
             <Stack gap={3}>
-              <LeadChoice label={t('q.going')} hint={t('q.goingHint')} value={p.going} options={GOING.map((v) => [v, t(`q.${v}`)])} onChange={(going) => (going === 'no' && p.going === 'yes' ? setConfirmNo(true) : set({ going: going as typeof GOING[number] }))} />
+              {/* Like every other question, with slightly bigger buttons: everything else follows from this answer. */}
+              <Choice large label={t('q.going')} value={p.going} options={GOING.map((v) => [v, t(`q.${v}`)])} onChange={(going) => (going === 'no' && p.going === 'yes' ? setConfirmNo(true) : set({ going: going as typeof GOING[number] }))} />
               {/* The app calls everyone by the nickname from the employee list; only people it gives none may pick one. */}
               {user.data && !user.data.listNickname && (
                 <BlurText id="nickname" label={t('q.nickname')} placeholder={user.data.name} value={p.nickname ?? ''}
@@ -164,11 +165,6 @@ export function Questionnaire() {
                   ))}
                 </div>
               </Form.Group>
-              {/* "Other" asks what else, in a few words. Unticking it clears the text (on the server). */}
-              {p.activities.includes('other') && (
-                <BlurText id="activity-other" label={t('q.activityOther')} placeholder={t('q.activityOtherPlaceholder')} value={p.activityOther ?? ''}
-                  onSave={(activityOther) => set({ activityOther: activityOther || null })} />
-              )}
               <Choice label={t('q.skipass')} value={p.skipassDays == null ? null : String(p.skipassDays)}
                 options={[1, 2, 0].map((d) => [String(d), skipassAnswer(t, d)])}
                 onChange={(d) => set({ skipassDays: Number(d) as typeof SKIPASS_DAYS[number] })} />
@@ -195,8 +191,12 @@ export function Questionnaire() {
           )}
         </fieldset>
         {current === steps.length - 1 && p.submittedAt ? (
-          // Submitted: the last step ends with a single confirmation instead of Back / Submit / Erase my answers.
-          <div className="q-actions q-actions-review"><span className="btn btn-success pe-none" role="status">{t(notComing ? 'q.submittedNoButton' : 'q.submittedButton')}</span></div>
+          // Submitted: the last step ends with the confirmation instead of Back / Submit / Erase my answers, and Exit
+          // back to the house (the same fade as the organisers' Exit).
+          <div className="q-actions q-actions-review d-flex gap-2">
+            <span className="btn btn-success pe-none" role="status">{t(notComing ? 'q.submittedNoButton' : 'q.submittedButton')}</span>
+            <Button variant="outline-secondary" onClick={() => startFade(t('m.exitFade'))}>{t('q.exit')}</Button>
+          </div>
         ) : (
         <div className={`d-flex gap-2 q-actions${STEPS[current] === 'review' ? ' q-actions-review' : ''}`}>
           <Button variant="outline-secondary" disabled={current === 0} onClick={() => go(current - 1)}>{t('q.back')}</Button>

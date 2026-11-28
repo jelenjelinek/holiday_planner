@@ -1,16 +1,18 @@
 import type * as t from '../db/schema';
+import { ACTIVITIES } from '../../shared/constants';
 import type { Participant } from '../../shared/types';
 
 type ParticipantRow = typeof t.participants.$inferSelect;
 
 export function toParticipant(r: ParticipantRow): Participant {
-  const { tripId: _t, skipass: _legacy, ...rest } = r;
-  return { ...rest, skipassDays: rest.skipassDays as Participant['skipassDays'] };
+  // activity_other is no longer used, and an old "other" activity is dropped (it is no longer a choice).
+  const { tripId: _t, skipass: _legacy, activityOther: _other, ...rest } = r;
+  return { ...rest, activities: rest.activities.filter((a) => (ACTIVITIES as readonly string[]).includes(a)), skipassDays: rest.skipassDays as Participant['skipassDays'] };
 }
 
 export function emptyParticipant(email: string): Participant {
   return {
-    email, nickname: null, going: null, arrive: null, depart: null, activities: [], activityOther: null, skipassDays: null, homePlace: null,
+    email, nickname: null, going: null, arrive: null, depart: null, activities: [], skipassDays: null, homePlace: null,
     homeLon: null, homeLat: null, travelMode: null, carSeats: null, roofBox: false, licence: null, vanDriver: false,
     diet: [], allergy: '', drinks: [], ladiesRoom: null, snores: false, gearNote: '', step: 0, submittedAt: null,
     updatedAt: new Date(0).toISOString(),

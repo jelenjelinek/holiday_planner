@@ -23,7 +23,7 @@ export function SleepStep({ p, trip, save, people, locked }: { p: Participant; t
       {/* Only people who answer yes can take (or be held) a bed in a ladies-only room; answering no gives such a bed up. */}
       <Choice label={t('q.ladiesRoom')} value={p.ladiesRoom == null ? null : p.ladiesRoom ? 'yes' : 'no'}
         options={[['yes', t('q.yes')], ['no', t('q.no')]]} onChange={(v) => save({ ladiesRoom: v === 'yes' })} />
-      <Roommates trip={trip} people={people} locked={locked} />
+      <Roommates people={people} locked={locked} />
       <HousePlan trip={trip} people={people} locked={locked} snores={p.snores} ladies={p.ladiesRoom === true} />
     </Stack>
   );
@@ -31,24 +31,18 @@ export function SleepStep({ p, trip, save, people, locked }: { p: Participant; t
 
 /**
  * Roommate wishes (see WishList): picked from everyone invited, stored as person ids. In a ladies-only room the list
- * still offers everyone (it does not tell who answered what), with a note on who can get a held bed there.
+ * still offers everyone (it does not tell who answered what); a bed there is held only for those who chose one.
  */
-function Roommates({ trip, people, locked }: { trip: Trip; people: People; locked: boolean }) {
+function Roommates({ people, locked }: { people: People; locked: boolean }) {
   const { t } = useTranslation();
   const me = useMe();
   const wishes = useMyRoommates();
   const setWishes = useSetRoommates();
   const wishedBy = useWishedBy();
-  const beds = useBeds();
-  const myRoom = beds.data?.find((b) => !!me.data?.id && b.person === me.data.id)?.roomId;
-  const inLadiesRoom = !!trip.rooms.find((r) => r.id === myRoom)?.ladiesOnly;
   return (
-    <div>
-    {inLadiesRoom && <p className="small mb-2">{t('q.ladiesHoldNote')}</p>}
     <WishList id="roommate" label={t('q.roommates')} hint={t('q.roommateHint')} list={wishes.data?.people ?? []} people={people} max={MAX_ROOMMATES}
       me={me.data?.id} locked={locked} saving={setWishes.isPending} error={setWishes.error} onChange={(l) => setWishes.mutate(l)}
       chosenBy={wishedBy.data?.roommates} chosenText={(names) => t('q.chosenRoom', { names })} />
-    </div>
   );
 }
 

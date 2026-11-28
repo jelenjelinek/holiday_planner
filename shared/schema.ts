@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { ACTIVITIES, ACTIVITY_OTHER_MAX, ARRIVE, DAYS, DIET_NONE, DIETS, DRINKS, GOING, MAX_RIDEMATES, MAX_ROOMMATES, SHIFT_ROLES, SKIPASS_DAYS, TRAVEL_MODES, MAX_CAR_SEATS } from './constants';
+import { ACTIVITIES, ARRIVE, DAYS, DIET_NONE, DIETS, DRINKS, GOING, MAX_RIDEMATES, MAX_ROOMMATES, SHIFT_ROLES, SKIPASS_DAYS, TRAVEL_MODES, MAX_CAR_SEATS } from './constants';
 
 const email = z.string().trim().toLowerCase().email().max(200);
 
@@ -11,7 +11,6 @@ export const participantPatchSchema = z
     arrive: z.enum(ARRIVE).nullable(),
     depart: z.union([z.enum(DAYS), z.literal('own')]).nullable(),
     activities: z.array(z.enum(ACTIVITIES)).max(ACTIVITIES.length),
-    activityOther: z.string().trim().max(ACTIVITY_OTHER_MAX).nullable(),
     skipassDays: z.union(SKIPASS_DAYS.map((d) => z.literal(d)) as [z.ZodLiteral<0>, z.ZodLiteral<1>, z.ZodLiteral<2>]).nullable(),
     homePlace: z.string().trim().max(120).nullable(),
     homeLon: z.number().min(-180).max(180).nullable(),

@@ -81,7 +81,7 @@ export function buildWorkbook(d: WorkbookData): Tab[] {
       'Roof box', 'Driving licence', 'Van driver', 'Diet', 'Allergy / notes', 'Drinks', 'Room', 'Kitchen shifts', 'Snores', 'Gear note'],
     ...attendees.map((a) => {
       const p = byEmail.get(a.email)!;
-      return [nameOf(a.email), nickOf(a.email), a.email, STATUS[a.status], a.arrive ?? '', a.depart ?? '', list(a.activities.map((x) => (x === 'other' && a.activityOther ? `other (${a.activityOther})` : x))), a.skipassDays ?? '', a.homePlace ?? '',
+      return [nameOf(a.email), nickOf(a.email), a.email, STATUS[a.status], a.arrive ?? '', a.depart ?? '', list(a.activities), a.skipassDays ?? '', a.homePlace ?? '',
         a.travelMode === 'car' ? 'own car' : a.travelMode === 'ride' ? 'needs a ride' : '', a.carSeats ?? '', a.travelMode === 'car' ? yesNo(p.roofBox) : '',
         yesNo(p.licence), yesNo(a.vanDriver), list(a.diet), a.allergy, list(p.drinks), a.room ?? '', list(shiftsOf(a.email)), yesNo(p.snores), p.gearNote];
     }),

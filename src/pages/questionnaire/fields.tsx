@@ -3,35 +3,12 @@ import type { TFunction } from 'i18next';
 import { ButtonGroup, Form, ToggleButton } from 'react-bootstrap';
 
 /** One-choice question as a row of toggle buttons. */
-export function Choice({ label, value, options, onChange }: { label: string; value: string | null; options: [string, string][]; onChange: (v: string) => void }) {
+export function Choice({ label, value, options, onChange, large }: { label: string; value: string | null; options: [string, string][]; onChange: (v: string) => void; large?: boolean }) {
   const id = useId();
   return (
     <Form.Group>
       <Form.Label className="fw-semibold d-block">{label}</Form.Label>
-      <ButtonGroup className="choice-group">
-        {options.map(([v, text]) => (
-          <ToggleButton key={v} id={`${id}-${v}`} name={id} type="radio" variant="outline-primary" value={v} checked={value === v} onChange={() => onChange(v)}>
-            {text}
-          </ToggleButton>
-        ))}
-      </ButtonGroup>
-    </Form.Group>
-  );
-}
-
-/**
- * The step's main question on its own tinted line (docs/design.md "Grouping"): the question and a hint on the left, a
- * larger toggle on the right, above the questions that depend on it.
- */
-export function LeadChoice({ label, hint, value, options, onChange }: { label: string; hint: string; value: string | null; options: [string, string][]; onChange: (v: string) => void }) {
-  const id = useId();
-  return (
-    <Form.Group className="q-lead" role="radiogroup" aria-labelledby={`${id}-label`} aria-describedby={`${id}-hint`}>
-      <div>
-        <Form.Label id={`${id}-label`} as="div">{label}</Form.Label>
-        <div id={`${id}-hint`} className="q-lead-hint">{hint}</div>
-      </div>
-      <ButtonGroup className="choice-group choice-group-lg">
+      <ButtonGroup className={`choice-group${large ? ' choice-group-lg' : ''}`}>
         {options.map(([v, text]) => (
           <ToggleButton key={v} id={`${id}-${v}`} name={id} type="radio" variant="outline-primary" value={v} checked={value === v} onChange={() => onChange(v)}>
             {text}
