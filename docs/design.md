@@ -41,6 +41,40 @@ Five colour families only: **white, very light grey, dark grey, blue and purple*
 
 Solid buttons and selected toggles carry a faint incised white line inside the edge; outline buttons sit on white.
 
+### Button sizes (from maptiler.com)
+
+Measured with computed styles on www.maptiler.com on 28 Nov 2026: the hero's "Create free account" (`btn-primary`)
+and "Documentation" (`btn-lighter`) share one size; the header's "Create account" and "Log in" are `btn-sm`. The site
+has no large button, so ours is scaled from the default.
+
+| | maptiler.com | App: default | App: `sm` | App: `lg` |
+|---|---|---|---|---|
+| Height | 40px (`sm` 33px) | 40px | 33px | 48px |
+| Padding (y × x) | 12.5 × 18px, no border (`sm` 9 × 14px) | 11.5 × 17px + 1px border | 8 × 13px + 1px border | 14 × 23px + 1px border |
+| Font | Ubuntu 13px / 500 (`sm` 12px), line height 15px | same | 12px | 15px, line height 18px |
+| Letter spacing, case | normal, upper case | same | same | same |
+| Radius | 4px | 4px | 4px | 4px |
+| Border | 0 | 1px (outline variants need it; padding is 1px less, so the outer size is the same) | | |
+| Icon gap | no icon buttons on the page (the "Read documentation" link has a 24px arrow) | 8px before an icon or spinner | | |
+
+Colours stay the Engadin palette and the Bootstrap variants (`primary`, `outline-primary`, `success`, …). Text-like
+buttons keep sentence case: `btn-link`, select-like `light` dropdowns, and the questionnaire's answer toggles
+(`.choice-group`, a step smaller: 36px, 14px). Text boxes and selects are as tall as the buttons (40px, `sm` 33px).
+
+## Layout
+
+Desktop only. Spacing rhythm 4, 8, 12, 16, 24, 32, 48px.
+
+| Element | Size |
+|---|---|
+| Page | content column 1240px, 32px padding; footer 48px below the content |
+| Header | 12px above, nav links Ubuntu 15px / 500 with 12px padding, wave band underneath |
+| Page title (`h1.h3`) | Ubuntu 28px / 500, dentil moulding, 24px to the content |
+| Card and section titles (`h2.h5`) | 18px / 500; questionnaire step titles (`h2.h4`) 22px |
+| Cards | 12px radius, 24px side padding, 20px top and bottom; headers 14px × 24px |
+| Tables | rows 10px × 12px (`sm` 6px × 8px); manager tables: 15px text, 13px grey headers |
+| Manager menu | a 232px lime panel (12px radius) that stays in view while the page scrolls; active item on light purple with the hexafoil |
+
 ## Tokens
 
 Role tokens keep their facade names so the ornaments recolour without code changes; they are also exposed as CSS
@@ -88,12 +122,61 @@ and `$p-purple`.
 | Bird beside a window | `Bird` | login facade wall, "Registered" panel |
 | SATOR square in an interlace with vines | `SatorKnot` | seal on the questionnaire's Review step |
 | Fluted pilasters with capitals | `.sg-door::before/::after` | either side of the login door |
+| The whole house front at night (slide 1 of the presentation) | `HouseArt`, `MainDoorArt`, `SideDoorArt` | crossroads and outro scenes |
 
 Baroque ornaments (`src/components/sgraffito/Baroque.tsx`) are outlined with a dark stroke and a lime core, the
 double line typical of scratched scrollwork. Volutes, leaves and Bézier points come from `geometry.ts`.
 
 The login page assembles the whole facade at night: `FacadeGable` (roof, rafter ends, wave bands, sun wheel) on a
 quoined wall with two lit windows, the greeting plaque, the date line, a dentil cornice and the door.
+
+## Scenes
+
+Both scenes draw the house of slide 1 of the presentation at night (`House.tsx`: `HouseArt`, `MainDoorArt`,
+`SideDoorArt`, positions in `HOUSE`). The art is a 1000 × 1000 SVG; plaque text and doors are HTML laid over it, sized
+with container query units so the scene scales with its column (best at 760px, its maximum width). Labels come in as
+props, so the scenes need no i18n of their own.
+
+**Crossroads** (`CrossroadsScene` in `Crossroads.tsx`), after sign-in on every visit:
+
+```tsx
+<CrossroadsScene title="Allegra!" sub="Scuol 2027" mainLabel="Questionnaire" sideLabel="Organisers"
+  sideLocked={!me.isManager} sideLockedHint="Only for the organisers" onMain={…} onSide={…} />
+```
+
+- The arched **main door** leads to the questionnaire (or My trip once submitted); the planked **side door** to the
+  manager pages. Both are real `<button>`s with their caption on the snow below.
+- Hover and keyboard focus: the leaves swing open onto the lit hall, the door glows and the caption turns blue;
+  focus also draws a light-blue ring round the caption.
+- `sideLocked`: grey frame, padlock, unlit window, greyed caption with a lock, `aria-disabled`, `cursor: not-allowed`,
+  nothing moves and clicks do nothing. `sideLockedHint` is the tooltip and is read by screen readers. The door is only
+  a picture: the server decides access.
+
+**Outro** (`OutroScene` in `Outro.tsx`), after the registration is submitted:
+
+```tsx
+<OutroScene title="See you in Scuol!" sub="Registered" duration={3600} onDone={() => navigate('/my-trip')} />
+```
+
+A fixed overlay over the page: the night fades in (0.6s), the house rises into place, the plaque text appears
+(1.2s), the windows light up one after the other (1.1s, 1.4s), then the main door (1.8s); the last 0.5s fade out
+and `onDone` runs once. A click, Escape, Enter or Space skips to `onDone`. With `prefers-reduced-motion` nothing moves:
+the lit house is shown still for at most 1.8s.
+
+## Vehicles
+
+`src/pages/manager/VehicleArt.tsx`: top views, front at the top, fixed pixel sizes, seats laid over them as HTML.
+
+| Kind | Seats | Drawing |
+|---|---|---|
+| `van` | 2 + 3 + 3 | `VanBody`: cab, sliding-door rail, luggage strip, rear doors; all passenger vans share one height (`vanHeight`) |
+| `cargo` | 2 + 3 | `CargoBody`: the same cab and width, a bulkhead behind the second row, a long cargo area with tie-down rails, split rear doors (`cargoHeight`, `cargoArea`) |
+| `car` | 2 + 2 | `CarBody`: length grows with its rows (`carHeight`) |
+
+`seatRows(kind, seats)` takes all three kinds. `vehicleLayout(kind, seats, vanRows)` returns the rows, the outer size and
+the cabin box, and `VehicleBody` picks the drawing; the parking lot can use those two instead of branching on the kind.
+A cargo van uses the van's markup with the class `vehicle-cargo` instead of `vehicle-van`; its `.vehicle-luggage`
+box (labelled "Cargo") stretches over the cargo area.
 
 ## Rules
 
@@ -102,7 +185,7 @@ quoined wall with two lit windows, the greeting plaque, the date line, a dentil 
 - Repeating bands are CSS masks (`sg-mask` mixin) painted with a token colour, so they recolour by changing
   `background`.
 - Ornaments are decorative: `aria-hidden` unless given a `title`. `DateLine` exposes its text as an accessible label.
-- Motion is limited to the spinner, the step hover turn and the progress fill, and all of it stops under
-  `prefers-reduced-motion`.
+- Motion is limited to the spinner, the step hover turn, the progress fill, the crossroads doors and the outro, and
+  all of it stops under `prefers-reduced-motion`.
 - Use ornaments sparingly: one hero motif per screen, bands as edges, rosettes as markers.
 - Add `sg-plain` to a page `h1` that should not get the dentil underline (for example when a band follows).

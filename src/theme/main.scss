@@ -26,7 +26,6 @@ $body-color: $sg-slate;
 $body-bg: #ffffff;
 $headings-color: $sg-graphite;
 $headings-font-family: $mt-font-heading;
-$headings-font-weight: 400;
 $font-family-sans-serif: $mt-font-body;
 $link-color: $sg-larch;
 $link-hover-color: $sg-larch-dark;
@@ -35,32 +34,93 @@ $border-color: $sg-border;
 $border-radius: $mt-radius;
 $border-radius-sm: $mt-radius-sm;
 $border-radius-lg: 1rem;
+
+// Type scale. Pages use h1.h3 for the page title and h2.h5 for card and section titles.
+$headings-font-weight: 500;
+$headings-line-height: 1.25;
+$headings-margin-bottom: 0.75rem;
+$h3-font-size: 1.75rem; // 28px: page titles
+$h4-font-size: 1.375rem; // 22px: questionnaire step titles
+$h5-font-size: 1.125rem; // 18px: card and section titles
+$h6-font-size: 1rem;
+
+// Buttons: sizes and proportions of the primary buttons on www.maptiler.com ("Create free account",
+// "Documentation"; measured 2026-11-28, see docs/design.md): 40px high, 18px side padding, Ubuntu 13px/500,
+// upper case, 4px radius. Our buttons keep a 1px border (outline variants need it), so the padding is 1px less
+// on every side and the outer size stays the same. sm = the site's header buttons (33px); lg is scaled up (48px).
+$btn-font-family: $mt-font-heading;
+$btn-font-weight: 500;
+$btn-font-size: 0.8125rem; // 13px
+$btn-line-height: 15px;
+$btn-padding-y: 0.71875rem; // 11.5px + 1px border = 40px high
+$btn-padding-x: 1.0625rem; // 17px + 1px border = 18px
+$btn-font-size-sm: 0.75rem; // 12px
+$btn-padding-y-sm: 0.5rem; // 8px + 1px border = 33px high
+$btn-padding-x-sm: 0.8125rem; // 13px + 1px border = 14px
+$btn-font-size-lg: 0.9375rem; // 15px (line height 18px below)
+$btn-padding-y-lg: 0.875rem; // 14px + 1px border = 48px high
+$btn-padding-x-lg: 1.4375rem; // 23px + 1px border = 24px
 $btn-border-radius: $mt-radius-sm;
 $btn-border-radius-sm: $mt-radius-sm;
 $btn-border-radius-lg: $mt-radius-sm;
-$btn-font-family: $mt-font-heading;
-$btn-font-weight: 500;
-$btn-padding-y: 0.6rem;
-$btn-padding-x: 1.1rem;
+
+// Text boxes and selects as tall as the buttons beside them: 40px, small ones 33px.
+$input-padding-y: 0.4375rem;
+$input-padding-y-sm: 0.3125rem;
 $input-border-radius: $mt-radius-sm;
-$box-shadow-sm: $mt-shadow-sm;
-$box-shadow: $mt-shadow;
+$input-border-radius-sm: $mt-radius-sm;
+
+// Cards: 24px side padding, 20px top and bottom (the spacing rhythm is 4/8/12/16/24/32/48).
+$card-spacer-y: 1.25rem;
+$card-spacer-x: 1.5rem;
+$card-cap-padding-y: 0.875rem;
+$card-cap-padding-x: 1.5rem;
 $card-border-color: $sg-border;
 $card-cap-bg: #ffffff;
+
+// Tables: 10px rows (sm 6px), 12px between columns.
+$table-cell-padding-y: 0.625rem;
+$table-cell-padding-x: 0.75rem;
+$table-cell-padding-y-sm: 0.375rem;
+$table-cell-padding-x-sm: 0.5rem;
+$table-th-font-weight: 600;
+
+$box-shadow-sm: $mt-shadow-sm;
+$box-shadow: $mt-shadow;
 $enable-shadows: false;
 
 @import 'bootstrap/scss/bootstrap';
 
-// App layout (desktop only)
+// Buttons: upper case like maptiler.com. Text-like buttons keep their case: links, answer toggles, select-like
+// dropdowns. The large size gets its own line height (48px high).
+.btn { text-transform: uppercase; letter-spacing: normal; white-space: nowrap; }
+.btn-lg { --bs-btn-line-height: 18px; }
+.btn-link, .choice-group .btn, .dropdown-toggle.btn-light { text-transform: none; }
+.btn-link { font-family: $mt-font-body; font-weight: 400; }
+// An icon or spinner before the label sits 8px from it (an icon-only button has nothing to space).
+.btn:has(> svg:first-child), .btn:has(> .spinner-border:first-child) { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+
+// App layout (desktop only). Spacing rhythm: 4, 8, 12, 16, 24, 32, 48 px.
 body { min-width: 1200px; }
 .app-top .navbar-brand { font-family: $mt-font-heading; color: $sg-graphite; }
-.app-main { max-width: 1240px; margin: 0 auto; padding: 24px; }
+.app-top .navbar-nav { gap: 4px; margin-left: 16px; }
+.app-top .navbar-nav .nav-link { padding: 8px 12px; font: 500 15px/1.2 $mt-font-heading; color: $sg-graphite; }
+.app-top .navbar-nav .nav-link:hover { color: $sg-larch; }
+.app-main { max-width: 1240px; margin: 0 auto; padding: 32px 32px 0; }
+// Page titles: 28px, then 24px to what follows (the dentil moulding sits in between, see _sgraffito.scss).
+.app-main h1.h3 { margin-bottom: 1.5rem; }
 .card { box-shadow: $mt-shadow-sm; border-radius: $mt-radius; }
+.card-header .h5, .card-header .h6 { line-height: 1.4; }
 .stat { font: 500 32px/1.1 $mt-font-heading; color: $sg-graphite; }
-.stat-label { font-size: 13px; color: $sg-slate; }
-.manager-nav { width: 220px; flex: none; }
-.manager-nav .nav-link { color: $sg-graphite; border-radius: $mt-radius-sm; }
-.manager-nav .nav-link.active { font-weight: 600; }
+.stat-label { margin-top: 4px; font-size: 13px; color: $sg-slate; }
+// Manager pages: the menu is a lime panel on the left that stays in view while a long page scrolls.
+.manager-nav {
+  width: 232px; flex: none; align-self: flex-start; position: sticky; top: 24px; gap: 2px; margin-right: 8px;
+  padding: 8px; background: $sg-lime; border: 1px solid $sg-border; border-radius: $mt-radius; box-shadow: $mt-shadow-sm;
+}
+.manager-nav .nav-link { padding: 8px 12px 8px 34px; font: 500 15px/1.3 $mt-font-heading; color: $sg-graphite; border-radius: $mt-radius-sm; }
+.manager-nav .nav-link:hover { background: $p-mist; color: $sg-graphite; }
+.manager-nav .nav-link.active { font-weight: 500; }
 .trip-map-wrap { position: relative; }
 .trip-map-styles { position: absolute; top: 10px; left: 10px; z-index: 2; box-shadow: $mt-shadow-sm; }
 .trip-map { height: 380px; border-radius: $mt-radius; overflow: hidden; }
@@ -165,11 +225,11 @@ body { min-width: 1200px; }
 .shift-table td.day-cell { white-space: nowrap; padding-right: 16px; }
 .shift-table .dish-note { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 // Back / Next (or "Registration submitted") sit a clear step below the last question on every step.
-.q-actions { margin-top: 2.75rem; }
+.q-actions { margin-top: 2.5rem; }
 // The review ends with a long list of answers: its buttons sit a little closer to it.
 .q-actions.q-actions-review { margin-top: 2rem; }
-// Answer buttons (Yes / No, days…) a step smaller than the Back / Next actions.
-.choice-group .btn { padding: 0.45rem 0.9rem; font-size: 0.94rem; }
+// Answer buttons (Yes / No, days…) a step smaller than the Back / Next actions: 36px, 14px, sentence case.
+.choice-group .btn { --bs-btn-line-height: 16px; padding: 9px 15px; font-size: 0.875rem; }
 .review-list dt { font-weight: 600; color: $sg-graphite; }
 .start-place-list {
   position: absolute; z-index: 20; top: calc(100% + 4px); left: 0; right: 0; max-height: 260px; overflow: auto;
@@ -198,6 +258,9 @@ body { min-width: 1200px; }
 .vehicle-art .glass { fill: var(--sg-glass, #{$sg-glass}); stroke: $sg-ink; stroke-width: 1.2; }
 .vehicle-art .mirror { fill: $sg-ink; }
 .vehicle-art .tyre { fill: $sg-graphite; }
+.vehicle-art .bulkhead { fill: none; stroke: $sg-ink; stroke-width: 2; }
+.vehicle-art .rail { fill: none; stroke: $sg-border; stroke-width: 3; stroke-linecap: round; }
+.vehicle-art .ring { fill: $p-white; stroke: $sg-ink; stroke-width: 1; }
 .vehicle-cabin { position: absolute; display: flex; flex-direction: column; gap: 5px; }
 .vehicle-luggage { flex: 1 1 auto; min-height: 0; margin-top: 3px; display: grid; place-items: center; border: 1px dashed $sg-border; border-radius: 5px;
   color: $sg-slate; font-size: 9px; letter-spacing: .05em; text-transform: uppercase; }
@@ -205,8 +268,10 @@ body { min-width: 1200px; }
 // Seats: fixed squares in rows, centred (a van's two front seats sit side by side; a lone back seat in the middle).
 .seat-row { display: grid; gap: 5px; justify-content: center; }
 .seat { position: relative; width: 40px; height: 40px; display: grid; }
-.vehicle-van .seat-row-front { justify-content: stretch; }
-.vehicle-van .seat-row-front .seat { width: auto; }
+.vehicle-van .seat-row-front, .vehicle-cargo .seat-row-front { justify-content: stretch; }
+.vehicle-van .seat-row-front .seat, .vehicle-cargo .seat-row-front .seat { width: auto; }
+// Cargo van: the luggage box becomes the cargo area behind the bulkhead.
+.vehicle-cargo .vehicle-luggage { margin-top: 6px; font-size: 10px; background: rgba($p-mist, 0.6); }
 // Seen from above: the thick bottom edge is the backrest.
 .seat-free, .seat-person { width: 100%; height: 100%; min-height: 0; padding: 2px; border: 1.2px solid $sg-border; border-bottom-width: 5px; border-radius: 8px 8px 4px 4px;
   font-size: 9px; line-height: 1.1; text-align: center; overflow: hidden; }
@@ -242,14 +307,15 @@ body { min-width: 1200px; }
 // One look for the managers' lists (Attendees, Transport, Invitations, Kitchen): same text size (15px), row height and
 // headers; the first and last columns line up with the card's own padding.
 .mgr-table { font-size: 15px; }
-.mgr-table > thead > tr > th { padding: 8px 10px; font-size: 14px; font-weight: 600; color: $sg-graphite; white-space: nowrap; border-bottom-width: 1px; }
-.mgr-table > tbody > tr > td { padding: 8px 10px; vertical-align: middle; }
+.mgr-table > thead > tr > th { padding: 12px 12px 10px; font-size: 13px; font-weight: 600; color: $sg-slate; white-space: nowrap; border-bottom-width: 1px; }
+.mgr-table > tbody > tr > td { padding: 10px 12px; vertical-align: middle; }
 .mgr-table > :not(caption) > * > :first-child { padding-left: $card-cap-padding-x; }
 .mgr-table > :not(caption) > * > :last-child { padding-right: $card-cap-padding-x; }
 .mgr-table .mgr-name { font-weight: 600; color: $sg-graphite; }
 
 // Engadin sgraffito ornaments (see docs/design.md)
 @import './sgraffito';
+@import './scenes';
 
 // My trip: rides and room
 .trip-rides { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
