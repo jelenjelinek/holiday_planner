@@ -101,7 +101,7 @@ export const cs: Strings = {
     carName: '{{name}} auto', youDrive: 'Řídíte vy', driver: 'Řidič: {{name}}', with: 'Spolu s: {{names}}',
     myRoom: 'Můj pokoj', bedN: 'postel {{n}}', inRoom: 'V pokoji', heldFor: 'drženo pro {{name}}',
     noBed: 'Postel jste si ještě nevybrali.', change: 'Změnit v dotazníku',
-    food: 'Jídlo a služby v kuchyni', diet: 'Strava', allergy: 'Alergie', drinks: 'Večer piju',
+    food: 'Služby v kuchyni', diet: 'Strava', allergy: 'Alergie', drinks: 'Večer piju',
     dutiesNone: 'Zatím nemáte žádnou službu v kuchyni. Každý jednou vaří a jednou uklízí.', dutiesNoCook: 'Ještě potřebujete službu ve vaření.',
     dutiesNoClean: 'Ještě potřebujete službu v úklidu.', dutiesPick: 'Vybrat služby', dutiesAskOrganisers: 'Registrace je uzavřená; organizátoři to s vámi domluví.',
     dutiesNotGoing: 'Služby v kuchyni mají jen ti, kdo jedou.',
