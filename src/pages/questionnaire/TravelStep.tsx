@@ -53,7 +53,7 @@ export function TravelStep({ p, trip, save, people, locked }: { p: Participant; 
         <WishList id="ridemate" label={t('q.rideMates')} hint={t('q.rideMateHint', { count: maxMates })}
           list={rideMates.data?.people ?? []} people={people} me={me.data?.id} locked={locked} max={maxMates}
           saving={setRideMates.isPending} error={setRideMates.error} onChange={(l) => setRideMates.mutate(l)}
-          chosenBy={wishedBy.data?.ride} chosenText={(names) => t('q.chosenRide', { names })} />
+          chosenBy={wishedBy.data?.ride} chosenText={(names, count) => t('q.chosenRide', { names, count })} />
       )}
     </Stack>
   );

@@ -42,7 +42,7 @@ function Roommates({ people, locked }: { people: People; locked: boolean }) {
   return (
     <WishList id="roommate" label={t('q.roommates')} hint={t('q.roommateHint')} list={wishes.data?.people ?? []} people={people} max={MAX_ROOMMATES}
       me={me.data?.id} locked={locked} saving={setWishes.isPending} error={setWishes.error} onChange={(l) => setWishes.mutate(l)}
-      chosenBy={wishedBy.data?.roommates} chosenText={(names) => t('q.chosenRoom', { names })} />
+      chosenBy={wishedBy.data?.roommates} chosenText={(names, count) => t('q.chosenRoom', { names, count })} />
   );
 }
 

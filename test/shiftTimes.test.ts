@@ -17,3 +17,27 @@ describe('the kitchen shifts summary', () => {
     expect(box('cs', 5, 2)).toBe('Vaření 5krát, úklid dvakrát');
   });
 });
+
+describe('the "would like to room / travel with you" line', async () => {
+  const { andList: list } = await import('../src/lib/names');
+  // Czech keeps "a" on the line of the next name (a non-breaking space, as Czech typography wants).
+  const andList = (names: string[], lng: string) => list(names, lng).replace(/\u00a0/g, ' ');
+  it('lists the names first: "Eva", "Eva and Tom", "Eva, Tom and Jana" (cs "Eva, Tom a Jana")', () => {
+    expect(andList(['Eva'], 'en')).toBe('Eva');
+    expect(andList(['Eva', 'Tom'], 'en')).toBe('Eva and Tom');
+    expect(andList(['Eva', 'Tom', 'Jana'], 'en')).toBe('Eva, Tom and Jana');
+    expect(andList(['Eva', 'Tom', 'Jana'], 'cs')).toBe('Eva, Tom a Jana');
+  });
+  it('reads naturally in both languages, without guessing anyone\'s gender in Czech', async () => {
+    const i18n = i18next.createInstance();
+    await i18n.init({ resources: { en: { translation: en }, cs: { translation: cs } }, lng: 'en', interpolation: { escapeValue: false } });
+    const line = (lng: string, key: string, names: string[]) => i18n.getFixedT(lng)(key, { names: andList(names, lng), count: names.length });
+    expect(list(['Eva', 'Tom'], 'cs')).toBe('Eva a\u00a0Tom');
+    expect(line('en', 'q.chosenRoom', ['Eva'])).toBe('Eva would like to share a room with you. Choose them too if you agree.');
+    expect(line('en', 'q.chosenRoom', ['Eva', 'Tom'])).toBe('Eva and Tom would like to share a room with you. Choose them too if you agree.');
+    expect(line('en', 'q.chosenRide', ['Eva', 'Tom', 'Jana'])).toBe('Eva, Tom and Jana would like to travel with you. Choose them too if you agree.');
+    expect(line('cs', 'q.chosenRoom', ['Eva'])).toBe('Eva chce bydlet s vámi. Pokud souhlasíte, vyberte v seznamu také toto jméno.');
+    expect(line('cs', 'q.chosenRoom', ['Eva', 'Tom'])).toBe('Eva a Tom chtějí bydlet s vámi. Pokud souhlasíte, vyberte v seznamu také tato jména.');
+    expect(line('cs', 'q.chosenRide', ['Eva', 'Tom', 'Jana', 'Petr', 'Ola'])).toBe('Eva, Tom, Jana, Petr a Ola chtějí cestovat s vámi. Pokud souhlasíte, vyberte v seznamu také tato jména.');
+  });
+});
