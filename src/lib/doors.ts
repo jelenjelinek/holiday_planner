@@ -1,13 +1,13 @@
 /**
  * Where the crossroads house leads. The main door (Registration): always the questionnaire, to fill in or review the
- * answers. The ground-floor window: My trip, once the registration is submitted (before that it is a closed window,
- * nothing to click). The side door: the manager pages, for managers only (for everyone else it is locked and leads
+ * answers. The ground-floor window: always signed "My trip"; it opens into My trip once the person has registered
+ * (submitted, coming), and before that it is shut and inert (target null). The side door: the manager pages, for managers only (for everyone else it is locked and leads
  * nowhere). The doors are only pictures: the server decides manager access.
  */
-export function doorTargets(me: { isManager: boolean }, participant: { submittedAt: string | null } | undefined) {
+export function doorTargets(me: { isManager: boolean }, participant: { submittedAt: string | null; going: string | null } | undefined) {
   return {
     main: '/questionnaire',
-    window: participant?.submittedAt ? '/my-trip' : null,
+    window: participant?.submittedAt && participant.going === 'yes' ? '/my-trip' : null,
     side: me.isManager ? '/manager' : null,
   } as const;
 }

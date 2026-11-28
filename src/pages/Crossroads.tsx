@@ -7,7 +7,7 @@ import { tripYear } from '../lib/tripYear';
 
 /**
  * The landing page after sign-in, on every visit: the house with the Registration door (the questionnaire), the
- * ground-floor window into My trip once registered, and the Organisers' door.
+ * ground-floor window signed "My trip" (it opens once registered), and the Organisers' door.
  */
 export function Crossroads() {
   const { t } = useTranslation();
@@ -27,7 +27,8 @@ export function Crossroads() {
         subCase={registered ? 'sentence' : 'caps'}
         mainSign={t('crossroads.registration')} sideSign={t('crossroads.organisers')}
         mainLabel={t('nav.questionnaire')} sideLabel={t('nav.manager')}
-        windowLabel={doors.window ? t('nav.myTrip') : undefined} onWindow={doors.window ? () => navigate(doors.window!) : undefined}
+        // The "My trip" sign is always there; the window opens (a button) only once registered, shut and inert before.
+        windowLabel={t('nav.myTrip')} onWindow={doors.window ? () => navigate(doors.window!) : undefined}
         sideLocked={!doors.side} sideLockedHint={t('crossroads.organisersOnly')}
         onMain={() => navigate(doors.main)} onSide={() => { if (doors.side) navigate(doors.side); }} />
     </>
