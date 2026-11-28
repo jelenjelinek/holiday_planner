@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { ACTIVITIES, ARRIVE, DAYS, DIET_NONE, DIETS, DRINKS, GOING, SHIFT_ROLES, SHOPS, SKIPASS_DAYS, TRAVEL_MODES, MAX_CAR_SEATS } from './constants';
+import { ACTIVITIES, ARRIVE, DAYS, DIET_NONE, DIETS, DRINKS, GOING, MAX_RIDEMATES, MAX_ROOMMATES, SHIFT_ROLES, SHOPS, SKIPASS_DAYS, TRAVEL_MODES, MAX_CAR_SEATS } from './constants';
 
 const email = z.string().trim().toLowerCase().email().max(200);
 
@@ -147,10 +147,12 @@ export const bedSchema = z.object({ roomId: z.string().max(40), bedIndex: z.numb
  * typed (kept for the organisers, not linked). Older clients sent `emails`; emails are still accepted.
  */
 const wishEntry = z.string().trim().min(1).max(80);
-export const roommatesSchema = z.union([
-  z.object({ people: z.array(wishEntry).max(4) }).strict(),
-  z.object({ emails: z.array(wishEntry).max(4) }).strict(),
+const wishesSchema = (max: number) => z.union([
+  z.object({ people: z.array(wishEntry).max(max) }).strict(),
+  z.object({ emails: z.array(wishEntry).max(max) }).strict(),
 ]).transform((v) => ('people' in v ? v.people : v.emails));
+export const roommatesSchema = wishesSchema(MAX_ROOMMATES);
+export const ridematesSchema = wishesSchema(MAX_RIDEMATES);
 
 export const gearSchema = z.object({ itemIds: z.array(z.string().max(40)).max(30) });
 

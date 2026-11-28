@@ -14,11 +14,15 @@ describe('diet and activities answers', () => {
 });
 
 describe('roommate wishes', () => {
-  it('accept colleague emails or typed names, up to 4', async () => {
-    const { roommatesSchema } = await import('../shared/schema');
+  it('accept person ids, colleague emails or typed names, within the limits', async () => {
+    const { ridematesSchema, roommatesSchema } = await import('../shared/schema');
     expect(roommatesSchema.parse({ emails: ['Echo.Tester@MapTiler.com', '  Colleague from Brno '] })).toEqual(['Echo.Tester@MapTiler.com', 'Colleague from Brno']);
     expect(roommatesSchema.parse({ people: ['pAbc', 'Someone'] })).toEqual(['pAbc', 'Someone']);
-    expect(roommatesSchema.safeParse({ emails: ['a', 'b', 'c', 'd', 'e'] }).success).toBe(false);
+    // Roommates: up to everyone else in the biggest room (9); travel companions: up to 4.
+    expect(roommatesSchema.safeParse({ people: Array.from({ length: 9 }, (_, i) => `p${i}`) }).success).toBe(true);
+    expect(roommatesSchema.safeParse({ people: Array.from({ length: 10 }, (_, i) => `p${i}`) }).success).toBe(false);
+    expect(ridematesSchema.safeParse({ emails: ['a', 'b', 'c', 'd'] }).success).toBe(true);
+    expect(ridematesSchema.safeParse({ emails: ['a', 'b', 'c', 'd', 'e'] }).success).toBe(false);
     expect(roommatesSchema.safeParse({ emails: [''] }).success).toBe(false);
   });
 });

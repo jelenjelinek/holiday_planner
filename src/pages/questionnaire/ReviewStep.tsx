@@ -58,8 +58,8 @@ export function ReviewStep({ p, trip, people }: { p: Participant; trip: Trip; pe
       // One shift per line, in meal order.
       [t('q.shifts'), my.length ? [...my].sort((a, b) => { const ma = meal(a.mealId), mb = meal(b.mealId); return ma && mb ? byMealTime(ma, mb) : 0; })
         .map((s) => { const m = meal(s.mealId); return m ? <div key={s.mealId}>{`${t(`days.${m.day}`)} ${t(`slots.${m.slot}`, { defaultValue: m.slot })} · ${t(`q.${s.role}`)}`}</div> : null; }) : '—'],
-      // One line for the stay: room and bed, then the colleagues I would like to share with (alphabetical).
-      [t('q.reviewStay'), [room ? `${room.name} · ${t('trip.bedN', { n: bed!.bedIndex + 1 })}` : t('q.reviewNoBed'),
+      // One line for the stay: the room, then the colleagues I would like to share it with (alphabetical).
+      [t('q.reviewStay'), [room ? room.name : t('q.reviewNoBed'),
         mateNames.length ? t('q.reviewSharedWith', { names: mateNames.join(', ') }) : ''].filter(Boolean).join(', ')],
       [t('q.gearCarry'), trip.gear.filter((g) => !!myId && g.carrier === myId).map((g) => gearName(t, g)).join(', ') || '—'],
       [t('q.gearNote'), p.gearNote || '—'],

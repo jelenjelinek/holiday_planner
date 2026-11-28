@@ -3,7 +3,7 @@ import { and, eq, inArray, isNull, ne, or } from 'drizzle-orm';
 import { Hono } from 'hono';
 import * as t from '../db/schema';
 import type { AppEnv, Db } from '../env';
-import { bedSchema, gearSchema, mealsMissingRecipe, menuSchema, participantPatchSchema, recipeSchema, roommatesSchema, shiftsSchema } from '../../shared/schema';
+import { bedSchema, gearSchema, mealsMissingRecipe, menuSchema, participantPatchSchema, recipeSchema, ridematesSchema, roommatesSchema, shiftsSchema } from '../../shared/schema';
 import { byMealTime, isEverybodyMeal, KITCHEN_STEP } from '../../shared/constants';
 import { travelGroups } from '../../shared/routes';
 import { groupStarts } from '../../shared/startPlaces';
@@ -434,7 +434,7 @@ attendee.get('/me/ridemates', async (c) => {
   return c.json(body);
 });
 
-attendee.put('/me/ridemates', zValidator('json', roommatesSchema), async (c) => {
+attendee.put('/me/ridemates', zValidator('json', ridematesSchema), async (c) => {
   const db = c.get('db');
   const user = c.get('user');
   const { trip, ok } = await editable(db, user.isManager);

@@ -77,5 +77,12 @@ export type QuestionnaireStep = (typeof QUESTIONNAIRE_STEPS)[number];
 /** The kitchen step (food & kitchen shifts): people going cannot move past it without the required shifts. */
 export const KITCHEN_STEP = QUESTIONNAIRE_STEPS.indexOf('food');
 
+/**
+ * Roommate wishes: up to everyone else in the biggest room (Champatsch, 8 beds + 2 extra; test/seed.test.ts checks
+ * the template). Travel wishes: up to 4 (a car takes 3 passengers, a van row 3).
+ */
+export const MAX_ROOMMATES = 9;
+export const MAX_RIDEMATES = 4;
+
 /** Number of questionnaire questions; drives the progress bar. */
 export const QUESTION_COUNT = 15;
