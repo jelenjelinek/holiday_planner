@@ -123,6 +123,7 @@ and `$p-purple`.
 | SATOR square in an interlace with vines | `SatorKnot` | seal on the questionnaire's Review step |
 | Fluted pilasters with capitals | `.sg-door::before/::after` | either side of the login door |
 | The whole house front at night (slide 1 of the presentation) | `HouseArt`, `MainDoorArt`, `SideDoorArt` | crossroads and outro scenes |
+| Winter night round the house: peaks, moon, stars, snowy firs, snowman, roof snow, falling snow | `WinterSky`, `WinterGround`, `RoofSnow` (`Winter.tsx`), `.sg-scene::after` | crossroads and outro scenes |
 | The MapTiler mark as sgraffito: outline, lattice, hatched facets, empty centre | `MapTilerMarkGlyph`, `MapTilerSgraffito` (`Logo.tsx`) | middle of the gable on the house |
 
 Baroque ornaments (`src/components/sgraffito/Baroque.tsx`) are outlined with a dark stroke and a lime core, the
@@ -143,6 +144,12 @@ the plaque between the upper windows, a lettered sign over each door saying who 
 place of the sun wheel (`GableGlyph emblem`, `MapTilerSgraffito`): the logo's shape redrawn from its lattice as
 outlines with the outer facets hatched, never in the logo's own colours. Both doors sit in stone surrounds
 (voussoirs, keystone, jamb blocks), without pediments or cornices:
+
+Round the house (`Winter.tsx`, after slide 1): snowy peaks behind it, a crescent moon and twinkling stars, fir trees
+with snow on their tiers, a snowman on the right, snow lying along the roof, and snow falling over the whole scene
+(`.sg-scene::after`, four layers of flakes that loop, clicks pass through). The scenery is drawn outside the house's
+0–1000 box, so it shows on either side when the scene is wider than the house (for example a 760px house in the
+1176px content column) and is clipped when it isn't.
 
 - **Main door** (questionnaire / My trip): arched, a lamplit fanlight with radiating bars over a black transom, two
   larch-purple leaves with carved lozenge panels, rows of studs, curled strap hinges, a keyhole and a ring knocker.
@@ -218,7 +225,7 @@ owner chose in round 2).
 - Repeating bands are CSS masks (`sg-mask` mixin) painted with a token colour, so they recolour by changing
   `background`.
 - Ornaments are decorative: `aria-hidden` unless given a `title`. `DateLine` exposes its text as an accessible label.
-- Motion is limited to the spinner, the step hover turn, the progress fill, the crossroads doors and the outro, and
-  all of it stops under `prefers-reduced-motion`.
+- Motion is limited to the spinner, the step hover turn, the progress fill, the crossroads doors, the falling snow and
+  twinkling stars of the scenes, and the outro; all of it stops under `prefers-reduced-motion`.
 - Use ornaments sparingly: one hero motif per screen, bands as edges, rosettes as markers.
 - Add `sg-plain` to a page `h1` that should not get the dentil underline (for example when a band follows).
