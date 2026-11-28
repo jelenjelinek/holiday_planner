@@ -179,7 +179,7 @@ over the main door like the facade's "A◎D◈1✺9✦7◎9" (`DateLine`).
 **Crossroads** (`CrossroadsScene` in `Crossroads.tsx`), after sign-in on every visit:
 
 ```tsx
-<CrossroadsScene title="Allegra!" sub="Scuol 2027" mainSign="Attendees" sideSign="Organisers" date="AD1979"
+<CrossroadsScene title="Allegra!" sub="Scuol 2027" mainSign="Registration" sideSign="Organisers" date="AD1979"
   mainLabel="Questionnaire" sideLabel="Event manager"
   sideLocked={!me.isManager} sideLockedHint="Only for the organisers" onMain={…} onSide={…} />
 ```
@@ -196,7 +196,7 @@ over the main door like the facade's "A◎D◈1✺9✦7◎9" (`DateLine`).
 **Outro** (`OutroScene` in `Outro.tsx`), after the registration is submitted:
 
 ```tsx
-<OutroScene title="See you in Scuol!" sub="Registered" mainSign="Attendees" sideSign="Organisers"
+<OutroScene title="See you in Scuol!" sub="Registered" mainSign="Registration" sideSign="Organisers"
   duration={3600} onDone={() => navigate('/my-trip')} />
 ```
 

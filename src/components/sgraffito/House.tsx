@@ -21,7 +21,7 @@ export const HOUSE = {
   mainDoor: { x: 418, y: 564, w: 164, h: 296 },
   sideDoor: { x: 693, y: 646, w: 110, h: 214 },
   /** Lettered signs over the doors (who each door is for); the text is HTML. */
-  mainSign: { x: 404, y: 482, w: 192, h: 42 },
+  mainSign: { x: 376, y: 482, w: 248, h: 42 },
   /** The carved date over the main door, like "A◎D◈1✺9✦7◎9" on the real facade. */
   date: { x: 370, y: 434, w: 260, h: 32 },
   /** The ground-floor window left of the main door with room for its plate above (see GroundWindow). */

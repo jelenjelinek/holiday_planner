@@ -49,10 +49,10 @@ $sg-house-ratio: 1.17;
 // it is locked. Letter spacing also follows the last letter, so the text is pulled back by the same amount.
 .sg-scene-sign {
   position: absolute; display: flex; align-items: center; justify-content: center; pointer-events: none; white-space: nowrap;
-  color: $sg-graphite; font: 500 1.9cqw/1 $mt-font-heading; text-transform: uppercase; letter-spacing: 0.12em;
+  color: $sg-graphite; font: 500 1.8cqw/1 $mt-font-heading; text-transform: uppercase; letter-spacing: 0.1em;
   transition: color 0.2s ease;
 }
-.sg-scene-sign > span { margin-right: -0.12em; padding-top: 0.1em; }
+.sg-scene-sign > span { margin-right: -0.1em; padding-top: 0.1em; }
 .sg-scene-sign-side { font-size: 1.35cqw; letter-spacing: 0.05em; }
 .sg-scene-sign-side > span { margin-right: -0.05em; }
 // The carved date over the main door (DateLine), scaled with the house.
@@ -133,9 +133,9 @@ $sg-flake-small: radial-gradient(circle, rgba($sg-snow, 0.75) 0 1.4px, transpare
   .sg-window-art { filter: drop-shadow(0 0 1.8cqw rgba($sg-lamp, 0.8)); }
 }
 .sg-window-btn:focus-visible { outline: 3px solid $sg-lamp; outline-offset: 0.4cqw; border-radius: 2px; }
-// A blue enamel house-number plate with a white rim, as on Swiss houses.
+// A blue enamel house-number plate with a white rim, as on Swiss houses, sitting just above the window's pediment.
 .sg-window-plate {
-  position: absolute; top: 1.6%; left: 50%; transform: translateX(-50%); padding: 0.45em 0.9em 0.4em; white-space: nowrap;
+  position: absolute; bottom: 81.8%; left: 50%; transform: translateX(-50%); padding: 0.45em 0.9em 0.4em; white-space: nowrap;
   background: $p-blue; color: $p-white; border: 0.22cqw solid $p-white; border-radius: 0.6cqw;
   box-shadow: 0 0 0 0.16cqw $p-blue-dark, $mt-shadow-sm;
   font: 500 1.45cqw/1 $mt-font-heading; text-transform: uppercase; letter-spacing: 0.08em;
