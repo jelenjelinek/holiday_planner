@@ -98,6 +98,8 @@ export const en = {
   m: {
     excelUpdate: 'Update my Excel', excelUpdating: 'Updating…', excelOff: 'Not set up yet: the connection to the trip\'s Google Sheet is missing.', excelUnchanged: 'Nothing has changed since the last update.', excelLast: 'Last updated {{when}}. Also updated every hour.', excelNever: 'Not updated yet. Updated every hour.', excelLastFailed: 'The last update failed. Try again later.', excelOpen: 'Open the sheet',
     menuChanges: 'Menu changes from chefs', menuChangesHint: 'Ingredients are not regenerated. Go through each new menu with its chef, update the shopping, then mark it synced.',
+    placesHint: 'Help and Cleaning show places taken / places per meal. Change the number of places if more people come; it cannot go below the places already taken.',
+    placesHelpers: 'Help places, {{meal}}', placesCleaners: 'Cleaning places, {{meal}}', placesMin_one: 'At least {{count}} (already taken)', placesMin_few: 'At least {{count}} (already taken)', placesMin_other: 'At least {{count}} (already taken)',
     recipe: 'Recipe', recipeOpen: 'Open recipe', recipeServes_one: 'Recipe for {{count}} serving', recipeServes_few: 'Recipe for {{count}} servings', recipeServes_other: 'Recipe for {{count}} servings',
     menuBy: 'by {{name}}, {{when}}', menuSynced: 'Ingredients synced', menuChanged: 'menu changed',
     seatTitle: 'Vehicles', seatTo: 'To Scuol', seatBack: 'Back home', seatWaiting: 'Waiting for a seat', seatNobody: 'Everyone has a seat.',
@@ -152,6 +154,7 @@ export const en = {
     satorWords: 'SATOR AREPO TENET OPERA ROTAS', satorReads: 'reads the same in every direction.', satorCheck: 'Check that your answers do too, then submit.',
   },
   errors: {
+    places_below_taken: 'More people are already signed up for that shift. Choose at least that many places, or move someone first.', places_invalid: 'Enter a whole number of places from 0 to 30.',
     recipe_required: 'As a chef, add the recipe for your meal first (step Food & kitchen).',
     excel_off: 'The Google Sheet connection is not set up yet.', excel_busy: 'The sheet was updated a moment ago. Try again in a minute.', excel_failed: 'Updating the sheet failed. Try again later.',
     recipe_invalid: 'Add either a recipe link (https://…) or the recipe text with a whole number of servings.',

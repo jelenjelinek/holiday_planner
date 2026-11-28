@@ -100,6 +100,8 @@ export const cs: Strings = {
   m: {
     excelUpdate: 'Aktualizovat můj Excel', excelUpdating: 'Aktualizuji…', excelOff: 'Zatím nenastaveno: chybí propojení s tabulkou Google zájezdu.', excelUnchanged: 'Od poslední aktualizace se nic nezměnilo.', excelLast: 'Naposledy aktualizováno {{when}}. Aktualizuje se i každou hodinu.', excelNever: 'Zatím neaktualizováno. Aktualizuje se každou hodinu.', excelLastFailed: 'Poslední aktualizace se nepovedla. Zkuste to později.', excelOpen: 'Otevřít tabulku',
     menuChanges: 'Změny menu od šéfkuchařů', menuChangesHint: 'Suroviny se negenerují znovu. Projděte nové menu s šéfkuchařem, upravte nákup a pak označte jako vyřešené.',
+    placesHint: 'Pomoc a Úklid ukazují obsazená místa / počet míst u jídla. Když přijede víc lidí, počet míst zvyšte; nemůže klesnout pod už obsazená místa.',
+    placesHelpers: 'Místa na pomoc, {{meal}}', placesCleaners: 'Místa na úklid, {{meal}}', placesMin_one: 'Aspoň {{count}} (už obsazeno)', placesMin_few: 'Aspoň {{count}} (už obsazeno)', placesMin_other: 'Aspoň {{count}} (už obsazeno)',
     recipe: 'Recept', recipeOpen: 'Otevřít recept', recipeServes_one: 'Recept na {{count}} porci', recipeServes_few: 'Recept na {{count}} porce', recipeServes_other: 'Recept na {{count}} porcí',
     menuBy: '{{name}}, {{when}}', menuSynced: 'Suroviny vyřešeny', menuChanged: 'změněné menu',
     seatTitle: 'Vozidla', seatTo: 'Do Scuolu', seatBack: 'Zpět domů', seatWaiting: 'Čekají na místo', seatNobody: 'Všichni mají místo.',
@@ -154,6 +156,7 @@ export const cs: Strings = {
     satorWords: 'SATOR AREPO TENET OPERA ROTAS', satorReads: 'se čte stejně všemi směry.', satorCheck: 'Zkontrolujte, že vaše odpovědi sedí, a odešlete je.',
   },
   errors: {
+    places_below_taken: 'Na tuto službu je už přihlášeno víc lidí. Zvolte aspoň tolik míst, nebo nejdřív někoho přesuňte.', places_invalid: 'Zadejte celý počet míst od 0 do 30.',
     recipe_required: 'Jako šéfkuchař nejdřív přidejte recept ke svému jídlu (krok Jídlo a kuchyně).',
     excel_off: 'Propojení s tabulkou Google zatím není nastavené.', excel_busy: 'Tabulka se právě aktualizovala. Zkuste to za minutu.', excel_failed: 'Aktualizace tabulky se nepovedla. Zkuste to později.',
     recipe_invalid: 'Přidejte buď odkaz na recept (https://…), nebo text receptu s celým počtem porcí.',

@@ -123,6 +123,17 @@ export const requiredShiftsSchema = z.array(z.object({ role: z.enum(SHIFT_ROLES)
   .refine((s) => s.some((x) => x.role === 'clean'), 'shifts_required');
 export const hasRequiredShifts = (shifts: { role: string }[]) => requiredShiftsSchema.safeParse(shifts).success;
 
+/** Most helper or cleaning places a manager can give one meal. */
+export const MAX_MEAL_PLACES = 30;
+/**
+ * A manager changes a meal's kitchen places: cooking helpers (the chef's place comes on top) and cleaners. Never below
+ * the places already taken (checked by the route).
+ */
+export const mealPlacesSchema = z.object({
+  helpers: z.number().int().min(0).max(MAX_MEAL_PLACES),
+  cleaners: z.number().int().min(0).max(MAX_MEAL_PLACES),
+}).partial().strict().refine((v) => v.helpers !== undefined || v.cleaners !== undefined, 'nothing to change');
+
 export const shiftsSchema = z.object({
   shifts: z.array(z.object({ mealId: z.string().max(40), role: z.enum(SHIFT_ROLES) })).max(10),
 });
