@@ -1,4 +1,4 @@
-import { Card, Col, Row } from 'react-bootstrap';
+import { Button, Card, Col, Row } from 'react-bootstrap';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
@@ -16,6 +16,7 @@ import { RoomCard } from './mytrip/RoomCard';
 import { TravelCard } from './mytrip/TravelCard';
 import { FoodCard } from './mytrip/FoodCard';
 import { DateLine, Plaque } from '../components/sgraffito/Ornaments';
+import { useSubmitFade } from '../components/SubmitFade';
 
 // The map library is large; load it only when this page shows a map.
 const TripMap = lazy(() => import('../components/TripMap').then((m) => ({ default: m.TripMap })));
@@ -25,6 +26,7 @@ export function MyTrip() {
   const trip = useTrip();
   const me = useMyParticipant();
   const people = usePeople();
+  const fade = useSubmitFade();
   if (!trip.data || !me.data) return null;
   const p = me.data;
   // Not coming: no trip to show, only the way back to the answer.
@@ -83,6 +85,8 @@ export function MyTrip() {
       {/* The map shares its row with food & kitchen, so the kitchen duties are visible without scrolling far. */}
       <Col md={7}><RouteMap points={points} route={route} stops={stops} direct={office ? { route: withHome(direct), stops: direct } : undefined} /></Col>
       <Col md={5}><FoodCard p={p} trip={trip.data} people={people.data ?? {}} /></Col>
+      {/* After all the cards, aligned left with them like the Exit on Review: back to the house with the same fade. */}
+      <Col md={12} className="mt-2"><Button variant="outline-secondary" onClick={() => fade(t('m.exitFade'))}>{t('q.exit')}</Button></Col>
     </Row>
   );
 }
