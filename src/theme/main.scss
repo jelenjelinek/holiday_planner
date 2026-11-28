@@ -208,6 +208,22 @@ body { min-width: 1200px; }
 .acc-beds .acc-taken { color: $sg-graphite; font-weight: 500; }
 .acc-beds .acc-held { color: $p-green; }
 .acc-beds .acc-free { color: $sg-slate; }
+// Accommodation, while placing someone: the "free" bed button (on <Button variant="link"> or a plain <button>).
+// Grey at rest like the bed text around it; primary blue + underline only on hover or keyboard focus, with a ring.
+.bed-free, .btn.bed-free {
+  --bs-btn-color: #{$sg-slate};
+  --bs-btn-hover-color: #{$sg-ink-dark};
+  --bs-btn-active-color: #{$sg-ink-dark};
+  --bs-btn-disabled-color: #{$sg-slate};
+  color: $sg-slate;
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  text-decoration: none;
+  &:hover, &:focus-visible { color: $sg-ink-dark; text-decoration: underline; text-underline-offset: 2px; }
+  &:focus-visible { outline: 2px solid $sg-ink-dark; outline-offset: 2px; border-radius: 2px; box-shadow: none; }
+}
 // Activities: compact name chips under each activity.
 .act-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; background: $sg-lime; }
 .act-label { font-weight: 600; color: $sg-graphite; margin-bottom: 6px; }

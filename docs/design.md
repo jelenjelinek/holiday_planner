@@ -216,6 +216,8 @@ all. With `mark` the MapTiler mark shows for a moment in the middle (off by defa
 
 ```tsx
 {fading && <SubmitTransition label={t('…saved')} onMidpoint={() => navigate('/')} onDone={() => setFading(false)} />}
+// one fade only: the page fades into the night, then the house is there
+{fading && <SubmitTransition phases="out" duration={1500} onMidpoint={() => navigate('/')} onDone={() => setFading(false)} />}
 ```
 
 | Prop | |
@@ -225,10 +227,11 @@ all. With `mark` the MapTiler mark shows for a moment in the middle (off by defa
 | `duration?: number` | total ms, default 2000 (1500–2500 feels calm) |
 | `mark?: boolean` | show the MapTiler mark in the middle, default false |
 | `label?: string` | announced to screen readers |
+| `phases?: 'both' \| 'out'` | `'both'` (default): into the night and out again onto the new page. `'out'`: one fade only. The page fades into the night over 80% of `duration`, `onMidpoint` fires when it is fully dark, and after a short dark hold (the rest of `duration`) the overlay is removed in one step, with no second fade; the house's sky is the same night, so it is simply there. Try `duration={1500}` |
 
 The midpoint and the end follow the fade animation itself, so the page changes only behind the full night and the
 overlay goes only once it is invisible. A click or Escape skips to the end. With reduced motion: no mark, the night
-is there at once (midpoint immediately) and fades away in 0.45 s.
+is there at once (midpoint immediately) and fades away in 0.45 s. With `phases="out"` and reduced motion it is an instant switch: midpoint and end straight away, no overlay shown.
 
 **Outro** (`OutroScene` in `Outro.tsx`): **built but not used.** It was meant to play after submitting; the owner
 prefers landing straight on the crossroads, so the app no longer shows it. The component stays for later:
@@ -319,6 +322,14 @@ stays the read-only bar (fill from opens to today, `--pos` only).
 Outline buttons get their lime background through Bootstrap's `--bs-btn-bg`, never a plain `background`, so hover,
 focus, active and `aria-pressed="true"` keep their filled colours and the label stays readable. Do the same for any
 new button background.
+
+### Quiet inline actions (`.bed-free`)
+
+On Accommodation, while a manager is placing someone, each free bed offers a small "free" button. Give it
+`className="bed-free"` (on `<Button variant="link">` or a plain `<button>`, instead of `link-primary`): slate grey and
+not underlined at rest, like the bed text around it; on hover or keyboard focus it turns primary blue (`$sg-ink-dark`)
+with an underline, and keyboard focus also gets a 2px blue ring. The class resets padding, border and font, so drop
+`p-0` / `small` if they fight it; keep `ms-2` for the gap.
 
 ## Rules
 
