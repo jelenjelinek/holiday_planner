@@ -1,5 +1,5 @@
 import { Fragment } from 'react';
-import { Alert, Badge, Card } from 'react-bootstrap';
+import { Alert, Badge } from 'react-bootstrap';
 import { useTranslation } from 'react-i18next';
 import { recipeTitle } from '../../../shared/schema';
 import { dishText } from '../../lib/seedText';
@@ -7,6 +7,7 @@ import { Link } from 'react-router';
 import { isEverybodyMeal, withoutRestrictions, type ShiftRole } from '../../../shared/constants';
 import type { KitchenSlot, Participant, People, Trip } from '../../../shared/types';
 import { useKitchenCrews, useMe, useMyShifts } from '../../api/hooks';
+import { TripCard } from './TripCard';
 
 /** One kitchen duty: my shift at a meal, or the clean-up everybody does together. */
 interface Duty { slot: KitchenSlot; role: ShiftRole | 'everybody' }
@@ -43,7 +44,7 @@ export function FoodCard({ p, trip, people }: { p: Participant; trip: Trip; peop
   const loaded = !!crews.data && !!mine.data;
 
   return (
-    <Card body className="h-100">
+    <TripCard change={locked ? undefined : '/questionnaire?step=food'}>
       <h2 className="h5">{t('trip.food')}</h2>
       <div className="trip-food">
         <div>
@@ -66,8 +67,7 @@ export function FoodCard({ p, trip, people }: { p: Participant; trip: Trip; peop
           )}
         </div>
       </div>
-      {!locked && <Link to="/questionnaire?step=food" className="small">{t('trip.change')}</Link>}
-    </Card>
+    </TripCard>
   );
 }
 

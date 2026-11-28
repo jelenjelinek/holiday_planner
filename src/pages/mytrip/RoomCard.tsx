@@ -1,9 +1,9 @@
 import { Badge, Card } from 'react-bootstrap';
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router';
 import type { People, Trip } from '../../../shared/types';
 import { useBedHolds, useBeds, useMe } from '../../api/hooks';
 import { roomPeople } from '../../lib/roomPeople';
+import { TripCard } from './TripCard';
 import { FLOOR_PLANS } from '../questionnaire/housePlans';
 
 /** My room: name, bed, who sleeps there (everyone named alike), beds held for my roommates, and the floor plan with the room marked. */
@@ -19,11 +19,10 @@ export function RoomCard({ trip, people }: { trip: Trip; people: People }) {
   if (!beds.data) return <Card body className="h-100" />;
   if (!mine || !room) {
     return (
-      <Card body className="h-100">
+      <TripCard change="/questionnaire?step=sleep">
         <h2 className="h5">{t('trip.myRoom')}</h2>
-        <p>{t('trip.noBed')}</p>
-        <Link to="/questionnaire?step=sleep" className="small">{t('trip.change')}</Link>
-      </Card>
+        <p className="mb-0">{t('trip.noBed')}</p>
+      </TripCard>
     );
   }
   const floor = t(`floors.${room.floor}`, { defaultValue: room.floor });
@@ -33,7 +32,7 @@ export function RoomCard({ trip, people }: { trip: Trip; people: People }) {
   const plan = FLOOR_PLANS[`${room.building}|${room.floor}`];
   const area = plan?.areas[room.id];
   return (
-    <Card body className="h-100">
+    <TripCard change="/questionnaire?step=sleep">
       <h2 className="h5">{t('trip.myRoom')}</h2>
       <div className="trip-room">
         <div>
@@ -60,7 +59,6 @@ export function RoomCard({ trip, people }: { trip: Trip; people: People }) {
           </div>
         )}
       </div>
-      <Link to="/questionnaire?step=sleep" className="small d-inline-block mt-2">{t('trip.change')}</Link>
-    </Card>
+    </TripCard>
   );
 }
