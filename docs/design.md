@@ -113,7 +113,7 @@ and `$p-purple`.
 | Painted corner stones (quoins) | `$sg-quoins` | login facade wall |
 | Window with larch shutters | `EngadinWindow` | login facade |
 | Arched door | `.sg-door` | the sign-in card is the lit front door |
-| Window with closing shutters and a house-number plate | `GroundWindow`, `ShutteredWindowArt`, `.sg-window-plate` | crossroads: the way into My trip after registering |
+| Window with closing shutters and a lettered sign | `GroundWindow`, `ShutteredWindowArt`, `.sg-window-plate` | crossroads: the way into My trip after registering |
 | Scherenschnitt Alpaufzug: herdsmen with belled cows, Alpine ibexes (the emblem of Graubünden) | `AlpFrieze` | footer on every signed-in page |
 | Edelweiss | `Edelweiss` | empty states |
 | Baroque scroll surround, red shutters, bird on the crest | `BaroqueWindow` | house card on *My trip* |
@@ -155,9 +155,11 @@ along the roof; and snow falling over the whole scene (`.sg-scene::after`, four 
 pass through). The drawing reaches above the house (`HOUSE.top`) for the sky and mountains. The scenery beside the
 house shows when the scene is wider than the house (for example a 760px house in the 1176px content column).
 
-**The ground-floor window** (`GroundWindow`, `ShutteredWindowArt`), left of the main door, has its shutters closed.
+**The ground-floor window** (`GroundWindow`, `ShutteredWindowArt`), left of the main door on the centre line of the
+upper-left window, has its shutters closed.
 Pass `windowLabel` and `onWindow` to `CrossroadsScene` (for example once the person has registered, to open My trip)
-and it becomes a real `<button>` named by `windowLabel`: a blue enamel house-number plate above it carries the label,
+and it becomes a real `<button>` named by `windowLabel`: a lettered sign above it (the side door's tablet and capitals,
+the same size and level with it) carries the label,
 the shutters swing open on their outer hinges on hover and keyboard focus and the panes glow, and click, Enter or
 Space calls `onWindow`. Without both props it stays a closed window, art only. With reduced motion the shutters just
 show open on hover and focus.

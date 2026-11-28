@@ -2,7 +2,7 @@
 // trip once submitted); the side door to the organisers' pages. The side door is only a picture of access: the
 // server decides who is a manager, and the app passes `sideLocked` from that answer.
 import type { ReactNode } from 'react';
-import { HOUSE, HouseArt, MainDoorArt, ShutteredWindowArt, SideDoorArt, houseBox } from './House';
+import { DoorSign, HOUSE, HouseArt, MainDoorArt, ShutteredWindowArt, SideDoorArt, houseBox } from './House';
 import { DateLine } from './Ornaments';
 
 export interface CrossroadsSceneProps {
@@ -77,8 +77,9 @@ export function HouseLettering({ title, sub, mainSign, sideSign, date, sideLocke
 }
 
 /**
- * The ground-floor window. With `label` and `onClick` it is a button: a blue house-number plate above it carries the
- * label (also its accessible name), and its shutters open on hover and keyboard focus. Otherwise: closed, art only.
+ * The ground-floor window. With `label` and `onClick` it is a button: a lettered sign above it, the same tablet and
+ * lettering as the side door's and level with it, carries the label (also its accessible name), and its shutters
+ * open on hover and keyboard focus. Otherwise: closed, art only.
  */
 export function GroundWindow({ label, onClick }: { label?: string; onClick?: () => void }) {
   if (!label || !onClick) {
@@ -86,7 +87,12 @@ export function GroundWindow({ label, onClick }: { label?: string; onClick?: () 
   }
   return (
     <button type="button" className="sg-window sg-window-btn" style={houseBox(HOUSE.groundWindow)} onClick={onClick} aria-label={label}>
-      <span className="sg-window-plate" aria-hidden>{label}</span>
+      <span className="sg-window-plate" aria-hidden>
+        <svg viewBox={`0 0 ${HOUSE.sideSign.w} ${HOUSE.sideSign.h}`} className="sg-window-plate-frame" fill="none" stroke="currentColor" strokeWidth={2}>
+          <DoorSign x={0} y={0} w={HOUSE.sideSign.w} h={HOUSE.sideSign.h} />
+        </svg>
+        <span className="sg-scene-sign sg-scene-sign-side sg-window-plate-text"><span>{label}</span></span>
+      </span>
       <ShutteredWindowArt />
     </button>
   );

@@ -49,10 +49,10 @@ $sg-house-ratio: 1.17;
 // it is locked. Letter spacing also follows the last letter, so the text is pulled back by the same amount.
 .sg-scene-sign {
   position: absolute; display: flex; align-items: center; justify-content: center; pointer-events: none; white-space: nowrap;
-  color: $sg-graphite; font: 500 1.8cqw/1 $mt-font-heading; text-transform: uppercase; letter-spacing: 0.1em;
+  color: $sg-graphite; font: 500 1.8cqw/1 $mt-font-heading; text-transform: uppercase; letter-spacing: 0.12em;
   transition: color 0.2s ease;
 }
-.sg-scene-sign > span { margin-right: -0.1em; padding-top: 0.1em; }
+.sg-scene-sign > span { margin-right: -0.12em; padding-top: 0.1em; }
 .sg-scene-sign-side { font-size: 1.35cqw; letter-spacing: 0.05em; }
 .sg-scene-sign-side > span { margin-right: -0.05em; }
 // The carved date over the main door (DateLine), scaled with the house.
@@ -133,17 +133,12 @@ $sg-flake-small: radial-gradient(circle, rgba($sg-snow, 0.75) 0 1.4px, transpare
   .sg-window-art { filter: drop-shadow(0 0 1.8cqw rgba($sg-lamp, 0.8)); }
 }
 .sg-window-btn:focus-visible { outline: 3px solid $sg-lamp; outline-offset: 0.4cqw; border-radius: 2px; }
-// A blue enamel house-number plate with a white rim, as on Swiss houses: as tall as the side door's sign (38 units)
-// and level with it, 150 units wide, centred over the window.
-.sg-window-plate {
-  position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 15cqw; height: 14.18%; box-sizing: border-box;
-  display: flex; align-items: center; justify-content: center; padding: 0.1em 0 0; white-space: nowrap;
-  background: $p-blue; color: $p-white; border: 0.22cqw solid $p-white; border-radius: 0.6cqw;
-  box-shadow: 0 0 0 0.16cqw $p-blue-dark, $mt-shadow-sm;
-  font: 500 1.45cqw/1 $mt-font-heading; text-transform: uppercase; letter-spacing: 0.08em;
-  transition: background-color 0.2s ease;
-}
-.sg-window-btn:is(:hover, :focus-visible) .sg-window-plate { background: $p-blue-dark; }
+// The window's sign: the side door's tablet and lettering (.sg-scene-sign-side), the same size and level with it, centred
+// over the window; its lettering turns blue on hover and focus like the door signs.
+.sg-window-plate { position: absolute; top: 0; left: 50%; width: 87.5%; height: 14.18%; transform: translateX(-50%); }
+.sg-window-plate-frame { position: absolute; inset: 0; display: block; width: 100%; height: 100%; overflow: visible; color: $sg-ink; }
+.sg-window-plate-text { inset: 0; }
+.sg-window-btn:is(:hover, :focus-visible) .sg-window-plate-text { color: $sg-ink-dark; }
 
 // ---------- Outro ----------
 .sg-outro {
@@ -168,7 +163,7 @@ $sg-flake-small: radial-gradient(circle, rgba($sg-snow, 0.75) 0 1.4px, transpare
 @keyframes sg-door-glow { from { filter: none; } to { filter: drop-shadow(0 0 2.4cqw rgba($sg-lamp, 0.85)); } }
 
 @media (prefers-reduced-motion: reduce) {
-  .sg-leaf, .sg-door-btn .sg-door-art, .sg-scene-sign, .sg-door-art .sg-o-lamp, .sg-shutter, .sg-window-btn .sg-window-art, .sg-window-plate { transition: none; }
+  .sg-leaf, .sg-door-btn .sg-door-art, .sg-scene-sign, .sg-door-art .sg-o-lamp, .sg-shutter, .sg-window-btn .sg-window-art { transition: none; }
   .sg-door-btn:not(.sg-door-locked):is(:hover, :focus-visible) :is(.sg-leaf-l, .sg-leaf-r) { transform: none; }
   .sg-outro, .sg-outro *, .sg-outro-leaving { animation: none !important; }
   .sg-scene::after, .sg-twinkle { animation: none; }
