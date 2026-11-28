@@ -1,6 +1,12 @@
 // Who may sleep in which room. Snorers and non-snorers sleep apart: the first person in a room makes it a snoring
 // or a non-snoring room, and later beds there go only to people with the same answer.
 
+/**
+ * Ladies-only rooms: only people who answered yes to "Ladies-only rooms: can we put you in one?" take (or are held) a
+ * bed there. The ladies organise these rooms themselves: managers do not place anyone in or out of them.
+ */
+export const mayUseLadiesRoom = (p: { ladiesRoom: boolean | null | undefined } | undefined) => p?.ladiesRoom === true;
+
 /** How many people in a room snore and how many do not. */
 export interface RoomSleep { snore: number; quiet: number }
 /** A room's kind from its sleepers: empty (null), snoring, non-snoring, or mixed (only by an organiser's hand). */

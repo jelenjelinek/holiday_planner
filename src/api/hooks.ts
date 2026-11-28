@@ -69,6 +69,10 @@ export const useSeating = (direction: 'to' | 'back') =>
   useQuery({ queryKey: ['m', 'seating', direction], queryFn: () => api<Seating>(`/manager/seating?direction=${direction}`) });
 export const useTransport = () => useQuery({ queryKey: ['m', 'transport'], queryFn: () => api<Transport>('/manager/transport') });
 export const useShoppingMenus = () => useQuery({ queryKey: ['m', 'shoppingMenus'], queryFn: () => api<ShoppingMenu[]>('/manager/shopping/menus') });
+/** A manager places someone (person id or email) in a bed, or (bed null) out of theirs; confirm: snorer override. */
+export const useManagerSetBed = () =>
+  useWrite((v: { person: string; bed: { roomId: string; bedIndex: number } | null; confirm?: boolean }) =>
+    api('/manager/beds', { method: 'PUT', body: v }), [['beds'], ['bedHolds'], ['m']]);
 /** Save a meal's shopping list (free text). */
 export const useSaveShoppingText = () =>
   useWrite(({ mealId, text }: { mealId: string; text: string }) =>

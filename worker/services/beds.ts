@@ -2,7 +2,7 @@
 // held for those colleagues until they pick a bed. Holds are derived from beds and wishes (not stored), so they follow
 // every change: a colleague taking any bed, the holder moving room or changing wishes. A bed is held only where the
 // colleague may sleep (snorers and non-snorers apart, see shared/rooms.ts); someone who has not answered yet fits.
-import { fitsRoom, roomSleep } from '../../shared/rooms';
+import { fitsRoom, mayUseLadiesRoom, roomSleep } from '../../shared/rooms';
 
 export interface BedHold { roomId: string; bedIndex: number; forEmail: string; byEmail: string }
 interface RoomIn { id: string; beds: number; extraBeds: number; ladiesOnly: boolean }
@@ -26,6 +26,8 @@ export function bedHolds(rooms: RoomIn[], beds: BedIn[], wishes: WishIn[], peopl
       if (!w.wishEmail.includes('@') || bedOf.has(w.wishEmail) || holds.some((h) => h.forEmail === w.wishEmail)) continue;
       if (them?.going === 'no') continue;
       if (them && !fitsRoom(sleep[room.id], !!them.snores)) continue;
+      // A ladies-only room holds beds only for colleagues who answered yes to it (the wish itself stays).
+      if (room.ladiesOnly && !mayUseLadiesRoom(them)) continue;
       const free = Array.from({ length: room.beds + room.extraBeds }, (_, i) => i).find((i) => !used.has(`${room.id}/${i}`));
       if (free === undefined) break;
       used.add(`${room.id}/${free}`);

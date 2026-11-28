@@ -4,7 +4,7 @@ import { Hono } from 'hono';
 import { chunkRows } from '../db/chunk';
 import * as t from '../db/schema';
 import type { AppEnv, Db } from '../env';
-import { employeeImportSchema, participantPatchSchema, recipeOf, recipeTitle, seatSchema, shoppingTextSchema, tripSettingsSchema, vehicleAreaSchema } from '../../shared/schema';
+import { employeeImportSchema, managerBedSchema, participantPatchSchema, recipeOf, recipeTitle, seatSchema, shoppingTextSchema, tripSettingsSchema, vehicleAreaSchema } from '../../shared/schema';
 import { groupStarts, ownStart, startGroup, startHubs } from '../../shared/startPlaces';
 import type { AttendeeRow, ChefInput, EmployeeRow, ExcelSyncResult, Kitchen, Overview, SeatArea, SeatPerson, ShoppingMenu, Transport, TransportPerson } from '../../shared/types';
 import { byMealTime, inviteStatus, isEverybodyMeal, menuNeedsSync, type InviteStatus } from '../../shared/constants';
@@ -17,6 +17,7 @@ import { buildKitchen } from '../services/kitchen';
 import { kitchenByPerson, loadPeople } from '../services/people';
 import { buildShoppingList, eatersOf, shoppingTextOf } from '../services/shopping';
 import { saveParticipant } from '../services/participation';
+import { fitsRoom, roomSleep } from '../../shared/rooms';
 import { ensureTrip, places } from '../services/trip';
 import { toParticipant } from './mappers';
 
@@ -376,6 +377,50 @@ manager.put('/seats', zValidator('json', seatSchema), async (c) => {
     }
   }
   await audit(db, c.get('user').email, 'seat.update', 'seat', move.email, move);
+  return c.json({ ok: true });
+});
+
+/**
+ * Accommodation: a manager places someone going in a free bed, moves them, or (bed null) takes them out of their bed.
+ * The organisers' override: a bed held for a wished roommate can be given away (the hold moves on), and snorers can go
+ * among non-snorers after a confirmation (409 snore_override first). Ladies-only rooms are the ladies' own: nobody is
+ * placed in, moved out of or removed from them here (409 ladies_room_self_managed).
+ */
+manager.put('/beds', zValidator('json', managerBedSchema), async (c) => {
+  const db = c.get('db');
+  const trip = await ensureTrip(db);
+  const { person, bed, confirm } = c.req.valid('json');
+  const people = await loadPeople(db, trip.id);
+  const email = person.includes('@') ? person.toLowerCase() : people.emailOf(person);
+  const p = email ? (await db.select().from(t.participants).where(and(eq(t.participants.tripId, trip.id), eq(t.participants.email, email))))[0] : undefined;
+  if (!email || p?.going !== 'yes') return c.json({ error: 'not_going' }, 409);
+  const [rooms, beds] = await Promise.all([
+    db.select().from(t.rooms).where(eq(t.rooms.tripId, trip.id)),
+    db.select().from(t.bedAssignments).where(eq(t.bedAssignments.tripId, trip.id)),
+  ]);
+  const ladies = (roomId: string) => !!rooms.find((r) => r.id === roomId)?.ladiesOnly;
+  const current = beds.find((b) => b.email === email);
+  if (current && ladies(current.roomId) && (!bed || bed.roomId !== current.roomId || bed.bedIndex !== current.bedIndex)) return c.json({ error: 'ladies_room_self_managed' }, 409);
+  const mine = and(eq(t.bedAssignments.tripId, trip.id), eq(t.bedAssignments.email, email));
+  if (bed) {
+    const room = rooms.find((r) => r.id === bed.roomId);
+    if (!room || bed.bedIndex >= room.beds + room.extraBeds) return c.json({ error: 'bed_invalid' }, 400);
+    if (room.ladiesOnly) return c.json({ error: 'ladies_room_self_managed' }, 409);
+    const other = beds.find((b) => b.roomId === bed.roomId && b.bedIndex === bed.bedIndex);
+    if (other && other.email !== email) return c.json({ error: 'bed_taken' }, 409);
+    const snorers = new Set((await db.select({ email: t.participants.email }).from(t.participants)
+      .where(and(eq(t.participants.tripId, trip.id), eq(t.participants.snores, true)))).map((r) => r.email));
+    const others = roomSleep(beds, (e) => snorers.has(e), email)[bed.roomId];
+    if (!fitsRoom(others, p.snores) && !confirm) return c.json({ error: 'snore_override', snores: p.snores }, 409);
+    try {
+      await db.batch([db.delete(t.bedAssignments).where(mine), db.insert(t.bedAssignments).values({ tripId: trip.id, roomId: bed.roomId, bedIndex: bed.bedIndex, email })]);
+    } catch {
+      return c.json({ error: 'bed_taken' }, 409); // taken a moment ago (primary key on the bed)
+    }
+  } else {
+    await db.delete(t.bedAssignments).where(mine);
+  }
+  await audit(db, c.get('user').email, 'bed.place', 'participant', email, { bed, confirm: !!confirm });
   return c.json({ ok: true });
 });
 

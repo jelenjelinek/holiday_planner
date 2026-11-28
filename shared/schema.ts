@@ -136,6 +136,11 @@ export const shiftsSchema = z.object({
 });
 
 export const bedSchema = z.object({ roomId: z.string().max(40), bedIndex: z.number().int().min(0).max(20) }).nullable();
+/**
+ * A manager places someone (person id, or email) in a bed, or (bed null) takes them out of theirs. `confirm`: go ahead
+ * although it puts a snorer among non-snorers or the other way round (the first try answers 409 snore_override).
+ */
+export const managerBedSchema = z.object({ person: z.string().min(1).max(320), bed: bedSchema, confirm: z.boolean().optional() }).strict();
 
 /**
  * Roommate or travel-companion wishes: person ids from People (a typed name that matched one colleague), or names as
