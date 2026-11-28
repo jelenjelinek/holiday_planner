@@ -1,29 +1,36 @@
-// The front of an Engadine house at night, after slide 1 of the presentation: larch gable with the sun wheel, a
-// dentil band under the eaves, the MapTiler mark scratched into the middle of the gable, quoins, three shuttered
-// windows, the inscription plaque, the arched main door and the smaller side door with its lantern, each door with
-// a lettered sign saying who it is for. Winter scenery round it comes from Winter.tsx. Used by the crossroads and
-// outro scenes. Drawn in a 1000 × 1000 box (facade 0–860, snow below); the scenes lay HTML (plaque text, door
-// buttons) over it at the positions in HOUSE. Colours come from the .sg-o-* / .sg-s-* classes, never from values here.
+// The front of an Engadine house at night, after slide 1 of the presentation and the real Chasa Plan Grond: larch
+// gable with the MapTiler mark scratched into its middle, a dentil band under the eaves, quoins, three shuttered
+// windows, the inscription plaque, an optional carved date, the arched main door and the smaller side door with its
+// lantern, each door with a lettered sign saying who it is for. The Lower Engadine scenery round it comes from
+// Winter.tsx. Used by the crossroads and outro scenes. Drawn in house units (facade 0–1000 × 0–860, sky above, snow
+// below, see HOUSE); the scenes lay HTML (plaque text, signs, date, door buttons) over it at the positions in HOUSE.
+// Colours come from the .sg-o-* / .sg-s-* classes, never from values here.
 import { useId, type ReactNode } from 'react';
 import { MapTilerSgraffito } from './Logo';
 import { GableGlyph, WindowGlyph } from './Ornaments';
 import { polar, range, volute } from './geometry';
 import { RoofSnow, WinterGround, WinterSky } from './Winter';
 
-/** Positions in the 1000 × 1000 drawing, for the HTML laid over it. */
+/**
+ * Positions in the drawing, for the HTML laid over it. The house stands in 0–1000 × 0–860; the drawing reaches up
+ * to `top` for the sky and mountains behind the roof and down to `bottom` for the snow in front.
+ */
 export const HOUSE = {
-  w: 1000, h: 1000, ground: 860,
+  w: 1000, top: -240, bottom: 930, ground: 860,
   plaque: { x: 360, y: 332, w: 280, h: 84 },
   mainDoor: { x: 418, y: 564, w: 164, h: 296 },
   sideDoor: { x: 693, y: 646, w: 110, h: 214 },
   /** Lettered signs over the doors (who each door is for); the text is HTML. */
-  mainSign: { x: 404, y: 462, w: 192, h: 44 },
+  mainSign: { x: 404, y: 482, w: 192, h: 42 },
+  /** The carved date over the main door, like "A◎D◈1✺9✦7◎9" on the real facade. */
+  date: { x: 370, y: 434, w: 260, h: 32 },
   sideSign: { x: 664, y: 564, w: 168, h: 38 },
 };
 
 /** CSS box (percentages of the drawing) for an element laid over the house. */
 export function houseBox(r: { x: number; y: number; w: number; h: number }) {
-  return { left: `${(r.x / HOUSE.w) * 100}%`, top: `${(r.y / HOUSE.h) * 100}%`, width: `${(r.w / HOUSE.w) * 100}%`, height: `${(r.h / HOUSE.h) * 100}%` };
+  const h = HOUSE.bottom - HOUSE.top;
+  return { left: `${(r.x / HOUSE.w) * 100}%`, top: `${((r.y - HOUSE.top) / h) * 100}%`, width: `${(r.w / HOUSE.w) * 100}%`, height: `${(r.h / h) * 100}%` };
 }
 
 /** Stone arch round the main door: voussoirs between the outer and inner arch, a keystone on top. */
@@ -93,12 +100,11 @@ function DoorSign({ x, y, w, h }: { x: number; y: number; w: number; h: number }
 export function HouseArt({ sideLocked, signs, className }: { sideLocked?: boolean; signs?: boolean; className?: string }) {
   const quoins = range(10).map((i) => ({ y: 262 + i * 58, long: i % 2 === 0 }));
   return (
-    <svg viewBox={`0 0 ${HOUSE.w} ${HOUSE.h}`} className={`sg-house-art ${className ?? ''}`} aria-hidden fill="none" stroke="currentColor" strokeWidth={2} strokeLinejoin="round">
+    <svg viewBox={`0 ${HOUSE.top} ${HOUSE.w} ${HOUSE.bottom - HOUSE.top}`} className={`sg-house-art ${className ?? ''}`} aria-hidden fill="none" stroke="currentColor" strokeWidth={2} strokeLinejoin="round">
       <WinterSky />
       {/* Wide and deep, so the snow reaches the edges of any scene (the scene clips it). */}
       <rect x={-3000} y={HOUSE.ground} width={7000} height={3000} className="sg-o-snow" stroke="none" />
       <WinterGround />
-      <path d="M420 1000C450 940 440 890 418 860H582C568 884 600 900 693 860H803C700 920 560 940 580 1000Z" className="sg-o-plaster sg-path" stroke="none" />
       <rect x={0} y={240} width={1000} height={620} className="sg-o-wall" stroke="none" />
       {quoins.map(({ y, long }) => (
         <g key={y} className="sg-o-plaster">

@@ -4,9 +4,12 @@
 
 .sg-o-plaster { fill: $sg-plaster; }
 .sg-o-snow { fill: $sg-snow; }
-// Winter scenery (Winter.tsx): far peaks a shade lighter than the night, snow caps, grey firs.
-.sg-o-mountain { fill: rgba($p-mist-2, 0.13); }
-.sg-o-peak { fill: rgba($p-white, 0.5); }
+// Winter scenery (Winter.tsx): moonlit snowy range, dark forest, snowy terraced meadows, grey firs.
+.sg-o-mountain { fill: rgba($p-mist-2, 0.12); }
+.sg-o-alp-snow { fill: rgba($p-white, 0.7); }
+.sg-o-forest { fill: $sg-night-top; }
+.sg-o-meadow { fill: rgba($p-white, 0.62); }
+.sg-s-terrace { stroke: rgba($p-ink, 0.16); }
 .sg-o-tree { fill: $p-slate; }
 .sg-o-trunk { fill: $sg-graphite; }
 .sg-s-snow { stroke: $sg-snow; }
@@ -16,7 +19,7 @@
 
 // ---------- Shared: night sky, the house, the plaque text ----------
 .sg-scene {
-  display: flex; justify-content: center; padding: 40px 32px 0; overflow: hidden; position: relative;
+  display: flex; justify-content: center; padding: 0 32px; overflow: hidden; position: relative;
   border-radius: $mt-radius; @include sg-night-sky;
 }
 // The house is 760px wide at most; set --sg-house-max on the scene (or an ancestor) for a larger one.
@@ -35,12 +38,20 @@
 }
 .sg-scene-plaque-main { font-size: 3.1cqw; }
 .sg-scene-plaque-sub { font-size: 1.5cqw; letter-spacing: 0.28em; text-transform: uppercase; color: $sg-ink; }
-// Lettering on the door signs: carved capitals, a little smaller on the side door; grey while it is locked.
+// Lettering on the door signs: carved capitals centred on the tablet, a little smaller on the side door; grey while
+// it is locked. Letter spacing also follows the last letter, so the text is pulled back by the same amount.
 .sg-scene-sign {
-  position: absolute; display: grid; place-items: center; padding: 0 2.2cqw; box-sizing: border-box; pointer-events: none; white-space: nowrap;
+  position: absolute; display: flex; align-items: center; justify-content: center; pointer-events: none; white-space: nowrap;
   color: $sg-graphite; font: 500 1.9cqw/1 $mt-font-heading; text-transform: uppercase; letter-spacing: 0.12em;
+  transition: color 0.2s ease;
 }
+.sg-scene-sign > span { margin-right: -0.12em; padding-top: 0.1em; }
 .sg-scene-sign-side { font-size: 1.35cqw; letter-spacing: 0.05em; }
+.sg-scene-sign-side > span { margin-right: -0.05em; }
+// The carved date over the main door (DateLine), scaled with the house.
+.sg-scene-date { position: absolute; display: flex; align-items: center; justify-content: center; pointer-events: none; }
+.sg-scene-date .sg-dateline { gap: 0.7cqw; font-size: 2.1cqw; color: $sg-ink; }
+.sg-scene-date .sg-dateline svg { width: 1.2cqw; height: 1.2cqw; }
 .sg-scene-sign-locked { color: $mt-gray-600; }
 
 // Falling snow over the whole scene: four layers of flakes in tiles of different sizes, each falling one tile per
@@ -83,34 +94,19 @@ $sg-flake-small: radial-gradient(circle, rgba($sg-snow, 0.75) 0 1.4px, transpare
 }
 .sg-door-btn:focus { outline: none; }
 .sg-door-btn .sg-door-art { transition: filter 0.3s ease; }
-// Caption on the snow, under the door: a small lime plaque like the house sign.
-.sg-door-caption {
-  position: absolute; left: 50%; top: calc(100% + 2.6cqw); transform: translateX(-50%);
-  display: inline-flex; align-items: center; gap: 0.5em; padding: 0.7em 1.3em; white-space: nowrap;
-  background: $sg-lime; color: $sg-graphite; border: 1.5px solid $sg-ink; border-radius: $mt-radius-sm;
-  outline: 1px solid rgba($sg-ink, 0.45); outline-offset: 2px;
-  font: 500 clamp(10px, 1.75cqw, 15px)/1.15 $mt-font-heading; text-transform: uppercase; letter-spacing: 0.08em;
-  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
-}
-.sg-door-main .sg-door-caption { font-size: clamp(11px, 2cqw, 16px); }
-// The side caption starts at the door's left edge and runs right, clear of the main door's.
-.sg-door-side .sg-door-caption { left: -4%; transform: none; }
-
-// Hover and keyboard focus: the leaves swing open onto the lit hall and the caption turns into a button.
+// Hover and keyboard focus: the leaves swing open onto the lit hall, the door glows and its sign turns blue.
 .sg-door-btn:not(.sg-door-locked):is(:hover, :focus-visible) {
   .sg-door-art { filter: drop-shadow(0 0 2.4cqw rgba($sg-lamp, 0.85)); }
   .sg-leaf-l { transform: scaleX(0.7); }
   .sg-leaf-r { transform: scaleX(0.7); }
-  .sg-door-caption { background: $sg-ink-dark; border-color: $sg-ink-dark; color: $p-white; }
 }
 .sg-door-side:not(.sg-door-locked):is(:hover, :focus-visible) .sg-leaf-l { transform: scaleX(0.55); }
-.sg-door-btn:focus-visible .sg-door-caption { outline: 3px solid $sg-lamp; outline-offset: 3px; }
-.sg-door-btn:not(.sg-door-locked):active .sg-door-caption { background: $p-blue-dark; border-color: $p-blue-dark; }
+.sg-door-btn:focus-visible { outline: 3px solid $sg-lamp; outline-offset: 0.6cqw; border-radius: 2px; }
+.sg-scene-house:has(.sg-door-main:is(:hover, :focus-visible)) .sg-scene-sign-main,
+.sg-scene-house:has(.sg-door-side:not(.sg-door-locked):is(:hover, :focus-visible)) .sg-scene-sign-side { color: $sg-ink-dark; }
 
 // Locked (attendees): greyed out, padlocked, nothing moves.
 .sg-door-locked { cursor: not-allowed; }
-.sg-door-locked .sg-door-caption { background: $p-mist; color: $mt-gray-600; border-color: $mt-gray-500; outline-color: rgba($mt-gray-500, 0.4); }
-.sg-door-locked:focus-visible .sg-door-caption { outline: 3px solid $sg-lamp; }
 
 .sg-door-still { position: absolute; }
 
@@ -119,7 +115,7 @@ $sg-flake-small: radial-gradient(circle, rgba($sg-snow, 0.75) 0 1.4px, transpare
   position: fixed; inset: 0; z-index: $zindex-modal + 10; align-items: center; padding: 32px; border-radius: 0; cursor: pointer;
   animation: sg-outro-in 0.6s ease-out both;
 }
-.sg-outro .sg-scene-house { max-width: min(760px, calc(100vh - 64px)); animation: sg-outro-rise 0.9s ease-out 0.2s both; }
+.sg-outro .sg-scene-house { max-width: min(760px, calc((100vh - 64px) * 1000 / 1170)); animation: sg-outro-rise 0.9s ease-out 0.2s both; }
 // The panes start dark and light up one window at a time, then the door.
 .sg-outro .sg-pane { animation: sg-light-up 0.5s ease-in both; }
 .sg-outro .sg-win-1 .sg-pane { animation-delay: 1.1s; }
@@ -138,7 +134,7 @@ $sg-flake-small: radial-gradient(circle, rgba($sg-snow, 0.75) 0 1.4px, transpare
 @keyframes sg-door-glow { from { filter: none; } to { filter: drop-shadow(0 0 2.4cqw rgba($sg-lamp, 0.85)); } }
 
 @media (prefers-reduced-motion: reduce) {
-  .sg-leaf, .sg-door-btn .sg-door-art, .sg-door-caption, .sg-door-art .sg-o-lamp { transition: none; }
+  .sg-leaf, .sg-door-btn .sg-door-art, .sg-scene-sign, .sg-door-art .sg-o-lamp { transition: none; }
   .sg-door-btn:not(.sg-door-locked):is(:hover, :focus-visible) :is(.sg-leaf-l, .sg-leaf-r) { transform: none; }
   .sg-outro, .sg-outro *, .sg-outro-leaving { animation: none !important; }
   .sg-scene::after, .sg-twinkle { animation: none; }

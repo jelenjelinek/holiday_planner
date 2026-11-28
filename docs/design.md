@@ -123,7 +123,7 @@ and `$p-purple`.
 | SATOR square in an interlace with vines | `SatorKnot` | seal on the questionnaire's Review step |
 | Fluted pilasters with capitals | `.sg-door::before/::after` | either side of the login door |
 | The whole house front at night (slide 1 of the presentation) | `HouseArt`, `MainDoorArt`, `SideDoorArt` | crossroads and outro scenes |
-| Winter night round the house: peaks, moon, stars, snowy firs, snowman, roof snow, falling snow | `WinterSky`, `WinterGround`, `RoofSnow` (`Winter.tsx`), `.sg-scene::after` | crossroads and outro scenes |
+| Winter night round the house: snowy range, forest, terraced meadows, moon, stars, snowy firs, snowman, roof snow, falling snow | `WinterSky`, `WinterGround`, `RoofSnow` (`Winter.tsx`), `.sg-scene::after` | crossroads and outro scenes |
 | The MapTiler mark as sgraffito: outline, lattice, hatched facets, empty centre | `MapTilerMarkGlyph`, `MapTilerSgraffito` (`Logo.tsx`) | middle of the gable on the house |
 
 Baroque ornaments (`src/components/sgraffito/Baroque.tsx`) are outlined with a dark stroke and a lime core, the
@@ -145,11 +145,16 @@ place of the sun wheel (`GableGlyph emblem`, `MapTilerSgraffito`): the logo's sh
 outlines with the outer facets hatched, never in the logo's own colours. Both doors sit in stone surrounds
 (voussoirs, keystone, jamb blocks), without pediments or cornices:
 
-Round the house (`Winter.tsx`, after slide 1): snowy peaks behind it, a crescent moon and twinkling stars, fir trees
-with snow on their tiers, a snowman on the right, snow lying along the roof, and snow falling over the whole scene
-(`.sg-scene::after`, four layers of flakes that loop, clicks pass through). The scenery is drawn outside the house's
-0–1000 box, so it shows on either side when the scene is wider than the house (for example a 760px house in the
-1176px content column) and is clipped when it isn't.
+Round the house (`Winter.tsx`), after the valley behind the real house and slide 1: a range of snowy peaks above and
+behind the roof, a dark forested slope, snow-covered terraced meadows down to the house, a crescent moon and
+twinkling stars; in front, a plain snowy foreground, fir trees with snow on their tiers and a snowman; snow lying
+along the roof; and snow falling over the whole scene (`.sg-scene::after`, four layers of flakes that loop, clicks
+pass through). The drawing reaches above the house (`HOUSE.top`) for the sky and mountains. The scenery beside the
+house shows when the scene is wider than the house (for example a 760px house in the 1176px content column).
+
+The doors carry no caption: the signs say who each door is for, `mainLabel` / `sideLabel` name the buttons (screen
+readers, tooltip), and hovering or focusing a door opens it and turns its sign blue. An optional `date` is carved
+over the main door like the facade's "A◎D◈1✺9✦7◎9" (`DateLine`).
 
 - **Main door** (questionnaire / My trip): arched, a lamplit fanlight with radiating bars over a black transom, two
   larch-purple leaves with carved lozenge panels, rows of studs, curled strap hinges, a keyhole and a ring knocker.
@@ -160,17 +165,17 @@ with snow on their tiers, a snowman on the right, snow lying along the roof, and
 **Crossroads** (`CrossroadsScene` in `Crossroads.tsx`), after sign-in on every visit:
 
 ```tsx
-<CrossroadsScene title="Allegra!" sub="Scuol 2027" mainSign="Attendees" sideSign="Organisers"
+<CrossroadsScene title="Allegra!" sub="Scuol 2027" mainSign="Attendees" sideSign="Organisers" date="AD1979"
   mainLabel="Questionnaire" sideLabel="Event manager"
   sideLocked={!me.isManager} sideLockedHint="Only for the organisers" onMain={…} onSide={…} />
 ```
 
 - The arched **main door** leads to the questionnaire (or My trip once submitted); the planked **side door** to the
-  manager pages. Both are real `<button>`s with their caption on the snow below. The signs over the doors say who
-  each door is for; the captions say where it goes. The side door's sign turns grey while it is locked.
-- Hover and keyboard focus: the leaves swing open onto the lit hall, the door glows and the caption turns blue;
-  focus also draws a light-blue ring round the caption.
-- `sideLocked`: grey frame, padlock, unlit window, greyed caption with a lock, `aria-disabled`, `cursor: not-allowed`,
+  manager pages. Both are real `<button>`s named by `mainLabel` / `sideLabel`. The signs over the doors say who each
+  door is for; the side door's sign turns grey while it is locked.
+- Hover and keyboard focus: the leaves swing open onto the lit hall, the door glows and its sign turns blue; focus
+  also draws a light-blue ring round the door.
+- `sideLocked`: grey paint and iron, padlocked hasp, unlit window and lantern, grey sign, `aria-disabled`, `cursor: not-allowed`,
   nothing moves and clicks do nothing. `sideLockedHint` is the tooltip and is read by screen readers. The door is only
   a picture: the server decides access.
 
@@ -196,7 +201,7 @@ from above.
 
 | Kind | Seats | Drawing | Size (2 + 3 + 3 / 2 + 3 / 2 + 2) |
 |---|---|---|---|
-| `van` | 2 + 3 + 3 | `VanBody`: Vito Tourer. Short sloping bonnet, swept headlights, grille, big windscreen with wipers, small swept-back mirrors, a partition behind the front seats, sliding-door rail on the right, glazed tailgate, corner tail lights | 170 × 346 px |
+| `van` | 2 + 3 + 3 | `VanBody`: Vito Tourer. Short sloping bonnet, swept headlights, grille, big windscreen with wipers, small swept-back mirrors, a partition right behind the front seats (on the door-seam line), sliding-door rail on the right, glazed tailgate, corner tail lights | 170 × 346 px |
 | `cargo` | 2 + 3 | `CargoBody`: Vito crew-cab panel van, as long as the passenger van. The same cab and partition, a bulkhead behind the second row, a cargo floor with tie-down rails and rings, split rear doors with hinges (`cargoHeight`, `cargoArea`) | 170 × 346 px |
 | `car` | 2 + 2 | `CarBody`: Octavia liftback. Long creased bonnet, slim headlights, small mirrors, raked windscreen, rear window and a short boot lid with a spoiler lip, wrap-round tail lights (`carHeight`) | 140 × 277 px |
 

@@ -38,8 +38,8 @@ export const VAN = { w: 170, cabin: { left: 20, top: 104, width: 130 }, rearTop:
 /** Height of a van drawing with this many seat rows (front row included). */
 export const vanHeight = (rows: number) => VAN.cabin.top + VAN.rearTop + (Math.max(rows, 2) - 1) * (SEAT.h + SEAT.gap) + VAN.luggage + 18;
 /** Where the last seat row of a van (passenger or cargo) ends, from the top of the drawing. */
-/** The partition behind the front row of both vans, halfway to the second row. */
-const VAN_PARTITION = VAN.cabin.top + SEAT.h + (VAN.rearTop - SEAT.h) / 2;
+/** The partition behind the front row of both vans, on the line of the front door seams. */
+const VAN_PARTITION = 152;
 const vanSeatsEnd = (rows: number) => VAN.cabin.top + VAN.rearTop + (Math.max(rows, 2) - 1) * (SEAT.h + SEAT.gap) - SEAT.gap;
 
 /** Vito shell: short sloping bonnet, big curved windscreen, mirrors on the A-pillars, flat flanks, square back. */
@@ -72,7 +72,7 @@ function VitoShell({ h, children }: { h: number; children?: ReactNode }) {
       <path className="glass" d="M19 57C50 50 120 50 151 57L146 95C113 90.5 57 90.5 24 95Z" />
       <path className="line" d="M58 93.5L64 70M112 93.5L106 70" />
       {/* Door seams on both flanks behind the front seats. */}
-      <path className="trim" d="M11 152H19M151 152H159" />
+      <path className="trim" d={`M11 ${VAN_PARTITION}H19M151 ${VAN_PARTITION}H159`} />
       {children}
       {/* Back: tail lights on the corners and the bumper. */}
       <Both w={w}><path className="tail" d={`M12.2 ${h - 46}H17L17.6 ${h - 17}L12.4 ${h - 14}Z`} /></Both>

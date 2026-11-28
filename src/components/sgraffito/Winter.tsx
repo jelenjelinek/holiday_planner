@@ -1,46 +1,82 @@
-// Winter scenery round the house, after slide 1 of the presentation: snowy peaks behind it, a crescent moon and a
-// few twinkling stars, fir trees with snow on their tiers, a snowman, and snow lying on the roof. Drawn in the house's
-// own 1000 × 1000 coordinates but mostly outside 0–1000, so it shows wherever the scene is wider than the house and
-// is clipped by the scene elsewhere. Colours come from .sg-o-* classes; the twinkle and the falling snow
-// (_scenes.scss) stop under prefers-reduced-motion.
+// Winter scenery round the house, after the valley behind the real Chasa Plan Grond (Pradella, Lower Engadine) and
+// slide 1 of the presentation: a range of snowy peaks above and behind the roof, a dark forested slope below them,
+// snow-covered terraced meadows down to the house, a crescent moon and a few twinkling stars; in front, fir trees
+// with snow on their tiers, a snowman, and snow lying on the roof. Drawn in the house's own coordinates (HOUSE in
+// House.tsx) but mostly outside the facade, so it shows wherever the scene is wider than the house and is clipped by
+// the scene elsewhere. Colours come from .sg-o-* / .sg-s-* classes; the twinkle and the falling snow (_scenes.scss)
+// stop under prefers-reduced-motion.
 import { range } from './geometry';
 
 const GROUND = 860;
+type Pt = [number, number];
 
-/** Peaks of the far range (x, y); the house hides the part between 0 and 1000. */
-const PEAKS: [number, number][] = [
-  [-1350, 560], [-950, 430], [-560, 470], [-200, 520], [1180, 520], [1560, 450], [1950, 480], [2350, 540],
+/** The skyline of the range, west to east; the big summits sit left and right, as seen from Pradella. */
+const RIDGE: Pt[] = [
+  [-1400, 160], [-1180, -20], [-1060, 30], [-900, -130], [-790, -90], [-680, -160], [-560, -70], [-430, -10], [-300, 40],
+  [-170, -40], [-40, -100], [80, -60], [200, -120], [330, -50], [440, -80], [560, -30], [680, -110], [800, -70],
+  [930, -150], [1060, -110], [1200, -190], [1330, -150], [1470, -60], [1600, -120], [1760, -30], [1900, -80], [2100, 30], [2300, 140],
 ];
-const VALLEYS: [number, number][] = [
-  [-1200, 650], [-760, 600], [-380, 640], [-60, 700], [1060, 700], [1380, 640], [1760, 610], [2150, 640],
-];
+const path = (pts: Pt[]) => `M${pts.map(([x, y]) => `${Math.round(x)} ${Math.round(y)}`).join('L')}Z`;
 
-function ridge() {
-  const pts: [number, number][] = [[-1700, GROUND]];
-  const all = [...PEAKS.slice(0, 4).flatMap((p, i) => [p, VALLEYS[i]]), [500, 760] as [number, number], ...PEAKS.slice(4).flatMap((p, i) => [VALLEYS[i + 4], p])];
-  pts.push(...all, [2700, GROUND]);
-  return `M${pts.map(([x, y]) => `${x} ${y}`).join('L')}Z`;
-}
+/** The skyline, set a little lower so there is sky above the summits. */
+const SKYLINE: Pt[] = RIDGE.map(([x, y]) => [x, y + 40]);
+/** Rock of the range down to the forest. */
+const RANGE = path([[-1400, 700], ...SKYLINE, [2300, 700]]);
+/** Snow on the upper slopes: deeper on the high summits, thin on the saddles, ending in ragged tongues. */
+const SNOW = (() => {
+  const depth = (y: number) => 34 + Math.max(0, 60 - y) * 0.55;
+  const lower: Pt[] = [];
+  SKYLINE.forEach(([x, y], i) => {
+    lower.push([x, y + depth(y)]);
+    const next = SKYLINE[i + 1];
+    if (next) {
+      const my = (y + next[1]) / 2;
+      lower.push([x + (next[0] - x) * 0.3, my + depth(my) * 0.55]);
+      lower.push([x + (next[0] - x) * 0.6, my + depth(my) * 1.15]);
+    }
+  });
+  return path([...SKYLINE, ...lower.reverse()]);
+})();
 
-/** A jagged snow cap on a peak. */
-const cap = ([x, y]: [number, number]) => `M${x - 62} ${y + 64}L${x} ${y}L${x + 60} ${y + 62}L${x + 34} ${y + 50}L${x + 16} ${y + 64}L${x - 6} ${y + 46}L${x - 30} ${y + 60}Z`;
+/** Height of the forest's upper edge across the valley (lower near the house, higher at the sides). */
+const FOREST_TOP: Pt[] = [[-1400, 250], [-900, 300], [-400, 380], [-100, 440], [500, 470], [1100, 440], [1500, 360], [1900, 290], [2300, 240]];
+const at = (line: Pt[], x: number) => {
+  const k = line.findIndex(([px]) => px >= x);
+  if (k <= 0) return line[Math.max(k, 0)][1];
+  const [x0, y0] = line[k - 1], [x1, y1] = line[k];
+  return y0 + ((y1 - y0) * (x - x0)) / (x1 - x0);
+};
+/** The forest: its top edge is a row of little spruce tips. */
+const FOREST = (() => {
+  const top: Pt[] = [];
+  for (let x = -1400; x <= 2300; x += 16) { top.push([x, at(FOREST_TOP, x)]); top.push([x + 8, at(FOREST_TOP, x + 8) - 20]); }
+  const bottom = FOREST_TOP.map(([x, y]) => [x, y + 190] as Pt).reverse();
+  return path([...top, ...bottom]);
+})();
+/** Snowy meadows from the forest down to the house, with the terraces of the hillside. */
+const MEADOWS = path([...FOREST_TOP.map(([x, y]) => [x, y + 180] as Pt), [2300, GROUND], [-1400, GROUND]]);
+const TERRACES = [60, 120, 175].map((dy) => `M${FOREST_TOP.map(([x, y]) => `${x} ${Math.min(y + 180 + dy, GROUND - 12)}`).join('L')}`).join('');
 
 /** A four-pointed star. */
 const star = (x: number, y: number, r: number) => `M${x} ${y - r}L${x + r * 0.28} ${y - r * 0.28}L${x + r} ${y}L${x + r * 0.28} ${y + r * 0.28}L${x} ${y + r}L${x - r * 0.28} ${y + r * 0.28}L${x - r} ${y}L${x - r * 0.28} ${y - r * 0.28}Z`;
 const STARS: [number, number, number][] = [
-  [-700, 150, 9], [-420, 60, 7], [-240, 200, 6], [110, 70, 7], [880, 90, 6], [1120, 40, 8], [1420, 210, 6], [1640, 90, 9], [1900, 170, 6],
+  [-1100, -180, 8], [-760, -215, 7], [-420, -150, 6], [-260, -212, 7], [60, -200, 6], [300, -226, 8], [520, -168, 6],
+  [760, -214, 7], [990, -222, 6], [1400, -214, 8], [1560, -182, 6], [1850, -200, 7], [2060, -120, 6],
 ];
 
-/** Sky and far range: behind the house and the snow. */
+/** Sky, range, forest and meadows: behind the house and the snow. */
 export function WinterSky() {
   return (
     <g stroke="none">
       {STARS.map(([x, y, r], i) => <path key={i} d={star(x, y, r)} className="sg-o-lamp sg-twinkle" style={{ animationDelay: `${(i * 0.73) % 3.2}s` }} />)}
       {/* Crescent moon with a faint halo, high on the left. */}
-      <circle cx={-150} cy={96} r={70} className="sg-o-lamp sg-halo-faint" />
-      <path d="M-150 54A42 42 0 1 0 -150 138A58 58 0 0 1 -150 54Z" className="sg-o-lamp" />
-      <path d={ridge()} className="sg-o-mountain" />
-      {PEAKS.map((p) => <path key={p.join()} d={cap(p)} className="sg-o-peak" />)}
+      <circle cx={-170} cy={-168} r={64} className="sg-o-lamp sg-halo-faint" />
+      <path d="M-170 -206A38 38 0 1 0 -170 -130A52 52 0 0 1 -170 -206Z" className="sg-o-lamp" />
+      <path d={RANGE} className="sg-o-mountain" />
+      <path d={SNOW} className="sg-o-alp-snow" />
+      <path d={MEADOWS} className="sg-o-meadow" />
+      <path d={TERRACES} className="sg-s-terrace" fill="none" strokeWidth={2} />
+      <path d={FOREST} className="sg-o-forest" />
     </g>
   );
 }
