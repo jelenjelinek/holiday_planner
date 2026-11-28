@@ -285,6 +285,8 @@ body { min-width: 1200px; }
 .seat-row { display: grid; gap: 5px; justify-content: center; }
 .seat { position: relative; width: 40px; height: 40px; display: grid; }
 .vehicle-van .seat-row-front, .vehicle-cargo .seat-row-front { justify-content: stretch; }
+// Car rows start on the left: a 3-seat car's back passenger (seat 2) sits behind the driver, not in the middle.
+.vehicle-car .seat-row { justify-content: start; }
 .vehicle-van .seat-row-front .seat, .vehicle-cargo .seat-row-front .seat { width: auto; }
 // Cargo van: the luggage box becomes the cargo area behind the bulkhead.
 .vehicle-cargo .vehicle-luggage { margin-top: 6px; font-size: 10px; background: rgba($p-mist, 0.6); }

@@ -14,7 +14,7 @@ export const SEAT = { w: 40, h: 40, gap: 5 };
 /**
  * Seat rows, front to back, each listed left to right; the driver (seat 0) sits front left (left-hand drive).
  * Front row: always two seats. Behind: vans (passenger and cargo) have rows of three, a car (at most 1+3) one back
- * row of two.
+ * row of two. A car's rows start on the left (main.scss), so in a 3-seat car seat 2 sits behind the driver.
  */
 export function seatRows(kind: VehicleKind, seats: number): number[][] {
   const per = kind === 'car' ? 2 : 3;

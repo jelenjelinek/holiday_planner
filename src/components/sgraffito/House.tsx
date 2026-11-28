@@ -241,7 +241,7 @@ export function SideDoorArt({ locked }: { locked?: boolean }) {
   return (
     <svg viewBox="0 0 110 214" className="sg-door-art" aria-hidden fill="none" stroke="currentColor" strokeWidth={2} strokeLinejoin="round">
       <defs><clipPath id={clip}><rect x={10} y={82} width={90} height={124} /></clipPath></defs>
-      <path d="M0 214V18Q55 -6 110 18V214Z" className="sg-door-inside sg-door-inside-lamp" stroke="none" />
+      <path d="M0 214V18Q55 -6 110 18V214Z" className="sg-door-inside" stroke="none" />
       <g className="sg-leaf sg-leaf-l">
         <path d="M1 214V18Q55 -5 109 18V214Z" className="sg-side-leaf" strokeWidth={1.6} />
         {/* Barred window with a little rosette where the bars cross. */}

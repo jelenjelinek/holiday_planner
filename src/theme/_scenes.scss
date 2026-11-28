@@ -93,8 +93,7 @@ $sg-flake-small: radial-gradient(circle, rgba($sg-snow, 0.75) 0 1.4px, transpare
 
 // ---------- Doors ----------
 .sg-door-art { position: absolute; inset: 0; display: block; width: 100%; height: 100%; overflow: visible; color: $sg-ink; }
-.sg-door-inside { fill: $sg-lime; }
-.sg-door-inside-lamp { fill: $sg-lamp; }
+.sg-door-inside { fill: $sg-lime; } // the lit hall behind both doors
 .sg-leaf { transform-box: fill-box; transition: transform 0.45s ease; }
 .sg-leaf-l { transform-origin: left center; }
 .sg-leaf-r { transform-origin: right center; }
