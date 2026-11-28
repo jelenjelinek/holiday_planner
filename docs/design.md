@@ -136,8 +136,10 @@ quoined wall with two lit windows, the greeting plaque, the date line, a dentil 
 
 Both scenes draw the house of slide 1 of the presentation at night (`House.tsx`: `HouseArt`, `MainDoorArt`,
 `SideDoorArt`, positions in `HOUSE`). The art is a 1000 × 1000 SVG; plaque text and doors are HTML laid over it, sized
-with container query units so the scene scales with its column. It is 760px wide at most; set `--sg-house-max` on the
-scene for a larger one. Labels come in as props, so the scenes need no i18n of their own.
+with container query units so the scene scales with its column. The drawing is 1.17 times as tall as it is wide. On
+the crossroads the house fits the window under the app header (`--sg-crossroads-offset`, 128px), between 440 and
+760px wide, so both doors show without scrolling on 1280 × 720 and larger; the outro fits the window the same way.
+Set `--sg-house-max` on the scene for another size. Labels come in as props, so the scenes need no i18n of their own.
 
 The facade: three shuttered windows of one size (two upstairs, one in the middle of the wall left of the main door),
 the plaque between the upper windows, a lettered sign over each door saying who it is for (`mainSign`, `sideSign`), and the MapTiler mark scratched into the middle of the gable on the centre line under the apex, in
@@ -207,7 +209,8 @@ from above.
 
 Every Vito on the plan has the same length. `seatRows(kind, seats)` takes all three kinds. `vehicleLayout(kind, seats, vanRows)` returns the rows, the outer size and
 the cabin box, and `VehicleBody` picks the drawing; the parking lot can use those two instead of branching on the kind.
-A cargo van uses the van's markup with the class `vehicle-cargo` instead of `vehicle-van`; its `.vehicle-luggage`
+A long vehicle name in the bay header (`.lot-bay-head`) wraps onto a second line instead of being cut off. A cargo
+van uses the van's markup with the class `vehicle-cargo` instead of `vehicle-van`; its `.vehicle-luggage`
 box (labelled "Cargo") stretches over the cargo area. The seats' cabin box always ends 18px before the back.
 
 ## Grouping

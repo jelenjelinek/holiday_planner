@@ -22,8 +22,15 @@
   display: flex; justify-content: center; padding: 0 32px; overflow: hidden; position: relative;
   border-radius: $mt-radius; @include sg-night-sky;
 }
-// The house is 760px wide at most; set --sg-house-max on the scene (or an ancestor) for a larger one.
+// The house drawing is 1000 × 1170 units (HOUSE in House.tsx: sky above, snow below), so its height is 1.17 × its width.
+$sg-house-ratio: 1.17;
+// The house is 760px wide at most; set --sg-house-max on the scene (or an ancestor) for another size.
 .sg-scene-house { position: relative; z-index: 1; width: 100%; max-width: var(--sg-house-max, 760px); container-type: inline-size; }
+// Crossroads: the whole house, both doors included, fits the window under the app header without scrolling (80px header
+// + 32px page padding + 16px to spare = --sg-crossroads-offset), never wider than 760px nor narrower than 440px.
+.sg-crossroads {
+  --sg-house-max: max(440px, min(760px, calc((100vh - var(--sg-crossroads-offset, 128px)) / #{$sg-house-ratio})));
+}
 .sg-house-art { display: block; width: 100%; height: auto; overflow: visible; color: $sg-ink; }
 // Door paint: larch (purple) main door with lighter raised panels, blue boarded side door, black iron, lime studs.
 .sg-o-iron { fill: $sg-graphite; }
@@ -115,7 +122,7 @@ $sg-flake-small: radial-gradient(circle, rgba($sg-snow, 0.75) 0 1.4px, transpare
   position: fixed; inset: 0; z-index: $zindex-modal + 10; align-items: center; padding: 32px; border-radius: 0; cursor: pointer;
   animation: sg-outro-in 0.6s ease-out both;
 }
-.sg-outro .sg-scene-house { max-width: min(760px, calc((100vh - 64px) * 1000 / 1170)); animation: sg-outro-rise 0.9s ease-out 0.2s both; }
+.sg-outro .sg-scene-house { max-width: min(760px, calc((100vh - 64px) / #{$sg-house-ratio})); animation: sg-outro-rise 0.9s ease-out 0.2s both; }
 // The panes start dark and light up one window at a time, then the door.
 .sg-outro .sg-pane { animation: sg-light-up 0.5s ease-in both; }
 .sg-outro .sg-win-1 .sg-pane { animation-delay: 1.1s; }
