@@ -3,11 +3,12 @@
 // server decides who is a manager, and the app passes `sideLocked` from that answer.
 import type { ReactNode } from 'react';
 import { HOUSE, HouseArt, MainDoorArt, SideDoorArt, houseBox } from './House';
+import { DateLine } from './Ornaments';
 
 export interface CrossroadsSceneProps {
-  /** Caption under the main door, e.g. "Questionnaire" or "My trip". */
+  /** Name of the main door button (screen readers, tooltip), e.g. "Questionnaire" or "My trip". */
   mainLabel: string;
-  /** Caption under the side door, e.g. "Organisers". */
+  /** Name of the side door button, e.g. "Event manager". */
   sideLabel: string;
   /** Attendees: the side door is greyed out with a padlock and does nothing. */
   sideLocked: boolean;
@@ -21,57 +22,49 @@ export interface CrossroadsSceneProps {
   mainSign?: string;
   /** Sign over the side door, e.g. "Organisers". */
   sideSign?: string;
+  /** A date carved over the main door like the facade's "A◎D◈1✺9✦7◎9", e.g. "AD1979". */
+  date?: string;
   /** Said by screen readers and shown on hover when the side door is locked, e.g. "Only for the organisers". */
   sideLockedHint?: string;
   className?: string;
 }
 
-export function CrossroadsScene({ mainLabel, sideLabel, sideLocked, onMain, onSide, title, sub, mainSign, sideSign, sideLockedHint, className }: CrossroadsSceneProps) {
+export function CrossroadsScene({ mainLabel, sideLabel, sideLocked, onMain, onSide, title, sub, mainSign, sideSign, date, sideLockedHint, className }: CrossroadsSceneProps) {
   return (
     <section className={`sg-scene sg-crossroads ${className ?? ''}`}>
       <div className="sg-scene-house">
         <HouseArt sideLocked={sideLocked} signs={Boolean(mainSign || sideSign)} />
-        <DoorSigns main={mainSign} side={sideSign} sideLocked={sideLocked} />
-        {(title || sub) && (
-          <div className="sg-scene-plaque" style={houseBox(HOUSE.plaque)}>
-            {title && <span className="sg-scene-plaque-main">{title}</span>}
-            {sub && <span className="sg-scene-plaque-sub">{sub}</span>}
-          </div>
-        )}
-        <button type="button" className="sg-door-btn sg-door-main" style={houseBox(HOUSE.mainDoor)} onClick={onMain}>
+        <HouseLettering title={title} sub={sub} mainSign={mainSign} sideSign={sideSign} date={date} sideLocked={sideLocked} />
+        {/* The doors carry no caption on the facade (the signs say who they are for); the labels name the buttons. */}
+        <button type="button" className="sg-door-btn sg-door-main" style={houseBox(HOUSE.mainDoor)} onClick={onMain} aria-label={mainLabel} title={mainLabel}>
           <MainDoorArt />
-          <span className="sg-door-caption">{mainLabel}</span>
         </button>
         <button type="button" className={`sg-door-btn sg-door-side${sideLocked ? ' sg-door-locked' : ''}`} style={houseBox(HOUSE.sideDoor)}
-          aria-disabled={sideLocked || undefined} title={sideLocked ? sideLockedHint : undefined}
+          aria-label={sideLocked && sideLockedHint ? `${sideLabel}: ${sideLockedHint}` : sideLabel}
+          aria-disabled={sideLocked || undefined} title={sideLocked ? sideLockedHint : sideLabel}
           onClick={sideLocked ? undefined : onSide}>
           <SideDoorArt locked={sideLocked} />
-          <span className="sg-door-caption">
-            {sideLocked && <LockGlyph />}
-            {sideLabel}
-            {sideLocked && sideLockedHint && <span className="visually-hidden">: {sideLockedHint}</span>}
-          </span>
         </button>
       </div>
     </section>
   );
 }
 
-/** The lettering of the two door signs (the tablets are part of HouseArt). */
-export function DoorSigns({ main, side, sideLocked }: { main?: string; side?: string; sideLocked?: boolean }) {
+/** Everything lettered on the facade: the plaque, the carved date and the two door signs (frames are in HouseArt). */
+export function HouseLettering({ title, sub, mainSign, sideSign, date, sideLocked }: {
+  title?: ReactNode; sub?: ReactNode; mainSign?: string; sideSign?: string; date?: string; sideLocked?: boolean;
+}) {
   return (
     <>
-      {main && <div className="sg-scene-sign" style={houseBox(HOUSE.mainSign)}>{main}</div>}
-      {side && <div className={`sg-scene-sign sg-scene-sign-side${sideLocked ? ' sg-scene-sign-locked' : ''}`} style={houseBox(HOUSE.sideSign)}>{side}</div>}
+      {(title || sub) && (
+        <div className="sg-scene-plaque" style={houseBox(HOUSE.plaque)}>
+          {title && <span className="sg-scene-plaque-main">{title}</span>}
+          {sub && <span className="sg-scene-plaque-sub">{sub}</span>}
+        </div>
+      )}
+      {date && <div className="sg-scene-date" style={houseBox(HOUSE.date)}><DateLine text={date} /></div>}
+      {mainSign && <div className="sg-scene-sign sg-scene-sign-main" style={houseBox(HOUSE.mainSign)}><span>{mainSign}</span></div>}
+      {sideSign && <div className={`sg-scene-sign sg-scene-sign-side${sideLocked ? ' sg-scene-sign-locked' : ''}`} style={houseBox(HOUSE.sideSign)}><span>{sideSign}</span></div>}
     </>
-  );
-}
-
-function LockGlyph() {
-  return (
-    <svg width="1em" height="1em" viewBox="-8 -10 16 18" aria-hidden fill="none" stroke="currentColor" strokeWidth={2}>
-      <path d="M-4.5 0V-4A4.5 4.5 0 0 1 4.5 -4V0" />
-      <rect x={-6.5} y={0} width={13} height={8} rx={1.5} fill="currentColor" stroke="none" />
-    </svg>
   );
 }
