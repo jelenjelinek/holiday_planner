@@ -75,7 +75,6 @@ export const en = {
     roomKind: { snoring: 'snoring room', quiet: 'non-snoring room', mixed: 'snorers and non-snorers' },
     roomKindTitle: { snoring: 'Someone here snores: the other beds are for snorers.', quiet: 'Nobody here snores: the other beds are for non-snorers.', mixed: 'Snorers and non-snorers share this room (someone changed their answer); the organisers will sort it out.' },
     ladiesRoom: 'Do you want to be in a ladies-only room?',
-    ladiesRoomClosed: 'Only for those who answered yes to ladies-only rooms above.',
     roomNotForSnorer: 'For non-snorers: the people here do not snore.', roomNotForQuiet: 'For snorers: someone here snores.', leaveBed: 'Give up my bed',
     bedHeld: 'held for {{name}}', bedHeldMine: 'for {{name}}', bedHeldForYou: 'held for you',
     bedHeldTitle: 'Held for {{name}}, who {{by}} would like to share a room with',

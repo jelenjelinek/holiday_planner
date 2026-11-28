@@ -95,7 +95,8 @@ function HousePlan({ trip, people, locked, snores, ladies }: { trip: Trip; peopl
     return snores ? { ...s, snore: s.snore - 1 } : { ...s, quiet: s.quiet - 1 };
   };
   const room = (r: Room) => {
-    // A ladies-only room is open only to people who answered yes; a room of the other snoring kind is closed too.
+    // A ladies-only room is open only to people who answered yes (its beds simply disabled, no note); a room of the
+    // other snoring kind is closed too, with a note.
     const ladiesClosed = r.ladiesOnly && !ladies;
     const fits = fitsRoom(othersIn(r.id), snores) && !ladiesClosed;
     return (
@@ -106,7 +107,7 @@ function HousePlan({ trip, people, locked, snores, ladies }: { trip: Trip; peopl
         {r.ladiesOnly && <span className="small">{t('q.ladiesOnly')}</span>}
       </div>
       <div className="d-flex flex-wrap gap-1 mt-1"><RoomSleepMark sleep={sleep.data?.[r.id]} /></div>
-      {!fits && <div className="small mt-1">{ladiesClosed ? t('q.ladiesRoomClosed') : t(snores ? 'q.roomNotForSnorer' : 'q.roomNotForQuiet')}</div>}
+      {!fits && !ladiesClosed && <div className="small mt-1">{t(snores ? 'q.roomNotForSnorer' : 'q.roomNotForQuiet')}</div>}
       <div className="d-flex flex-wrap gap-1 mt-2">
         {Array.from({ length: r.beds + r.extraBeds }, (_, i) => {
           const who = taken.get(`${r.id}/${i}`);
@@ -124,7 +125,7 @@ function HousePlan({ trip, people, locked, snores, ladies }: { trip: Trip; peopl
           const title = isMine ? t('q.bedMine') : who ? nameOf(who)
             : forMe ? t('q.bedHeldForYouTitle', { name: nameOf(hold!.byPerson) })
             : hold ? t('q.bedHeldTitle', { name: nameOf(hold.forPerson), by: nameOf(hold.byPerson) })
-            : !fits ? (ladiesClosed ? t('q.ladiesRoomClosed') : t(snores ? 'q.roomNotForSnorer' : 'q.roomNotForQuiet')) : label;
+            : !fits && !ladiesClosed ? t(snores ? 'q.roomNotForSnorer' : 'q.roomNotForQuiet') : label;
           return (
             <button key={i} type="button" className={`bed ${cls} ${i >= r.beds ? 'bed-extra' : ''}`}
               disabled={locked || blocked || setBed.isPending} title={title}

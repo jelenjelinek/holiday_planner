@@ -77,7 +77,6 @@ export const cs: Strings = {
     roomKind: { snoring: 'pokoj chrápajících', quiet: 'pokoj nechrápajících', mixed: 'chrápající i nechrápající' },
     roomKindTitle: { snoring: 'Někdo tu chrápe: další postele jsou pro chrápající.', quiet: 'Nikdo tu nechrápe: další postele jsou pro nechrápající.', mixed: 'V tomto pokoji spí chrápající i nechrápající (někdo změnil odpověď); organizátoři to vyřeší.' },
     ladiesRoom: 'Chcete být v pokoji jen pro ženy?',
-    ladiesRoomClosed: 'Jen pro ty, kdo výše odpověděli ano na pokoje jen pro ženy.',
     roomNotForSnorer: 'Pro nechrápající: lidé v tomto pokoji nechrápou.', roomNotForQuiet: 'Pro chrápající: někdo tu chrápe.', leaveBed: 'Uvolnit postel',
     bedHeld: 'drženo pro {{name}}', bedHeldMine: 'pro {{name}}', bedHeldForYou: 'drženo pro vás',
     bedHeldTitle: 'Drženo pro {{name}} (přání spolubydlení: {{by}})',
