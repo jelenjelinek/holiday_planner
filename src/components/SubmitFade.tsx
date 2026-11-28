@@ -6,8 +6,8 @@ import { SubmitTransition } from './sgraffito/SubmitTransition';
 const StartFade = createContext<(label?: string) => void>(() => {});
 
 /**
- * After a registration is submitted, or when a manager leaves with Exit: Design's SubmitTransition fades the page to
- * the night, goes to the house (the crossroads) at full darkness, then fades in. It lives above the routes so it
+ * After a registration is submitted, or when someone leaves with Exit: Design's SubmitTransition fades the page into
+ * the night and goes to the house (the crossroads) at full darkness; no fade-in (phases="out"), the house is there. It lives above the routes so it
  * outlasts the page it started on, which is gone once the house is shown. The label is for screen readers.
  */
 export function SubmitFadeProvider({ children }: { children: ReactNode }) {
@@ -17,7 +17,7 @@ export function SubmitFadeProvider({ children }: { children: ReactNode }) {
   return (
     <StartFade.Provider value={(text) => setLabel(text ?? t('q.submittedButton'))}>
       {children}
-      {label != null && <SubmitTransition mark={false} label={label} onMidpoint={() => navigate('/')} onDone={() => setLabel(null)} />}
+      {label != null && <SubmitTransition mark={false} phases="out" label={label} onMidpoint={() => navigate('/')} onDone={() => setLabel(null)} />}
     </StartFade.Provider>
   );
 }
