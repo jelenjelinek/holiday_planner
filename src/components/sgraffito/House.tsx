@@ -1,13 +1,14 @@
 // The front of an Engadine house at night, after slide 1 of the presentation: larch gable with the sun wheel, a
 // dentil band under the eaves, the MapTiler mark scratched into the middle of the gable, quoins, three shuttered
 // windows, the inscription plaque, the arched main door and the smaller side door with its lantern, each door with
-// a lettered sign saying who it is for. Used by the crossroads and
+// a lettered sign saying who it is for. Winter scenery round it comes from Winter.tsx. Used by the crossroads and
 // outro scenes. Drawn in a 1000 × 1000 box (facade 0–860, snow below); the scenes lay HTML (plaque text, door
 // buttons) over it at the positions in HOUSE. Colours come from the .sg-o-* / .sg-s-* classes, never from values here.
 import { useId, type ReactNode } from 'react';
 import { MapTilerSgraffito } from './Logo';
 import { GableGlyph, WindowGlyph } from './Ornaments';
 import { polar, range, volute } from './geometry';
+import { RoofSnow, WinterGround, WinterSky } from './Winter';
 
 /** Positions in the 1000 × 1000 drawing, for the HTML laid over it. */
 export const HOUSE = {
@@ -93,8 +94,10 @@ export function HouseArt({ sideLocked, signs, className }: { sideLocked?: boolea
   const quoins = range(10).map((i) => ({ y: 262 + i * 58, long: i % 2 === 0 }));
   return (
     <svg viewBox={`0 0 ${HOUSE.w} ${HOUSE.h}`} className={`sg-house-art ${className ?? ''}`} aria-hidden fill="none" stroke="currentColor" strokeWidth={2} strokeLinejoin="round">
+      <WinterSky />
       {/* Wide and deep, so the snow reaches the edges of any scene (the scene clips it). */}
       <rect x={-3000} y={HOUSE.ground} width={7000} height={3000} className="sg-o-snow" stroke="none" />
+      <WinterGround />
       <path d="M420 1000C450 940 440 890 418 860H582C568 884 600 900 693 860H803C700 920 560 940 580 1000Z" className="sg-o-plaster sg-path" stroke="none" />
       <rect x={0} y={240} width={1000} height={620} className="sg-o-wall" stroke="none" />
       {quoins.map(({ y, long }) => (
@@ -105,6 +108,7 @@ export function HouseArt({ sideLocked, signs, className }: { sideLocked?: boolea
       ))}
       {/* The MapTiler mark in the middle of the gable, on the centre line under the apex. */}
       <GableGlyph sunY={160} emblem={<MapTilerSgraffito scale={2.3} />} />
+      <RoofSnow />
       {/* Dentil band under the eaves. */}
       <rect x={0} y={252} width={1000} height={26} className="sg-o-lime" stroke="none" />
       {range(46).map((i) => <rect key={i} x={32 + i * 20.6} y={262} width={11} height={10} fill="currentColor" stroke="none" />)}

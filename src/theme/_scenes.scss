@@ -4,6 +4,15 @@
 
 .sg-o-plaster { fill: $sg-plaster; }
 .sg-o-snow { fill: $sg-snow; }
+// Winter scenery (Winter.tsx): far peaks a shade lighter than the night, snow caps, grey firs.
+.sg-o-mountain { fill: rgba($p-mist-2, 0.13); }
+.sg-o-peak { fill: rgba($p-white, 0.5); }
+.sg-o-tree { fill: $p-slate; }
+.sg-o-trunk { fill: $sg-graphite; }
+.sg-s-snow { stroke: $sg-snow; }
+.sg-halo-faint { opacity: 0.12; }
+.sg-twinkle { animation: sg-twinkle 3.2s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes sg-twinkle { 0%, 100% { opacity: 0.9; transform: scale(1); } 50% { opacity: 0.35; transform: scale(0.7); } }
 
 // ---------- Shared: night sky, the house, the plaque text ----------
 .sg-scene {
@@ -11,7 +20,7 @@
   border-radius: $mt-radius; @include sg-night-sky;
 }
 // The house is 760px wide at most; set --sg-house-max on the scene (or an ancestor) for a larger one.
-.sg-scene-house { position: relative; width: 100%; max-width: var(--sg-house-max, 760px); container-type: inline-size; }
+.sg-scene-house { position: relative; z-index: 1; width: 100%; max-width: var(--sg-house-max, 760px); container-type: inline-size; }
 .sg-house-art { display: block; width: 100%; height: auto; overflow: visible; color: $sg-ink; }
 // Door paint: larch (purple) main door with lighter raised panels, blue boarded side door, black iron, lime studs.
 .sg-o-iron { fill: $sg-graphite; }
@@ -33,6 +42,22 @@
 }
 .sg-scene-sign-side { font-size: 1.35cqw; letter-spacing: 0.05em; }
 .sg-scene-sign-locked { color: $mt-gray-600; }
+
+// Falling snow over the whole scene: four layers of flakes in tiles of different sizes, each falling one tile per
+// cycle (so they loop without a jump) and swaying a little. Clicks pass through.
+$sg-flake: radial-gradient(circle, rgba($sg-snow, 0.95) 0 2.2px, transparent 2.9px);
+$sg-flake-small: radial-gradient(circle, rgba($sg-snow, 0.75) 0 1.4px, transparent 2px);
+.sg-scene::after {
+  content: ''; position: absolute; inset: -20px; z-index: 2; pointer-events: none;
+  background-image: $sg-flake, $sg-flake-small, $sg-flake, $sg-flake-small;
+  background-size: 170px 170px, 110px 110px, 260px 260px, 70px 70px;
+  background-position: 10px 20px, 60px 0, 120px 90px, 30px 40px;
+  animation: sg-snowfall 14s linear infinite, sg-snow-sway 6s ease-in-out infinite alternate;
+}
+@keyframes sg-snowfall {
+  to { background-position: 10px 190px, 60px 220px, 120px 350px, 30px 320px; }
+}
+@keyframes sg-snow-sway { from { transform: translateX(-8px); } to { transform: translateX(8px); } }
 
 // ---------- Doors ----------
 .sg-door-art { position: absolute; inset: 0; display: block; width: 100%; height: 100%; overflow: visible; color: $sg-ink; }
@@ -116,4 +141,5 @@
   .sg-leaf, .sg-door-btn .sg-door-art, .sg-door-caption, .sg-door-art .sg-o-lamp { transition: none; }
   .sg-door-btn:not(.sg-door-locked):is(:hover, :focus-visible) :is(.sg-leaf-l, .sg-leaf-r) { transform: none; }
   .sg-outro, .sg-outro *, .sg-outro-leaving { animation: none !important; }
+  .sg-scene::after, .sg-twinkle { animation: none; }
 }
