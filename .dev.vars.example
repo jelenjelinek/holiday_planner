@@ -26,3 +26,13 @@ ACCESS_AUD=
 # Claude API key for "Suggest ingredients" on the Shopping page (optional: without it the button is hidden).
 # Create one at console.anthropic.com and set a monthly spend limit there.
 ANTHROPIC_API_KEY=
+
+# "Update my Excel" (optional): the managers' workbook written into the trip's Google Sheet, hourly and on demand.
+# Without all three the hourly cron does nothing and the button is shown disabled.
+# GOOGLE_SHEET_ID: the sheet's ID (from its URL, docs.google.com/spreadsheets/d/<ID>/edit).
+# GOOGLE_DRIVE_FOLDER_ID: the trip's Drive folder (gets a "version history" subfolder with copies kept 48 hours).
+# GOOGLE_SERVICE_ACCOUNT_KEY: the service account's whole JSON key file, on one line. Share the folder (and the sheet)
+# with the service account's email as an editor (Content manager on a shared drive).
+GOOGLE_SHEET_ID=
+GOOGLE_DRIVE_FOLDER_ID=
+GOOGLE_SERVICE_ACCOUNT_KEY=

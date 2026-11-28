@@ -1,10 +1,9 @@
-import { Badge, Button, Card, Stack, Table } from 'react-bootstrap';
+import { Badge, Card, Stack, Table } from 'react-bootstrap';
 import { useTranslation } from 'react-i18next';
 import { helpPlaces, isEverybodyMeal, menuNeedsSync } from '../../../shared/constants';
 import { recipeOf } from '../../../shared/schema';
 import type { KitchenSlot } from '../../../shared/types';
 import { useKitchen, usePeople } from '../../api/hooks';
-import { downloadXlsx } from '../../lib/xlsx';
 
 export function Kitchen() {
   const { t } = useTranslation();
@@ -16,20 +15,9 @@ export function Kitchen() {
   const nameOf = (e: string) => people.data?.[e] ?? e.split('@')[0]!;
   const names = (emails: string[]) => emails.map(nameOf).join(', ');
   const days = [...new Set(slots.map((s) => s.day))];
-  // The export matches the page: meal without time or planned dish, the chef's menu, and people by name.
-  const exportShifts = () =>
-    downloadXlsx('kitchen-shifts.xlsx', [t('m.meal'), t('m.menu'), t('m.chef'), t('m.cooks'), t('m.cleaners')],
-      slots.map((s) => {
-        const all = isEverybodyMeal(s);
-        return [`${t(`days.${s.day}`)} · ${t(`slots.${s.slot}`, { defaultValue: s.slot })}`, s.menu ?? '', names(s.chef),
-          all ? t('q.everybody') : names(s.cooks), all ? t('q.everybody') : names(s.cleaners)];
-      }));
   return (
     <Stack gap={3}>
-      <div className="d-flex align-items-center mb-2">
-        <h1 className="h3 mb-0 me-auto">{t('m.nav.kitchen')}</h1>
-        <Button onClick={() => void exportShifts()}>{t('m.export')}</Button>
-      </div>
+      <h1 className="h3 mb-2">{t('m.nav.kitchen')}</h1>
       <Card>
         {/* Days in alternating light grey bands, like the questionnaire's shift table. */}
         <Table className="mb-0 mgr-table kitchen-table">

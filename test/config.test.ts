@@ -3,12 +3,14 @@ import { describe, expect, it } from 'vitest';
 import wranglerText from '../wrangler.jsonc?raw';
 import { API_BASE_PATH, APP_BASE_PATH, APP_ROOT } from '../shared/constants';
 import { safeReturnPath } from '../worker/auth/returnPath';
+import { BACKUP_CRON, EXCEL_CRON } from '../worker/index';
 import { BASE, call } from './helpers';
 
 /** wrangler.jsonc without comments (string contents such as "https://..." are kept). */
 const wrangler = JSON.parse(wranglerText.replace(/("(?:\\.|[^"\\])*")|\/\/[^\n]*|\/\*[\s\S]*?\*\//g, (_m: string, str?: string) => str ?? '')) as {
   assets: { base_path?: string; run_worker_first: string[]; not_found_handling: string };
   vars: { PUBLIC_BASE_URL: string };
+  triggers: { crons: string[] };
 };
 
 describe('app base path', () => {
@@ -53,5 +55,11 @@ describe('sign-in return path', () => {
     ]) {
       expect(safeReturnPath(to), JSON.stringify(to)).toBe(APP_ROOT);
     }
+  });
+});
+
+describe('cron triggers', () => {
+  it('wrangler.jsonc runs the weekly backup and the hourly "Update my Excel" the Worker expects', () => {
+    expect([...wrangler.triggers.crons].sort()).toEqual([BACKUP_CRON, EXCEL_CRON].sort());
   });
 });

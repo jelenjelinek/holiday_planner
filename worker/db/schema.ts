@@ -258,3 +258,17 @@ export const auditLog = sqliteTable('audit_log', {
   entityId: text('entity_id'),
   data: text('data', { mode: 'json' }),
 });
+
+/**
+ * "Update my Excel": one row ('sheet') remembering the last write into the trip's Google Sheet. The hash of the
+ * workbook written last means a run writes (and keeps a version-history copy) only when the data changed;
+ * lastAttemptAt rate-limits runs (the manager's button and the hourly cron).
+ */
+export const excelSync = sqliteTable('excel_sync', {
+  id: text('id').primaryKey(),
+  lastHash: text('last_hash'),
+  lastAttemptAt: text('last_attempt_at'),
+  lastWrittenAt: text('last_written_at'),
+  lastCheckedAt: text('last_checked_at'),
+  lastError: text('last_error'),
+});

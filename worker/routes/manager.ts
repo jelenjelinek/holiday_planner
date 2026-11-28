@@ -5,11 +5,12 @@ import * as t from '../db/schema';
 import type { AppEnv, Db } from '../env';
 import { employeeImportSchema, participantPatchSchema, seatSchema, SHOPPING_LINES, SHOPPING_MAX_LINES, shoppingLineSchema, shoppingLinesSchema, suggestRequestSchema, tripSettingsSchema, vehicleAreaSchema } from '../../shared/schema';
 import { groupStarts, ownStart, startGroup, startHubs } from '../../shared/startPlaces';
-import type { AttendeeRow, EmployeeRow, Overview, SeatArea, SeatPerson, ShoppingLine, ShoppingMenu, ShoppingSuggestion, Transport, TransportPerson } from '../../shared/types';
+import type { AttendeeRow, EmployeeRow, ExcelSyncResult, Overview, SeatArea, SeatPerson, ShoppingLine, ShoppingMenu, ShoppingSuggestion, Transport, TransportPerson } from '../../shared/types';
 import { attendeeStatus, byMealTime, menuNeedsSync } from '../../shared/constants';
 import { buildAttendees } from '../services/attendees';
 import { buildSeating, checkSeat, withoutSeat, type Direction } from '../services/seating';
 import { audit } from '../services/audit';
+import { excelStatus, syncExcel } from '../services/excel';
 import { buildKitchen } from '../services/kitchen';
 import { buildShoppingList, eatersOf } from '../services/shopping';
 import { SUGGEST_DAILY_LIMIT, SuggestError, suggestIngredients } from '../services/suggest';
@@ -437,4 +438,18 @@ manager.post('/meals/:id/synced', async (c) => {
   await db.update(t.meals).set({ menuSyncedAt: new Date().toISOString() }).where(and(eq(t.meals.tripId, trip.id), eq(t.meals.id, mealId)));
   await audit(db, c.get('user').email, 'meal.menu_synced', 'meal', mealId);
   return c.json({ ok: true });
+});
+
+/** "Update my Excel": whether it is set up and when it last wrote or checked the sheet. */
+manager.get('/excel', async (c) => c.json(await excelStatus(c.env, c.get('db'))));
+
+/** The manager's "Update my Excel" button: writes the sheet now if the data changed (at most once a minute). */
+manager.post('/excel/sync', async (c) => {
+  const db = c.get('db');
+  const outcome = await syncExcel(c.env, db);
+  if (outcome === 'off') return c.json({ error: 'excel_off' }, 503);
+  if (outcome === 'busy') return c.json({ error: 'excel_busy' }, 429);
+  if (outcome === 'failed') return c.json({ error: 'excel_failed' }, 502);
+  await audit(db, c.get('user').email, 'excel.sync', 'excel', null, { outcome });
+  return c.json({ ...(await excelStatus(c.env, db)), outcome } satisfies ExcelSyncResult);
 });

@@ -18,6 +18,7 @@ D1 (SQLite). Source of truth: `worker/db/schema.ts`. All trip data is keyed by `
 | `gear_items` | trip, id | Things from the Brno or Swiss office, carrier, at house / back home |
 | `shopping_extras` | id | Coffee, drinks, snacks and other non-meal shopping, buyer, bought |
 | `audit_log` | id | Manager actions (fill-ins, imports, settings) |
+| `excel_sync` | id (`sheet`) | "Update my Excel": hash of the workbook written last, last attempt (rate limit), last write, last check, last error |
 
 ## Rules enforced by the API
 - Only verified `@maptiler.com` accounts; managers from `MANAGER_EMAILS`.

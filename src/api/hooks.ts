@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { ParticipantPatch, Recipe } from '../../shared/schema';
 import type { ShiftRole } from '../../shared/constants';
-import type { AttendeeRow, Seating, ShoppingDraft, ShoppingLine, ShoppingMenu, ShoppingSuggestion, BedHold, BedTaken, MyRide, EmployeeRow, Kitchen, Me, Overview, Participant, People, StartGroupCount, Transport, TravelGroupCount, Trip } from '../../shared/types';
+import type { ExcelStatus, ExcelSyncResult, AttendeeRow, Seating, ShoppingDraft, ShoppingLine, ShoppingMenu, ShoppingSuggestion, BedHold, BedTaken, MyRide, EmployeeRow, Kitchen, Me, Overview, Participant, People, StartGroupCount, Transport, TravelGroupCount, Trip } from '../../shared/types';
 import { api, ApiError } from './client';
 
 const noRetryOnAuth = (n: number, e: unknown) => !(e instanceof ApiError && [401, 403].includes(e.status)) && n < 2;
@@ -74,6 +74,15 @@ export const useSuggestEnabled = () => useQuery({ queryKey: ['m', 'suggest'], qu
 /** Claude's suggested lines for one menu (nothing is saved); `current` is the list so far, to improve. */
 export const suggestLines = (mealId: string, lang: 'en' | 'cs', current: ShoppingDraft[]) =>
   api<ShoppingSuggestion>(`/manager/shopping/menus/${encodeURIComponent(mealId)}/suggest`, { method: 'POST', body: { lang, current } });
+export const useExcelStatus = () => useQuery({ queryKey: ['m', 'excel'], queryFn: () => api<ExcelStatus>('/manager/excel') });
+/** "Update my Excel": write the trip's Google Sheet now; the status shown comes back with the answer. */
+export function useSyncExcel() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: () => api<ExcelSyncResult>('/manager/excel/sync', { method: 'POST' }),
+    onSettled: () => qc.invalidateQueries({ queryKey: ['m', 'excel'] }),
+  });
+}
 export const useAttendees = () => useQuery({ queryKey: ['m', 'attendees'], queryFn: () => api<AttendeeRow[]>('/manager/attendees') });
 export const useEmployees = () => useQuery({ queryKey: ['m', 'employees'], queryFn: () => api<EmployeeRow[]>('/manager/employees') });
 

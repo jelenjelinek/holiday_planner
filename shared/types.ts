@@ -124,6 +124,11 @@ export interface AttendeeRow {
   going: 'yes' | 'no' | 'maybe' | null; activities: string[]; skipassDays: 0 | 1 | 2 | null;
 }
 
+/** "Update my Excel" for the managers: whether it is set up, the sheet, and how the last runs went (ISO times). */
+export interface ExcelStatus { enabled: boolean; sheetUrl: string | null; lastWrittenAt: string | null; lastCheckedAt: string | null; lastError: string | null }
+/** Result of pressing "Update my Excel": written, or nothing had changed since the last write. */
+export interface ExcelSyncResult extends ExcelStatus { outcome: 'written' | 'unchanged' }
+
 export interface EmployeeRow { email: string; firstName: string; lastName: string; active: boolean; status: AttendeeStatus | 'notStarted' }
 
 /** How many people going start in each pickup group (no names: attendees see counts only). */

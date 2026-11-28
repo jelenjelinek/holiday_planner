@@ -92,6 +92,7 @@ export const cs: Strings = {
     menuYours: 'Jste šéfkuchař: menu napište v dotazníku.', menuNotYet: 'Šéfkuchař zatím nenapsal menu.', crewNotYet: 'Zatím tu nikdo další není.'
   },
   m: {
+    excelUpdate: 'Aktualizovat můj Excel', excelUpdating: 'Aktualizuji…', excelOff: 'Zatím nenastaveno: chybí propojení s tabulkou Google zájezdu.', excelUnchanged: 'Od poslední aktualizace se nic nezměnilo.', excelLast: 'Naposledy aktualizováno {{when}}. Aktualizuje se i každou hodinu.', excelNever: 'Zatím neaktualizováno. Aktualizuje se každou hodinu.', excelLastFailed: 'Poslední aktualizace se nepovedla. Zkuste to později.', excelOpen: 'Otevřít tabulku',
     menuChanges: 'Změny menu od šéfkuchařů', menuChangesHint: 'Suroviny se negenerují znovu. Projděte nové menu s šéfkuchařem, upravte nákup a pak označte jako vyřešené.',
     recipe: 'Recept', recipeOpen: 'Otevřít recept', recipeServes_one: 'Recept na {{count}} porci', recipeServes_few: 'Recept na {{count}} porce', recipeServes_other: 'Recept na {{count}} porcí',
     menuBy: '{{name}}, {{when}}', menuSynced: 'Suroviny vyřešeny', menuChanged: 'změněné menu',
@@ -130,7 +131,7 @@ export const cs: Strings = {
     clearDone: 'Seznam pozvaných je vymazaný (odstraněno: {{count}}).',
     importPreview: 'Řádků k importu: {{count}}', importRejected: 'Vynechané řádky (bez platného e-mailu): {{rows}}', importDo: 'Importovat', importDone: 'Importováno {{imported}}, přeskočeno {{skipped}}, deaktivováno {{deactivated}}.',
     name: 'Jméno', email: 'E-mail', status: 'Stav', active: 'Aktivní', inactive: 'Mimo seznam',
-    export: 'Export .xlsx', meal: 'Jídlo', chef: 'Šéfkuchař', cooks: 'Pomoc', cleaners: 'Úklid', needs: 'Ještě chybí',
+    meal: 'Jídlo', chef: 'Šéfkuchař', cooks: 'Pomoc', cleaners: 'Úklid', needs: 'Ještě chybí',
     shop: 'Kde koupit', item: 'Položka', qty: 'Množství', unit: 'Jednotka', menu: 'Menu šéfkuchaře', needCook: 'vaření', needClean: 'úklid',
   },
   deco: {
@@ -147,6 +148,7 @@ export const cs: Strings = {
     satorWords: 'SATOR AREPO TENET OPERA ROTAS', satorReads: 'se čte stejně všemi směry.', satorCheck: 'Zkontrolujte, že vaše odpovědi sedí, a odešlete je.',
   },
   errors: {
+    excel_off: 'Propojení s tabulkou Google zatím není nastavené.', excel_busy: 'Tabulka se právě aktualizovala. Zkuste to za minutu.', excel_failed: 'Aktualizace tabulky se nepovedla. Zkuste to později.',
     recipe_invalid: 'Přidejte buď odkaz na recept (https://…), nebo text receptu s celým počtem porcí.',
     menu_invalid: 'Toto menu už neexistuje. Načtěte stránku znovu.', suggest_off: 'Návrhy nejsou nastavené.', suggest_limit: 'Dnešní limit návrhů je vyčerpaný. Zkuste to zítra.', suggest_busy: 'Claude je teď vytížený. Zkuste to za minutu.', suggest_failed: 'Claude k tomuto menu suroviny nenavrhl. Zkuste to znovu, nebo je vyplňte ručně.',
     registration_closed: 'Registrace je uzavřená, změny se neuloží.',
