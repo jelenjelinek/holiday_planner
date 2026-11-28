@@ -15,7 +15,7 @@ export const cs: Strings = {
     devHint: 'Zadejte libovolnou adresu @maptiler.com. Funguje jen na localhostu.',
     devButton: 'Pokračovat',
   },
-  crossroads: { title: 'Kam dál?', attendees: 'Účastníci', organisers: 'Organizátoři', organisersOnly: 'Jen pro organizátory' },
+  crossroads: { title: 'Kam dál?', registration: 'Registrace', organisers: 'Organizátoři', organisersOnly: 'Jen pro organizátory' },
   outro: { title: 'Uvidíme se ve Scuolu!', sub: 'Přihlášeno' },
   reg: { scheduled: 'Registrace se brzy otevře', open: 'Registrace je otevřená', closed: 'Registrace je uzavřená' },
   q: {

@@ -13,7 +13,7 @@ export const en = {
     devHint: 'Pick any @maptiler.com address. This only works on localhost.',
     devButton: 'Continue',
   },
-  crossroads: { title: 'Where to?', attendees: 'Attendees', organisers: 'Organisers', organisersOnly: 'Only for the organisers' },
+  crossroads: { title: 'Where to?', registration: 'Registration', organisers: 'Organisers', organisersOnly: 'Only for the organisers' },
   outro: { title: 'See you in Scuol!', sub: 'Registered' },
   reg: { scheduled: 'Registration opens soon', open: 'Registration is open', closed: 'Registration is closed' },
   q: {

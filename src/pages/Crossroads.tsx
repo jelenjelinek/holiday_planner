@@ -21,7 +21,7 @@ export function Crossroads() {
       <h1 className="visually-hidden">{t('crossroads.title')}</h1>
       <CrossroadsScene
         title={registered ? t('outro.title') : t('deco.greeting')} sub={registered ? t('outro.sub') : `${t('deco.place')} ${tripYear(trip.data?.startDate)}`}
-        mainSign={t('crossroads.attendees')} sideSign={t('crossroads.organisers')}
+        mainSign={t('crossroads.registration')} sideSign={t('crossroads.organisers')}
         mainLabel={t(doors.main === '/my-trip' ? 'nav.myTrip' : 'nav.questionnaire')} sideLabel={t('nav.manager')}
         sideLocked={!doors.side} sideLockedHint={t('crossroads.organisersOnly')}
         onMain={() => navigate(doors.main)} onSide={() => { if (doors.side) navigate(doors.side); }} />
