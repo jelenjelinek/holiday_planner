@@ -7,7 +7,7 @@ export { attendeeStatus };
 interface PersonIn {
   email: string; nickname: string | null; going: string | null; submittedAt: string | null; arrive: string | null; depart: string | null;
   homePlace: string | null; travelMode: string | null; carSeats: number | null; vanDriver: boolean; diet: string[]; allergy: string;
-  activities?: string[]; skipassDays?: 0 | 1 | 2 | null;
+  activities?: string[]; activityOther?: string | null; skipassDays?: 0 | 1 | 2 | null;
 }
 interface EmployeeIn { email: string; firstName: string; lastName: string; active: boolean }
 
@@ -53,6 +53,7 @@ export function buildAttendees(
       allergy: p.allergy,
       going: p.going === 'yes' || p.going === 'no' || p.going === 'maybe' ? p.going : null,
       activities: p.activities ?? [],
+      activityOther: p.activityOther ?? null,
       skipassDays: p.skipassDays ?? null,
     };
   });

@@ -17,7 +17,7 @@ export function SubmitFadeProvider({ children }: { children: ReactNode }) {
   return (
     <StartFade.Provider value={() => setOn(true)}>
       {children}
-      {on && <SubmitTransition label={t('q.submittedButton')} onMidpoint={() => navigate('/')} onDone={() => setOn(false)} />}
+      {on && <SubmitTransition mark={false} label={t('q.submittedButton')} onMidpoint={() => navigate('/')} onDone={() => setOn(false)} />}
     </StartFade.Provider>
   );
 }

@@ -51,3 +51,22 @@ describe('own car seats', () => {
     expect(participantPatchSchema.safeParse({ carSeats: 5 }).success).toBe(false);
   });
 });
+
+describe('activities: "Other" with a short text', () => {
+  const M = 'manager@maptiler.com';
+  const WHO = 'other.planner@maptiler.com';
+  it('takes up to 200 characters', () => {
+    expect(participantPatchSchema.safeParse({ activities: ['other'], activityOther: 'Curling' }).success).toBe(true);
+    expect(participantPatchSchema.safeParse({ activityOther: 'x'.repeat(201) }).success).toBe(false);
+  });
+  it('is saved, shows on the managers\' list and goes away with "Other"', async () => {
+    const { call } = await import('./helpers');
+    const patch = (body: object) => call('/me/participant', { as: WHO, method: 'PATCH', body });
+    await call('/manager/trip', { as: M, method: 'PATCH', body: { registrationOverride: 'open' } });
+    expect((await patch({ going: 'yes', activities: ['ski', 'other'], activityOther: '  Curling  ' })).json).toMatchObject({ activities: ['ski', 'other'], activityOther: 'Curling' });
+    const row = async () => ((await call('/manager/attendees', { as: M })).json as { email: string }[]).find((r) => r.email === WHO);
+    expect(await row()).toMatchObject({ activities: ['ski', 'other'], activityOther: 'Curling' });
+    // Unticking "Other" clears its text; other changes keep it.
+    expect((await patch({ activities: ['ski'] })).json).toMatchObject({ activities: ['ski'], activityOther: null });
+  });
+});

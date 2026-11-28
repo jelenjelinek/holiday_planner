@@ -54,7 +54,7 @@ export function Activities() {
                 <h2 className="h6 mb-0 fw-bold">{t(`activities.${a}`)}</h2>
                 <Badge bg="primary">{people.length}</Badge>
               </Card.Header>
-              <Card.Body><Names people={people} /></Card.Body>
+              <Card.Body>{a === 'other' ? <OtherPlans people={people} /> : <Names people={people} />}</Card.Body>
             </Card>
           </Col>
         ))}
@@ -73,6 +73,15 @@ export function Activities() {
 
 /** The name everyone sees (the nickname from the employee list, see worker/services/people.ts). */
 const name = (r: AttendeeRow) => r.name;
+
+/** "Other": what each person wrote, by name ("Alfi: curling"). */
+function OtherPlans({ people }: { people: AttendeeRow[] }) {
+  return (
+    <ul className="list-unstyled mb-0 small">
+      {people.map((r) => <li key={r.email}><span className="fw-semibold">{name(r)}</span>{r.activityOther ? `: ${r.activityOther}` : ''}</li>)}
+    </ul>
+  );
+}
 
 function Names({ people }: { people: AttendeeRow[] }) {
   if (people.length === 0) return <div className="small text-body-secondary">—</div>;

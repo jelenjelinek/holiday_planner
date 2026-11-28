@@ -43,6 +43,7 @@ export const participants = sqliteTable(
     arrive: text('arrive'),
     depart: text('depart'), // day code or "own"
     activities: jsonList('activities').notNull().default(sql`'[]'`),
+    activityOther: text('activity_other'), // what else, when "other" is ticked
     skipass: bool('skipass'), // legacy yes/no, replaced by skipass_days; kept so migrations stay additive
     skipassDays: integer('skipass_days'), // ski pass from MapTiler: 0, 1 or 2 days
     homePlace: text('home_place'),

@@ -51,7 +51,10 @@ export function attendeeStatus(p: { going: string | null; submittedAt: string | 
 /** Seats in an own car, including the driver. */
 /** Personal cars: at most 4 seats including the driver (2 front + 2 back on the transport plan). */
 export const MAX_CAR_SEATS = 4;
-export const ACTIVITIES = ['ski', 'board', 'tour', 'xc', 'skate', 'sledge', 'walk', 'wellness', 'cosy'] as const;
+/** What people plan to do; "other" comes with a short text (participants.activity_other). */
+export const ACTIVITIES = ['ski', 'board', 'tour', 'xc', 'skate', 'sledge', 'walk', 'wellness', 'cosy', 'other'] as const;
+/** Longest "Other" activity text. */
+export const ACTIVITY_OTHER_MAX = 200;
 export const DIETS = ['vegetarian', 'vegan', 'nodairy', 'gluten', 'nopork', 'nofish'] as const;
 /** Optional explicit answer "Without restrictions". Excludes the diets above; leaving the question empty is also fine. */
 export const DIET_NONE = 'none';

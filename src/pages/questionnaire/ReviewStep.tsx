@@ -9,6 +9,7 @@ import { mealsMissingRecipe } from '../../../shared/schema';
 import type { Participant, People, Trip } from '../../../shared/types';
 import { useBeds, useMyId, useMyRideMates, useMyRoommates, useMyShifts } from '../../api/hooks';
 import { dayAnswer, skipassAnswer } from './fields';
+import { activitiesText } from '../../lib/activities';
 
 /** Questions still unanswered, as i18n keys of the question text (empty = ready to submit). */
 export function missingAnswers(p: Participant, opts: { hasCook: boolean; hasClean: boolean; hasBed: boolean }): string[] {
@@ -47,7 +48,7 @@ export function ReviewStep({ p, trip, people }: { p: Participant; trip: Trip; pe
     ...(p.going === 'yes' ? ([
       [t('q.arrive'), dayAnswer(t, p.arrive)],
       [t('q.depart'), dayAnswer(t, p.depart)],
-      [t('q.activities'), p.activities.map((a) => t(`activities.${a}`)).join(', ') || '—'],
+      [t('q.activities'), activitiesText(t, p)],
       [t('q.skipass'), skipassAnswer(t, p.skipassDays)],
       [t('q.home'), p.homePlace || '—'],
       [t('q.travelMode'), p.travelMode === 'car' ? t('q.modeCarWith', { count: (p.carSeats ?? 4) - 1 }) : p.travelMode === 'ride' ? t('q.modeRide') : '—'],

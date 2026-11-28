@@ -92,6 +92,13 @@
       "when": 1795879077860,
       "tag": "0012_employee_nicknames",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "6",
+      "when": 1795887792786,
+      "tag": "0013_activity_other",
+      "breakpoints": true
     }
   ]
 }
