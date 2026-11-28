@@ -1,14 +1,9 @@
 // Tiny fetch wrapper for the Worker API (API_BASE_PATH, "/api").
 import { API_BASE_PATH } from '../../shared/constants';
+import { ApiError } from './apiError';
 
+export { ApiError };
 export const API_BASE = API_BASE_PATH;
-
-/** API failure. `code` is the server's error code (e.g. "registration_closed"), translated via `errors.*` in src/i18n. */
-export class ApiError extends Error {
-  constructor(public status: number, public code: string) {
-    super(code);
-  }
-}
 
 export async function api<T>(path: string, init: { method?: string; body?: unknown } = {}): Promise<T> {
   const res = await fetch(API_BASE + path, {
