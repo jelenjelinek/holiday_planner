@@ -149,8 +149,10 @@ describe('seating API', () => {
     await call('/me/participant', { as: who, method: 'PATCH', body: { going: 'yes', arrive: 'Sat', depart: 'Wed', nickname: 'Wisher' } });
     await call('/me/participant', { as: 'ride.friend@maptiler.com', method: 'PATCH', body: { going: 'yes', nickname: 'Friendy' } });
     const r = await call('/me/ridemates', { as: who, method: 'PUT', body: { emails: ['ride.friend@maptiler.com', 'Some Name', who] } });
-    expect(r.json.emails).toEqual(['ride.friend@maptiler.com', 'Some Name']); // never yourself
-    expect([...(await call('/me/ridemates', { as: who })).json.emails].sort()).toEqual(['Some Name', 'ride.friend@maptiler.com']);
+    // A colleague comes back as their person id (never the email); a typed name as typed; never yourself.
+    const friend = (await call('/me', { as: 'ride.friend@maptiler.com' })).json.id;
+    expect(r.json.people).toEqual([friend, 'Some Name']);
+    expect([...(await call('/me/ridemates', { as: who })).json.people].sort()).toEqual(['Some Name', friend].sort());
     const p = await plan('to');
     expect([...p.waiting.find((x: { email: string }) => x.email === who).rideWith].sort()).toEqual(['Friendy', 'Some Name']);
     expect((await call('/me/ridemates', { as: who, method: 'PUT', body: { emails: ['a', 'b', 'c', 'd', 'e'] } })).status).toBe(400); // at most 4

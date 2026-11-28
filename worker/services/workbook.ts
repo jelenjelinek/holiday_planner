@@ -10,6 +10,7 @@ import type { Db } from '../env';
 import { toParticipant } from '../routes/mappers';
 import { buildAttendees } from './attendees';
 import { buildKitchen } from './kitchen';
+import { displayNames } from './people';
 import { buildSeating, DIRECTIONS } from './seating';
 
 export type Cell = string | number;
@@ -58,11 +59,12 @@ const STATUS = { registered: 'registered', inProgress: 'in progress', notGoing: 
 /** The six tabs, each a header row and then one row per person, bed, seat, meal, shopping line or gear item. */
 export function buildWorkbook(d: WorkbookData): Tab[] {
   const emp = new Map(d.employees.map((e) => [e.email, e]));
-  const nick = new Map(d.participants.map((p) => [p.email, p.nickname]));
-  // People by name as everyone sees them: nickname, else the invite-list name, else the start of the email.
+  // The managers' private sheet: people by their full name from the employee list, else the name the app shows.
+  const display = displayNames(d.employees, d.participants);
+  const nickOf = (email: string) => display.get(email) ?? (email.includes('@') ? email.split('@')[0]! : email);
   const nameOf = (email: string) => {
     const e = emp.get(email);
-    return nick.get(email) || (e && `${e.firstName} ${e.lastName}`.trim()) || (email.includes('@') ? email.split('@')[0]! : email);
+    return (e && `${e.firstName} ${e.lastName}`.trim()) || nickOf(email);
   };
   const names = (emails: string[]) => list(emails.map(nameOf));
   const meal = (m: { day: string; slot: string }) => `${m.day} · ${m.slot}`;
@@ -74,11 +76,11 @@ export function buildWorkbook(d: WorkbookData): Tab[] {
     .filter((x) => x.m).sort((a, b) => byMealTime(a.m!, b.m!)).map(({ s, m }) => `${meal(m!)} (${s.role})`);
   const byEmail = new Map(d.participants.map((p) => [p.email, p]));
   const Attendees: Cell[][] = [
-    ['Name', 'Email', 'Status', 'Arrives', 'Leaves', 'Activities', 'Ski pass days', 'Starts from', 'Travel', 'Car seats',
+    ['Name', 'Nickname', 'Email', 'Status', 'Arrives', 'Leaves', 'Activities', 'Ski pass days', 'Starts from', 'Travel', 'Car seats',
       'Roof box', 'Driving licence', 'Van driver', 'Diet', 'Allergy / notes', 'Drinks', 'Room', 'Kitchen shifts', 'Snores', 'Gear note'],
     ...attendees.map((a) => {
       const p = byEmail.get(a.email)!;
-      return [nameOf(a.email), a.email, STATUS[a.status], a.arrive ?? '', a.depart ?? '', list(a.activities), a.skipassDays ?? '', a.homePlace ?? '',
+      return [nameOf(a.email), nickOf(a.email), a.email, STATUS[a.status], a.arrive ?? '', a.depart ?? '', list(a.activities), a.skipassDays ?? '', a.homePlace ?? '',
         a.travelMode === 'car' ? 'own car' : a.travelMode === 'ride' ? 'needs a ride' : '', a.carSeats ?? '', a.travelMode === 'car' ? yesNo(p.roofBox) : '',
         yesNo(p.licence), yesNo(a.vanDriver), list(a.diet), a.allergy, list(p.drinks), a.room ?? '', list(shiftsOf(a.email)), yesNo(p.snores), p.gearNote];
     }),

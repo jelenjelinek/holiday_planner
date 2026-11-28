@@ -19,7 +19,7 @@ export function FoodCard({ p, trip, people }: { p: Participant; trip: Trip; peop
   // Same rule as the questionnaire and the API: attendees change shifts and menus only while registration is open.
   const locked = trip.registration !== 'open' && !me.data?.isManager;
   const going = p.going === 'yes';
-  const nameOf = (e: string) => people[e] ?? e.split('@')[0]!;
+  const nameOf = (id: string) => people[id] ?? '?';
 
   const diet = withoutRestrictions(p.diet) ? t('q.dietNone') : p.diet.map((d) => t(`diets.${d}`)).join(', ');
   const food: [string, string][] = [
@@ -60,7 +60,7 @@ export function FoodCard({ p, trip, people }: { p: Participant; trip: Trip; peop
           )}
           {loaded && duties.length > 0 && (
             <ul className="trip-duties list-unstyled mb-0">
-              {duties.map(({ slot, role }) => <DutyRow key={slot.id} slot={slot} role={role} me={p.email} locked={locked} nameOf={nameOf} />)}
+              {duties.map(({ slot, role }) => <DutyRow key={slot.id} slot={slot} role={role} me={me.data?.id ?? ''} locked={locked} nameOf={nameOf} />)}
             </ul>
           )}
         </div>

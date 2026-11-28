@@ -26,6 +26,8 @@ export const employees = sqliteTable('employees', {
   email: text('email').primaryKey(),
   firstName: text('first_name').notNull(),
   lastName: text('last_name').notNull(),
+  /** What the app calls this person everywhere (from the list's Nickname column; a manager can correct it). */
+  nickname: text('nickname'),
   active: bool('active').notNull().default(true),
   importedAt: text('imported_at').notNull().default(now),
 });
@@ -271,4 +273,13 @@ export const excelSync = sqliteTable('excel_sync', {
   lastWrittenAt: text('last_written_at'),
   lastCheckedAt: text('last_checked_at'),
   lastError: text('last_error'),
+});
+
+/**
+ * Values the Worker generates once and keeps (never in the repo), e.g. 'person-ids': the key that turns emails into
+ * the opaque person ids attendees see instead of their colleagues' emails.
+ */
+export const appSecrets = sqliteTable('app_secrets', {
+  name: text('name').primaryKey(),
+  value: text('value').notNull(),
 });

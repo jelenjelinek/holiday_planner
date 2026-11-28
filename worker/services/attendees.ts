@@ -20,6 +20,7 @@ export function buildAttendees(
   shifts: { email: string; role: string }[],
   beds: { email: string; roomId: string }[],
   rooms: { id: string; name: string }[],
+  nameOf: (email: string) => string = (e) => e.split('@')[0]!,
 ): AttendeeRow[] {
   const emp = new Map(employees.map((e) => [e.email, e]));
   const rows = people.map((p): AttendeeRow => {
@@ -28,6 +29,7 @@ export function buildAttendees(
     const bed = beds.find((b) => b.email === p.email);
     return {
       email: p.email,
+      name: nameOf(p.email),
       // Name from the invite list; people not on it show their nickname (or the start of their email).
       firstName: e?.firstName ?? '',
       lastName: e?.lastName ?? '',
@@ -53,10 +55,6 @@ export function buildAttendees(
       skipassDays: p.skipassDays ?? null,
     };
   });
-  // Alphabetical by surname, then first name; without a surname, by the name the row shows.
-  const key = (r: AttendeeRow) => [r.lastName || r.firstName || r.nickname || r.email.split('@')[0]!, r.lastName ? r.firstName : ''] as const;
-  return rows.sort((a, b) => {
-    const [al, af] = key(a), [bl, bf] = key(b);
-    return collator.compare(al, bl) || collator.compare(af, bf) || a.email.localeCompare(b.email);
-  });
+  // Alphabetical by the name everyone sees (Czech order).
+  return rows.sort((a, b) => collator.compare(a.name, b.name) || a.email.localeCompare(b.email));
 }

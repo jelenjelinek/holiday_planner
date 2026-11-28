@@ -3,14 +3,15 @@ import { useTranslation } from 'react-i18next';
 import { gearName } from '../../lib/seedText';
 import type { ParticipantPatch } from '../../../shared/schema';
 import type { Participant, People, Trip } from '../../../shared/types';
-import { useSetGear } from '../../api/hooks';
+import { useMyId, useSetGear } from '../../api/hooks';
 import { errorText } from '../../lib/errors';
 import { BlurText, toggle } from './fields';
 
 export function GearStep({ p, trip, save, people, locked }: { p: Participant; trip: Trip; save: (patch: ParticipantPatch) => void; people: People; locked: boolean }) {
   const { t } = useTranslation();
+  const myId = useMyId();
   const setGear = useSetGear();
-  const mine = trip.gear.filter((g) => g.carrierEmail === p.email).map((g) => g.id);
+  const mine = trip.gear.filter((g) => !!myId && g.carrier === myId).map((g) => g.id);
   return (
     <Stack gap={4}>
       {p.going === 'yes' ? (
@@ -22,11 +23,11 @@ export function GearStep({ p, trip, save, people, locked }: { p: Participant; tr
               <div key={src}>
                 <div className="fw-semibold mb-2">{t(src === 'brno' ? 'q.gearBrno' : 'q.gearSwiss')}</div>
                 {trip.gear.filter((g) => g.source === src).map((g) => {
-                  const other = g.carrierEmail && g.carrierEmail !== p.email;
+                  const other = g.carrier && g.carrier !== myId;
                   return (
                     <Form.Check key={g.id} id={`gear-${g.id}`} disabled={locked || !!other || setGear.isPending} checked={mine.includes(g.id)}
                       onChange={() => setGear.mutate(toggle(mine, g.id))}
-                      label={<>{gearName(t, g)}{other && <span className="small text-body-secondary"> · {t('q.gearTaken', { name: people[g.carrierEmail!] ?? g.carrierEmail })}</span>}</>} />
+                      label={<>{gearName(t, g)}{other && <span className="small text-body-secondary"> · {t('q.gearTaken', { name: people[g.carrier!] ?? '?' })}</span>}</>} />
                   );
                 })}
               </div>

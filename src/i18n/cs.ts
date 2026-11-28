@@ -57,6 +57,7 @@ export const cs: Strings = {
     withdrawnRecipe: 'Vaše registrace je zrušená: jako šéfkuchař potřebujete recept ke každému svému jídlu. Přidejte ho a v kroku {{review}} registraci odešlete znovu.',
     recipeNeeded: 'Nejdřív přidejte svůj recept: {{meals}}.', recipeMissingReview: 'Jako šéfkuchař přidejte recept k jídlu: {{meals}}.', recipeAddLink: 'Přidat v kroku {{food}}',
     withdrawn: 'Vaše registrace je zrušená: každý, kdo jede, potřebuje jednu službu ve vaření a jednu v úklidu. Vyberte chybějící službu a v kroku {{review}} registraci odešlete znovu.',
+    nickname: 'Jak vám tu mají kolegové říkat? (nepovinné)',
     goingHint: 'Zbytek dotazníku se řídí touto odpovědí.',
     shifts: 'Služby v kuchyni', shiftsNeeded: 'Než budete pokračovat, vyberte si jednu službu ve vaření a jednu v úklidu.', shiftsHint: '1 služba ve vaření a 1 služba v úklidu je povinná pro nás všechny.',
     shiftsChef: 'Můžete se také stát šéfkuchařem, vést partu a vařit pro ostatní.',
@@ -122,6 +123,7 @@ export const cs: Strings = {
     nav: { overview: 'Přehled', invitations: 'Pozvánky', attendees: 'Účastníci', transport: 'Doprava', kitchen: 'Kuchyně a vaření', accommodation: 'Ubytování', activities: 'Aktivity', shopping: 'Nákupy' },
     invited: 'Pozvaní', registered: 'Zaregistrovaní', inProgress: 'Rozpracovaní', notGoing: 'Nejedou', notStarted: 'Nezačali', going: 'Jedou',
     missingShifts: 'Chybí služby v kuchyni', withoutBed: 'Bez postele', withoutSeat: 'Bez místa v autě',
+    nickname: 'Přezdívka', nicknameOf: 'Přezdívka: {{name}}',
     statusPill: { scheduled: 'Brzy se otevře', open: 'Otevřená', closed: 'Uzavřená' },
     statusNote: { scheduled: 'Účastníci si dotazník můžou prohlédnout, ale zatím ne vyplnit.', open: 'Účastníci se můžou registrovat a měnit odpovědi.', closed: 'Účastníci si můžou jen prohlížet. Organizátoři můžou odpovědi pořád měnit.' },
     statusMode: 'Režim', statusToday: 'Dnes',
@@ -163,6 +165,7 @@ export const cs: Strings = {
     satorWords: 'SATOR AREPO TENET OPERA ROTAS', satorReads: 'se čte stejně všemi směry.', satorCheck: 'Zkontrolujte, že vaše odpovědi sedí, a odešlete je.',
   },
   errors: {
+    nickname_invalid: 'Přezdívka může mít nejvýš 60 znaků.',
     places_below_taken: 'Na tuto službu je už přihlášeno víc lidí. Zvolte aspoň tolik míst, nebo nejdřív někoho přesuňte.', places_invalid: 'Zadejte celý počet míst od 0 do 30.',
     recipe_required: 'Jako šéfkuchař nejdřív přidejte recept ke svému jídlu (krok Jídlo a kuchyně).',
     excel_off: 'Propojení s tabulkou Google zatím není nastavené.', excel_busy: 'Tabulka se právě aktualizovala. Zkuste to za minutu.', excel_failed: 'Aktualizace tabulky se nepovedla. Zkuste to později.',

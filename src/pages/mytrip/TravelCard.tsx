@@ -5,7 +5,7 @@ import { gearName, vanName } from '../../lib/seedText';
 import { Link } from 'react-router';
 import { travelGroupOf } from '../../../shared/routes';
 import type { Participant, RideLeg, Trip } from '../../../shared/types';
-import { useMyRide, useTravelGroups } from '../../api/hooks';
+import { useMyId, useMyRide, useTravelGroups } from '../../api/hooks';
 import { dayAnswer } from '../questionnaire/fields';
 
 /** Getting there: where I start, my pickup group, how I travel, the days, and my assigned rides. */
@@ -30,7 +30,8 @@ export function TravelCard({ p, trip }: { p: Participant; trip: Trip }) {
     [t('trip.departure'), dayAnswer(t, p.depart)],
   ];
   // What I take along from the office (picked on the Gear step).
-  const carry = trip.gear.filter((g) => g.carrierEmail === p.email).map((g) => gearName(t, g));
+  const myId = useMyId();
+  const carry = trip.gear.filter((g) => !!myId && g.carrier === myId).map((g) => gearName(t, g));
   if (carry.length) rows.push([t('trip.carry'), carry.join(', ')]);
   return (
     <Card body className="h-100">

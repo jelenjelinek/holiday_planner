@@ -85,6 +85,13 @@
       "when": 1795873979963,
       "tag": "0011_excel_sync",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "6",
+      "when": 1795879077860,
+      "tag": "0012_employee_nicknames",
+      "breakpoints": true
     }
   ]
 }

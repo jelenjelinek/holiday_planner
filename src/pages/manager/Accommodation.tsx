@@ -20,8 +20,8 @@ export function Accommodation() {
   const [focus, setFocus] = useState<string | null>(null);
   if (!trip.data || !beds.data || !holds.data) return null;
   const rooms = trip.data.rooms;
-  const nameOf = (e: string) => people.data?.[e] ?? e.split('@')[0]!;
-  const taken = new Map(beds.data.map((b) => [`${b.roomId}/${b.bedIndex}`, b.email]));
+  const nameOf = (id: string) => people.data?.[id] ?? '?';
+  const taken = new Map(beds.data.map((b) => [`${b.roomId}/${b.bedIndex}`, b.person]));
   const held = new Map(holds.data.map((h) => [`${h.roomId}/${h.bedIndex}`, h]));
   const size = (r: Room) => r.beds + r.extraBeds;
   const used = (r: Room) => beds.data!.filter((b) => b.roomId === r.id).length;
@@ -45,7 +45,7 @@ export function Accommodation() {
       {withoutBed.length > 0 && (
         <Card body className="py-2">
           <span className="fw-semibold">{t('m.accWithoutBed', { count: withoutBed.length })}:</span>{' '}
-          {withoutBed.map((a) => [a.firstName, a.lastName].filter(Boolean).join(' ') || a.nickname || a.email.split('@')[0]).join(', ')}
+          {withoutBed.map((a) => a.name).join(', ')}
         </Card>
       )}
       {groups.map((g) => {
@@ -93,7 +93,7 @@ export function Accommodation() {
                           const hold = who ? undefined : held.get(`${r.id}/${i}`);
                           return (
                             <li key={i} className={who ? 'acc-taken' : hold ? 'acc-held' : 'acc-free'}>
-                              {who ? nameOf(who) : hold ? t('trip.heldFor', { name: nameOf(hold.forEmail) }) : t('q.bedFree')}
+                              {who ? nameOf(who) : hold ? t('trip.heldFor', { name: nameOf(hold.forPerson) }) : t('q.bedFree')}
                               {i >= r.beds && <span className="small text-body-secondary"> · {t('q.bedExtra')}</span>}
                             </li>
                           );

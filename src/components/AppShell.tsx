@@ -32,7 +32,7 @@ export function AppShell({ me, children }: { me: Me; children: ReactNode }) {
               </Button>
             ))}
           </ButtonGroup>
-          <span className="small me-3">{me.email}</span>
+          <span className="small me-3">{me.name}</span>
           <Button size="sm" variant="outline-secondary" onClick={() => void logout(me.authMode === 'access')}>{t('nav.logout')}</Button>
         </Container>
       </Navbar>

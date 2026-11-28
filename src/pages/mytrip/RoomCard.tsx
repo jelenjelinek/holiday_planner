@@ -1,19 +1,21 @@
 import { Badge, Card } from 'react-bootstrap';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
-import type { Participant, People, Trip } from '../../../shared/types';
-import { useBedHolds, useBeds, useMyRoommates } from '../../api/hooks';
+import type { People, Trip } from '../../../shared/types';
+import { useBedHolds, useBeds, useMe, useMyRoommates } from '../../api/hooks';
 import { FLOOR_PLANS } from '../questionnaire/housePlans';
 
 /** My room: name, bed, who else sleeps there, beds held for my roommates, and the floor plan with the room marked. */
-export function RoomCard({ p, trip, people }: { p: Participant; trip: Trip; people: People }) {
+export function RoomCard({ trip, people }: { trip: Trip; people: People }) {
   const { t } = useTranslation();
   const beds = useBeds();
   const holds = useBedHolds();
   const wishes = useMyRoommates();
-  const mine = beds.data?.find((b) => b.email === p.email);
+  const me = useMe();
+  const myId = me.data?.id;
+  const mine = beds.data?.find((b) => !!myId && b.person === myId);
   const room = mine && trip.rooms.find((r) => r.id === mine.roomId);
-  const nameOf = (e: string) => people[e] ?? e.split('@')[0]!;
+  const nameOf = (id: string) => people[id] ?? id;
   if (!beds.data) return <Card body className="h-100" />;
   if (!mine || !room) {
     return (
@@ -25,7 +27,7 @@ export function RoomCard({ p, trip, people }: { p: Participant; trip: Trip; peop
     );
   }
   const floor = t(`floors.${room.floor}`, { defaultValue: room.floor });
-  const mates = beds.data.filter((b) => b.roomId === room.id && b.email !== p.email);
+  const mates = beds.data.filter((b) => b.roomId === room.id && b.person !== myId);
   const held = (holds.data ?? []).filter((h) => h.roomId === room.id);
   const total = room.beds + room.extraBeds;
   const free = total - mates.length - 1 - held.length;
@@ -43,16 +45,16 @@ export function RoomCard({ p, trip, people }: { p: Participant; trip: Trip; peop
           </div>
           <div className="fw-semibold mt-3 mb-1">{t('trip.inRoom')}</div>
           <div className="d-flex flex-wrap gap-1">
-            <Badge bg="primary">{nameOf(p.email)}</Badge>
-            {mates.map((m) => <Badge key={m.email} bg="light" text="dark" className="border">{nameOf(m.email)}</Badge>)}
-            {held.map((h) => <span key={h.forEmail} className="badge trip-held">{t('trip.heldFor', { name: nameOf(h.forEmail) })}</span>)}
+            <Badge bg="primary">{me.data?.name}</Badge>
+            {mates.map((m) => <Badge key={m.person} bg="light" text="dark" className="border">{nameOf(m.person)}</Badge>)}
+            {held.map((h) => <span key={h.forPerson} className="badge trip-held">{t('trip.heldFor', { name: nameOf(h.forPerson) })}</span>)}
           </div>
           <div className="small mt-2">{t('q.bedsFree', { free: Math.max(free, 0), total })}</div>
-          {(wishes.data?.emails.length ?? 0) > 0 && (
+          {(wishes.data?.people.length ?? 0) > 0 && (
             <>
               <div className="fw-semibold mt-3 mb-1">{t('trip.companions')}</div>
               <div className="d-flex flex-wrap gap-1">
-                {wishes.data!.emails.map((e) => <Badge key={e} bg="light" text="dark" className="border fw-normal">{nameOf(e)}</Badge>)}
+                {wishes.data!.people.map((e) => <Badge key={e} bg="light" text="dark" className="border fw-normal">{nameOf(e)}</Badge>)}
               </div>
             </>
           )}
