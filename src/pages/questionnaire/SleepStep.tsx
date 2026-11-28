@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import type { ParticipantPatch } from '../../../shared/schema';
 import type { Participant, People, Room, Trip } from '../../../shared/types';
 import { useBedHolds, useBeds, useMe, useMyRoommates, useSetBed, useSetRoommates, useWishedBy } from '../../api/hooks';
+import { MAX_ROOMMATES } from '../../../shared/constants';
 import { errorText } from '../../lib/errors';
 import { FLOOR_PLANS } from './housePlans';
 import { WishList } from './WishList';
@@ -30,7 +31,7 @@ function Roommates({ people, locked }: { people: People; locked: boolean }) {
   const setWishes = useSetRoommates();
   const wishedBy = useWishedBy();
   return (
-    <WishList id="roommate" label={t('q.roommates')} hint={t('q.roommateHint')} list={wishes.data?.people ?? []} people={people}
+    <WishList id="roommate" label={t('q.roommates')} hint={t('q.roommateHint')} list={wishes.data?.people ?? []} people={people} max={MAX_ROOMMATES}
       me={me.data?.id} locked={locked} saving={setWishes.isPending} error={setWishes.error} onChange={(l) => setWishes.mutate(l)}
       chosenBy={wishedBy.data?.roommates} chosenText={(names) => t('q.chosenRoom', { names })} />
   );

@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import type { ParticipantPatch } from '../../../shared/schema';
 import type { Participant, People, Trip } from '../../../shared/types';
 import { useMe, useMyRideMates, useSetRideMates, useWishedBy } from '../../api/hooks';
-import { MAX_CAR_SEATS } from '../../../shared/constants';
+import { MAX_CAR_SEATS, MAX_RIDEMATES } from '../../../shared/constants';
 import { Choice } from './fields';
 import { StartPlaceField } from './StartPlaceField';
 import { WishList } from './WishList';
@@ -15,7 +15,7 @@ export function TravelStep({ p, trip, save, people, locked }: { p: Participant; 
   const setRideMates = useSetRideMates();
   const wishedBy = useWishedBy();
   // A driver can take at most the car's passenger seats; someone needing a lift names up to four colleagues.
-  const maxMates = p.travelMode === 'car' ? Math.max(1, (p.carSeats ?? MAX_CAR_SEATS) - 1) : 4;
+  const maxMates = p.travelMode === 'car' ? Math.max(1, (p.carSeats ?? MAX_CAR_SEATS) - 1) : MAX_RIDEMATES;
   return (
     <Stack gap={3}>
       <StartPlaceField p={p} trip={trip} save={save} />
@@ -24,17 +24,18 @@ export function TravelStep({ p, trip, save, people, locked }: { p: Participant; 
       <Choice label={t('q.travelMode')} value={p.travelMode} options={[['ride', t('q.modeRide')], ['car', t('q.modeCar')]]}
         onChange={(v) => save(v === 'car' ? { travelMode: 'car', licence: true, vanDriver: false } : { travelMode: 'ride' })} />
       {p.travelMode === 'car' && (
-        // The seats (wide enough that the arrow never covers "1+3") with the roof box right beside them.
-        <div className="d-flex align-items-end gap-4 flex-wrap">
-          <Form.Group controlId="seats">
-            <Form.Label className="fw-semibold">{t('q.carSeats')}</Form.Label>
+        // One group: the seats (wide enough that the arrow never covers "1+3") and the roof box right beside them, on
+        // one line under the question.
+        <Form.Group controlId="seats">
+          <Form.Label className="fw-semibold">{t('q.carSeats')}</Form.Label>
+          <div className="d-flex align-items-center gap-3 flex-wrap">
             <Form.Select style={{ width: 110 }} value={p.carSeats ?? 4} onChange={(e) => save({ carSeats: Number(e.target.value) })}>
               {/* Stored as all seats including the driver; shown as driver + passengers (5 seats = 1+4). */}
               {Array.from({ length: MAX_CAR_SEATS - 1 }, (_, i) => i + 2).map((n) => <option key={n} value={n}>{`1+${n - 1}`}</option>)}
             </Form.Select>
-          </Form.Group>
-          <Form.Check type="switch" id="roof" className="mb-2" label={t('q.roofBox')} checked={p.roofBox} onChange={(e) => save({ roofBox: e.target.checked })} />
-        </div>
+            <Form.Check type="switch" id="roof" className="mb-0" label={t('q.roofBox')} checked={p.roofBox} onChange={(e) => save({ roofBox: e.target.checked })} />
+          </div>
+        </Form.Group>
       )}
 
       {p.travelMode !== 'car' && (
@@ -49,7 +50,7 @@ export function TravelStep({ p, trip, save, people, locked }: { p: Participant; 
 
       {/* Like roommate wishes: colleagues to share the car or van with; the organisers use it on the seating plan. */}
       {p.travelMode && (
-        <WishList id="ridemate" label={t(p.travelMode === 'car' ? 'q.rideMatesCar' : 'q.rideMates', { count: maxMates })} hint={t('q.rideMateHint')}
+        <WishList id="ridemate" label={t('q.rideMates')} hint={t('q.rideMateHint', { count: maxMates })}
           list={rideMates.data?.people ?? []} people={people} me={me.data?.id} locked={locked} max={maxMates}
           saving={setRideMates.isPending} error={setRideMates.error} onChange={(l) => setRideMates.mutate(l)}
           chosenBy={wishedBy.data?.ride} chosenText={(names) => t('q.chosenRide', { names })} />

@@ -7,6 +7,7 @@ import { AppShell } from './components/AppShell';
 import { LoginPage } from './components/LoginPage';
 import { SignInAgain } from './components/SignInAgain';
 import { ScrollToTop } from './components/ScrollToTop';
+import { SubmitFadeProvider } from './components/SubmitFade';
 import { SgSpinner } from './components/sgraffito/Ornaments';
 import { Crossroads } from './pages/Crossroads';
 import { MyTrip } from './pages/MyTrip';
@@ -31,6 +32,7 @@ export function App() {
   return (
     <AppShell me={user}>
       <ScrollToTop />
+      <SubmitFadeProvider>
       <Routes>
         {/* After sign-in, on every visit: the crossroads (questionnaire or My trip, and the organisers' door). */}
         <Route index element={<Crossroads />} />
@@ -50,6 +52,7 @@ export function App() {
         )}
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
+      </SubmitFadeProvider>
     </AppShell>
   );
 }

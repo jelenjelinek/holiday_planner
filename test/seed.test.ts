@@ -1,6 +1,7 @@
 import { env } from 'cloudflare:workers';
 import { expect, it } from 'vitest';
 import template from '../seed/trip-template.json';
+import { MAX_ROOMMATES } from '../shared/constants';
 import { registrationState } from '../worker/services/trip';
 import { call } from './helpers';
 
@@ -19,4 +20,9 @@ it('a trip created on deploy day stays closed: registration opens on its own onl
   const firstDeploy = new Date('2026-12-01T15:00:00+01:00');
   expect(registrationState({ ...trip, registrationOverride: null }, firstDeploy)).toBe('scheduled');
   expect(new Date(template.trip.registrationOpens) > firstDeploy).toBe(true);
+});
+
+it('roommate wishes can name everyone else in the biggest room', () => {
+  const biggest = Math.max(...template.rooms.map((r) => r.beds + r.extraBeds));
+  expect(MAX_ROOMMATES).toBe(biggest - 1);
 });
