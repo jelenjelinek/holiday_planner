@@ -14,8 +14,8 @@ export function Kitchen() {
   const setPlaces = useSetMealPlaces();
   if (!k.data) return null;
   const slots = k.data.slots;
-  // People by name as everyone sees them (nickname, else the invite-list name), the email only as a last resort.
-  const nameOf = (e: string) => people.data?.[e] ?? e.split('@')[0]!;
+  // People by the name everyone sees (person ids from the kitchen, names from /people).
+  const nameOf = (id: string) => people.data?.[id] ?? '?';
   const names = (emails: string[]) => emails.map(nameOf).join(', ');
   const days = [...new Set(slots.map((s) => s.day))];
   return (
@@ -57,7 +57,7 @@ export function Kitchen() {
       {k.data.missing.length > 0 && (
         <Card body>
           <h2 className="h5">{t('m.missingShifts')}</h2>
-          {k.data.missing.map((m) => <div key={m.email}>{nameOf(m.email)} {m.needs.map((n) => <Badge key={n} bg="warning" className="ms-1">{t(n === 'cook' ? 'm.needCook' : 'm.needClean')}</Badge>)}</div>)}
+          {k.data.missing.map((m) => <div key={m.person}>{nameOf(m.person)} {m.needs.map((n) => <Badge key={n} bg="warning" className="ms-1">{t(n === 'cook' ? 'm.needCook' : 'm.needClean')}</Badge>)}</div>)}
         </Card>
       )}
     </Stack>

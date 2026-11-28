@@ -110,13 +110,15 @@ describe('questionnaire', () => {
     for (const who of [ATTENDEE, mate, other]) await call('/me/participant', { as: who, method: 'PATCH', body: { going: 'yes', ladiesRoom: false } });
     await call('/me/bed', { as: ATTENDEE, method: 'PUT', body: { roomId: 'uors', bedIndex: 0 } });
     await call('/me/roommates', { as: ATTENDEE, method: 'PUT', body: { emails: [mate] } });
+    const idOf = async (email: string) => (await call('/me', { as: email })).json.id as string;
+    const [mateId, myId] = [await idOf(mate), await idOf(ATTENDEE)];
     const holds = (await call('/bed-holds', { as: other })).json;
-    const hold = holds.find((h: { forEmail: string }) => h.forEmail === mate);
-    expect(hold).toMatchObject({ roomId: 'uors', byEmail: ATTENDEE });
+    const hold = holds.find((h: { forPerson: string }) => h.forPerson === mateId);
+    expect(hold).toMatchObject({ roomId: 'uors', byPerson: myId });
     const spot = { roomId: hold.roomId, bedIndex: hold.bedIndex };
     expect((await call('/me/bed', { as: other, method: 'PUT', body: spot })).status).toBe(409);
     expect((await call('/me/bed', { as: mate, method: 'PUT', body: spot })).status).toBe(200);
-    expect((await call('/bed-holds', { as: other })).json.some((h: { forEmail: string }) => h.forEmail === mate)).toBe(false);
+    expect((await call('/bed-holds', { as: other })).json.some((h: { forPerson: string }) => h.forPerson === mateId)).toBe(false);
   });
   it('shows my ride: no seat yet, then my own car with me driving', async () => {
     const driver = 'driver@maptiler.com';
@@ -265,11 +267,13 @@ describe('questionnaire steps 2-6 support', () => {
   it('own car follows the answers and is removed when given up', async () => {
     await call('/manager/trip', { as: MANAGER, method: 'PATCH', body: { registrationOverride: 'open' } });
     await call('/me/participant', { as: who, method: 'PATCH', body: { going: 'yes', travelMode: 'car', carSeats: 4, homePlace: 'Brno' } });
-    let vans = (await call('/trip', { as: who })).json.vehicles as { id: string; kind: string; seats: number }[];
-    expect(vans.find((v) => v.id === `car:${who}`)).toMatchObject({ kind: 'car', seats: 4 });
+    // Attendees see an own car by its owner's person id (never the email).
+    const myId = (await call('/me', { as: who })).json.id;
+    let vans = (await call('/trip', { as: who })).json.vehicles as { id: string; kind: string; seats: number; owner: string }[];
+    expect(vans.find((v) => v.owner === myId)).toMatchObject({ id: `car:${myId}`, kind: 'car', seats: 4 });
     await call('/me/participant', { as: who, method: 'PATCH', body: { travelMode: 'ride' } });
     vans = (await call('/trip', { as: who })).json.vehicles;
-    expect(vans.find((v) => v.id === `car:${who}`)).toBeUndefined();
+    expect(vans.find((v) => v.owner === myId)).toBeUndefined();
   });
   it('gear can be claimed once; people not going cannot claim', async () => {
     await call('/manager/trip', { as: MANAGER, method: 'PATCH', body: { registrationOverride: 'open' } });
@@ -282,8 +286,11 @@ describe('questionnaire steps 2-6 support', () => {
     expect((await call('/me/gear', { as: 'other@maptiler.com', method: 'PUT', body: { itemIds: ['g2'] } })).status).toBe(200);
   });
   it('lists people, kitchen crews and taken beds for attendees', async () => {
-    await call('/manager/employees/import', { as: MANAGER, method: 'POST', body: { employees: [{ email: 'eva.test@maptiler.com', firstName: 'Eva', lastName: 'Test' }] } });
-    expect((await call('/people', { as: ATTENDEE })).json['eva.test@maptiler.com']).toBe('Eva Test');
+    await call('/manager/employees/import', { as: MANAGER, method: 'POST', body: { employees: [{ email: 'echo.tester@maptiler.com', firstName: 'Echo', lastName: 'Tester' }] } });
+    // By person id, with the name everyone sees (no nickname on the list: the first name), never the email.
+    const people = (await call('/people', { as: ATTENDEE })).json as Record<string, string>;
+    expect(Object.values(people)).toContain('Echo');
+    expect(JSON.stringify(people)).not.toContain('echo.tester@');
     expect((await call('/kitchen', { as: ATTENDEE })).json.slots.length).toBe(10);
     expect(Array.isArray((await call('/beds', { as: ATTENDEE })).json)).toBe(true);
   });

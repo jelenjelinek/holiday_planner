@@ -68,7 +68,7 @@ export function MyTrip() {
         </Card>
       </Col>
       <Col md={6}><TravelCard p={p} trip={trip.data} /></Col>
-      <Col md={6}><RoomCard p={p} trip={trip.data} people={people.data ?? {}} /></Col>
+      <Col md={6}><RoomCard trip={trip.data} people={people.data ?? {}} /></Col>
       {/* The map shares its row with food & kitchen, so the kitchen duties are visible without scrolling far. */}
       <Col md={7}><RouteMap points={points} route={route} stops={stops} /></Col>
       <Col md={5}><FoodCard p={p} trip={trip.data} people={people.data ?? {}} /></Col>

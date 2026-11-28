@@ -7,7 +7,7 @@ import { afterSubmit } from '../lib/doors';
 import { ACTIVITIES, ARRIVE, GOING, KITCHEN_STEP, QUESTIONNAIRE_STEPS as STEPS, SKIPASS_DAYS } from '../../shared/constants';
 import { hasRequiredShifts, mealsMissingRecipe, type ParticipantPatch } from '../../shared/schema';
 import { useMe, useMyParticipant, useMyShifts, usePeople, useSaveParticipant, useStartOver, useSubmit, useTrip } from '../api/hooks';
-import { Choice, dayAnswer, LeadChoice, skipassAnswer } from './questionnaire/fields';
+import { BlurText, Choice, dayAnswer, LeadChoice, skipassAnswer } from './questionnaire/fields';
 import { FoodStep } from './questionnaire/FoodStep';
 import { GearStep } from './questionnaire/GearStep';
 import { mealNames, ReviewStep } from './questionnaire/ReviewStep';
@@ -145,6 +145,11 @@ export function Questionnaire() {
           {STEPS[current] === 'attend' ? (
             <Stack gap={3}>
               <LeadChoice label={t('q.going')} hint={t('q.goingHint')} value={p.going} options={GOING.map((v) => [v, t(`q.${v}`)])} onChange={(going) => set({ going: going as typeof GOING[number] })} />
+              {/* The app calls everyone by the nickname from the employee list; only people it gives none may pick one. */}
+              {user.data && !user.data.listNickname && (
+                <BlurText id="nickname" label={t('q.nickname')} placeholder={user.data.name} value={p.nickname ?? ''}
+                  onSave={(nickname) => set({ nickname: nickname || null })} />
+              )}
               {!notComing && <>
               <Choice label={t('q.arrive')} value={p.arrive} options={ARRIVE.map((v) => [v, dayAnswer(t, v)])} onChange={(arrive) => set({ arrive: arrive as typeof ARRIVE[number] })} />
               <Choice label={t('q.depart')} value={p.depart} options={['Wed', 'own'].map((v) => [v, dayAnswer(t, v)])} onChange={(depart) => set({ depart: depart as 'Wed' | 'own' })} />

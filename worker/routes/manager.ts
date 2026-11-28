@@ -3,15 +3,16 @@ import { and, count, eq, gte, ne, sql } from 'drizzle-orm';
 import { Hono } from 'hono';
 import * as t from '../db/schema';
 import type { AppEnv, Db } from '../env';
-import { employeeImportSchema, mealPlacesSchema, participantPatchSchema, seatSchema, SHOPPING_LINES, SHOPPING_MAX_LINES, shoppingLineSchema, shoppingLinesSchema, suggestRequestSchema, tripSettingsSchema, vehicleAreaSchema } from '../../shared/schema';
+import { employeeImportSchema, employeeNicknameSchema, mealPlacesSchema, participantPatchSchema, seatSchema, SHOPPING_LINES, SHOPPING_MAX_LINES, shoppingLineSchema, shoppingLinesSchema, suggestRequestSchema, tripSettingsSchema, vehicleAreaSchema } from '../../shared/schema';
 import { groupStarts, ownStart, startGroup, startHubs } from '../../shared/startPlaces';
-import type { AttendeeRow, EmployeeRow, ExcelSyncResult, Overview, SeatArea, SeatPerson, ShoppingLine, ShoppingMenu, ShoppingSuggestion, Transport, TransportPerson } from '../../shared/types';
+import type { AttendeeRow, EmployeeRow, ExcelSyncResult, Kitchen, Overview, SeatArea, SeatPerson, ShoppingLine, ShoppingMenu, ShoppingSuggestion, Transport, TransportPerson } from '../../shared/types';
 import { attendeeStatus, byMealTime, isEverybodyMeal, menuNeedsSync } from '../../shared/constants';
 import { buildAttendees } from '../services/attendees';
 import { buildSeating, checkSeat, withoutSeat, type Direction } from '../services/seating';
 import { audit } from '../services/audit';
 import { excelStatus, syncExcel } from '../services/excel';
 import { buildKitchen } from '../services/kitchen';
+import { kitchenByPerson, loadPeople } from '../services/people';
 import { buildShoppingList, eatersOf } from '../services/shopping';
 import { SUGGEST_DAILY_LIMIT, SuggestError, suggestIngredients } from '../services/suggest';
 import { saveParticipant } from '../services/participation';
@@ -34,11 +35,7 @@ manager.get('/overview', async (c) => {
   const vehicleIds = new Set((await db.select({ id: t.vehicles.id }).from(t.vehicles).where(eq(t.vehicles.tripId, trip.id))).map((v) => v.id));
   const going = people.filter((p) => p.going === 'yes');
   const kitchen = buildKitchen([], shifts, going.map((p) => p.email));
-  const nameOf = (email: string) => {
-    const p = people.find((x) => x.email === email);
-    const e = emps.find((x) => x.email === email);
-    return p?.nickname || (e ? `${e.firstName} ${e.lastName}`.trim() : email.split('@')[0]!);
-  };
+  const { nameOf } = await loadPeople(db, trip.id);
   const bedSet = new Set(beds.map((b) => b.email));
   const byEmail = new Set(people.map((p) => p.email));
   const o: Overview = {
@@ -78,7 +75,8 @@ manager.get('/attendees', async (c) => {
     db.select({ email: t.bedAssignments.email, roomId: t.bedAssignments.roomId }).from(t.bedAssignments).where(eq(t.bedAssignments.tripId, trip.id)),
     db.select({ id: t.rooms.id, name: t.rooms.name }).from(t.rooms).where(eq(t.rooms.tripId, trip.id)),
   ]);
-  const rows: AttendeeRow[] = buildAttendees(people.map(toParticipant), emps, shifts, beds, rooms);
+  const { nameOf } = await loadPeople(db, trip.id);
+  const rows: AttendeeRow[] = buildAttendees(people.map(toParticipant), emps, shifts, beds, rooms, nameOf);
   return c.json(rows);
 });
 
@@ -106,7 +104,7 @@ manager.get('/employees', async (c) => {
   const rows: EmployeeRow[] = emps
     .map((e) => {
       const p = byEmail.get(e.email);
-      return { email: e.email, firstName: e.firstName, lastName: e.lastName, active: e.active, status: p ? attendeeStatus(p) : 'notStarted' as const };
+      return { email: e.email, firstName: e.firstName, lastName: e.lastName, nickname: e.nickname, active: e.active, status: p ? attendeeStatus(p) : 'notStarted' as const };
     })
     .sort((a, b) => cs.compare(a.lastName, b.lastName) || cs.compare(a.firstName, b.firstName));
   return c.json(rows);
@@ -125,8 +123,12 @@ manager.post('/employees/import', zValidator('json', employeeImportSchema), asyn
   for (let i = 0; i < unique.length; i += 20) {
     const chunk = unique.slice(i, i + 20);
     await db.batch([
-      db.insert(t.employees).values(chunk.map((e) => ({ ...e, active: true, importedAt: now }))).onConflictDoNothing(),
-      ...chunk.map((e) => db.update(t.employees).set({ firstName: e.firstName, lastName: e.lastName, active: true, importedAt: now }).where(eq(t.employees.email, e.email))),
+      db.insert(t.employees).values(chunk.map((e) => ({ ...e, nickname: e.nickname || null, active: true, importedAt: now }))).onConflictDoNothing(),
+      ...chunk.map((e) => db.update(t.employees).set({
+        firstName: e.firstName, lastName: e.lastName, active: true, importedAt: now,
+        // A file with a Nickname column sets it (a blank cell clears it); a file without one keeps what is there.
+        ...(e.nickname !== undefined ? { nickname: e.nickname || null } : {}),
+      }).where(eq(t.employees.email, e.email))),
     ]);
   }
   // Everyone in this file got importedAt = now; anyone else is no longer on the list.
@@ -135,6 +137,19 @@ manager.post('/employees/import', zValidator('json', employeeImportSchema), asyn
     .returning({ email: t.employees.email });
   await audit(db, c.get('user').email, 'employees.import', 'employees', null, { imported: unique.length, deactivated: deactivated.length });
   return c.json({ imported: unique.length, skipped: c.req.valid('json').employees.length - unique.length, deactivated: deactivated.length });
+});
+
+/** A manager corrects one person's nickname on the employee list (what the app calls them everywhere). */
+manager.patch('/employees/:email', zValidator('json', employeeNicknameSchema, (r, c) => {
+  if (!r.success) return c.json({ error: 'nickname_invalid' }, 400);
+}), async (c) => {
+  const db = c.get('db');
+  const email = c.req.param('email').toLowerCase();
+  const nickname = c.req.valid('json').nickname || null;
+  const [row] = await db.update(t.employees).set({ nickname }).where(eq(t.employees.email, email)).returning({ email: t.employees.email });
+  if (!row) return c.json({ error: 'not_found' }, 404);
+  await audit(db, c.get('user').email, 'employee.nickname', 'employee', email, { nickname });
+  return c.json({ email, nickname });
 });
 
 /**
@@ -160,16 +175,19 @@ manager.patch('/trip', zValidator('json', tripSettingsSchema), async (c) => {
 manager.get('/kitchen', async (c) => {
   const db = c.get('db');
   const trip = await ensureTrip(db);
-  const [meals, shifts, people] = await Promise.all([
+  const [meals, shifts, people, index] = await Promise.all([
     db.select().from(t.meals).where(eq(t.meals.tripId, trip.id)),
     db.select().from(t.shifts).where(eq(t.shifts.tripId, trip.id)),
     db.select({ email: t.participants.email, going: t.participants.going }).from(t.participants).where(eq(t.participants.tripId, trip.id)),
+    loadPeople(db, trip.id),
   ]);
-  return c.json(buildKitchen(
+  // People as person ids, named through /people like the attendees' kitchen.
+  const body: Kitchen = kitchenByPerson(buildKitchen(
     meals.map(({ tripId: _, ...m }) => m),
     shifts.map(({ mealId, email, role }) => ({ mealId, email, role })),
     people.filter((p) => p.going === 'yes').map((p) => p.email),
-  ));
+  ), index);
+  return c.json(body);
 });
 
 manager.get('/shopping', async (c) => {
@@ -191,18 +209,14 @@ manager.get('/shopping', async (c) => {
 manager.get('/shopping/menus', async (c) => {
   const db = c.get('db');
   const trip = await ensureTrip(db);
-  const [meals, shifts, lines, people, emps] = await Promise.all([
+  const [meals, shifts, lines, people] = await Promise.all([
     db.select().from(t.meals).where(eq(t.meals.tripId, trip.id)),
     db.select().from(t.shifts).where(and(eq(t.shifts.tripId, trip.id), eq(t.shifts.role, 'chef'))),
     db.select().from(t.shoppingLines).where(eq(t.shoppingLines.tripId, trip.id)),
-    db.select({ email: t.participants.email, nickname: t.participants.nickname }).from(t.participants).where(eq(t.participants.tripId, trip.id)),
-    db.select().from(t.employees),
+    loadPeople(db, trip.id),
   ]);
-  // The chef by name as everyone sees them: nickname, else the invite-list name, else the start of the email.
-  const chefName = (email: string) => {
-    const e = emps.find((x) => x.email === email);
-    return people.find((x) => x.email === email)?.nickname || (e && `${e.firstName} ${e.lastName}`.trim()) || email.split('@')[0]!;
-  };
+  // The chef by the name everyone sees.
+  const chefName = people.nameOf;
   const body: ShoppingMenu[] = meals.filter((m) => m.menu.trim()).sort(byMealTime).map((m) => {
     const chef = shifts.find((s) => s.mealId === m.id);
     const mine = lines.filter((x) => x.mealId === m.id);
@@ -302,14 +316,13 @@ manager.post('/shopping/menus/:mealId/suggest', zValidator('json', suggestReques
 manager.get('/transport', async (c) => {
   const db = c.get('db');
   const trip = await ensureTrip(db);
-  const [people, emps, seats, vehicles] = await Promise.all([
+  const [people, seats, vehicles, index] = await Promise.all([
     db.select().from(t.participants).where(and(eq(t.participants.tripId, trip.id), eq(t.participants.going, 'yes'))),
-    db.select().from(t.employees),
     db.select().from(t.seats).where(and(eq(t.seats.tripId, trip.id), eq(t.seats.direction, 'to'))),
     db.select().from(t.vehicles).where(eq(t.vehicles.tripId, trip.id)),
+    loadPeople(db, trip.id),
   ]);
-  const names = new Map(emps.map((e) => [e.email, `${e.firstName} ${e.lastName}`.trim()]));
-  const nameOf = (email: string) => people.find((p) => p.email === email)?.nickname || names.get(email) || email.split('@')[0]!;
+  const nameOf = index.nameOf;
   // Where the seating plan puts someone on the way to Scuol: a van by its name, an own car by its owner.
   const rideTo = (email: string): TransportPerson['rideTo'] => {
     const s = seats.find((x) => x.email === email);
@@ -330,15 +343,14 @@ manager.get('/transport', async (c) => {
 
 /** Load what the seating plan needs for a trip. */
 async function seatingData(db: Db, tripId: string) {
-  const [vehicles, seats, people, emps, wishes] = await Promise.all([
+  const [vehicles, seats, people, wishes, index] = await Promise.all([
     db.select().from(t.vehicles).where(eq(t.vehicles.tripId, tripId)),
     db.select().from(t.seats).where(eq(t.seats.tripId, tripId)),
     db.select().from(t.participants).where(eq(t.participants.tripId, tripId)),
-    db.select({ email: t.employees.email, firstName: t.employees.firstName, lastName: t.employees.lastName }).from(t.employees),
     db.select().from(t.rideWishes).where(eq(t.rideWishes.tripId, tripId)),
+    loadPeople(db, tripId),
   ]);
-  const names = new Map(emps.map((e) => [e.email, `${e.firstName} ${e.lastName}`.trim()]));
-  const nameOf = (email: string) => people.find((x) => x.email === email)?.nickname || names.get(email) || (email.includes('@') ? email.split('@')[0]! : email);
+  const nameOf = index.nameOf;
   const person = (email: string): SeatPerson => {
     const p = people.find((x) => x.email === email);
     return {

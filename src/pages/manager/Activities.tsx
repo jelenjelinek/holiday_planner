@@ -12,7 +12,7 @@ export function Activities() {
   const { t } = useTranslation();
   const list = useAttendees();
   if (!list.data) return null;
-  // Only people coming; the list is already alphabetical by surname.
+  // Only people coming; the list is already alphabetical by the name everyone sees.
   const going = list.data.filter((r) => r.going === 'yes');
   const pass = (d: 0 | 1 | 2 | null) => going.filter((r) => r.skipassDays === d);
   const dayPasses = 2 * pass(2).length + pass(1).length;
@@ -71,8 +71,8 @@ export function Activities() {
   );
 }
 
-/** First name and surname from the invite list, else the nickname or the start of the email. */
-const name = (r: AttendeeRow) => [r.firstName, r.lastName].filter(Boolean).join(' ') || r.nickname || r.email.split('@')[0]!;
+/** The name everyone sees (the nickname from the employee list, see worker/services/people.ts). */
+const name = (r: AttendeeRow) => r.name;
 
 function Names({ people }: { people: AttendeeRow[] }) {
   if (people.length === 0) return <div className="small text-body-secondary">—</div>;

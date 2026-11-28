@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { attendeeStatus, buildAttendees } from '../worker/services/attendees';
+import { displayNames } from '../worker/services/people';
 import { call } from './helpers';
 
 const base = { nickname: null, going: 'yes', submittedAt: '2026-12-01T10:00:00Z', arrive: 'Sat', depart: 'Wed', homePlace: 'Brno', travelMode: 'ride', carSeats: null, vanDriver: false, diet: [], allergy: '' };
@@ -25,16 +26,11 @@ describe('attendee list', () => {
   ];
   const people = [...employees.map((e) => ({ ...base, email: e.email })), { ...base, email: 'guest@example.com', nickname: 'Dudlík', submittedAt: null }];
 
-  it('sorts by surname in Czech order (Č after C, Ch after H), then first name', () => {
-    const rows = buildAttendees(people, employees, [], [], []);
-    expect(rows.map((r) => r.lastName || r.nickname)).toEqual(['Cvičný', 'Čtvrtý', 'Dudlík', 'Hrubopis', 'Hrubopis', 'Chobotnice']);
-    expect(rows.filter((r) => r.lastName === 'Hrubopis').map((r) => r.firstName)).toEqual(['Test A', 'Test B']);
-  });
-
-  it('sorts someone without a surname by the first name the row shows', () => {
-    const rows = buildAttendees([{ ...base, email: 'zz@example.com' }, { ...base, email: 'c@example.com' }],
-      [{ email: 'zz@example.com', firstName: 'Bobek', lastName: '', active: true }, employees[0]!], [], [], []);
-    expect(rows.map((r) => r.email)).toEqual(['zz@example.com', 'c@example.com']); // Bobek before Cvičný
+  it('sorts by the name everyone sees, in Czech order (Č after C, Ch after H)', () => {
+    const withNicks = employees.map((e, i) => ({ ...e, nickname: ['Cvičňák', 'Čtvrťák', 'Hroch Test', 'Chobotnice Test', null][i]! }));
+    const names = displayNames(withNicks, people);
+    const rows = buildAttendees(people, employees, [], [], [], (e) => names.get(e)!);
+    expect(rows.map((r) => r.name)).toEqual(['Cvičňák', 'Čtvrťák', 'Dudlík', 'Hroch Test', 'Chobotnice Test', 'Test A']);
   });
 
   it('marks people not on the invite list, or removed from it, and fills in shifts and room', () => {

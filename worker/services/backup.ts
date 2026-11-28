@@ -3,7 +3,7 @@ import type { Bindings } from '../env';
 /** Every table in worker/db/schema.ts. A new table must be added here: test/backup.test.ts fails until it is. */
 export const TABLES = [
   'trips', 'employees', 'participants', 'rooms', 'bed_assignments', 'roommate_wishes', 'ride_wishes', 'meals', 'meal_ingredients',
-  'shifts', 'vehicles', 'seats', 'gear_items', 'shopping_extras', 'shopping_lines', 'excel_sync', 'audit_log',
+  'shifts', 'vehicles', 'seats', 'gear_items', 'shopping_extras', 'shopping_lines', 'excel_sync', 'app_secrets', 'audit_log',
 ];
 
 /** Weekly cron: full JSON snapshot of every table into the private R2 bucket (D1 Time Travel covers the last days). */

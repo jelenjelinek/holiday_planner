@@ -55,6 +55,7 @@ export const en = {
     withdrawnRecipe: 'Your registration is withdrawn: as a chef you need a recipe for each of your meals. Add it, then submit again in the {{review}} step.',
     recipeNeeded: 'Add your recipe first: {{meals}}.', recipeMissingReview: 'As the chef, add the recipe for: {{meals}}.', recipeAddLink: 'Add it in {{food}}',
     withdrawn: 'Your registration is withdrawn: everyone who comes needs one cooking and one cleaning shift. Pick the missing shift, then submit again in the {{review}} step.',
+    nickname: 'What should colleagues call you here? (optional)',
     goingHint: 'The rest of the questionnaire follows from this answer.',
     shifts: 'Kitchen shifts', shiftsNeeded: 'Pick one cooking shift and one cleaning shift to continue.', shiftsHint: '1 cooking shift & 1 cleaning shift is mandatory for all of us.',
     shiftsChef: 'You can also serve as a chef, lead a crew and cook for others.',
@@ -120,6 +121,7 @@ export const en = {
     nav: { overview: 'Overview', invitations: 'Invitations', attendees: 'Attendees', transport: 'Transport', kitchen: 'Kitchen & cooking', accommodation: 'Accommodation', activities: 'Activities', shopping: 'Shopping' },
     invited: 'Invited', registered: 'Registered', inProgress: 'In progress', notGoing: 'Not going', notStarted: 'Not started', going: 'Going',
     missingShifts: 'Missing kitchen shifts', withoutBed: 'Without a bed', withoutSeat: 'Without a seat',
+    nickname: 'Nickname', nicknameOf: 'Nickname of {{name}}',
     statusPill: { scheduled: 'Opens soon', open: 'Open', closed: 'Closed' },
     statusNote: { scheduled: 'Attendees can look at the questionnaire but not answer yet.', open: 'Attendees can register and change their answers.', closed: 'Attendees can only look. Managers can still change answers.' },
     statusMode: 'Mode', statusToday: 'Today',
@@ -161,6 +163,7 @@ export const en = {
     satorWords: 'SATOR AREPO TENET OPERA ROTAS', satorReads: 'reads the same in every direction.', satorCheck: 'Check that your answers do too, then submit.',
   },
   errors: {
+    nickname_invalid: 'A nickname can have at most 60 characters.',
     places_below_taken: 'More people are already signed up for that shift. Choose at least that many places, or move someone first.', places_invalid: 'Enter a whole number of places from 0 to 30.',
     recipe_required: 'As a chef, add the recipe for your meal first (step Food & kitchen).',
     excel_off: 'The Google Sheet connection is not set up yet.', excel_busy: 'The sheet was updated a moment ago. Try again in a minute.', excel_failed: 'Updating the sheet failed. Try again later.',

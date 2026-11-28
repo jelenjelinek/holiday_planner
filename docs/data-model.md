@@ -5,7 +5,8 @@ D1 (SQLite). Source of truth: `worker/db/schema.ts`. All trip data is keyed by `
 | Table | Key | Purpose |
 |---|---|---|
 | `trips` | id | Name, place, start date, days, registration window (`opens`, `closes`, manual `override` open/closed) |
-| `employees` | email | Invite list from the employee .xlsx. Re-import upserts and sets `active = 0` for people no longer listed |
+| `employees` | email | Invite list from the employee .xlsx (Name, Surname, Nickname, Email). Re-import upserts, updates nicknames when the file has the column, and sets `active = 0` for people no longer listed. `nickname` is what the app calls the person everywhere (worker/services/people.ts) |
+| `app_secrets` | name | Values the Worker generates once, e.g. the key for the opaque person ids attendees see instead of emails |
 | `participants` | trip, email | Questionnaire answers: attendance (yes/no; older rows may hold maybe), arrival (Sat/Sun/own) and departure (Wed/own), activities, ski pass days (`skipass_days` 0–2; the old yes/no `skipass` column is unused), home place + coordinates, travel mode, car seats, licence, van driver, diet, allergy, drinks, ladies room, snoring, gear note, current step, `submitted_at` |
 | `rooms` | trip, id | House layout from the template: building, floor, beds, extra beds, ladies only |
 | `bed_assignments` | trip, room, bed | One person per bed, one bed per person (unique trip+email) |
