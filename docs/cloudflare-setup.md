@@ -41,7 +41,10 @@ Local: `VITE_MAPTILER_KEY` in `.env.local`. CI: repository variable `VITE_MAPTIL
 ## 4. GitHub Actions
 Repository secrets: `CLOUDFLARE_API_TOKEN` (template *Edit Cloudflare Workers* + *D1 Edit*, scoped to the account and
 the maptiler.dev zone) and `CLOUDFLARE_ACCOUNT_ID`. Repository variable: `VITE_MAPTILER_KEY`.
-Every push to `main` runs checks, applies D1 migrations and deploys. Action logs are public: never print data in them.
+Merges to `main` are checked by CI. Production deploys run only when someone starts the **Deploy** workflow by hand
+(Actions → Deploy → Run workflow, on `main`); it runs the checks, applies D1 migrations, then deploys. As an extra
+guard, add required reviewers to the GitHub `production` environment (repository settings, not code). Action logs are
+public: never print data in them.
 
 ## Restore
 - Recent mistake: `npx wrangler d1 time-travel restore holiday-planner --timestamp=<ISO time>` (returns a bookmark to undo).
