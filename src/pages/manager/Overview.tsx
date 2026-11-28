@@ -1,5 +1,8 @@
 import { Button, ButtonGroup, Card, Col, Row, Stack, Table } from 'react-bootstrap';
+import type { CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
+import type { Trip } from '../../../shared/types';
+import { timelinePos } from '../../lib/registration';
 import { useMenuSynced, useOverview, useTrip, useUpdateTrip } from '../../api/hooks';
 
 export function Overview() {
@@ -40,15 +43,49 @@ export function Overview() {
           </Table>
         </Card>
       )}
-      <Card body>
-        <h2 className="h5">{t('m.window')} · {t(`reg.${trip.data.registration}`)}</h2>
-        <p className="mb-2">{t('m.opens')}: {fmt(trip.data.registrationOpens)} · {t('m.closes')}: {fmt(trip.data.registrationCloses)}</p>
-        <ButtonGroup>
-          <Button variant={trip.data.registrationOverride === null ? 'primary' : 'outline-primary'} onClick={() => update.mutate({ registrationOverride: null })}>{t('m.auto')}</Button>
-          <Button variant={trip.data.registrationOverride === 'open' ? 'primary' : 'outline-primary'} onClick={() => update.mutate({ registrationOverride: 'open' })}>{t('m.openNow')}</Button>
-          <Button variant={trip.data.registrationOverride === 'closed' ? 'primary' : 'outline-primary'} onClick={() => update.mutate({ registrationOverride: 'closed' })}>{t('m.closeNow')}</Button>
-        </ButtonGroup>
-      </Card>
+      <RegistrationStatus trip={trip.data} fmt={fmt} busy={update.isPending} onMode={(registrationOverride) => update.mutate({ registrationOverride })} />
     </Stack>
+  );
+}
+
+/**
+ * Registration: the state (pill and what it means), the dates with where today sits between them, then the three
+ * modes as a footer (docs/design.md "Grouping").
+ */
+function RegistrationStatus({ trip, fmt, busy, onMode }: {
+  trip: Trip; fmt: (iso: string) => string; busy: boolean; onMode: (mode: 'open' | 'closed' | null) => void;
+}) {
+  const { t } = useTranslation();
+  const state = trip.registration;
+  const mode = trip.registrationOverride ?? 'auto';
+  const modes = [[null, 'm.auto'], ['open', 'm.openNow'], ['closed', 'm.closeNow']] as const;
+  return (
+    <Card className="status-card">
+      <Card.Body>
+        <div className="status-head">
+          <h2 className="h5">{t('m.window')}</h2>
+          <span className={`status-pill is-${state}`}>{t(`m.statusPill.${state}`)}</span>
+          <span className="status-note">{t(`m.statusNote.${state}`)}</span>
+        </div>
+        <div>
+          <dl className="status-dates">
+            <div><dt>{t('m.opens')}</dt><dd>{fmt(trip.registrationOpens)}</dd></div>
+            <div><dt>{t('m.closes')}</dt><dd>{fmt(trip.registrationCloses)}</dd></div>
+          </dl>
+          <div className="status-timeline" role="img" aria-label={t('m.statusToday')}
+            style={{ '--pos': `${timelinePos(trip.registrationOpens, trip.registrationCloses)}%` } as CSSProperties} />
+        </div>
+        <div className="status-actions">
+          <span className="status-actions-label">{t('m.statusMode')}</span>
+          <ButtonGroup>
+            {modes.map(([value, label]) => (
+              <Button key={label} variant={trip.registrationOverride === value ? 'primary' : 'outline-primary'} disabled={busy}
+                aria-pressed={trip.registrationOverride === value} onClick={() => onMode(value)}>{t(label)}</Button>
+            ))}
+          </ButtonGroup>
+          <span className="status-note">{t(`m.modeNote.${mode}`)}</span>
+        </div>
+      </Card.Body>
+    </Card>
   );
 }
