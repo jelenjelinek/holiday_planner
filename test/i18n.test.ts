@@ -41,6 +41,8 @@ describe('i18n', () => {
       // manager pages and sign-in
       'seat_invalid', 'seat_taken', 'line_invalid', 'vehicle_invalid', 'owner_drives', 'own_travel', 'menu_invalid',
       'import_empty', 'unauthenticated', 'forbidden',
+      // after QA pass 1: a chef's recipe is required
+      'recipe_required',
     ];
     expect(codes.filter((c) => !EN[`errors.${c}`])).toEqual([]);
     expect(codes.filter((c) => !CS[`errors.${c}`])).toEqual([]);
