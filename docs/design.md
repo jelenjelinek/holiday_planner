@@ -103,7 +103,7 @@ and `$p-purple`.
 
 | Motif (on the facade) | Component / class | In the app |
 |---|---|---|
-| Sun wheel at the gable top | `SunRosette` | brand mark in the header, the current questionnaire step |
+| Sun wheel at the gable top (login page) | `SunRosette` | brand mark in the header, the current questionnaire step |
 | Six-petal rosette (hexafoil) beside the door | `Hexafoil`, `$sg-hexafoil` | questionnaire steps (filled when done), active manager nav item |
 | Whirl rosette beside the door | `WhirlRosette`, `$sg-whirl` | loading spinner (`SgSpinner`), stat card watermark |
 | Running wave band under the eaves | `.sg-band`, `$sg-wave` | header bottom edge, questionnaire progress bar (`.sg-progress`) |
@@ -123,6 +123,7 @@ and `$p-purple`.
 | SATOR square in an interlace with vines | `SatorKnot` | seal on the questionnaire's Review step |
 | Fluted pilasters with capitals | `.sg-door::before/::after` | either side of the login door |
 | The whole house front at night (slide 1 of the presentation) | `HouseArt`, `MainDoorArt`, `SideDoorArt` | crossroads and outro scenes |
+| The MapTiler mark as sgraffito: outline, lattice, hatched facets, empty centre | `MapTilerMarkGlyph`, `MapTilerSgraffito` (`Logo.tsx`) | middle of the gable on the house |
 
 Baroque ornaments (`src/components/sgraffito/Baroque.tsx`) are outlined with a dark stroke and a lime core, the
 double line typical of scratched scrollwork. Volutes, leaves and Bézier points come from `geometry.ts`.
@@ -134,18 +135,32 @@ quoined wall with two lit windows, the greeting plaque, the date line, a dentil 
 
 Both scenes draw the house of slide 1 of the presentation at night (`House.tsx`: `HouseArt`, `MainDoorArt`,
 `SideDoorArt`, positions in `HOUSE`). The art is a 1000 × 1000 SVG; plaque text and doors are HTML laid over it, sized
-with container query units so the scene scales with its column (best at 760px, its maximum width). Labels come in as
-props, so the scenes need no i18n of their own.
+with container query units so the scene scales with its column. It is 760px wide at most; set `--sg-house-max` on the
+scene for a larger one. Labels come in as props, so the scenes need no i18n of their own.
+
+The facade: three shuttered windows of one size (two upstairs, one in the middle of the wall left of the main door),
+the plaque between the upper windows, a lettered sign over each door saying who it is for (`mainSign`, `sideSign`), and the MapTiler mark scratched into the middle of the gable on the centre line under the apex, in
+place of the sun wheel (`GableGlyph emblem`, `MapTilerSgraffito`): the logo's shape redrawn from its lattice as
+outlines with the outer facets hatched, never in the logo's own colours. Both doors sit in stone surrounds
+(voussoirs, keystone, jamb blocks), without pediments or cornices:
+
+- **Main door** (questionnaire / My trip): arched, a lamplit fanlight with radiating bars over a black transom, two
+  larch-purple leaves with carved lozenge panels, rows of studs, curled strap hinges, a keyhole and a ring knocker.
+- **Side door** (Organisers): a low segmental arch, a blue leaf with boards laid in a herringbone, a small window
+  with crossed iron bars and a rosette, strap hinges, a lock plate and ring pull, and a wrought-iron lantern beside
+  it. Locked: paint and iron go grey, the window and lantern are dark, a padlocked hasp crosses the lock plate.
 
 **Crossroads** (`CrossroadsScene` in `Crossroads.tsx`), after sign-in on every visit:
 
 ```tsx
-<CrossroadsScene title="Allegra!" sub="Scuol 2027" mainLabel="Questionnaire" sideLabel="Organisers"
+<CrossroadsScene title="Allegra!" sub="Scuol 2027" mainSign="Attendees" sideSign="Organisers"
+  mainLabel="Questionnaire" sideLabel="Event manager"
   sideLocked={!me.isManager} sideLockedHint="Only for the organisers" onMain={…} onSide={…} />
 ```
 
 - The arched **main door** leads to the questionnaire (or My trip once submitted); the planked **side door** to the
-  manager pages. Both are real `<button>`s with their caption on the snow below.
+  manager pages. Both are real `<button>`s with their caption on the snow below. The signs over the doors say who
+  each door is for; the captions say where it goes. The side door's sign turns grey while it is locked.
 - Hover and keyboard focus: the leaves swing open onto the lit hall, the door glows and the caption turns blue;
   focus also draws a light-blue ring round the caption.
 - `sideLocked`: grey frame, padlock, unlit window, greyed caption with a lock, `aria-disabled`, `cursor: not-allowed`,
@@ -155,7 +170,8 @@ props, so the scenes need no i18n of their own.
 **Outro** (`OutroScene` in `Outro.tsx`), after the registration is submitted:
 
 ```tsx
-<OutroScene title="See you in Scuol!" sub="Registered" duration={3600} onDone={() => navigate('/my-trip')} />
+<OutroScene title="See you in Scuol!" sub="Registered" mainSign="Attendees" sideSign="Organisers"
+  duration={3600} onDone={() => navigate('/my-trip')} />
 ```
 
 A fixed overlay over the page: the night fades in (0.6s), the house rises into place, the plaque text appears
@@ -165,18 +181,35 @@ the lit house is shown still for at most 1.8s.
 
 ## Vehicles
 
-`src/pages/manager/VehicleArt.tsx`: top views, front at the top, fixed pixel sizes, seats laid over them as HTML.
+`src/pages/manager/VehicleArt.tsx`: top views, front at the top, fixed pixel sizes, seats laid over them as HTML. Drawn
+as cutaways like a seating plan (body shell, windscreen, mirrors, lights, door seams, the cabin floor open), after the
+real cars' top-view proportions: Mercedes Vito about 5.1 × 1.93 m, Škoda Octavia 4.7 × 1.83 m. Lengths are a little
+shorter than to scale because the seat grid is denser than real seats. No tyres: they are hidden under the body
+from above.
 
-| Kind | Seats | Drawing |
-|---|---|---|
-| `van` | 2 + 3 + 3 | `VanBody`: cab, sliding-door rail, luggage strip, rear doors; all passenger vans share one height (`vanHeight`) |
-| `cargo` | 2 + 3 | `CargoBody`: the same cab and width, a bulkhead behind the second row, a long cargo area with tie-down rails, split rear doors (`cargoHeight`, `cargoArea`) |
-| `car` | 2 + 2 | `CarBody`: length grows with its rows (`carHeight`) |
+| Kind | Seats | Drawing | Size (2 + 3 + 3 / 2 + 3 / 2 + 2) |
+|---|---|---|---|
+| `van` | 2 + 3 + 3 | `VanBody`: Vito Tourer. Short sloping bonnet, swept headlights, grille, big windscreen with wipers, small swept-back mirrors, a partition behind the front seats, sliding-door rail on the right, glazed tailgate, corner tail lights | 170 × 346 px |
+| `cargo` | 2 + 3 | `CargoBody`: Vito crew-cab panel van, as long as the passenger van. The same cab and partition, a bulkhead behind the second row, a cargo floor with tie-down rails and rings, split rear doors with hinges (`cargoHeight`, `cargoArea`) | 170 × 346 px |
+| `car` | 2 + 2 | `CarBody`: Octavia liftback. Long creased bonnet, slim headlights, small mirrors, raked windscreen, rear window and a short boot lid with a spoiler lip, wrap-round tail lights (`carHeight`) | 140 × 277 px |
 
-`seatRows(kind, seats)` takes all three kinds. `vehicleLayout(kind, seats, vanRows)` returns the rows, the outer size and
+Every Vito on the plan has the same length. `seatRows(kind, seats)` takes all three kinds. `vehicleLayout(kind, seats, vanRows)` returns the rows, the outer size and
 the cabin box, and `VehicleBody` picks the drawing; the parking lot can use those two instead of branching on the kind.
 A cargo van uses the van's markup with the class `vehicle-cargo` instead of `vehicle-van`; its `.vehicle-luggage`
-box (labelled "Cargo") stretches over the cargo area.
+box (labelled "Cargo") stretches over the cargo area. The seats' cabin box always ends 18px before the back.
+
+## Grouping
+
+Classes in `src/theme/_groups.scss` for a block that asks one main question or shows one status (the variants the
+owner chose in round 2).
+
+- **Main question on its own line** (questionnaire, "Are you coming?"): `.q-lead` on the `Form.Group` holds the
+  label and a `.q-lead-hint` on the left and a larger toggle (`.choice-group.choice-group-lg`) on the right, on a
+  tinted panel above the questions that depend on it.
+- **Status, then dates, then actions** (Overview, registration): `.status-card` with `.status-head` (title,
+  `.status-pill` with `is-open`, `is-scheduled` or `is-closed`, `.status-note`), `.status-dates`
+  (`dl > div > dt + dd`) and a `.status-timeline` bar showing where today sits between the dates (`--pos`), then
+  `.status-actions` as a tinted footer (label, the three mode buttons, a note on what the current mode does).
 
 ## Rules
 

@@ -1,17 +1,23 @@
 // The front of an Engadine house at night, after slide 1 of the presentation: larch gable with the sun wheel, a
-// dentil band under the eaves, quoins, two shuttered windows, the inscription plaque, the arched main door and a
-// smaller side door. Used by the crossroads and outro scenes. Drawn in a 1000 × 1000 box (facade 0–860, snow
-// below); the scenes lay HTML (plaque text, door buttons) over it at the positions in HOUSE. Colours come from the
-// .sg-o-* classes, so nothing here holds a colour value.
-import { GableGlyph, HexafoilGlyph, WindowGlyph } from './Ornaments';
-import { range } from './geometry';
+// dentil band under the eaves, the MapTiler mark scratched into the middle of the gable, quoins, three shuttered
+// windows, the inscription plaque, the arched main door and the smaller side door with its lantern, each door with
+// a lettered sign saying who it is for. Used by the crossroads and
+// outro scenes. Drawn in a 1000 × 1000 box (facade 0–860, snow below); the scenes lay HTML (plaque text, door
+// buttons) over it at the positions in HOUSE. Colours come from the .sg-o-* / .sg-s-* classes, never from values here.
+import { useId, type ReactNode } from 'react';
+import { MapTilerSgraffito } from './Logo';
+import { GableGlyph, WindowGlyph } from './Ornaments';
+import { polar, range, volute } from './geometry';
 
 /** Positions in the 1000 × 1000 drawing, for the HTML laid over it. */
 export const HOUSE = {
   w: 1000, h: 1000, ground: 860,
-  plaque: { x: 362, y: 332, w: 276, h: 84 },
+  plaque: { x: 360, y: 332, w: 280, h: 84 },
   mainDoor: { x: 418, y: 564, w: 164, h: 296 },
-  sideDoor: { x: 700, y: 660, w: 96, h: 200 },
+  sideDoor: { x: 693, y: 646, w: 110, h: 214 },
+  /** Lettered signs over the doors (who each door is for); the text is HTML. */
+  mainSign: { x: 404, y: 462, w: 192, h: 44 },
+  sideSign: { x: 664, y: 564, w: 168, h: 38 },
 };
 
 /** CSS box (percentages of the drawing) for an element laid over the house. */
@@ -19,15 +25,77 @@ export function houseBox(r: { x: number; y: number; w: number; h: number }) {
   return { left: `${(r.x / HOUSE.w) * 100}%`, top: `${(r.y / HOUSE.h) * 100}%`, width: `${(r.w / HOUSE.w) * 100}%`, height: `${(r.h / HOUSE.h) * 100}%` };
 }
 
-/** The house without its two door leaves (those are drawn by MainDoorArt and SideDoorArt). */
-export function HouseArt({ sideLocked, className }: { sideLocked?: boolean; className?: string }) {
+/** Stone arch round the main door: voussoirs between the outer and inner arch, a keystone on top. */
+function MainSurround() {
+  const cx = 500, cy = 646, inner = 82, outer = 106;
+  const joints = range(11).filter((i) => i !== 5).map((i) => {
+    const a = (i - 5) * 16.4; // fan of joints either side of the keystone (0° = up)
+    const [x1, y1] = polar(inner, a), [x2, y2] = polar(outer, a);
+    return `M${cx + x1} ${cy + y1}L${cx + x2} ${cy + y2}`;
+  }).join('');
+  return (
+    <g>
+      <path fillRule="evenodd" className="sg-o-lime" strokeWidth={2}
+        d={`M394 860V${cy}A${outer} ${outer} 0 0 1 606 ${cy}V860ZM418 860V${cy}A${inner} ${inner} 0 0 1 582 ${cy}V860Z`} />
+      <path d={joints} strokeWidth={1.4} />
+      {/* Jamb blocks down both sides. */}
+      <path d={range(6).map((i) => `M394 ${676 + i * 32}H418M582 ${676 + i * 32}H606`).join('')} strokeWidth={1.4} />
+      <path d="M486 536L514 536L511 566L489 566Z" className="sg-o-lime" strokeWidth={2} />
+      <path d="M500 543L504 551L500 559L496 551Z" fill="currentColor" stroke="none" />
+    </g>
+  );
+}
+
+/** Stone surround of the side door: a low segmental arch with a keystone and jamb blocks. */
+function SideSurround() {
+  return (
+    <g>
+      <path fillRule="evenodd" className="sg-o-lime" strokeWidth={2}
+        d="M679 860V650Q748 618 817 650V860ZM693 860V664Q748 640 803 664V860Z" />
+      <path d="M679 690H693M803 690H817M679 734H693M803 734H817M679 778H693M803 778H817M679 822H693M803 822H817M701 658L694 645M795 658L802 645M722 651L719 637M774 651L777 637" strokeWidth={1.3} />
+      <path d="M738 630H758L755 654H741Z" className="sg-o-lime" strokeWidth={1.8} />
+    </g>
+  );
+}
+
+/** A wrought-iron wall lantern on a scrolled bracket; lit unless `dark`. */
+function Lantern({ dark }: { dark?: boolean }) {
+  return (
+    <g transform="translate(856 676)">
+      {!dark && <circle cx={0} cy={30} r={34} className="sg-o-lamp sg-halo" stroke="none" />}
+      <path d={volute([-26, 0], [-12, -2], [-6, 8], 6, -90, 1)} className="sg-s-iron" strokeWidth={2.2} />
+      <path d="M-28 -8V8M-28 0H0V10" className="sg-s-iron" strokeWidth={2.6} />
+      <path d="M-11 18L0 10L11 18Z" className="sg-o-iron" stroke="none" />
+      <path d="M-9 18H9L7 46H-7Z" className={dark ? 'sg-o-glass' : 'sg-o-lamp'} strokeWidth={1.6} />
+      <path d="M0 18V46M-8 32H8" className="sg-s-iron" strokeWidth={1.2} />
+      <path d="M-10 46H10L6 52H-6Z" className="sg-o-iron" stroke="none" />
+    </g>
+  );
+}
+
+/** A small lettered tablet over a door: lime panel, scratched double frame, a dot at each end. */
+function DoorSign({ x, y, w, h }: { x: number; y: number; w: number; h: number }) {
+  return (
+    <g>
+      <rect x={x} y={y} width={w} height={h} className="sg-o-lime" strokeWidth={2.2} />
+      <rect x={x + 5} y={y + 5} width={w - 10} height={h - 10} strokeWidth={1} />
+      <circle cx={x + 13} cy={y + h / 2} r={2.6} fill="currentColor" stroke="none" />
+      <circle cx={x + w - 13} cy={y + h / 2} r={2.6} fill="currentColor" stroke="none" />
+    </g>
+  );
+}
+
+/**
+ * The house without its two door leaves (those are drawn by MainDoorArt and SideDoorArt). `signs` adds the empty
+ * tablets over the doors for the scene to letter.
+ */
+export function HouseArt({ sideLocked, signs, className }: { sideLocked?: boolean; signs?: boolean; className?: string }) {
   const quoins = range(10).map((i) => ({ y: 262 + i * 58, long: i % 2 === 0 }));
   return (
     <svg viewBox={`0 0 ${HOUSE.w} ${HOUSE.h}`} className={`sg-house-art ${className ?? ''}`} aria-hidden fill="none" stroke="currentColor" strokeWidth={2} strokeLinejoin="round">
-      {/* Snow in front, with the path that forks to the two doors. */}
       {/* Wide and deep, so the snow reaches the edges of any scene (the scene clips it). */}
       <rect x={-3000} y={HOUSE.ground} width={7000} height={3000} className="sg-o-snow" stroke="none" />
-      <path d="M420 1000C450 940 440 890 418 860H582C568 884 600 900 700 860H796C700 920 560 940 580 1000Z" className="sg-o-plaster sg-path" stroke="none" />
+      <path d="M420 1000C450 940 440 890 418 860H582C568 884 600 900 693 860H803C700 920 560 940 580 1000Z" className="sg-o-plaster sg-path" stroke="none" />
       <rect x={0} y={240} width={1000} height={620} className="sg-o-wall" stroke="none" />
       {quoins.map(({ y, long }) => (
         <g key={y} className="sg-o-plaster">
@@ -35,73 +103,146 @@ export function HouseArt({ sideLocked, className }: { sideLocked?: boolean; clas
           <rect x={long ? 912 : 944} y={y} width={long ? 78 : 46} height={50} />
         </g>
       ))}
-      <GableGlyph sunY={120} />
+      {/* The MapTiler mark in the middle of the gable, on the centre line under the apex. */}
+      <GableGlyph sunY={160} emblem={<MapTilerSgraffito scale={2.3} />} />
       {/* Dentil band under the eaves. */}
       <rect x={0} y={252} width={1000} height={26} className="sg-o-lime" stroke="none" />
       {range(46).map((i) => <rect key={i} x={32 + i * 20.6} y={262} width={11} height={10} fill="currentColor" stroke="none" />)}
-      <g className="sg-win-1" transform="translate(150 330) scale(1.7)" strokeWidth={1.32}><WindowGlyph /></g>
-      <g className="sg-win-2" transform="translate(646 330) scale(1.7)" strokeWidth={1.32}><WindowGlyph /></g>
-      {/* Inscription plaque with its cornice and a small pediment; the text is HTML (see the scenes). */}
-      <rect x={352} y={322} width={296} height={104} className="sg-o-lime" strokeWidth={3} />
-      <rect x={362} y={332} width={276} height={84} strokeWidth={1.6} />
-      <path d="M344 322H656L640 304H360Z" className="sg-o-lime" />
-      {range(14).map((i) => <rect key={i} x={366 + i * 20} y={310} width={10} height={9} fill="currentColor" stroke="none" />)}
+      <g className="sg-win-1" transform="translate(104 334) scale(1.6)" strokeWidth={1.4}><WindowGlyph /></g>
+      <g className="sg-win-2" transform="translate(704 334) scale(1.6)" strokeWidth={1.4}><WindowGlyph /></g>
+      {/* Inscription plaque with its cornice and a small pediment, clear of both windows; the text is HTML. */}
+      <rect x={350} y={322} width={300} height={104} className="sg-o-lime" strokeWidth={3} />
+      <rect x={360} y={332} width={280} height={84} strokeWidth={1.6} />
+      <path d="M342 322H658L642 304H358Z" className="sg-o-lime" />
+      {range(14).map((i) => <rect key={i} x={365 + i * 20.5} y={310} width={10} height={9} fill="currentColor" stroke="none" />)}
       <path d="M480 304L500 282 520 304Z" className="sg-o-lime" />
       <circle cx={500} cy={296} r={3.4} fill="currentColor" stroke="none" />
-      {/* Main door: pediment with dentils, fluted pilasters with capitals, the larch arch. */}
-      <path d="M380 536L500 504 620 536Z" className="sg-o-lime" />
-      {range(12).map((i) => <rect key={i} x={386 + i * 20} y={540} width={10} height={9} fill="currentColor" stroke="none" />)}
-      <path d="M380 860V628M366 860V628M620 860V628M634 860V628" strokeWidth={2.4} />
-      <path d="M356 628H390V612H356ZM610 628H644V612H610Z" className="sg-o-lime" />
-      <path d="M396 860V640A104 104 0 0 1 604 640V860Z" className="sg-o-larch" stroke="none" />
-      <g transform="translate(250 740) scale(0.9)"><HexafoilGlyph /></g>
-      {/* Side door: a plain frame under a small cornice; grey while it is locked. */}
+      {/* Main door: fluted pilasters with capitals, the stone arch. */}
+      <path d="M378 860V628M366 860V628M622 860V628M634 860V628" strokeWidth={2.4} />
+      <path d="M356 628H388V612H356ZM612 628H644V612H612Z" className="sg-o-lime" />
+      <MainSurround />
+      {/* A third window, the size of the upper ones, in the middle of the wall left of the main door. */}
+      <g className="sg-win-3" transform="translate(126 596) scale(1.6)" strokeWidth={1.4}><WindowGlyph /></g>
+      {signs && <><DoorSign {...HOUSE.mainSign} /><DoorSign {...HOUSE.sideSign} /></>}
+      {/* Side door: stone surround and lantern; the lantern is out while the door is locked. */}
       <g className={sideLocked ? 'sg-side-frame sg-locked' : 'sg-side-frame'}>
-        <path d="M672 648H824L810 630H686Z" className="sg-o-lime" />
-        {range(6).map((i) => <rect key={i} x={696 + i * 18} y={634} width={8} height={7} fill="currentColor" stroke="none" />)}
-        <path d="M688 860V648H808V860H796V660H700V860Z" className="sg-frame" />
+        <SideSurround />
+        <Lantern dark={sideLocked} />
       </g>
     </svg>
   );
 }
 
-/** The two leaves of the arched main door (box HOUSE.mainDoor), lamplit glass with larch bars. */
+/** Rows of nail heads along a line, the studs of an Engadine door. */
+function Studs({ x1, y1, x2, y2, n }: { x1: number; y1: number; x2: number; y2: number; n: number }) {
+  return <>{range(n).map((i) => <circle key={i} cx={x1 + ((x2 - x1) * i) / (n - 1)} cy={y1 + ((y2 - y1) * i) / (n - 1)} r={1.7} className="sg-o-stud" />)}</>;
+}
+
+/** A raised panel with a carved lozenge and a small rosette, studs along its top. */
+function Panel({ x, y, w, h }: { x: number; y: number; w: number; h: number }) {
+  const cx = x + w / 2, cy = y + h / 2;
+  return (
+    <g>
+      <rect x={x} y={y} width={w} height={h} className="sg-o-larch-light" strokeWidth={1.4} />
+      <rect x={x + 5} y={y + 5} width={w - 10} height={h - 10} className="sg-s-larch" strokeWidth={1} />
+      <path d={`M${cx} ${y + 10}L${x + w - 10} ${cy}L${cx} ${y + h - 10}L${x + 10} ${cy}Z`} className="sg-o-larch" strokeWidth={1.4} />
+      <path d={`M${cx} ${y + 18}L${x + w - 18} ${cy}L${cx} ${y + h - 18}L${x + 18} ${cy}Z`} className="sg-s-lime" strokeWidth={1} />
+      <circle cx={cx} cy={cy} r={4} className="sg-o-stud" />
+      <Studs x1={x + 3} y1={y - 6} x2={x + w - 3} y2={y - 6} n={6} />
+    </g>
+  );
+}
+
+/** Strap hinge with a curled end, from the hinge side (x 0) into the leaf. */
+function StrapHinge({ y, len }: { y: number; len: number }) {
+  return (
+    <g>
+      <path d={`M0 ${y - 4}H${len - 10}L${len} ${y}L${len - 10} ${y + 4}H0Z`} className="sg-o-iron" stroke="none" />
+      <path d={volute([len - 4, y], [len + 4, y - 6], [len - 2, y - 10], 4, 0, -1, 1)} className="sg-s-iron" strokeWidth={1.8} />
+      <circle cx={8} cy={y} r={1.4} className="sg-o-stud" />
+      <circle cx={len - 18} cy={y} r={1.4} className="sg-o-stud" />
+    </g>
+  );
+}
+
+/** One leaf of the main door (the left one; the right one is its mirror), 82 × 207 from y 89. */
+function MainLeaf({ extra }: { extra?: ReactNode }) {
+  return (
+    <g>
+      <rect x={0} y={89} width={82} height={207} className="sg-o-larch" strokeWidth={1.6} />
+      <Panel x={11} y={106} w={60} h={78} />
+      <Panel x={11} y={208} w={60} h={78} />
+      <StrapHinge y={120} len={46} />
+      <StrapHinge y={272} len={46} />
+      <path d="M80 89V296" className="sg-s-larch" strokeWidth={2} />
+      {extra}
+    </g>
+  );
+}
+
+/**
+ * The arched main door (box HOUSE.mainDoor): a lamplit fanlight with radiating bars over two larch leaves with
+ * carved lozenge panels, studs, strap hinges and a knocker. The leaves swing open on hover (see _scenes.scss).
+ */
 export function MainDoorArt() {
+  const spokes = range(7).map((i) => { const [x, y] = polar(80, -90 + (i + 1) * 22.5); return `M82 84L${82 + x} ${84 + y}`; }).join('');
   return (
     <svg viewBox="0 0 164 296" className="sg-door-art" aria-hidden fill="none" stroke="currentColor" strokeWidth={2} strokeLinejoin="round">
       <path d="M0 296V82A82 82 0 0 1 164 82V296Z" className="sg-door-inside" stroke="none" />
+      {/* Fanlight: fixed glazing above the transom. */}
+      <path d="M0 84V82A82 82 0 0 1 164 82V84Z" className="sg-o-lamp" />
+      <path d={spokes} className="sg-s-larch" strokeWidth={2.4} />
+      <path d="M30 84A52 52 0 0 1 134 84" className="sg-s-larch" strokeWidth={1.6} />
+      <path d="M66 84A16 16 0 0 1 98 84Z" className="sg-o-larch" strokeWidth={1.6} />
+      <path d="M2 82A80 80 0 0 1 162 82" className="sg-s-larch" strokeWidth={4} />
+      <rect x={0} y={82} width={164} height={8} className="sg-o-iron" stroke="none" />
       <g className="sg-leaf sg-leaf-l">
-        <path d="M0 296V82A82 82 0 0 1 82 0V296Z" className="sg-o-lamp" />
-        <path d="M2 136H80M80 2V296" className="sg-o-bar" strokeWidth={5} />
-        <circle cx={70} cy={190} r={3.5} fill="currentColor" stroke="none" />
+        <MainLeaf extra={<><rect x={66} y={190} width={8} height={14} rx={1.5} className="sg-o-iron" stroke="none" /><circle cx={70} cy={195} r={1.4} className="sg-o-stud" /></>} />
       </g>
       <g className="sg-leaf sg-leaf-r">
-        <path d="M82 0A82 82 0 0 1 164 82V296H82Z" className="sg-o-lamp" />
-        <path d="M84 136H162M84 2V296" className="sg-o-bar" strokeWidth={5} />
-        <circle cx={94} cy={190} r={3.5} fill="currentColor" stroke="none" />
+        <g transform="translate(164 0) scale(-1 1)">
+          <MainLeaf extra={<g><circle cx={64} cy={186} r={4.5} className="sg-o-iron" stroke="none" /><circle cx={64} cy={198} r={9} className="sg-s-iron" strokeWidth={2.6} /></g>} />
+        </g>
       </g>
     </svg>
   );
 }
 
-/** The side door leaf (box HOUSE.sideDoor): a planked door with a small window; a padlock while it is locked. */
+/**
+ * The side door leaf (box HOUSE.sideDoor): painted boards laid in a herringbone under a small barred window, iron
+ * strap hinges, a lock plate and ring pull. Locked: greyed out with a padlocked hasp across the lock plate.
+ */
 export function SideDoorArt({ locked }: { locked?: boolean }) {
+  const clip = `${useId().replace(/[^a-zA-Z0-9_-]/g, '')}-field`;
+  const chevrons = range(10).map((i) => `M12 ${84 + i * 12}L55 ${102 + i * 12}L98 ${84 + i * 12}`).join('');
   return (
-    <svg viewBox="0 0 96 200" className="sg-door-art" aria-hidden fill="none" stroke="currentColor" strokeWidth={2} strokeLinejoin="round">
-      <rect width={96} height={200} className="sg-door-inside sg-door-inside-lamp" stroke="none" />
+    <svg viewBox="0 0 110 214" className="sg-door-art" aria-hidden fill="none" stroke="currentColor" strokeWidth={2} strokeLinejoin="round">
+      <defs><clipPath id={clip}><rect x={10} y={82} width={90} height={124} /></clipPath></defs>
+      <path d="M0 214V18Q55 -6 110 18V214Z" className="sg-door-inside sg-door-inside-lamp" stroke="none" />
       <g className="sg-leaf sg-leaf-l">
-        <rect x={1} y={1} width={94} height={199} className="sg-o-lime sg-side-leaf" />
-        <rect x={22} y={18} width={52} height={44} className={locked ? 'sg-o-glass' : 'sg-o-lamp'} />
-        <path d="M48 18V62M22 40H74" className="sg-o-bar" strokeWidth={3} />
-        <path d="M24 78V188M48 78V188M72 78V188" strokeWidth={1.2} opacity={0.6} />
-        <path d="M12 74H84M12 192H84" strokeWidth={1.6} />
-        {locked ? (
-          <g transform="translate(74 124)" className="sg-padlock">
-            <path d="M-7 0V-7A7 7 0 0 1 7 -7V0" strokeWidth={3} />
-            <rect x={-10} y={0} width={20} height={16} rx={2} fill="currentColor" stroke="none" />
-            <circle cx={0} cy={7} r={2.4} className="sg-o-lime" stroke="none" />
+        <path d="M1 214V18Q55 -5 109 18V214Z" className="sg-side-leaf" strokeWidth={1.6} />
+        {/* Barred window with a little rosette where the bars cross. */}
+        <rect x={32} y={24} width={46} height={44} className={locked ? 'sg-o-glass' : 'sg-o-lamp'} strokeWidth={1.6} />
+        <path d="M32 24L78 68M78 24L32 68M55 24V68M32 46H78" className="sg-s-iron" strokeWidth={2} />
+        <circle cx={55} cy={46} r={5} className="sg-o-iron" stroke="none" />
+        <circle cx={55} cy={46} r={1.6} className="sg-o-stud" />
+        {/* Herringbone boards in a framed field. */}
+        <path d={chevrons} clipPath={`url(#${clip})`} className="sg-s-board" strokeWidth={1.2} />
+        <path d="M55 82V206" className="sg-s-board" strokeWidth={1.2} />
+        <rect x={10} y={82} width={90} height={124} className="sg-s-board" strokeWidth={1.6} />
+        <StrapHinge y={40} len={30} />
+        <StrapHinge y={186} len={56} />
+        <rect x={80} y={116} width={14} height={28} rx={2} className="sg-o-iron" stroke="none" />
+        <path d="M87 121.6a2.4 2.4 0 1 1 -0.01 0L89 132H85Z" className="sg-o-stud" stroke="none" />
+        <circle cx={87} cy={158} r={7} className="sg-s-iron" strokeWidth={2.4} />
+        {locked && (
+          <g className="sg-padlock">
+            <rect x={66} y={124} width={36} height={6} rx={2} className="sg-o-iron" stroke="none" />
+            <path d="M93 136V130A6 6 0 0 1 105 130V136" className="sg-s-iron" strokeWidth={3} />
+            <rect x={90} y={136} width={18} height={15} rx={2.5} className="sg-o-iron" stroke="none" />
+            <circle cx={99} cy={143} r={2.2} className="sg-o-stud" />
           </g>
-        ) : <circle cx={80} cy={128} r={3.5} fill="currentColor" stroke="none" />}
+        )}
       </g>
     </svg>
   );

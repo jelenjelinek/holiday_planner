@@ -1,7 +1,10 @@
-// Small line drawings of the vehicles seen from above, front at the top, for the parking lot (after the
-// organisers' sketches): a passenger van (2 + 3 + 3), a cargo van (2 + 3 and a large cargo area) and a car
-// (2 + 2). Drawn at fixed pixel sizes so nothing stretches; the seats are laid over them as HTML at the positions
-// below. Colours come from the theme (.vehicle-art in main.scss).
+// Line drawings of the vehicles seen from above, front at the top, for the parking lot: a Mercedes Vito passenger
+// van (2 + 3 + 3), a Vito crew-cab cargo van (2 + 3 and a cargo area) and a Škoda Octavia (2 + 2). Drawn as cutaways
+// like a seating plan: body shell, windscreen, mirrors and lights, the cabin floor open so the seats (HTML, at the
+// positions below) sit inside. Proportions follow the real cars (Vito about 5.1 × 1.93 m, Octavia 4.7 × 1.83 m),
+// shortened where the seat grid is denser than real seats. Fixed pixel sizes so nothing stretches; colours come
+// from the theme (.vehicle-art in main.scss).
+import type { ReactNode } from 'react';
 
 export type VehicleKind = 'car' | 'van' | 'cargo';
 
@@ -21,55 +24,81 @@ export function seatRows(kind: VehicleKind, seats: number): number[][] {
   return rows;
 }
 
+/** Mirror a left-hand detail onto the right side of a drawing `w` wide. */
+function Both({ w, children }: { w: number; children: ReactNode }) {
+  return <>{children}<g transform={`translate(${w} 0) scale(-1 1)`}>{children}</g></>;
+}
+
 /**
- * Van: all vans on the plan have the same size, long enough for the van with the most seat rows. Front row in the
- * cab, rear rows behind the B-pillar, a thin luggage strip, rear doors.
+ * Van (Vito): all passenger vans on the plan have the same length, enough for the van with the most seat rows.
+ * Front row behind the dashboard, rear rows behind the B-pillar, a luggage area, the tailgate. The seats' cabin box
+ * ends 18px before the back of the drawing.
  */
-export const VAN = { w: 170, cabin: { left: 20, top: 66, width: 130 }, rearTop: 56, luggage: 34 };
+export const VAN = { w: 170, cabin: { left: 20, top: 104, width: 130 }, rearTop: 72, luggage: 62 };
 /** Height of a van drawing with this many seat rows (front row included). */
 export const vanHeight = (rows: number) => VAN.cabin.top + VAN.rearTop + (Math.max(rows, 2) - 1) * (SEAT.h + SEAT.gap) + VAN.luggage + 18;
 /** Where the last seat row of a van (passenger or cargo) ends, from the top of the drawing. */
+/** The partition behind the front row of both vans, halfway to the second row. */
+const VAN_PARTITION = VAN.cabin.top + SEAT.h + (VAN.rearTop - SEAT.h) / 2;
 const vanSeatsEnd = (rows: number) => VAN.cabin.top + VAN.rearTop + (Math.max(rows, 2) - 1) * (SEAT.h + SEAT.gap) - SEAT.gap;
 
-/** Wheels, mirrors, bonnet and windscreen: the front of both vans. */
-function VanFront({ h }: { h: number }) {
+/** Vito shell: short sloping bonnet, big curved windscreen, mirrors on the A-pillars, flat flanks, square back. */
+function VitoShell({ h, children }: { h: number; children?: ReactNode }) {
+  const w = VAN.w;
+  const outline = `M85 2C118 2 138 3 148 9C155 13 157 22 157.5 34L158.5 50C159.6 62 159.6 86 158.5 98L158 ${h - 110}`
+    + `C159.6 ${h - 98} 159.6 ${h - 70} 158.5 ${h - 58}L158 ${h - 14}C158 ${h - 6} 154 ${h - 2} 146 ${h - 2}L24 ${h - 2}`
+    + `C16 ${h - 2} 12 ${h - 6} 12 ${h - 14}L11.5 ${h - 58}C10.4 ${h - 70} 10.4 ${h - 98} 12 ${h - 110}L11.5 98`
+    + 'C10.4 86 10.4 62 11.5 50L12.5 34C13 22 15 13 22 9C32 3 52 2 85 2Z';
   return (
-    <>
-      {/* Wheels: round-ended, sticking out a little at both sides. */}
-      <rect className="tyre" x="0" y="64" width="14" height="38" rx="7" />
-      <rect className="tyre" x="156" y="64" width="14" height="38" rx="7" />
-      <rect className="tyre" x="0" y={h - 72} width="14" height="38" rx="7" />
-      <rect className="tyre" x="156" y={h - 72} width="14" height="38" rx="7" />
-      <path className="mirror" d="M9 40 L-3 36 Q-6 41 -2 46 L9 48 Z M161 40 L173 36 Q176 41 172 46 L161 48 Z" />
-      <path className="body" d={`M32 4 Q85 -1 138 4 Q160 7 162 30 L162 ${h - 12} Q162 ${h - 2} 150 ${h - 2} L20 ${h - 2} Q8 ${h - 2} 8 ${h - 12} L8 30 Q10 7 32 4 Z`} />
-      <path className="line" d="M26 11 Q85 5 144 11 M40 18 L44 34 M130 18 L126 34" />
-      <path className="glass" d="M18 38 Q85 26 152 38 L146 60 Q85 53 24 60 Z" />
-      {/* B-pillar behind the cab. */}
-      <path className="line" d="M12 116 L158 116" />
-    </>
-  );
-}
-
-/** Passenger van: front row in the cab, rows of three behind a sliding door (right side), luggage strip, rear doors. */
-export function VanBody({ h }: { h: number }) {
-  return (
-    <svg className="vehicle-art" width={VAN.w} height={h} viewBox={`0 0 ${VAN.w} ${h}`} aria-hidden="true">
-      <VanFront h={h} />
-      <path className="line" d={`M14 122 L14 ${h - 18} M156 122 L156 ${h - 18}`} />
-      {/* Sliding door rail. */}
-      <path className="line" d="M160 124 L160 196" />
-      <path className="line" d={`M12 ${h - 14} L158 ${h - 14} M85 ${h - 14} L85 ${h - 2}`} />
+    <svg className="vehicle-art" width={w} height={h} viewBox={`0 0 ${w} ${h}`} aria-hidden="true">
+      {/* Door mirrors: small, swept back, in body colour. */}
+      <Both w={w}><path className="mirror" d="M12 60.5C8 60 4.6 61.6 3.6 65L3.2 69C4.6 71 8 71.4 12 70.8Z" /><path className="line" d="M5.6 65.2L5.4 68.8" /></Both>
+      <path className="body" d={outline} />
+      {/* Open cabin floor, from the dashboard to the tailgate. */}
+      <path className="interior" d={`M19 99C50 95 120 95 151 99L151.5 ${h - 15}H18.5Z`} />
+      <path className="dash" d="M19 99C50 95 120 95 151 99L151 105C120 101 50 101 19 105Z" />
+      {/* Partition behind the driver and front passenger. */}
+      <path className="partition" d={`M19 ${VAN_PARTITION}H151`} />
+      <path className="trim" d={`M19 ${VAN_PARTITION - 3}V${VAN_PARTITION + 3}M151 ${VAN_PARTITION - 3}V${VAN_PARTITION + 3}`} />
+      {/* Nose: bumper, headlights, bonnet creases, windscreen. */}
+      <path className="line" d="M26 13C52 8.5 118 8.5 144 13" />
+      <Both w={w}>
+        <path className="lamp" d="M14.5 29C16.5 19 24.5 12 37 9.6L50 9.2C49 13 47.6 16.4 45.6 19.2C34 19.6 23.5 23 14.5 29Z" />
+        <path className="line" d="M46 20C51 34 54 44 55 55" />
+        {/* Shoulder line along the flank. */}
+        <path className="line" d={`M15.5 104V${h - 20}`} />
+      </Both>
+      <path className="line" d="M53 11C70 9.2 100 9.2 117 11L115.5 17C100 15.6 70 15.6 54.5 17Z" />
+      <path className="glass" d="M19 57C50 50 120 50 151 57L146 95C113 90.5 57 90.5 24 95Z" />
+      <path className="line" d="M58 93.5L64 70M112 93.5L106 70" />
+      {/* Door seams on both flanks behind the front seats. */}
+      <path className="trim" d="M11 152H19M151 152H159" />
+      {children}
+      {/* Back: tail lights on the corners and the bumper. */}
+      <Both w={w}><path className="tail" d={`M12.2 ${h - 46}H17L17.6 ${h - 17}L12.4 ${h - 14}Z`} /></Both>
+      <path className="line" d={`M20 ${h - 6}H150`} />
     </svg>
   );
 }
 
+/** Passenger van (Vito Tourer): rows of three behind a sliding door on the right, luggage area, glazed tailgate. */
+export function VanBody({ h }: { h: number }) {
+  return (
+    <VitoShell h={h}>
+      <path className="rail" d="M160.5 160V232" />
+      <path className="trim" d="M151 234H159" />
+      <path className="glass" d={`M22 ${h - 14}H148L146 ${h - 8}H24Z`} />
+    </VitoShell>
+  );
+}
+
 /**
- * Cargo van: the same cab and width as the passenger van, one row of three behind it, then a bulkhead and a long
- * cargo area with tie-down rails and split rear doors. Lay the seats over it like a van's; the cargo area is the
- * van's "luggage" box stretched to the rest of the cabin (see CARGO.area).
+ * Cargo van (Vito Mixto): the same cab, width and length as the passenger van (2 + 3 + 3), one row of three behind
+ * the cab, then a bulkhead and the cargo area with tie-down rails and split rear doors. Lay the seats over it like a van's; the cargo area
+ * is the van's "luggage" box stretched to the rest of the cabin (see cargoArea).
  */
-export const CARGO = { w: VAN.w, cabin: VAN.cabin, rearTop: VAN.rearTop, length: 150 };
-/** Height of a cargo van drawing with this many seat rows (front row included; normally 2). */
+export const CARGO = { w: VAN.w, cabin: VAN.cabin, rearTop: VAN.rearTop, length: 104 };
+/** Height of a cargo van drawing with this many seat rows (front row included; normally 2): as long as an 8-seat van. */
 export const cargoHeight = (rows: number) => vanSeatsEnd(rows) + 8 + CARGO.length + 18;
 /** The cargo area (px from the drawing's top left) for a cargo van with this many seat rows. */
 export const cargoArea = (rows: number) => {
@@ -79,45 +108,62 @@ export const cargoArea = (rows: number) => {
 
 export function CargoBody({ h, rows = 2 }: { h: number; rows?: number }) {
   const bulkhead = vanSeatsEnd(rows) + 4;
+  const rings = Array.from({ length: 4 }, (_, i) => bulkhead + 22 + i * ((h - bulkhead - 50) / 3));
   return (
-    <svg className="vehicle-art" width={CARGO.w} height={h} viewBox={`0 0 ${CARGO.w} ${h}`} aria-hidden="true">
-      <VanFront h={h} />
-      <path className="line" d={`M14 122 L14 ${bulkhead} M156 122 L156 ${bulkhead}`} />
-      <path className="line" d="M160 124 L160 166" />
-      {/* Bulkhead between the seats and the cargo area. */}
-      <path className="bulkhead" d={`M10 ${bulkhead} L160 ${bulkhead}`} />
-      {/* Cargo floor: tie-down rails along both walls, rings in between. */}
-      <path className="rail" d={`M15 ${bulkhead + 10} L15 ${h - 20} M155 ${bulkhead + 10} L155 ${h - 20}`} />
-      {Array.from({ length: 4 }, (_, i) => bulkhead + 26 + i * ((h - bulkhead - 60) / 3)).map((y) => (
-        <g key={y}><circle className="ring" cx="15" cy={y} r="2.5" /><circle className="ring" cx="155" cy={y} r="2.5" /></g>
-      ))}
+    <VitoShell h={h}>
+      <path className="rail" d="M160.5 160V214" />
+      <path className="trim" d="M151 216H159" />
+      {/* Bulkhead between the seats and the cargo area; cargo floor with tie-down rails and rings. */}
+      <path className="bulkhead" d={`M19 ${bulkhead}H151`} />
+      <path className="cargo-floor" d={`M24 ${bulkhead + 6}H146V${h - 20}H24Z`} />
+      <Both w={VAN.w}>
+        <path className="tie-rail" d={`M24 ${bulkhead + 10}V${h - 24}`} />
+        {rings.map((y) => <circle key={y} className="ring" cx="24" cy={y} r="2.4" />)}
+      </Both>
       {/* Split rear doors with hinges. */}
-      <path className="line" d={`M12 ${h - 14} L158 ${h - 14} M85 ${h - 14} L85 ${h - 2}`} />
-      <path className="bulkhead" d={`M20 ${h - 1} L32 ${h - 1} M138 ${h - 1} L150 ${h - 1}`} />
-    </svg>
+      <path className="trim" d={`M85 ${h - 15}V${h - 2}`} />
+      <Both w={VAN.w}><path className="hinge" d={`M18 ${h - 12}V${h - 7}M18 ${h - 30}V${h - 25}`} /></Both>
+    </VitoShell>
   );
 }
 
-/** Car: width fixed, length grows with its rows of seats; rear window and boot behind the last row. */
-export const CAR = { w: 140, cabin: { top: 84 } };
-export const carHeight = (rows: number) => CAR.cabin.top + rows * (SEAT.h + SEAT.gap) - SEAT.gap + 62;
+/** Car (Octavia liftback): width fixed, length grows with its rows of seats; rear window, boot and bumper behind. */
+export const CAR = { w: 140, cabin: { top: 100 } };
+/** Behind the last seat row: rear window, boot lid and bumper. */
+const CAR_TAIL = 92;
+export const carHeight = (rows: number) => CAR.cabin.top + rows * (SEAT.h + SEAT.gap) - SEAT.gap + CAR_TAIL;
 
 export function CarBody({ rows }: { rows: number }) {
-  const h = carHeight(rows);
-  const rw = h - 58; // rear window, behind the last row
+  const h = carHeight(rows), w = CAR.w;
+  const outline = 'M70 2C96 2 112 5 120 14C126 22 127 34 127.5 46C128.6 58 129 78 128 92'
+    + `C127 110 126.5 ${h - 150} 127 ${h - 104}C128 ${h - 88} 129 ${h - 64} 127.5 ${h - 46}`
+    + `C126.5 ${h - 30} 124 ${h - 14} 116 ${h - 7}C108 ${h - 2} 92 ${h - 1} 70 ${h - 1}`
+    + `C48 ${h - 1} 32 ${h - 2} 24 ${h - 7}C16 ${h - 14} 13.5 ${h - 30} 12.5 ${h - 46}`
+    + `C11 ${h - 64} 12 ${h - 88} 13 ${h - 104}C13.5 ${h - 150} 13 110 12 92`
+    + 'C11 78 11.4 58 12.5 46C13 34 14 22 20 14C28 5 44 2 70 2Z';
   return (
-    <svg className="vehicle-art" width={CAR.w} height={h} viewBox={`0 0 ${CAR.w} ${h}`} aria-hidden="true">
-      <rect className="tyre" x="3" y="30" width="13" height="34" rx="6.5" />
-      <rect className="tyre" x="124" y="30" width="13" height="34" rx="6.5" />
-      <rect className="tyre" x="3" y={h - 66} width="13" height="34" rx="6.5" />
-      <rect className="tyre" x="124" y={h - 66} width="13" height="34" rx="6.5" />
-      <path className="mirror" d="M14 70 L3 66 Q0 70 3 75 L14 77 Z M126 70 L137 66 Q140 70 137 75 L126 77 Z" />
-      <path className="body" d={`M40 5 C54 1 86 1 100 5 C118 11 127 28 129 52 L130 ${h - 36} C130 ${h - 12} 118 ${h - 3} 98 ${h - 2} L42 ${h - 2} C22 ${h - 3} 10 ${h - 12} 10 ${h - 36} L11 52 C13 28 22 11 40 5 Z`} />
-      <path className="line" d="M30 15 Q70 8 110 15 M46 20 L50 50 M94 20 L90 50" />
-      <path className="glass" d="M20 56 Q70 44 120 56 L114 78 Q70 72 26 78 Z" />
-      <path className="line" d={`M16 84 L16 ${rw - 4} M124 84 L124 ${rw - 4}`} />
-      <path className="glass" d={`M28 ${rw} Q70 ${rw + 6} 112 ${rw} L116 ${rw + 15} Q70 ${rw + 21} 24 ${rw + 15} Z`} />
-      <path className="line" d={`M22 ${rw + 30} Q70 ${rw + 37} 118 ${rw + 30}`} />
+    <svg className="vehicle-art" width={w} height={h} viewBox={`0 0 ${w} ${h}`} aria-hidden="true">
+      <Both w={w}><path className="mirror" d="M14 67.5C10 67 6.8 68.6 5.8 71.8L5.5 75.4C6.8 77.4 10 77.8 14 77.2Z" /><path className="line" d="M7.8 72L7.6 75.2" /></Both>
+      <path className="body" d={outline} />
+      <path className="interior" d={`M24 100C48 96 92 96 116 100L118 ${h - 91}C92 ${h - 95} 48 ${h - 95} 22 ${h - 91}Z`} />
+      <path className="dash" d="M24 100C48 96 92 96 116 100L116 105C92 101 48 101 24 105Z" />
+      {/* Long bonnet with two creases, slim headlights, raked windscreen. */}
+      <path className="line" d="M40 6.5C55 4.5 85 4.5 100 6.5" />
+      <Both w={w}>
+        <path className="lamp" d="M19.5 18C27 10.5 39 7.5 50 8L47.5 15.5C37.5 16.5 28 20.5 18 27Z" />
+        <path className="line" d="M46 17C48.5 34 50 47 50.5 59" />
+        <path className="line" d={`M16.5 102C16 130 16 ${h - 150} 17 ${h - 112}`} />
+      </Both>
+      <path className="line" d="M55 9.5C64 8.6 76 8.6 85 9.5L84 13.5C76 12.8 64 12.8 56 13.5Z" />
+      <path className="glass" d="M18.5 61C44 53.5 96 53.5 121.5 61L115 97.5C92 93 48 93 25 97.5Z" />
+      <path className="trim" d="M12 143H20M120 143H128" />
+      <path className="trim" d={`M12.8 ${h - 90}H22M117.2 ${h - 90}H127.2`} />
+      {/* Liftback: rear window, short boot lid with a spoiler lip, wrap-round tail lights, bumper. */}
+      <path className="glass" d={`M23.5 ${h - 86}C48 ${h - 90} 92 ${h - 90} 116.5 ${h - 86}L112 ${h - 56}C92 ${h - 52.5} 48 ${h - 52.5} 28 ${h - 56}Z`} />
+      <path className="line" d={`M27.5 ${h - 51}C48 ${h - 47.5} 92 ${h - 47.5} 112.5 ${h - 51}`} />
+      <path className="line" d={`M28 ${h - 18}C48 ${h - 14.5} 92 ${h - 14.5} 112 ${h - 18}`} />
+      <Both w={w}><path className="tail" d={`M14.6 ${h - 36}C16 ${h - 27} 20 ${h - 18} 29 ${h - 12}L31.5 ${h - 17}C24.5 ${h - 22} 21 ${h - 29} 19 ${h - 38}Z`} /></Both>
+      <path className="line" d={`M32 ${h - 6}C50 ${h - 3.5} 90 ${h - 3.5} 108 ${h - 6}`} />
     </svg>
   );
 }
@@ -134,7 +180,8 @@ export function vehicleLayout(kind: VehicleKind, seats: number, vanRows = 2) {
     const width = 2 * SEAT.w + SEAT.gap;
     return { rows, width: CAR.w, height: carHeight(rows.length), cabin: { left: (CAR.w - width) / 2, top: CAR.cabin.top, width } };
   }
-  const height = kind === 'cargo' ? cargoHeight(rows.length) : vanHeight(vanRows);
+  // Every Vito on the plan has the same length; a cargo van's cargo area takes up what its seats leave.
+  const height = kind === 'cargo' ? Math.max(cargoHeight(rows.length), vanHeight(vanRows)) : vanHeight(vanRows);
   return { rows, width: VAN.w, height, cabin: { ...VAN.cabin, height: height - VAN.cabin.top - 18 } };
 }
 
