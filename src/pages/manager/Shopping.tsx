@@ -25,13 +25,13 @@ export function Shopping() {
       <Card>
         <Card.Header><h2 className="h6 mb-0 fw-bold">{t('m.chefsTitle')}</h2></Card.Header>
         <Table className="mb-0 mgr-table align-middle chefs-table">
-          <colgroup><col style={{ width: 110 }} /><col style={{ width: 110 }} /><col style={{ width: 150 }} /><col /><col style={{ width: 110 }} /></colgroup>
-          <thead><tr><th>{t('m.chefsDay')}</th><th>{t('m.meal')}</th><th>{t('m.chef')}</th><th>{t('m.recipe')}</th><th>{t('m.chefsEaters')}</th></tr></thead>
+          {/* As on Kitchen: Meal ("Saturday · Dinner"), Chef, Recipe (name, link under it), then the head count. */}
+          <colgroup><col style={{ width: 190 }} /><col style={{ width: 170 }} /><col /><col style={{ width: 120 }} /></colgroup>
+          <thead><tr><th>{t('m.meal')}</th><th>{t('m.chef')}</th><th>{t('m.recipe')}</th><th>{t('m.chefsEaters')}</th></tr></thead>
           <tbody>
             {(chefs.data ?? []).map((c) => (
               <tr key={c.mealId}>
-                <td className="fw-semibold">{t(`days.${c.day}`)}</td>
-                <td>{t(`slots.${c.slot}`, { defaultValue: c.slot })}</td>
+                <td className="fw-semibold">{meal(c)}</td>
                 <td>{c.chef ?? <span className="text-body-secondary">{t('m.chefsNoChef')}</span>}</td>
                 <td><ChefRecipe c={c} /></td>
                 <td>{t('m.chefsPeople', { count: c.eaters })}</td>

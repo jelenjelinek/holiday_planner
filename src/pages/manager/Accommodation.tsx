@@ -37,9 +37,10 @@ export function Accommodation() {
       onError: (e) => { if (bed && e instanceof ApiError && e.code === 'snore_override') setConfirm({ person, bed }); },
     });
   };
+  // A person as a bubble (a solid badge with the name, like elsewhere), a button that picks them; the picked one in the dark ink.
   const pickBtn = (person: string, name: string, inBed: boolean) => (
-    <Button size="sm" variant="primary" className="py-0 px-2" active={picked?.person === person} aria-pressed={picked?.person === person}
-      title={t('m.accPickTitle', { name })} onClick={() => setPicked(picked?.person === person ? null : { person, name, inBed })}>{name}</Button>
+    <button type="button" className={`badge border-0 ${picked?.person === person ? 'text-bg-secondary' : 'text-bg-primary'}`} aria-pressed={picked?.person === person}
+      title={t('m.accPickTitle', { name })} onClick={() => setPicked(picked?.person === person ? null : { person, name, inBed })}>{name}</button>
   );
   const rooms = trip.data.rooms;
   const nameOf = (id: string) => people.data?.[id] ?? '?';
@@ -60,10 +61,10 @@ export function Accommodation() {
 
   return (
     <Stack gap={3}>
-      <div className="d-flex align-items-baseline gap-3 flex-wrap mb-2">
-        <h1 className="h3 mb-0 me-auto">{t('m.nav.accommodation')}</h1>
-        <span>{t('m.accSummary', { taken: beds.data.length, total: totalBeds, held: holds.data.length })}</span>
-        <p className="w-100 mb-0">{t('m.accLead')}</p>
+      <div className="mb-2">
+        <h1 className="h3">{t('m.nav.accommodation')}</h1>
+        <p className="mb-0">{t('m.accLead')}</p>
+        <p className="mb-0">{t('m.accSummary', { taken: beds.data.length, total: totalBeds, held: holds.data.length })}</p>
       </div>
       {withoutBed.length > 0 && (
         <Card body className="py-2">
@@ -140,9 +141,8 @@ export function Accommodation() {
                               {/* Outside ladies-only rooms: pick who sleeps here, or put the picked person in a free (or held) bed. */}
                               {who ? (r.ladiesOnly ? nameOf(who) : pickBtn(who, nameOf(who), true)) : hold ? t('trip.heldFor', { name: nameOf(hold.forPerson) }) : t('q.bedFree')}
                               {!who && picked && !r.ladiesOnly && (
-                                <Button size="sm" variant="primary" className="py-0 px-2 ms-2" disabled={place.isPending} onClick={() => send(picked.person, { roomId: r.id, bedIndex: i })}>
-                                  {t('m.accPutHere', { name: picked.name })}
-                                </Button>
+                                <Button variant="link" className="p-0 ms-2 align-baseline small" disabled={place.isPending} aria-label={t('m.accPutHere', { name: picked.name })}
+                                  onClick={() => send(picked.person, { roomId: r.id, bedIndex: i })}>{t('m.accPutHereShort')}</Button>
                               )}
                               {i >= r.beds && <span className="small text-body-secondary"> · {t('q.bedExtra')}</span>}
                             </li>

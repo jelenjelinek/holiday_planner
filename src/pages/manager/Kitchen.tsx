@@ -27,9 +27,9 @@ export function Kitchen() {
       <Card>
         {/* Days in alternating light grey bands, like the questionnaire's shift table. */}
         <Table className="mb-0 mgr-table kitchen-table">
-          <colgroup><col /><col /><col style={{ width: 170 }} /><col style={{ width: 130 }} /><col style={{ width: 130 }} /></colgroup>
-          {/* The first column (day and meal) has no visible heading. */}
-          <thead><tr><th><span className="visually-hidden">{t('m.meal')}</span></th><th>{t('m.recipe')}</th><th>{t('m.chef')}</th><th>{t('m.cooks')}</th><th>{t('m.cleaners')}</th></tr></thead>
+          <colgroup><col style={{ width: 190 }} /><col style={{ width: 170 }} /><col /><col style={{ width: 130 }} /><col style={{ width: 130 }} /></colgroup>
+          {/* Meal ("Saturday · Dinner"), Chef, Recipe (name, link under it), Help, Cleaning. */}
+          <thead><tr><th>{t('m.meal')}</th><th>{t('m.chef')}</th><th>{t('m.recipe')}</th><th>{t('m.cooks')}</th><th>{t('m.cleaners')}</th></tr></thead>
           <tbody>
             {slots.map((s) => {
               const r = recipeOf(s);
@@ -39,12 +39,12 @@ export function Kitchen() {
               <Fragment key={s.id}>
               <tr className={[band, slots.find((x) => x.day === s.day) === s ? 'kitchen-day-start' : ''].filter(Boolean).join(' ') || undefined}>
                 <td className="fw-semibold">{t(`days.${s.day}`)} · {t(`slots.${s.slot}`, { defaultValue: s.slot })}</td>
+                <td>{names(s.chef) || '—'}</td>
                 {/* The chef's recipe (menu and recipe are one): its name, the link or the typed recipe; the template's dish is not shown. */}
                 <td className="kitchen-menu">
                   <RecipeCell slot={s} long={long} open={open.has(s.id)} onToggle={() => toggle(s.id)} />
                   {s.menu && menuNeedsSync(s) && <Badge bg="warning" className="ms-2">{t('m.menuChanged')}</Badge>}
                 </td>
-                <td>{names(s.chef) || '—'}</td>
                 {/* Like the questionnaire's "Help 2/3": the cooking crew (chef included) against what the meal needs. */}
                 {/* Like the questionnaire's "Help 2/3": places taken / places (from the trip template, view only). */}
                 <td>{isEverybodyMeal(s) ? t('q.everybody') : <span title={names(s.cooks) || undefined}>{s.cooks.length} / {helpPlaces(s)}</span>}</td>
