@@ -117,6 +117,32 @@ $sg-flake-small: radial-gradient(circle, rgba($sg-snow, 0.75) 0 1.4px, transpare
 
 .sg-door-still { position: absolute; }
 
+// ---------- Ground-floor window (GroundWindow) ----------
+// The window fills the lower 202 of the box's 250 units; the plate sits above it. Shutters are closed at rest; in the
+// button form they swing open on their outer hinges on hover and keyboard focus, and the panes glow.
+.sg-window { position: absolute; padding: 0; border: 0; background: none; color: inherit; }
+.sg-window-art { position: absolute; left: 0; bottom: 0; display: block; width: 100%; height: 80.8%; overflow: visible; color: $sg-ink; }
+.sg-shutter { transform-box: fill-box; transition: transform 0.45s ease; }
+.sg-shutter-l { transform-origin: left center; }
+.sg-shutter-r { transform-origin: right center; }
+.sg-window-btn { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.sg-window-btn:focus { outline: none; }
+.sg-window-btn .sg-window-art { transition: filter 0.3s ease; }
+.sg-window-btn:is(:hover, :focus-visible) {
+  .sg-shutter { transform: scaleX(-1); }
+  .sg-window-art { filter: drop-shadow(0 0 1.8cqw rgba($sg-lamp, 0.8)); }
+}
+.sg-window-btn:focus-visible { outline: 3px solid $sg-lamp; outline-offset: 0.4cqw; border-radius: 2px; }
+// A blue enamel house-number plate with a white rim, as on Swiss houses.
+.sg-window-plate {
+  position: absolute; top: 1.6%; left: 50%; transform: translateX(-50%); padding: 0.45em 0.9em 0.4em; white-space: nowrap;
+  background: $p-blue; color: $p-white; border: 0.22cqw solid $p-white; border-radius: 0.6cqw;
+  box-shadow: 0 0 0 0.16cqw $p-blue-dark, $mt-shadow-sm;
+  font: 500 1.45cqw/1 $mt-font-heading; text-transform: uppercase; letter-spacing: 0.08em;
+  transition: background-color 0.2s ease;
+}
+.sg-window-btn:is(:hover, :focus-visible) .sg-window-plate { background: $p-blue-dark; }
+
 // ---------- Outro ----------
 .sg-outro {
   position: fixed; inset: 0; z-index: $zindex-modal + 10; align-items: center; padding: 32px; border-radius: 0; cursor: pointer;
@@ -127,7 +153,6 @@ $sg-flake-small: radial-gradient(circle, rgba($sg-snow, 0.75) 0 1.4px, transpare
 .sg-outro .sg-pane { animation: sg-light-up 0.5s ease-in both; }
 .sg-outro .sg-win-1 .sg-pane { animation-delay: 1.1s; }
 .sg-outro .sg-win-2 .sg-pane { animation-delay: 1.4s; }
-.sg-outro .sg-win-3 .sg-pane { animation-delay: 1.6s; }
 .sg-outro .sg-door-main .sg-o-lamp { animation: sg-light-up 0.6s ease-in 1.8s both; }
 .sg-outro .sg-door-main .sg-door-art { animation: sg-door-glow 0.8s ease-out 1.9s both; }
 .sg-outro .sg-scene-plaque { animation: sg-outro-text 0.6s ease-out 1.2s both; }
@@ -141,7 +166,7 @@ $sg-flake-small: radial-gradient(circle, rgba($sg-snow, 0.75) 0 1.4px, transpare
 @keyframes sg-door-glow { from { filter: none; } to { filter: drop-shadow(0 0 2.4cqw rgba($sg-lamp, 0.85)); } }
 
 @media (prefers-reduced-motion: reduce) {
-  .sg-leaf, .sg-door-btn .sg-door-art, .sg-scene-sign, .sg-door-art .sg-o-lamp { transition: none; }
+  .sg-leaf, .sg-door-btn .sg-door-art, .sg-scene-sign, .sg-door-art .sg-o-lamp, .sg-shutter, .sg-window-btn .sg-window-art, .sg-window-plate { transition: none; }
   .sg-door-btn:not(.sg-door-locked):is(:hover, :focus-visible) :is(.sg-leaf-l, .sg-leaf-r) { transform: none; }
   .sg-outro, .sg-outro *, .sg-outro-leaving { animation: none !important; }
   .sg-scene::after, .sg-twinkle { animation: none; }

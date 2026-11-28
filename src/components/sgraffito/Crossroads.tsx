@@ -2,7 +2,7 @@
 // trip once submitted); the side door to the organisers' pages. The side door is only a picture of access: the
 // server decides who is a manager, and the app passes `sideLocked` from that answer.
 import type { ReactNode } from 'react';
-import { HOUSE, HouseArt, MainDoorArt, SideDoorArt, houseBox } from './House';
+import { HOUSE, HouseArt, MainDoorArt, ShutteredWindowArt, SideDoorArt, houseBox } from './House';
 import { DateLine } from './Ornaments';
 
 export interface CrossroadsSceneProps {
@@ -24,17 +24,24 @@ export interface CrossroadsSceneProps {
   sideSign?: string;
   /** A date carved over the main door like the facade's "A◎D◈1✺9✦7◎9", e.g. "AD1979". */
   date?: string;
+  /**
+   * The ground-floor window as a way in (e.g. to My trip once registered): with both set, it gets a plate saying
+   * `windowLabel` and its shutters open on hover and focus; without them it is a closed window, art only.
+   */
+  windowLabel?: string;
+  onWindow?: () => void;
   /** Said by screen readers and shown on hover when the side door is locked, e.g. "Only for the organisers". */
   sideLockedHint?: string;
   className?: string;
 }
 
-export function CrossroadsScene({ mainLabel, sideLabel, sideLocked, onMain, onSide, title, sub, mainSign, sideSign, date, sideLockedHint, className }: CrossroadsSceneProps) {
+export function CrossroadsScene({ mainLabel, sideLabel, sideLocked, onMain, onSide, title, sub, mainSign, sideSign, date, windowLabel, onWindow, sideLockedHint, className }: CrossroadsSceneProps) {
   return (
     <section className={`sg-scene sg-crossroads ${className ?? ''}`}>
       <div className="sg-scene-house">
         <HouseArt sideLocked={sideLocked} signs={Boolean(mainSign || sideSign)} />
         <HouseLettering title={title} sub={sub} mainSign={mainSign} sideSign={sideSign} date={date} sideLocked={sideLocked} />
+        <GroundWindow label={windowLabel} onClick={onWindow} />
         {/* The doors carry no caption on the facade (the signs say who they are for); the labels name the buttons. */}
         <button type="button" className="sg-door-btn sg-door-main" style={houseBox(HOUSE.mainDoor)} onClick={onMain} aria-label={mainLabel} title={mainLabel}>
           <MainDoorArt />
@@ -66,5 +73,21 @@ export function HouseLettering({ title, sub, mainSign, sideSign, date, sideLocke
       {mainSign && <div className="sg-scene-sign sg-scene-sign-main" style={houseBox(HOUSE.mainSign)}><span>{mainSign}</span></div>}
       {sideSign && <div className={`sg-scene-sign sg-scene-sign-side${sideLocked ? ' sg-scene-sign-locked' : ''}`} style={houseBox(HOUSE.sideSign)}><span>{sideSign}</span></div>}
     </>
+  );
+}
+
+/**
+ * The ground-floor window. With `label` and `onClick` it is a button: a blue house-number plate above it carries the
+ * label (also its accessible name), and its shutters open on hover and keyboard focus. Otherwise: closed, art only.
+ */
+export function GroundWindow({ label, onClick }: { label?: string; onClick?: () => void }) {
+  if (!label || !onClick) {
+    return <div className="sg-window" style={houseBox(HOUSE.groundWindow)}><ShutteredWindowArt /></div>;
+  }
+  return (
+    <button type="button" className="sg-window sg-window-btn" style={houseBox(HOUSE.groundWindow)} onClick={onClick} aria-label={label}>
+      <span className="sg-window-plate" aria-hidden>{label}</span>
+      <ShutteredWindowArt />
+    </button>
   );
 }
