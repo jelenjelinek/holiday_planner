@@ -79,23 +79,31 @@ export function HouseLettering({ title, sub, subCase = 'caps', mainSign, sideSig
 }
 
 /**
- * The ground-floor window. With `label` and `onClick` it is a button: a lettered sign above it, the same tablet and
- * lettering as the side door's and level with it, carries the label (also its accessible name), and its shutters
- * open on hover and keyboard focus. Otherwise: closed, art only.
+ * The ground-floor window. With `label` and `onClick` it leads somewhere: a lettered sign above it carries the label
+ * (the side door's tablet and capitals, level with it), and a real `<button>` named by the label covers only the
+ * window itself (frame, shutters and sill, HOUSE.windowHit): hovering or focusing it opens the shutters, leaving
+ * closes them. The sign and the wall round the window are not interactive. Otherwise: closed, art only.
  */
 export function GroundWindow({ label, onClick }: { label?: string; onClick?: () => void }) {
-  if (!label || !onClick) {
-    return <div className="sg-window" style={houseBox(HOUSE.groundWindow)}><ShutteredWindowArt /></div>;
-  }
+  const live = Boolean(label && onClick);
+  const box = HOUSE.groundWindow, hit = HOUSE.windowHit;
   return (
-    <button type="button" className="sg-window sg-window-btn" style={houseBox(HOUSE.groundWindow)} onClick={onClick} aria-label={label}>
-      <span className="sg-window-plate" aria-hidden>
-        <svg viewBox={`0 0 ${HOUSE.windowSign.w} ${HOUSE.windowSign.h}`} className="sg-window-plate-frame" fill="none" stroke="currentColor" strokeWidth={2}>
-          <DoorSign x={0} y={0} w={HOUSE.windowSign.w} h={HOUSE.windowSign.h} />
-        </svg>
-        <span className="sg-scene-sign sg-scene-sign-side sg-window-plate-text"><span>{label}</span></span>
-      </span>
+    <div className="sg-window" style={houseBox(box)}>
+      {live && (
+        <button type="button" className="sg-window-hit" onClick={onClick} aria-label={label} style={{
+          left: `${((hit.x - box.x) / box.w) * 100}%`, top: `${((hit.y - box.y) / box.h) * 100}%`,
+          width: `${(hit.w / box.w) * 100}%`, height: `${(hit.h / box.h) * 100}%`,
+        }} />
+      )}
+      {live && (
+        <span className="sg-window-plate" aria-hidden>
+          <svg viewBox={`0 0 ${HOUSE.windowSign.w} ${HOUSE.windowSign.h}`} className="sg-window-plate-frame" fill="none" stroke="currentColor" strokeWidth={2}>
+            <DoorSign x={0} y={0} w={HOUSE.windowSign.w} h={HOUSE.windowSign.h} />
+          </svg>
+          <span className="sg-scene-sign sg-scene-sign-side sg-window-plate-text"><span>{label}</span></span>
+        </span>
+      )}
       <ShutteredWindowArt />
-    </button>
+    </div>
   );
 }

@@ -133,29 +133,32 @@ $sg-flake-small: radial-gradient(circle, rgba($sg-snow, 0.75) 0 1.4px, transpare
 
 // ---------- Ground-floor window (GroundWindow) ----------
 // The window fills the lower 202 of the box's 270 units; the plate sits at the top, level with the side door's sign.
-// Shutters are closed at rest; in the button form they open on hover and focus (see below).
-.sg-window { position: absolute; padding: 0; border: 0; background: none; color: inherit; }
-.sg-window-art { position: absolute; left: 0; bottom: 0; display: block; width: 100%; height: 74.81%; overflow: visible; color: $sg-ink; }
+// The box itself is not interactive (pointer-events: none), so the sign and the wall round the window do nothing.
+// When the window leads somewhere, a transparent button over the window itself (HOUSE.windowHit: frame, shutters,
+// sill) is the only hit area; hovering or focusing it swings the shutters open onto the lit panes with a glow and turns
+// the sign blue; leaving closes them again.
+.sg-window { position: absolute; pointer-events: none; }
+.sg-window-art { position: absolute; left: 0; bottom: 0; display: block; width: 100%; height: 74.81%; overflow: visible; color: $sg-ink; transition: filter 0.3s ease; }
 .sg-shutter { transform-box: fill-box; transition: transform 0.45s ease; }
 .sg-shutter-l { transform-origin: left center; }
 .sg-shutter-r { transform-origin: right center; }
-.sg-window-btn { cursor: pointer; -webkit-tap-highlight-color: transparent; }
-.sg-window-btn:focus { outline: none; }
-.sg-window-btn .sg-window-art { transition: filter 0.3s ease; }
-// In the button form (it leads to My trip) the shutters stay closed at rest and swing open on hover and keyboard
-// focus, onto the lit panes with a glow; they close again when the pointer leaves.
-.sg-window-btn:is(:hover, :focus-visible) {
-  .sg-shutter { transform: scaleX(-1); }
-  .sg-window-art { filter: drop-shadow(0 0 2cqw rgba($sg-lamp, 0.9)); }
+.sg-window-hit {
+  position: absolute; z-index: 1; padding: 0; border: 0; background: none; pointer-events: auto; cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
 }
-.sg-window-btn:focus-visible { outline: 3px solid $sg-lamp; outline-offset: 0.4cqw; border-radius: 2px; }
+.sg-window-hit:focus { outline: none; }
+.sg-window-hit:focus-visible { outline: 3px solid $sg-lamp; outline-offset: 0.4cqw; border-radius: 2px; }
+.sg-window-hit:is(:hover, :focus-visible) ~ .sg-window-art {
+  filter: drop-shadow(0 0 2cqw rgba($sg-lamp, 0.9));
+  .sg-shutter { transform: scaleX(-1); }
+}
 // The window's sign: the side door's tablet and lettering (.sg-scene-sign-side), level with it and as tall but a little
-// shorter (HOUSE.windowSign, 176 units), centred
-// over the window; its lettering turns blue on hover and focus like the door signs.
+// shorter (HOUSE.windowSign, 176 units), centred over the window; a label only, it turns blue while the window is
+// hovered or focused.
 .sg-window-plate { position: absolute; top: 0; left: 50%; width: 91.67%; height: 15.56%; transform: translateX(-50%); }
 .sg-window-plate-frame { position: absolute; inset: 0; display: block; width: 100%; height: 100%; overflow: visible; color: $sg-ink; }
 .sg-window-plate-text { inset: 0; }
-.sg-window-btn:is(:hover, :focus-visible) .sg-window-plate-text { color: $sg-ink-dark; }
+.sg-window-hit:is(:hover, :focus-visible) ~ .sg-window-plate .sg-window-plate-text { color: $sg-ink-dark; }
 
 // ---------- Outro ----------
 .sg-outro {
@@ -207,7 +210,7 @@ $sg-flake-small: radial-gradient(circle, rgba($sg-snow, 0.75) 0 1.4px, transpare
 @keyframes sg-transition-quick { from { opacity: 1; } to { opacity: 0; } }
 
 @media (prefers-reduced-motion: reduce) {
-  .sg-leaf, .sg-door-btn .sg-door-art, .sg-scene-sign, .sg-door-art .sg-o-lamp, .sg-shutter, .sg-window-btn .sg-window-art { transition: none; }
+  .sg-leaf, .sg-door-btn .sg-door-art, .sg-scene-sign, .sg-door-art .sg-o-lamp, .sg-shutter, .sg-window-art { transition: none; }
   .sg-transition { animation: sg-transition-quick 0.45s ease-out both; }
   .sg-transition-mark { display: none; }
   .sg-door-btn:not(.sg-door-locked):is(:hover, :focus-visible) :is(.sg-leaf-l, .sg-leaf-r) { transform: none; }
