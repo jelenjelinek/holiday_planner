@@ -3,7 +3,7 @@ import { and, eq, inArray, isNull, ne, or } from 'drizzle-orm';
 import { Hono } from 'hono';
 import * as t from '../db/schema';
 import type { AppEnv, Db } from '../env';
-import { bedSchema, gearSchema, menuSchema, participantPatchSchema, recipeSchema, roommatesSchema, shiftsSchema } from '../../shared/schema';
+import { bedSchema, gearSchema, mealsMissingRecipe, menuSchema, participantPatchSchema, recipeSchema, roommatesSchema, shiftsSchema } from '../../shared/schema';
 import { byMealTime, isEverybodyMeal, KITCHEN_STEP } from '../../shared/constants';
 import { travelGroups } from '../../shared/routes';
 import { groupStarts } from '../../shared/startPlaces';
@@ -223,7 +223,13 @@ attendee.post('/me/submit', async (c) => {
   const p = await findParticipant(db, trip.id, user.email);
   if (!p?.going) return c.json({ error: 'going_required' }, 400);
   if (p.going === 'yes') {
-    if (!hasRequiredShifts(await myShifts(db, trip.id, user.email))) return c.json({ error: 'shifts_required' }, 400);
+    const mine = await myShifts(db, trip.id, user.email);
+    if (!hasRequiredShifts(mine)) return c.json({ error: 'shifts_required' }, 400);
+    // A chef adds the recipe of each meal they cook as chef before submitting.
+    if (mine.some((s) => s.role === 'chef')) {
+      const meals = await db.select().from(t.meals).where(eq(t.meals.tripId, trip.id));
+      if (mealsMissingRecipe(mine, meals).length) return c.json({ error: 'recipe_required' }, 400);
+    }
   }
   const now = new Date().toISOString();
   const [row] = await db.update(t.participants).set({ submittedAt: now, updatedAt: now })
@@ -283,8 +289,8 @@ attendee.put('/me/shifts', zValidator('json', shiftsSchema), async (c) => {
     db.delete(t.shifts).where(and(eq(t.shifts.tripId, trip.id), eq(t.shifts.email, user.email))),
     ...clearMenus(db, trip.id, leftChef),
     ...requested.map((s) => db.insert(t.shifts).values({ tripId: trip.id, mealId: s.mealId, email: user.email, role: s.role })),
-    // Dropping below the required shifts withdraws a submitted registration.
-    ...(p.submittedAt && !hasRequiredShifts(requested)
+    // Dropping below the required shifts, or becoming the chef of a meal without a recipe, withdraws a submitted registration.
+    ...(p.submittedAt && (!hasRequiredShifts(requested) || mealsMissingRecipe(requested, meals).length > 0)
       ? [db.update(t.participants).set({ submittedAt: null }).where(and(eq(t.participants.tripId, trip.id), eq(t.participants.email, user.email)))]
       : []),
   ]);
@@ -336,7 +342,14 @@ attendee.put('/meals/:id/recipe', zValidator('json', recipeSchema, (r, c) => {
   const set = recipe?.kind === 'link' ? { recipeUrl: recipe.url, recipeText: null, recipeServings: null }
     : recipe?.kind === 'text' ? { recipeUrl: null, recipeText: recipe.text, recipeServings: recipe.servings }
     : { recipeUrl: null, recipeText: null, recipeServings: null };
-  await db.update(t.meals).set(set).where(found.where);
+  // Without its recipe the meal's chef can no longer be registered: a submitted chef is withdrawn (submit again later).
+  const chef = recipe ? undefined : (await db.select().from(t.shifts)
+    .where(and(eq(t.shifts.tripId, found.meal.tripId), eq(t.shifts.mealId, found.meal.id), eq(t.shifts.role, 'chef'))))[0];
+  await db.batch([
+    db.update(t.meals).set(set).where(found.where),
+    ...(chef ? [db.update(t.participants).set({ submittedAt: null })
+      .where(and(eq(t.participants.tripId, found.meal.tripId), eq(t.participants.email, chef.email)))] : []),
+  ]);
   return c.json(recipe);
 });
 

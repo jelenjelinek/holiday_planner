@@ -59,7 +59,7 @@ export function Employees() {
             <Button disabled={doImport.isPending || preview.rows.length === 0} onClick={() => doImport.mutate(preview.rows, { onSuccess: () => setPreview(null) })}>{t('m.importDo')}</Button>
           </div>
         )}
-        {preview && preview.rejected.length > 0 && <Alert variant="warning" className="mt-2 mb-0">{t('m.importRejected', { rows: preview.rejected.join(', ') })}</Alert>}
+        {preview && preview.rejected.length > 0 && <Alert variant="warning" className="mt-2 mb-0">{t('m.importRejected', { count: preview.rejected.length, rows: preview.rejected.join(', ') })}</Alert>}
         {doImport.error && <Alert variant="danger" className="mt-3 mb-0">{errorText(t, doImport.error)}</Alert>}
         {doImport.data && <Alert variant="success" className="mt-3 mb-0">{t('m.importDone', doImport.data)}</Alert>}
       </Card>

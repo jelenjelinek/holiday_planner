@@ -101,6 +101,16 @@ export function recipeOf(m: { recipeUrl?: string | null; recipeText?: string | n
   return null;
 }
 
+/**
+ * Meals a person is chef of that still have no recipe. A chef needs a recipe for each to submit; a submitted chef who
+ * loses one (removes it, or takes another meal as chef) is withdrawn until it is added.
+ */
+export function mealsMissingRecipe<M extends { id: string; recipeUrl?: string | null; recipeText?: string | null; recipeServings?: number | null }>(
+  shifts: { mealId: string; role: string }[], meals: M[],
+): M[] {
+  return shifts.filter((s) => s.role === 'chef').flatMap((s) => meals.filter((m) => m.id === s.mealId && !recipeOf(m)));
+}
+
 /** The chef's menu for their meal. */
 export const menuSchema = z.object({ menu: z.string().trim().max(200) });
 
@@ -112,6 +122,17 @@ export const requiredShiftsSchema = z.array(z.object({ role: z.enum(SHIFT_ROLES)
   .refine((s) => s.some((x) => x.role === 'chef' || x.role === 'cook'), 'shifts_required')
   .refine((s) => s.some((x) => x.role === 'clean'), 'shifts_required');
 export const hasRequiredShifts = (shifts: { role: string }[]) => requiredShiftsSchema.safeParse(shifts).success;
+
+/** Most helper or cleaning places a manager can give one meal. */
+export const MAX_MEAL_PLACES = 30;
+/**
+ * A manager changes a meal's kitchen places: cooking helpers (the chef's place comes on top) and cleaners. Never below
+ * the places already taken (checked by the route).
+ */
+export const mealPlacesSchema = z.object({
+  helpers: z.number().int().min(0).max(MAX_MEAL_PLACES),
+  cleaners: z.number().int().min(0).max(MAX_MEAL_PLACES),
+}).partial().strict().refine((v) => v.helpers !== undefined || v.cleaners !== undefined, 'nothing to change');
 
 export const shiftsSchema = z.object({
   shifts: z.array(z.object({ mealId: z.string().max(40), role: z.enum(SHIFT_ROLES) })).max(10),
