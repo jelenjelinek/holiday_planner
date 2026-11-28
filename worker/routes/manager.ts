@@ -12,6 +12,7 @@ import { buildAttendees } from '../services/attendees';
 import { buildSeating, checkSeat, withoutSeat, type Direction } from '../services/seating';
 import { audit } from '../services/audit';
 import { excelStatus, syncExcel } from '../services/excel';
+import { buildWorkbook, loadWorkbookData } from '../services/workbook';
 import { buildKitchen } from '../services/kitchen';
 import { kitchenByPerson, loadPeople } from '../services/people';
 import { buildShoppingList, eatersOf } from '../services/shopping';
@@ -406,6 +407,16 @@ manager.post('/meals/:id/synced', async (c) => {
 
 /** "Update my Excel": whether it is set up and when it last wrote or checked the sheet. */
 manager.get('/excel', async (c) => c.json(await excelStatus(c.env, c.get('db'))));
+
+/**
+ * The workbook as it would be written to the Google Sheet (tabs with their rows), read-only and without Google, so it
+ * can be looked at or pasted by hand before the service account exists.
+ */
+manager.get('/excel/preview', async (c) => {
+  const db = c.get('db');
+  const trip = await ensureTrip(db);
+  return c.json({ tabs: buildWorkbook(await loadWorkbookData(db, trip.id)) });
+});
 
 /** The manager's "Update my Excel" button: writes the sheet now if the data changed (at most once a minute). */
 manager.post('/excel/sync', async (c) => {
