@@ -1,10 +1,11 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Alert, Badge, Button, Form, Modal, Stack, Table } from 'react-bootstrap';
 import { useTranslation } from 'react-i18next';
 import { DIET_NONE, DIETS, withoutRestrictions, DRINKS, arrivalIndex, dayIndex, helpPlaces, isEverybodyMeal, type ShiftRole } from '../../../shared/constants';
-import { hasRequiredShifts, mealsMissingRecipe, type ParticipantPatch } from '../../../shared/schema';
+import { hasRequiredShifts, mealsMissingRecipe, recipeOf, recipeTitle, type ParticipantPatch } from '../../../shared/schema';
+import { rememberRecipe } from '../../lib/recipeMemory';
 import type { Participant, People } from '../../../shared/types';
-import { useKitchenCrews, useMyShifts, useSetMenu, useSetShifts } from '../../api/hooks';
+import { useKitchenCrews, useMyShifts, useSetShifts } from '../../api/hooks';
 import { errorText } from '../../lib/errors';
 import { BlurText, toggle } from './fields';
 import { RecipeEditor } from './RecipeEditor';
@@ -61,7 +62,6 @@ function ShiftPicker({ arrive, submitted, people, locked }: { arrive: string | n
   const crews = useKitchenCrews();
   const mine = useMyShifts();
   const setShifts = useSetShifts();
-  const setMenu = useSetMenu();
   // After submitting, a change that breaks the rules (a required shift gone, a chef meal without its recipe) withdraws
   // the registration on the server: ask first, then say so.
   const [confirm, setConfirm] = useState<{ reason: Withdrawal; run: () => void } | null>(null);
@@ -80,7 +80,14 @@ function ShiftPicker({ arrive, submitted, people, locked }: { arrive: string | n
     const rest = my.filter((s) => s.mealId !== mealId);
     const next = roleAt(mealId) === role ? rest : [...rest, { mealId, role }];
     const reason = breaks(next);
-    const send = () => setShifts.mutate(next, { onSuccess: () => { if (reason) setWithdrawn(reason === 'shifts' ? 'shifts' : 'recipe'); } });
+    const send = () => {
+      // Leaving the chef role clears the meal's recipe on the server: keep it in this browser in case it was a mistake.
+      const slot = slots.find((x) => x.id === mealId);
+      if (roleAt(mealId) === 'chef' && !next.some((s) => s.mealId === mealId && s.role === 'chef') && slot && (recipeOf(slot) || slot.menu)) {
+        rememberRecipe(mealId, { name: slot.menu ?? '', recipe: recipeOf(slot) });
+      }
+      setShifts.mutate(next, { onSuccess: () => { if (reason) setWithdrawn(reason === 'shifts' ? 'shifts' : 'recipe'); } });
+    };
     if (reason) setConfirm({ reason, run: send });
     else send();
   };
@@ -92,7 +99,7 @@ function ShiftPicker({ arrive, submitted, people, locked }: { arrive: string | n
   const review = t('q.steps.review');
   const name = (id: string) => people[id] ?? '?';
   const days = [...new Set(slots.map((s) => s.day))];
-  const error = setShifts.error ?? setMenu.error;
+  const error = setShifts.error;
 
   return (
     <div>
@@ -130,15 +137,15 @@ function ShiftPicker({ arrive, submitted, people, locked }: { arrive: string | n
             const dayAlt = days.indexOf(s.day) % 2 === 1;
             const firstOfDay = slots.find((x) => x.day === s.day) === s;
             return (
-              <tr key={s.id} className={[dayAlt ? 'shift-day-alt' : '', firstOfDay ? 'shift-day-start' : '', mineHere ? 'table-active' : ''].filter(Boolean).join(' ') || undefined}>
+              <tr key={s.id} className={[dayAlt ? 'shift-day-alt' : '', firstOfDay ? 'shift-day-start' : '', mineHere === 'chef' ? 'table-active' : ''].filter(Boolean).join(' ') || undefined}>
                 <td className="day-cell">
                   <div className="fw-semibold">{t(`days.${s.day}`)} · {t(`slots.${s.slot}`, { defaultValue: s.slot })}</div>
                   {before && <div className="small"><em>{t('q.beforeArrival')}</em></div>}
                 </td>
                 <td className="small dish-cell">
                   {all ? dishText(t, s) : (
-                    <MenuBox menu={s.menu ?? ''} canEdit={mineHere === 'chef' && !locked} saving={setMenu.isPending}
-                      onSave={(menu) => setMenu.mutate({ mealId: s.id, menu })} />
+                    // The chef's recipe by its name (menu and recipe are one); the chef adds it in the card below.
+                    <span className={recipeTitle(s) ? undefined : 'text-body-secondary'}>{recipeTitle(s) || t('q.dishPlaceholder')}</span>
                   )}
                 </td>
                 <td className="text-nowrap" style={{ width: 300 }}>
@@ -157,23 +164,5 @@ function ShiftPicker({ arrive, submitted, people, locked }: { arrive: string | n
         <RecipeEditor key={s.id} slot={s} locked={locked} confirmRemove={confirmRemoveRecipe} mealName={`${t(`days.${s.day}`)} · ${t(`slots.${s.slot}`, { defaultValue: s.slot })}`} />
       ))}
     </div>
-  );
-}
-
-/** The meal's menu as a text box, blank until the chef of the meal writes it; everyone else reads it. */
-function MenuBox({ menu, canEdit, saving, onSave }: { menu: string; canEdit: boolean; saving: boolean; onSave: (menu: string) => void }) {
-  const { t } = useTranslation();
-  const [text, setText] = useState(menu);
-  // Back to the saved menu whenever it changes or I stop being the chef (leaving the role clears my menu).
-  useEffect(() => setText(menu), [menu, canEdit]);
-  return (
-    <>
-      <Form.Control size="sm" value={canEdit ? text : menu} maxLength={200} readOnly={!canEdit} disabled={saving && canEdit}
-        aria-label={t('q.dishLabel')} placeholder={t('q.dishPlaceholder')} title={canEdit ? undefined : t('q.dishChefOnly')}
-        className={canEdit ? 'dish-box' : 'dish-box dish-box-readonly'}
-        onChange={(e) => setText(e.target.value)} onBlur={() => { if (canEdit && text.trim() !== menu) onSave(text.trim()); }}
-        onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur(); }} />
-      {canEdit && <div className="small text-body-secondary mt-1 dish-note" title={t('q.dishSyncNote')}>{t('q.dishSyncNote')}</div>}
-    </>
   );
 }

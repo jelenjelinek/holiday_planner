@@ -1,6 +1,7 @@
 import { Fragment } from 'react';
 import { Alert, Badge, Card } from 'react-bootstrap';
 import { useTranslation } from 'react-i18next';
+import { recipeTitle } from '../../../shared/schema';
 import { dishText } from '../../lib/seedText';
 import { Link } from 'react-router';
 import { isEverybodyMeal, withoutRestrictions, type ShiftRole } from '../../../shared/constants';
@@ -78,7 +79,7 @@ function DutyRow({ slot, role, me, locked, nameOf }: Duty & { me: string; locked
   const cleaningUp = role === 'clean';
   // The rest of my crew: the chef and helpers when cooking, the other cleaners when cleaning up.
   const crew = (cleaningUp ? slot.cleaners : [...slot.chef, ...slot.cooks]).filter((e) => e !== me);
-  const menu = everybody ? dishText(t, slot) : slot.menu?.trim();
+  const menu = everybody ? dishText(t, slot) : recipeTitle(slot);
   return (
     <li className={`trip-duty${everybody ? ' trip-duty-all' : ''}`}>
       <div className="d-flex flex-wrap align-items-baseline column-gap-2">

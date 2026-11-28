@@ -7,7 +7,7 @@ import { bedSchema, gearSchema, mealsMissingRecipe, menuSchema, participantPatch
 import { byMealTime, isEverybodyMeal, KITCHEN_STEP } from '../../shared/constants';
 import { travelGroups } from '../../shared/routes';
 import { groupStarts } from '../../shared/startPlaces';
-import type { BedHold, BedTaken, Kitchen, Me, MyRide, People, RideLeg, StartGroupCount, TravelGroupCount, Trip, Wishes } from '../../shared/types';
+import type { BedHold, BedTaken, Kitchen, Me, MyRide, People, PersonId, RideLeg, StartGroupCount, TravelGroupCount, Trip, WishedBy, Wishes } from '../../shared/types';
 import { kitchenByPerson, loadPeople, personIdOf, wishIn, wishOut, type PeopleIndex } from '../services/people';
 import { audit } from '../services/audit';
 import { bedHolds } from '../services/beds';
@@ -79,6 +79,14 @@ attendee.get('/people', async (c) => {
   const db = c.get('db');
   const trip = await ensureTrip(db);
   const body: People = (await loadPeople(db, trip.id)).byId;
+  return c.json(body);
+});
+
+/** Everyone invited (active on the employee list), as person ids: the roommate and ride pickers offer these. */
+attendee.get('/invited', async (c) => {
+  const db = c.get('db');
+  const trip = await ensureTrip(db);
+  const body: PersonId[] = (await loadPeople(db, trip.id)).invited;
   return c.json(body);
 });
 
@@ -167,6 +175,21 @@ attendee.get('/bed-holds', async (c) => {
   const trip = await ensureTrip(db);
   const [holds, people] = await Promise.all([holdsFor(db, trip.id), loadPeople(db, trip.id)]);
   return c.json(holds.map(({ roomId, bedIndex, forEmail, byEmail }): BedHold => ({ roomId, bedIndex, forPerson: people.idOf(forEmail)!, byPerson: people.idOf(byEmail)! })));
+});
+
+/** Who picked me as a roommate or a travel companion, so I see it when I fill in my own answers (person ids). */
+attendee.get('/me/wished-by', async (c) => {
+  const db = c.get('db');
+  const trip = await ensureTrip(db);
+  const me = c.get('user').email;
+  const [rooms, rides, people] = await Promise.all([
+    db.select({ email: t.roommateWishes.email }).from(t.roommateWishes).where(and(eq(t.roommateWishes.tripId, trip.id), eq(t.roommateWishes.wishEmail, me))),
+    db.select({ email: t.rideWishes.email }).from(t.rideWishes).where(and(eq(t.rideWishes.tripId, trip.id), eq(t.rideWishes.wishEmail, me))),
+    loadPeople(db, trip.id),
+  ]);
+  const ids = (rows: { email: string }[]) => rows.map((r) => people.idOf(r.email)).filter((x): x is string => !!x);
+  const body: WishedBy = { roommates: ids(rooms), ride: ids(rides) };
+  return c.json(body);
 });
 
 attendee.get('/me/roommates', async (c) => {
@@ -349,9 +372,17 @@ attendee.put('/meals/:id/recipe', zValidator('json', recipeSchema, (r, c) => {
   const found = await chefsMeal(db, c.get('user'), c.req.param('id'));
   if ('error' in found) return c.json({ error: found.error }, found.status);
   const recipe = c.req.valid('json');
-  const set = recipe?.kind === 'link' ? { recipeUrl: recipe.url, recipeText: null, recipeServings: null }
-    : recipe?.kind === 'text' ? { recipeUrl: null, recipeText: recipe.text, recipeServings: recipe.servings }
+  const user = c.get('user');
+  const set: Partial<typeof t.meals.$inferInsert> = recipe?.kind === 'link' ? { recipeUrl: recipe.url, recipeText: null, recipeServings: null }
+    : recipe?.kind === 'text' ? { recipeUrl: null, recipeText: recipe.text, recipeServings: recipe.servings ?? null }
     : { recipeUrl: null, recipeText: null, recipeServings: null };
+  // The name of the dish is the meal's menu (one thing). Removing the recipe removes its name; a recipe sent without a
+  // name keeps the one there. A chef's new name waits for the managers like a menu change did; a manager's counts as synced.
+  const name = recipe ? recipe.name : '';
+  if (name !== undefined && name !== found.meal.menu) {
+    const now = new Date().toISOString();
+    Object.assign(set, { menu: name }, !name ? { menuChangedBy: null, menuChangedAt: null } : user.isManager ? { menuSyncedAt: now } : { menuChangedBy: user.email, menuChangedAt: now });
+  }
   // Without its recipe the meal's chef can no longer be registered: a submitted chef is withdrawn (submit again later).
   const chef = recipe ? undefined : (await db.select().from(t.shifts)
     .where(and(eq(t.shifts.tripId, found.meal.tripId), eq(t.shifts.mealId, found.meal.id), eq(t.shifts.role, 'chef'))))[0];

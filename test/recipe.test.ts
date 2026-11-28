@@ -16,12 +16,17 @@ describe('recipeSchema', () => {
     expect(ok({ kind: 'text', text: 'Brown the onions…', servings: 12 })).toBe(true);
     expect(ok(null)).toBe(true);
   });
+  it('takes a web address without https:// (and adds it), and a typed recipe without servings', () => {
+    expect(recipeSchema.parse({ kind: 'link', url: 'www.example.com/goulash' })).toEqual({ kind: 'link', url: 'https://www.example.com/goulash' });
+    expect(recipeSchema.parse({ kind: 'link', url: ' example.com/r ' })).toEqual({ kind: 'link', url: 'https://example.com/r' });
+    expect(ok({ kind: 'text', text: 'Soup: 2 kg potatoes' })).toBe(true);
+    expect(recipeOf({ recipeText: 'Soup' })).toEqual({ kind: 'text', text: 'Soup' });
+  });
   it('refuses both at once, links that are not web pages, and servings that are not a positive whole number', () => {
     expect(ok({ kind: 'link', url: 'https://example.com', text: 'x', servings: 4 })).toBe(false);
     expect(ok({ kind: 'link', url: 'javascript:alert(1)' })).toBe(false);
     expect(ok({ kind: 'link', url: 'ftp://example.com/r' })).toBe(false);
     expect(ok({ kind: 'link', url: 'not a link' })).toBe(false);
-    expect(ok({ kind: 'text', text: 'Soup' })).toBe(false);
     expect(ok({ kind: 'text', text: '  ', servings: 4 })).toBe(false);
     for (const servings of [0, -2, 2.5, '4', 201]) expect(ok({ kind: 'text', text: 'Soup', servings })).toBe(false);
     expect(ok({ url: 'https://example.com' })).toBe(false);

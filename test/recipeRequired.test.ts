@@ -13,11 +13,12 @@ const submittedAt = async (as: string) => (await call('/me/participant', { as })
 const LINK = { kind: 'link', url: 'https://example.com/recipe' };
 
 describe('mealsMissingRecipe', () => {
-  it('lists the meals someone is chef of that have neither a link nor a typed recipe with servings', () => {
-    const meals = [{ id: 'a', recipeUrl: 'https://example.com/a' }, { id: 'b', recipeText: 'Soup', recipeServings: 10 }, { id: 'c' }, { id: 'd', recipeText: 'Soup' }];
+  it('lists the meals someone is chef of that have neither a link nor a typed recipe', () => {
+    const meals = [{ id: 'a', recipeUrl: 'https://example.com/a' }, { id: 'b', recipeText: 'Soup', recipeServings: 10 }, { id: 'c' }, { id: 'd', recipeText: 'Soup' }, { id: 'e', menu: 'Just a name' }];
     const chef = (...ids: string[]) => ids.map((mealId) => ({ mealId, role: 'chef' }));
     expect(mealsMissingRecipe(chef('a', 'b'), meals)).toEqual([]);
-    expect(mealsMissingRecipe(chef('a', 'c', 'd'), meals).map((m) => m.id)).toEqual(['c', 'd']);
+    // A typed recipe needs no servings now; a name alone is not a recipe.
+    expect(mealsMissingRecipe(chef('a', 'c', 'd', 'e'), meals).map((m) => m.id)).toEqual(['c', 'e']);
     expect(mealsMissingRecipe([{ mealId: 'c', role: 'cook' }, { mealId: 'c', role: 'clean' }], meals)).toEqual([]);
   });
 });

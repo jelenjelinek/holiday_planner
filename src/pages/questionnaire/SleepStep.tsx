@@ -3,7 +3,7 @@ import { Alert, Button, Form, Stack } from 'react-bootstrap';
 import { useTranslation } from 'react-i18next';
 import type { ParticipantPatch } from '../../../shared/schema';
 import type { Participant, People, Room, Trip } from '../../../shared/types';
-import { useBedHolds, useBeds, useMe, useMyRoommates, useSetBed, useSetRoommates } from '../../api/hooks';
+import { useBedHolds, useBeds, useMe, useMyRoommates, useSetBed, useSetRoommates, useWishedBy } from '../../api/hooks';
 import { errorText } from '../../lib/errors';
 import { FLOOR_PLANS } from './housePlans';
 import { WishList } from './WishList';
@@ -22,15 +22,17 @@ export function SleepStep({ p, trip, save, people, locked }: { p: Participant; t
   );
 }
 
-/** Roommate wishes (see WishList): names suggested while typing; an exact match is stored as that colleague. */
+/** Roommate wishes (see WishList): picked from everyone invited, stored as person ids. */
 function Roommates({ people, locked }: { people: People; locked: boolean }) {
   const { t } = useTranslation();
   const me = useMe();
   const wishes = useMyRoommates();
   const setWishes = useSetRoommates();
+  const wishedBy = useWishedBy();
   return (
     <WishList id="roommate" label={t('q.roommates')} hint={t('q.roommateHint')} list={wishes.data?.people ?? []} people={people}
-      me={me.data?.id} locked={locked} saving={setWishes.isPending} error={setWishes.error} onChange={(l) => setWishes.mutate(l)} />
+      me={me.data?.id} locked={locked} saving={setWishes.isPending} error={setWishes.error} onChange={(l) => setWishes.mutate(l)}
+      chosenBy={wishedBy.data?.roommates} chosenText={(names) => t('q.chosenRoom', { names })} />
   );
 }
 

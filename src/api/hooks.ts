@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { ParticipantPatch, Recipe } from '../../shared/schema';
 import type { ShiftRole } from '../../shared/constants';
-import type { ExcelStatus, ExcelSyncResult, Wishes, AttendeeRow, Seating, ShoppingDraft, ShoppingLine, ShoppingMenu, ShoppingSuggestion, BedHold, BedTaken, MyRide, EmployeeRow, Kitchen, Me, Overview, Participant, People, StartGroupCount, Transport, TravelGroupCount, Trip } from '../../shared/types';
+import type { ChefInput, ExcelStatus, ExcelSyncResult, WishedBy, Wishes, AttendeeRow, Seating, ShoppingMenu, BedHold, BedTaken, MyRide, EmployeeRow, Kitchen, Me, Overview, Participant, People, PersonId, StartGroupCount, Transport, TravelGroupCount, Trip } from '../../shared/types';
 import { api, ApiError } from './client';
 
 const noRetryOnAuth = (n: number, e: unknown) => !(e instanceof ApiError && [401, 403].includes(e.status)) && n < 2;
@@ -71,13 +71,8 @@ export const useShoppingMenus = () => useQuery({ queryKey: ['m', 'shoppingMenus'
 export const useSaveShoppingLine = () =>
   useWrite(({ mealId, line, ...body }: { mealId: string; line: number; item: string; qty: number | null; unit: string; shop: string }) =>
     api(`/manager/shopping/menus/${encodeURIComponent(mealId)}/lines/${line}`, { method: 'PUT', body }), [['m', 'shoppingMenus']]);
-export const useSaveShoppingLines = () =>
-  useWrite(({ mealId, lines }: { mealId: string; lines: ShoppingLine[] }) =>
-    api(`/manager/shopping/menus/${encodeURIComponent(mealId)}/lines`, { method: 'PUT', body: { lines } }), [['m', 'shoppingMenus']]);
-export const useSuggestEnabled = () => useQuery({ queryKey: ['m', 'suggest'], queryFn: () => api<{ enabled: boolean }>('/manager/shopping/suggest') });
-/** Claude's suggested lines for one menu (nothing is saved); `current` is the list so far, to improve. */
-export const suggestLines = (mealId: string, lang: 'en' | 'cs', current: ShoppingDraft[]) =>
-  api<ShoppingSuggestion>(`/manager/shopping/menus/${encodeURIComponent(mealId)}/suggest`, { method: 'POST', body: { lang, current } });
+/** What each chef gave during registration, meal by meal, with the expected head count (Shopping page). */
+export const useShoppingChefs = () => useQuery({ queryKey: ['m', 'shoppingChefs'], queryFn: () => api<ChefInput[]>('/manager/shopping/chefs') });
 export const useExcelStatus = () => useQuery({ queryKey: ['m', 'excel'], queryFn: () => api<ExcelStatus>('/manager/excel') });
 /** "Update my Excel": write the trip's Google Sheet now; the status shown comes back with the answer. */
 export function useSyncExcel() {
@@ -98,11 +93,6 @@ export function useClearEmployees() {
     onSuccess: () => qc.invalidateQueries({ queryKey: ['m'] }),
   });
 }
-
-/** A manager corrects one person's nickname on the employee list. */
-export const useSetEmployeeNickname = () =>
-  useWrite(({ email, nickname }: { email: string; nickname: string | null }) =>
-    api(`/manager/employees/${encodeURIComponent(email)}`, { method: 'PATCH', body: { nickname } }), [['m'], ['people'], ['me']]);
 
 export function useImportEmployees() {
   const qc = useQueryClient();
@@ -134,11 +124,15 @@ export const usePeople = () => useQuery({ queryKey: ['people'], queryFn: () => a
 export const useStartGroups = (mine: string) => useQuery({ queryKey: ['startGroups', mine], queryFn: () => api<StartGroupCount[]>('/start-groups') });
 /** People going per travel group. Refetched when my start place changes (the key includes it). */
 export const useTravelGroups = (mine: string) => useQuery({ queryKey: ['travelGroups', mine], queryFn: () => api<TravelGroupCount[]>('/travel-groups') });
+/** Everyone invited, as person ids (named through usePeople): what the roommate and ride pickers offer. */
+export const useInvited = () => useQuery({ queryKey: ['invited'], queryFn: () => api<PersonId[]>('/invited') });
 export const useKitchenCrews = () => useQuery({ queryKey: ['kitchen'], queryFn: () => api<Kitchen>('/kitchen') });
 export const useBeds = () => useQuery({ queryKey: ['beds'], queryFn: () => api<BedTaken[]>('/beds') });
 export const useMyRide = () => useQuery({ queryKey: ['myRide'], queryFn: () => api<MyRide>('/me/ride') });
 export const useBedHolds = () => useQuery({ queryKey: ['bedHolds'], queryFn: () => api<BedHold[]>('/bed-holds') });
 export const useMyShifts = () => useQuery({ queryKey: ['myShifts'], queryFn: () => api<{ mealId: string; role: ShiftRole }[]>('/me/shifts') });
+/** Who picked me as a roommate or travel companion. */
+export const useWishedBy = () => useQuery({ queryKey: ['wishedBy'], queryFn: () => api<WishedBy>('/me/wished-by') });
 export const useMyRoommates = () => useQuery({ queryKey: ['roommates'], queryFn: () => api<Wishes>('/me/roommates') });
 
 /** Mutation that refreshes the given queries afterwards (also on error, so the screen shows the server's truth). */
@@ -158,10 +152,6 @@ export const useSetMenu = () =>
   useWrite(({ mealId, menu }: { mealId: string; menu: string }) => api(`/meals/${mealId}/menu`, { method: 'PUT', body: { menu } }), [['kitchen'], ['trip'], ['m', 'kitchen'], ['m', 'overview']]);
 export const useSetRecipe = () =>
   useWrite(({ mealId, recipe }: { mealId: string; recipe: Recipe | null }) => api(`/meals/${mealId}/recipe`, { method: 'PUT', body: recipe }), [['kitchen'], ['trip'], ['m', 'kitchen'], ['participant']]);
-/** A manager changes a meal's cooking-helper and/or cleaning places. */
-export const useSetMealPlaces = () =>
-  useWrite(({ mealId, ...body }: { mealId: string; helpers?: number; cleaners?: number }) => api(`/manager/meals/${encodeURIComponent(mealId)}/places`, { method: 'PATCH', body }),
-    [['m', 'kitchen'], ['kitchen'], ['trip'], ['m', 'overview']]);
 export const useSetShifts = () =>
   useWrite((shifts: { mealId: string; role: ShiftRole }[]) => api('/me/shifts', { method: 'PUT', body: { shifts } }), [['myShifts'], ['kitchen'], ['participant']]);
 export const useSetBed = () =>

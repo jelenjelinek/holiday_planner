@@ -23,9 +23,6 @@ GOOGLE_CLIENT_SECRET=
 ACCESS_TEAM_DOMAIN=
 ACCESS_AUD=
 
-# Claude API key for "Suggest ingredients" on the Shopping page (optional: without it the button is hidden).
-# Create one at console.anthropic.com and set a monthly spend limit there.
-ANTHROPIC_API_KEY=
 
 # "Update my Excel" (optional): the managers' workbook written into the trip's Google Sheet, hourly and on demand.
 # Without all three the hourly cron does nothing and the button is shown disabled.
