@@ -113,7 +113,7 @@ and `$p-purple`.
 | Painted corner stones (quoins) | `$sg-quoins` | login facade wall |
 | Window with larch shutters | `EngadinWindow` | login facade |
 | Arched door | `.sg-door` | the sign-in card is the lit front door |
-| Window with closing shutters and a lettered sign | `GroundWindow`, `ShutteredWindowArt`, `.sg-window-plate` | crossroads: the way into My trip after registering |
+| Window with shutters (closed, or open once it leads to My trip) and a lettered sign | `GroundWindow`, `ShutteredWindowArt`, `.sg-window-plate` | crossroads: the way into My trip after registering |
 | Scherenschnitt Alpaufzug: herdsmen with belled cows, Alpine ibexes (the emblem of Graubünden) | `AlpFrieze` | footer on every signed-in page |
 | Edelweiss | `Edelweiss` | empty states |
 | Baroque scroll surround, red shutters, bird on the crest | `BaroqueWindow` | house card on *My trip* |
@@ -157,12 +157,12 @@ house shows when the scene is wider than the house (for example a 760px house in
 
 **The ground-floor window** (`GroundWindow`, `ShutteredWindowArt`), left of the main door on the centre line of the
 upper-left window, has its shutters closed.
-Pass `windowLabel` and `onWindow` to `CrossroadsScene` (for example once the person has registered, to open My trip)
-and it becomes a real `<button>` named by `windowLabel`: a lettered sign above it (the side door's tablet and capitals,
-the same size and level with it) carries the label,
-the shutters swing open on their outer hinges on hover and keyboard focus and the panes glow, and click, Enter or
-Space calls `onWindow`. Without both props it stays a closed window, art only. With reduced motion the shutters just
-show open on hover and focus.
+Pass `windowLabel` and `onWindow` to `CrossroadsScene` (once the person has registered, to open My trip) and it
+becomes a real `<button>` named by `windowLabel`: a lettered sign above it (the side door's tablet and capitals,
+level with it and as tall, a little shorter) carries the label, and the window is **open at rest**: the shutters swing
+open once when the house appears and stay open, the panes lit, so people notice it. Hover and focus add a glow and
+turn the sign blue; click, Enter or Space calls `onWindow`. Without both props it is a closed window, art only. With
+reduced motion the shutters are simply open, without the swing.
 
 ```tsx
 <CrossroadsScene … windowLabel={submitted ? t('nav.myTrip') : undefined} onWindow={submitted ? () => navigate('/my-trip') : undefined} />
@@ -179,8 +179,13 @@ over the main door like the facade's "A◎D◈1✺9✦7◎9" (`DateLine`).
   it. Locked: paint and iron go grey, the window and lantern are dark, a padlocked hasp crosses the lock plate.
 
 **Crossroads** (`CrossroadsScene` in `Crossroads.tsx`), after sign-in on every visit and the screen people land on
-after submitting the registration. Once registered, the plaque reads "See you in Scuol!" / "Registered" and the
-ground-floor window opens into My trip (`windowLabel`, `onWindow`, see above):
+after submitting the registration. Once registered, the plaque reads "See you in Scuol!" over "You are registered"
+(`subCase="sentence"`) and the ground-floor window opens into My trip (`windowLabel`, `onWindow`, see above).
+
+The plaque's second line (`sub`) is set as spaced small capitals by default ("SCUOL 2027"); `subCase="sentence"` sets
+it as ordinary text, a little larger ("You are registered"). The two small signs (side door, window) share one
+lettering and height (the window's tablet is a little shorter); the main door's sign uses the same capitals a size
+larger. The side door with its surround, sign and lantern stands a little right of the main door's pilaster.
 
 ```tsx
 <CrossroadsScene title="Allegra!" sub="Scuol 2027" mainSign="Registration" sideSign="Organisers" date="AD1979"
@@ -197,6 +202,26 @@ ground-floor window opens into My trip (`windowLabel`, `onWindow`, see above):
 - `sideLocked`: grey paint and iron, padlocked hasp, unlit window and lantern, grey sign, `aria-disabled`, `cursor: not-allowed`,
   nothing moves and clicks do nothing. `sideLockedHint` is the tooltip and is read by screen readers. The door is only
   a picture: the server decides access.
+
+**After submitting** (`SubmitTransition` in `SubmitTransition.tsx`): a gentle fade, not a scene. The page fades into
+the winter night (the crossroads' own sky, so nothing flashes), the MapTiler mark shows for a moment in the middle,
+and the night lifts onto the crossroads. About 2 s in all.
+
+```tsx
+{fading && <SubmitTransition label={t('…saved')} onMidpoint={() => navigate('/')} onDone={() => setFading(false)} />}
+```
+
+| Prop | |
+|---|---|
+| `onMidpoint?: () => void` | once, when the night is fully in (navigate to the crossroads here); straight away when skipped |
+| `onDone: () => void` | once, when the overlay has faded away (unmount it here) |
+| `duration?: number` | total ms, default 2000 (1500–2500 feels calm) |
+| `mark?: boolean` | show the MapTiler mark, default true |
+| `label?: string` | announced to screen readers |
+
+The midpoint and the end follow the fade animation itself, so the page changes only behind the full night and the
+overlay goes only once it is invisible. A click or Escape skips to the end. With reduced motion: no mark, the night
+is there at once (midpoint immediately) and fades away in 0.45 s.
 
 **Outro** (`OutroScene` in `Outro.tsx`): **built but not used.** It was meant to play after submitting; the owner
 prefers landing straight on the crossroads, so the app no longer shows it. The component stays for later:
@@ -295,7 +320,7 @@ new button background.
   `background`.
 - Ornaments are decorative: `aria-hidden` unless given a `title`. `DateLine` exposes its text as an accessible label.
 - Motion is limited to the spinner, the step hover turn, the progress fill, the crossroads doors and window, the falling
-  snow, twinkling stars and falling star of the crossroads, and the (unused) outro; all of it stops under
+  snow, twinkling stars and falling star of the crossroads, the submit transition, and the (unused) outro; all of it stops under
   `prefers-reduced-motion`.
 - Use ornaments sparingly: one hero motif per screen, bands as edges, rosettes as markers.
 - Add `sg-plain` to a page `h1` that should not get the dentil underline (for example when a band follows).

@@ -18,6 +18,8 @@ export interface CrossroadsSceneProps {
   title?: ReactNode;
   /** Smaller second line on the plaque, e.g. the trip year. */
   sub?: ReactNode;
+  /** How `sub` is set: 'caps' (default, spaced small capitals like "SCUOL 2027") or 'sentence' (ordinary text like "You are registered"). */
+  subCase?: 'caps' | 'sentence';
   /** Sign over the main door saying who it is for, e.g. "Attendees". */
   mainSign?: string;
   /** Sign over the side door, e.g. "Organisers". */
@@ -35,12 +37,12 @@ export interface CrossroadsSceneProps {
   className?: string;
 }
 
-export function CrossroadsScene({ mainLabel, sideLabel, sideLocked, onMain, onSide, title, sub, mainSign, sideSign, date, windowLabel, onWindow, sideLockedHint, className }: CrossroadsSceneProps) {
+export function CrossroadsScene({ mainLabel, sideLabel, sideLocked, onMain, onSide, title, sub, subCase, mainSign, sideSign, date, windowLabel, onWindow, sideLockedHint, className }: CrossroadsSceneProps) {
   return (
     <section className={`sg-scene sg-crossroads ${className ?? ''}`}>
       <div className="sg-scene-house">
         <HouseArt sideLocked={sideLocked} signs={Boolean(mainSign || sideSign)} />
-        <HouseLettering title={title} sub={sub} mainSign={mainSign} sideSign={sideSign} date={date} sideLocked={sideLocked} />
+        <HouseLettering title={title} sub={sub} subCase={subCase} mainSign={mainSign} sideSign={sideSign} date={date} sideLocked={sideLocked} />
         <GroundWindow label={windowLabel} onClick={onWindow} />
         {/* The doors carry no caption on the facade (the signs say who they are for); the labels name the buttons. */}
         <button type="button" className="sg-door-btn sg-door-main" style={houseBox(HOUSE.mainDoor)} onClick={onMain} aria-label={mainLabel} title={mainLabel}>
@@ -58,15 +60,15 @@ export function CrossroadsScene({ mainLabel, sideLabel, sideLocked, onMain, onSi
 }
 
 /** Everything lettered on the facade: the plaque, the carved date and the two door signs (frames are in HouseArt). */
-export function HouseLettering({ title, sub, mainSign, sideSign, date, sideLocked }: {
-  title?: ReactNode; sub?: ReactNode; mainSign?: string; sideSign?: string; date?: string; sideLocked?: boolean;
+export function HouseLettering({ title, sub, subCase = 'caps', mainSign, sideSign, date, sideLocked }: {
+  title?: ReactNode; sub?: ReactNode; subCase?: 'caps' | 'sentence'; mainSign?: string; sideSign?: string; date?: string; sideLocked?: boolean;
 }) {
   return (
     <>
       {(title || sub) && (
         <div className="sg-scene-plaque" style={houseBox(HOUSE.plaque)}>
           {title && <span className="sg-scene-plaque-main">{title}</span>}
-          {sub && <span className="sg-scene-plaque-sub">{sub}</span>}
+          {sub && <span className={`sg-scene-plaque-sub${subCase === 'sentence' ? ' is-sentence' : ''}`}>{sub}</span>}
         </div>
       )}
       {date && <div className="sg-scene-date" style={houseBox(HOUSE.date)}><DateLine text={date} /></div>}
@@ -88,8 +90,8 @@ export function GroundWindow({ label, onClick }: { label?: string; onClick?: () 
   return (
     <button type="button" className="sg-window sg-window-btn" style={houseBox(HOUSE.groundWindow)} onClick={onClick} aria-label={label}>
       <span className="sg-window-plate" aria-hidden>
-        <svg viewBox={`0 0 ${HOUSE.sideSign.w} ${HOUSE.sideSign.h}`} className="sg-window-plate-frame" fill="none" stroke="currentColor" strokeWidth={2}>
-          <DoorSign x={0} y={0} w={HOUSE.sideSign.w} h={HOUSE.sideSign.h} />
+        <svg viewBox={`0 0 ${HOUSE.windowSign.w} ${HOUSE.windowSign.h}`} className="sg-window-plate-frame" fill="none" stroke="currentColor" strokeWidth={2}>
+          <DoorSign x={0} y={0} w={HOUSE.windowSign.w} h={HOUSE.windowSign.h} />
         </svg>
         <span className="sg-scene-sign sg-scene-sign-side sg-window-plate-text"><span>{label}</span></span>
       </span>
