@@ -210,11 +210,15 @@ $sg-flake-small: radial-gradient(circle, rgba($sg-snow, 0.75) 0 1.4px, transpare
 @keyframes sg-light-up { from { fill: $sg-glass; } to { fill: $sg-lamp; } }
 @keyframes sg-door-glow { from { filter: none; } to { filter: drop-shadow(0 0 2.4cqw rgba($sg-lamp, 0.85)); } }
 
+// phases="out": the night only fades in over the page; the component removes it once it is fully dark.
+.sg-transition.sg-transition-out { animation: sg-transition-fade-in var(--sg-transition-time, 1.6s) ease-in-out both; }
+@keyframes sg-transition-fade-in { from { opacity: 0; } to { opacity: 1; } }
 @keyframes sg-transition-quick { from { opacity: 1; } to { opacity: 0; } }
 
 @media (prefers-reduced-motion: reduce) {
   .sg-leaf, .sg-door-btn .sg-door-art, .sg-scene-sign, .sg-door-art .sg-o-lamp, .sg-shutter, .sg-window-art { transition: none; }
   .sg-transition { animation: sg-transition-quick 0.45s ease-out both; }
+  .sg-transition.sg-transition-out { display: none; }
   .sg-transition-mark { display: none; }
   .sg-door-btn:not(.sg-door-locked):is(:hover, :focus-visible) :is(.sg-leaf-l, .sg-leaf-r) { transform: none; }
   .sg-outro, .sg-outro *, .sg-outro-leaving { animation: none !important; }
