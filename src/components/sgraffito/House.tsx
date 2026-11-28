@@ -11,6 +11,9 @@ import { GableGlyph, WindowGlyph } from './Ornaments';
 import { polar, range, volute } from './geometry';
 import { RoofSnow, WinterGround, WinterSky } from './Winter';
 
+/** How far the side door group (surround, lantern) is moved right of its drawn coordinates, in house units. */
+const SIDE_SHIFT = 24;
+
 /**
  * Positions in the drawing, for the HTML laid over it. The house stands in 0–1000 × 0–860; the drawing reaches up
  * to `top` for the sky and mountains behind the roof and down to `bottom` for the snow in front.
@@ -19,18 +22,21 @@ export const HOUSE = {
   w: 1000, top: -240, bottom: 930, ground: 860,
   plaque: { x: 360, y: 332, w: 280, h: 84 },
   mainDoor: { x: 418, y: 564, w: 164, h: 296 },
-  sideDoor: { x: 693, y: 646, w: 110, h: 214 },
+  /** The side door, its surround, lantern and sign sit SIDE_SHIFT right of their drawn place, clear of the main door's pilaster. */
+  sideDoor: { x: 717, y: 646, w: 110, h: 214 },
   /** Lettered signs over the doors (who each door is for); the text is HTML. */
   mainSign: { x: 364, y: 482, w: 272, h: 42 },
   /** The carved date over the main door, like "A◎D◈1✺9✦7◎9" on the real facade. */
   date: { x: 370, y: 434, w: 260, h: 32 },
   /**
    * The ground-floor window left of the main door (see GroundWindow), on the centre line of the upper-left window
-   * (x 200): its sign at the top, level with and as big as the side door's (y 564–602), the window itself in the lower
+   * (x 200): its sign at the top, level with and as big as the side door's (y 562–604), the window itself in the lower
    * 202 units (y 630–832).
    */
-  groundWindow: { x: 104, y: 564, w: 192, h: 268 },
-  sideSign: { x: 664, y: 564, w: 168, h: 38 },
+  groundWindow: { x: 104, y: 562, w: 192, h: 270 },
+  sideSign: { x: 672, y: 562, w: 200, h: 42 },
+  /** The ground-floor window's sign: the side door's lettering and height, a little shorter. */
+  windowSign: { w: 176, h: 42 },
 };
 
 /** CSS box (percentages of the drawing) for an element laid over the house. */
@@ -140,7 +146,7 @@ export function HouseArt({ sideLocked, signs, className }: { sideLocked?: boolea
       {/* The ground-floor window left of the main door is drawn by GroundWindow, so its shutters can open. */}
       {signs && <><DoorSign {...HOUSE.mainSign} /><DoorSign {...HOUSE.sideSign} /></>}
       {/* Side door: stone surround and lantern; the lantern is out while the door is locked. */}
-      <g className={sideLocked ? 'sg-side-frame sg-locked' : 'sg-side-frame'}>
+      <g className={sideLocked ? 'sg-side-frame sg-locked' : 'sg-side-frame'} transform={`translate(${SIDE_SHIFT} 0)`}>
         <SideSurround />
         <Lantern dark={sideLocked} />
       </g>
@@ -265,8 +271,8 @@ export function SideDoorArt({ locked }: { locked?: boolean }) {
 
 /**
  * The ground-floor window (box HOUSE.groundWindow, the window in its lower 202 units): the same surround as the upper
- * windows, but with its larch shutters closed over the panes. In an interactive window they swing open on hover and
- * keyboard focus (_scenes.scss), each on its outer hinge.
+ * windows, with larch shutters that close over the panes. As art only they are closed; in the button form they swing
+ * open once on their outer hinges and stay open (_scenes.scss).
  */
 export function ShutteredWindowArt() {
   const slats = (x0: number) => [6, 12, 18, 24, 30, 36, 42, 48].map((dy) => `M${x0 + 3} ${44 + dy}H${x0 + 23}`).join('');

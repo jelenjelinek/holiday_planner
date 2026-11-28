@@ -56,16 +56,19 @@ $sg-house-ratio: 1.17;
 }
 .sg-scene-plaque-main { font-size: 3.1cqw; }
 .sg-scene-plaque-sub { font-size: 1.5cqw; letter-spacing: 0.28em; text-transform: uppercase; color: $sg-ink; }
+// subCase="sentence": the second line as ordinary text ("You are registered"), a little larger, no capitals.
+.sg-scene-plaque-sub.is-sentence { margin-top: 0.3cqw; font-size: 1.85cqw; letter-spacing: 0; text-transform: none; color: $sg-slate; }
 // Lettering on the door signs: carved capitals centred on the tablet, a little smaller on the side door; grey while
 // it is locked. Letter spacing also follows the last letter, so the text is pulled back by the same amount.
 .sg-scene-sign {
   position: absolute; display: flex; align-items: center; justify-content: center; pointer-events: none; white-space: nowrap;
-  color: $sg-graphite; font: 500 1.8cqw/1 $mt-font-heading; text-transform: uppercase; letter-spacing: 0.12em;
+  color: $sg-graphite; font: 500 1.9cqw/1 $mt-font-heading; text-transform: uppercase; letter-spacing: 0.12em;
   transition: color 0.2s ease;
 }
 .sg-scene-sign > span { margin-right: -0.12em; padding-top: 0.1em; }
-.sg-scene-sign-side { font-size: 1.35cqw; letter-spacing: 0.05em; }
-.sg-scene-sign-side > span { margin-right: -0.05em; }
+// The side door's sign and the window's sign share this lettering exactly (same tablet size too, HOUSE.sideSign).
+.sg-scene-sign-side { font-size: 1.6cqw; letter-spacing: 0.08em; }
+.sg-scene-sign-side > span { margin-right: -0.08em; }
 // The carved date over the main door (DateLine), scaled with the house.
 .sg-scene-date { position: absolute; display: flex; align-items: center; justify-content: center; pointer-events: none; }
 .sg-scene-date .sg-dateline { gap: 0.7cqw; font-size: 2.1cqw; color: $sg-ink; }
@@ -129,24 +132,26 @@ $sg-flake-small: radial-gradient(circle, rgba($sg-snow, 0.75) 0 1.4px, transpare
 .sg-door-still { position: absolute; }
 
 // ---------- Ground-floor window (GroundWindow) ----------
-// The window fills the lower 202 of the box's 268 units; the plate sits at the top, level with the side door's sign. Shutters are closed at rest; in the
-// button form they swing open on their outer hinges on hover and keyboard focus, and the panes glow.
+// The window fills the lower 202 of the box's 270 units; the plate sits at the top, level with the side door's sign.
+// As art only (not registered yet) the shutters are closed; in the button form they are open (see below).
 .sg-window { position: absolute; padding: 0; border: 0; background: none; color: inherit; }
-.sg-window-art { position: absolute; left: 0; bottom: 0; display: block; width: 100%; height: 75.37%; overflow: visible; color: $sg-ink; }
+.sg-window-art { position: absolute; left: 0; bottom: 0; display: block; width: 100%; height: 74.81%; overflow: visible; color: $sg-ink; }
 .sg-shutter { transform-box: fill-box; transition: transform 0.45s ease; }
 .sg-shutter-l { transform-origin: left center; }
 .sg-shutter-r { transform-origin: right center; }
 .sg-window-btn { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .sg-window-btn:focus { outline: none; }
 .sg-window-btn .sg-window-art { transition: filter 0.3s ease; }
-.sg-window-btn:is(:hover, :focus-visible) {
-  .sg-shutter { transform: scaleX(-1); }
-  .sg-window-art { filter: drop-shadow(0 0 1.8cqw rgba($sg-lamp, 0.8)); }
-}
+// Once it leads somewhere (the button form) the window is open at rest, so people notice it: the shutters swing open
+// once when the house appears and stay open, the panes lit. Hover and focus add a glow and turn the sign blue.
+.sg-window-btn .sg-shutter { transform: scaleX(-1); animation: sg-shutters-open 0.8s ease-out 0.6s both; }
+@keyframes sg-shutters-open { from { transform: scaleX(1); } to { transform: scaleX(-1); } }
+.sg-window-btn:is(:hover, :focus-visible) .sg-window-art { filter: drop-shadow(0 0 2cqw rgba($sg-lamp, 0.9)); }
 .sg-window-btn:focus-visible { outline: 3px solid $sg-lamp; outline-offset: 0.4cqw; border-radius: 2px; }
-// The window's sign: the side door's tablet and lettering (.sg-scene-sign-side), the same size and level with it, centred
+// The window's sign: the side door's tablet and lettering (.sg-scene-sign-side), level with it and as tall but a little
+// shorter (HOUSE.windowSign, 176 units), centred
 // over the window; its lettering turns blue on hover and focus like the door signs.
-.sg-window-plate { position: absolute; top: 0; left: 50%; width: 87.5%; height: 14.18%; transform: translateX(-50%); }
+.sg-window-plate { position: absolute; top: 0; left: 50%; width: 91.67%; height: 15.56%; transform: translateX(-50%); }
 .sg-window-plate-frame { position: absolute; inset: 0; display: block; width: 100%; height: 100%; overflow: visible; color: $sg-ink; }
 .sg-window-plate-text { inset: 0; }
 .sg-window-btn:is(:hover, :focus-visible) .sg-window-plate-text { color: $sg-ink-dark; }
@@ -166,6 +171,31 @@ $sg-flake-small: radial-gradient(circle, rgba($sg-snow, 0.75) 0 1.4px, transpare
 .sg-outro .sg-scene-plaque { animation: sg-outro-text 0.6s ease-out 1.2s both; }
 .sg-outro-leaving { animation: sg-outro-out var(--sg-outro-out, 0.5s) ease-in forwards; }
 
+// ---------- After submitting: SubmitTransition ----------
+// The night fades in over the page (0–30% of the time), the MapTiler mark shows for a moment, and the night lifts
+// again (55–100%) onto the crossroads, whose sky is the same night, so nothing flashes.
+.sg-transition {
+  position: fixed; inset: 0; z-index: $zindex-modal + 20; display: grid; place-items: center; cursor: pointer;
+  @include sg-night-sky;
+  animation: sg-transition-fade var(--sg-transition-time, 2s) both;
+}
+.sg-transition-mark {
+  width: 132px; height: 132px; color: $sg-ink; overflow: visible;
+  animation: sg-transition-mark var(--sg-transition-time, 2s) both;
+}
+@keyframes sg-transition-fade {
+  0% { opacity: 0; animation-timing-function: ease-in-out; }
+  30% { opacity: 1; }
+  55% { opacity: 1; animation-timing-function: ease-in-out; }
+  100% { opacity: 0; }
+}
+@keyframes sg-transition-mark {
+  0%, 18% { opacity: 0; transform: scale(0.92); animation-timing-function: ease-out; }
+  38% { opacity: 1; transform: none; }
+  52% { opacity: 1; transform: none; animation-timing-function: ease-in; }
+  72%, 100% { opacity: 0; transform: scale(1.03); }
+}
+
 @keyframes sg-outro-in { from { opacity: 0; } to { opacity: 1; } }
 @keyframes sg-outro-out { from { opacity: 1; } to { opacity: 0; } }
 @keyframes sg-outro-rise { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
@@ -173,8 +203,13 @@ $sg-flake-small: radial-gradient(circle, rgba($sg-snow, 0.75) 0 1.4px, transpare
 @keyframes sg-light-up { from { fill: $sg-glass; } to { fill: $sg-lamp; } }
 @keyframes sg-door-glow { from { filter: none; } to { filter: drop-shadow(0 0 2.4cqw rgba($sg-lamp, 0.85)); } }
 
+@keyframes sg-transition-quick { from { opacity: 1; } to { opacity: 0; } }
+
 @media (prefers-reduced-motion: reduce) {
   .sg-leaf, .sg-door-btn .sg-door-art, .sg-scene-sign, .sg-door-art .sg-o-lamp, .sg-shutter, .sg-window-btn .sg-window-art { transition: none; }
+  .sg-window-btn .sg-shutter { animation: none; }
+  .sg-transition { animation: sg-transition-quick 0.45s ease-out both; }
+  .sg-transition-mark { display: none; }
   .sg-door-btn:not(.sg-door-locked):is(:hover, :focus-visible) :is(.sg-leaf-l, .sg-leaf-r) { transform: none; }
   .sg-outro, .sg-outro *, .sg-outro-leaving { animation: none !important; }
   .sg-scene::after, .sg-twinkle, .sg-falling-star { animation: none; }
