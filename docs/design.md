@@ -123,8 +123,8 @@ and `$p-purple`.
 | Bird beside a window | `Bird` | login facade wall, "Registered" panel |
 | SATOR square in an interlace with vines | `SatorKnot` | seal on the questionnaire's Review step |
 | Fluted pilasters with capitals | `.sg-door::before/::after` | either side of the login door |
-| The whole house front at night (slide 1 of the presentation) | `HouseArt`, `MainDoorArt`, `SideDoorArt` | crossroads and outro scenes |
-| Winter night round the house: snowy range, forest, terraced meadows, moon, stars, snowy firs, snowman, roof snow, falling snow | `WinterSky`, `WinterGround`, `RoofSnow` (`Winter.tsx`), `.sg-scene::after` | crossroads and outro scenes |
+| The whole house front at night (slide 1 of the presentation) | `HouseArt`, `MainDoorArt`, `SideDoorArt` | crossroads (and the unused outro) |
+| Winter night round the house: snowy range, forest, terraced meadows, moon, stars, snowy firs, snowman, roof snow, falling snow | `WinterSky`, `WinterGround`, `RoofSnow` (`Winter.tsx`), `.sg-scene::after` | crossroads (and the unused outro) |
 | The MapTiler mark as sgraffito: outline, lattice, hatched facets, empty centre | `MapTilerMarkGlyph`, `MapTilerSgraffito` (`Logo.tsx`) | middle of the gable on the house |
 
 Baroque ornaments (`src/components/sgraffito/Baroque.tsx`) are outlined with a dark stroke and a lime core, the
@@ -135,11 +135,11 @@ quoined wall with two lit windows, the greeting plaque, the date line, a dentil 
 
 ## Scenes
 
-Both scenes draw the house of slide 1 of the presentation at night (`House.tsx`: `HouseArt`, `MainDoorArt`,
-`SideDoorArt`, positions in `HOUSE`). The art is a 1000 × 1000 SVG; plaque text and doors are HTML laid over it, sized
+The crossroads (and the outro, built but not used) draws the house of slide 1 of the presentation at night
+(`House.tsx`: `HouseArt`, `MainDoorArt`, `SideDoorArt`, positions in `HOUSE`). The art is an SVG 1000 units wide; plaque text and doors are HTML laid over it, sized
 with container query units so the scene scales with its column. The drawing is 1.17 times as tall as it is wide. On
 the crossroads the house fits the window under the app header (`--sg-crossroads-offset`, 128px), between 440 and
-760px wide, so both doors show without scrolling on 1280 × 720 and larger; the outro fits the window the same way.
+760px wide, so both doors show without scrolling on 1280 × 720 and larger.
 Set `--sg-house-max` on the scene for another size. Labels come in as props, so the scenes need no i18n of their own.
 
 The facade: three shuttered windows of one size (two upstairs, one in the middle of the wall left of the main door),
@@ -178,7 +178,9 @@ over the main door like the facade's "A◎D◈1✺9✦7◎9" (`DateLine`).
   with crossed iron bars and a rosette, strap hinges, a lock plate and ring pull, and a wrought-iron lantern beside
   it. Locked: paint and iron go grey, the window and lantern are dark, a padlocked hasp crosses the lock plate.
 
-**Crossroads** (`CrossroadsScene` in `Crossroads.tsx`), after sign-in on every visit:
+**Crossroads** (`CrossroadsScene` in `Crossroads.tsx`), after sign-in on every visit and the screen people land on
+after submitting the registration. Once registered, the plaque reads "See you in Scuol!" / "Registered" and the
+ground-floor window opens into My trip (`windowLabel`, `onWindow`, see above):
 
 ```tsx
 <CrossroadsScene title="Allegra!" sub="Scuol 2027" mainSign="Registration" sideSign="Organisers" date="AD1979"
@@ -186,8 +188,9 @@ over the main door like the facade's "A◎D◈1✺9✦7◎9" (`DateLine`).
   sideLocked={!me.isManager} sideLockedHint="Only for the organisers" onMain={…} onSide={…} />
 ```
 
-- The arched **main door** leads to the questionnaire (or My trip once submitted); the planked **side door** to the
-  manager pages. Both are real `<button>`s named by `mainLabel` / `sideLabel`. The signs over the doors say who each
+- The arched **main door** leads to the registration (questionnaire); the planked **side door** to the manager
+  pages; once registered, the **ground-floor window** to My trip. Which page each one opens is the app's choice
+  (`src/lib/doors.ts`). Both are real `<button>`s named by `mainLabel` / `sideLabel`. The signs over the doors say who each
   door is for; the side door's sign turns grey while it is locked.
 - Hover and keyboard focus: the leaves swing open onto the lit hall, the door glows and its sign turns blue; focus
   also draws a light-blue ring round the door.
@@ -195,7 +198,8 @@ over the main door like the facade's "A◎D◈1✺9✦7◎9" (`DateLine`).
   nothing moves and clicks do nothing. `sideLockedHint` is the tooltip and is read by screen readers. The door is only
   a picture: the server decides access.
 
-**Outro** (`OutroScene` in `Outro.tsx`), after the registration is submitted:
+**Outro** (`OutroScene` in `Outro.tsx`): **built but not used.** It was meant to play after submitting; the owner
+prefers landing straight on the crossroads, so the app no longer shows it. The component stays for later:
 
 ```tsx
 <OutroScene title="See you in Scuol!" sub="Registered" mainSign="Registration" sideSign="Organisers"
@@ -291,6 +295,7 @@ new button background.
   `background`.
 - Ornaments are decorative: `aria-hidden` unless given a `title`. `DateLine` exposes its text as an accessible label.
 - Motion is limited to the spinner, the step hover turn, the progress fill, the crossroads doors and window, the falling
-  snow, twinkling stars and falling star of the scenes, and the outro; all of it stops under `prefers-reduced-motion`.
+  snow, twinkling stars and falling star of the crossroads, and the (unused) outro; all of it stops under
+  `prefers-reduced-motion`.
 - Use ornaments sparingly: one hero motif per screen, bands as edges, rosettes as markers.
 - Add `sg-plain` to a page `h1` that should not get the dentil underline (for example when a band follows).
