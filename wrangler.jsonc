@@ -5,20 +5,17 @@
   "compatibility_date": "2026-11-20",
   "compatibility_flags": ["nodejs_compat"],
 
-  // Served only at labs.maptiler.com/holiday; the rest of labs stays on GitHub Pages.
-  // Two patterns so /holidays or /holiday-foo are not captured.
-  "routes": [
-    { "pattern": "labs.maptiler.com/holiday", "zone_name": "maptiler.com" },
-    { "pattern": "labs.maptiler.com/holiday/*", "zone_name": "maptiler.com" }
-  ],
-  // No public *.workers.dev or preview URLs: the app is only reachable on labs.maptiler.com.
+  // The whole host skiing.maptiler.dev is the app (a Worker custom domain: Cloudflare creates the DNS record and certificate).
+  "routes": [{ "pattern": "skiing.maptiler.dev", "custom_domain": true }],
+  // No public *.workers.dev or preview URLs: the app is only reachable on skiing.maptiler.dev.
   "workers_dev": false,
   "preview_urls": false,
 
+  // Paths follow APP_BASE_PATH / API_BASE_PATH in shared/constants.ts (checked by test/config.test.ts). The app is at the
+  // root, so there is no assets.base_path; client routes get index.html, /api/* always reaches the Worker.
   "assets": {
-    "base_path": "/holiday",
     "not_found_handling": "single-page-application",
-    "run_worker_first": ["/holiday/api/*"],
+    "run_worker_first": ["/api/*"],
     "binding": "ASSETS"
   },
 
@@ -36,10 +33,11 @@
   "triggers": { "crons": ["0 3 * * 1"] },
 
   // Non-secret settings. Secrets (see .dev.vars.example) are set with `wrangler secret put`.
+  // PUBLIC_BASE_URL is the origin only; paths come from shared/constants.ts.
   "vars": {
     "AUTH_MODE": "google",
     "ALLOWED_EMAIL_DOMAIN": "maptiler.com",
-    "PUBLIC_BASE_URL": "https://labs.maptiler.com/holiday"
+    "PUBLIC_BASE_URL": "https://skiing.maptiler.dev"
   },
 
   "observability": { "enabled": true }

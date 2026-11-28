@@ -5,14 +5,14 @@ Developed by one person with Claude Code. Production only (no staging). The repo
 Work is split across several sessions (HQ plus workstreams): see `docs/orchestration.md` for roles, file ownership and the plan.
 
 ## Commands
-- `npm run dev`: app + API at http://localhost:5173/holiday/ (Worker runs in workerd, local D1 in `.wrangler/`)
+- `npm run dev`: app + API at http://localhost:5173/ (Worker runs in workerd, local D1 in `.wrangler/`)
 - `npm run check`: `tsc -b` + `vitest run` + `vite build`. Run it before every commit.
 - `npm run db:generate` after changing `worker/db/schema.ts`, then `npm run db:migrate:local`
 - `npm run cf-typegen` after changing `wrangler.jsonc`
 
 ## Layout
-- `src/`: React app (react-router basename `/holiday`, TanStack Query, react-i18next, react-bootstrap)
-- `worker/`: Cloudflare Worker. Hono app with base path `/holiday/api`; `routes/` (HTTP), `services/` (pure logic, unit-tested), `auth/`, `db/schema.ts`
+- `src/`: React app (served at the root `/`; the path comes from `APP_BASE_PATH` in `shared/constants.ts`; TanStack Query, react-i18next, react-bootstrap)
+- `worker/`: Cloudflare Worker. Hono app with base path `/api` (`API_BASE_PATH`); `routes/` (HTTP), `services/` (pure logic, unit-tested), `auth/`, `db/schema.ts`
 - `shared/`: constants, zod schemas and API types used by both sides. API inputs are validated with these schemas.
 - `seed/trip-template.json`: rooms, meals + ingredients, vans, gear, places. A new trip is created from it.
 - `migrations/`: generated SQL, applied with wrangler. Never edit an applied migration; add a new one.

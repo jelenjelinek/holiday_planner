@@ -6,6 +6,7 @@ import './theme/main.scss';
 import './i18n';
 import { MutationCache, QueryCache, QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { ApiError } from './api/client';
+import { APP_BASE_PATH } from '../shared/constants';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter } from 'react-router';
@@ -23,12 +24,10 @@ const queryClient: QueryClient = new QueryClient({
   queryCache: new QueryCache({ onError: onApiError }),
   mutationCache: new MutationCache({ onError: onApiError }),
 });
-const basename = import.meta.env.BASE_URL.replace(/\/$/, ''); // "/holiday"
-
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
-      <BrowserRouter basename={basename}>
+      <BrowserRouter basename={APP_BASE_PATH || undefined}>
         <App />
       </BrowserRouter>
     </QueryClientProvider>

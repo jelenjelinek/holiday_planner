@@ -1,7 +1,7 @@
 # Holiday Planner
 
 Planning app for the MapTiler company ski holiday (home base Brno, destination Scuol, Switzerland).
-Served at **https://labs.maptiler.com/holiday** for MapTiler employees (Sign in with Google, `@maptiler.com` only).
+Served at **https://skiing.maptiler.dev** for MapTiler employees (Sign in with Google, `@maptiler.com` only).
 
 | Part | What |
 |---|---|
@@ -16,7 +16,7 @@ npm install
 cp .dev.vars.example .dev.vars        # local sign-in without Google
 cp .env.example .env.local            # optional: MapTiler key for maps
 npm run db:migrate:local
-npm run dev                           # http://localhost:5173/holiday/
+npm run dev                           # http://localhost:5173/
 ```
 
 `npm run check` runs type checks, tests and a production build.

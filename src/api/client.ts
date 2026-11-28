@@ -1,5 +1,7 @@
-// Tiny fetch wrapper for the Worker API at /holiday/api.
-export const API_BASE = `${import.meta.env.BASE_URL}api`;
+// Tiny fetch wrapper for the Worker API (API_BASE_PATH, "/api").
+import { API_BASE_PATH } from '../../shared/constants';
+
+export const API_BASE = API_BASE_PATH;
 
 /** API failure. `code` is the server's error code (e.g. "registration_closed"), translated via `errors.*` in src/i18n. */
 export class ApiError extends Error {
