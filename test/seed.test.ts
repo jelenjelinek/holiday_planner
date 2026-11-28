@@ -1,5 +1,7 @@
 import { env } from 'cloudflare:workers';
 import { expect, it } from 'vitest';
+import template from '../seed/trip-template.json';
+import { registrationState } from '../worker/services/trip';
 import { call } from './helpers';
 
 it('two first requests at once create the trip exactly once', async () => {
@@ -9,4 +11,12 @@ it('two first requests at once create the trip exactly once', async () => {
   expect(await count('meal_ingredients')).toBe(90);
   expect(await count('shopping_extras')).toBe(11);
   expect(await count('rooms')).toBe(13);
+});
+
+it('a trip created on deploy day stays closed: registration opens on its own only on the template date', async () => {
+  const trip = (await call('/trip', { as: 'a@maptiler.com' })).json;
+  expect(trip.registrationOpens).toBe(template.trip.registrationOpens);
+  const firstDeploy = new Date('2026-12-01T15:00:00+01:00');
+  expect(registrationState({ ...trip, registrationOverride: null }, firstDeploy)).toBe('scheduled');
+  expect(new Date(template.trip.registrationOpens) > firstDeploy).toBe(true);
 });
