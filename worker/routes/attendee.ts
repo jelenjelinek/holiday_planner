@@ -13,7 +13,7 @@ import { audit } from '../services/audit';
 import { bedHolds } from '../services/beds';
 import { fitsRoom, mayUseLadiesRoom, roomSleep } from '../../shared/rooms';
 import { buildKitchen } from '../services/kitchen';
-import { clearMenus, hasRequiredShifts, releaseEverything, saveParticipant, validateShifts } from '../services/participation';
+import { clearMenus, hasRequiredShifts, releaseEverything, saveParticipant, validateShifts, vanDriverError } from '../services/participation';
 import { ensureTrip, places, registrationState } from '../services/trip';
 import { emptyParticipant, toParticipant } from './mappers';
 
@@ -254,6 +254,8 @@ attendee.patch('/me/participant', zValidator('json', participantPatchSchema), as
   const { trip, ok } = await editable(db, user.isManager);
   if (!ok) return c.json({ error: 'registration_closed' }, 409);
   const patch = c.req.valid('json');
+  const van = vanDriverError(await findParticipant(db, trip.id, user.email), patch);
+  if (van) return c.json({ error: van }, 400);
   // Moving past the kitchen step needs the required shifts (people going only), the same rule as the questionnaire.
   if (patch.step !== undefined && patch.step > KITCHEN_STEP) {
     const p = await findParticipant(db, trip.id, user.email);

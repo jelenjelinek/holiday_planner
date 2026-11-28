@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Alert, Badge, Button, Form, Modal, Stack, Table } from 'react-bootstrap';
-import { useTranslation } from 'react-i18next';
+import { Trans, useTranslation } from 'react-i18next';
 import { DIET_NONE, DIETS, withoutRestrictions, DRINKS, arrivalIndex, dayIndex, helpPlaces, isEverybodyMeal, type ShiftRole } from '../../../shared/constants';
 import { hasRequiredShifts, mealsMissingRecipe, recipeOf, recipeTitle, type ParticipantPatch } from '../../../shared/schema';
 import { rememberRecipe } from '../../lib/recipeMemory';
@@ -97,17 +97,20 @@ function ShiftPicker({ arrive, submitted, people, locked }: { arrive: string | n
     setConfirm({ reason: 'recipe', run: () => remove(() => setWithdrawn('recipe')) });
   };
   const review = t('q.steps.review');
+  // "once", "twice", "3 times" (cs "jednou", "dvakrát", "3krát").
+  const times = (n: number) => (n === 2 ? t('q.timesTwice') : t('q.times', { count: n }));
   const name = (id: string) => people[id] ?? '?';
   const days = [...new Set(slots.map((s) => s.day))];
   const error = setShifts.error;
 
   return (
     <div>
+      {/* Three lines: the heading, what everyone must do, what anyone may do on top. */}
       <h3 className="h5">{t('q.shifts')}</h3>
-      <p className="mb-1 fw-semibold">{t('q.shiftsHint')}</p>
-      <p className="mb-2">{t('q.shiftsChef')}</p>
+      <p className="mb-1"><Trans i18nKey="q.shiftsHint" components={{ b: <strong /> }} /></p>
+      <p className="mb-2"><Trans i18nKey="q.shiftsChef" components={{ b: <strong /> }} /></p>
       <div className="mb-2">
-        <Badge bg={cooking && cleaning ? 'success' : 'warning'} className="me-2">{t('q.shiftsHave', { cook: cooking, clean: cleaning })}</Badge>
+        <Badge bg={cooking && cleaning ? 'success' : 'warning'} className="me-2">{t('q.shiftsHave', { cook: times(cooking), clean: times(cleaning) })}</Badge>
       </div>
       {error && <Alert variant="warning">{errorText(t, error)}</Alert>}
       {withdrawn && !submitted && <Alert variant="warning" role="status">{t(withdrawn === 'shifts' ? 'q.withdrawn' : 'q.withdrawnRecipe', { review })}</Alert>}

@@ -1,4 +1,4 @@
-import { Card, Col, Row } from 'react-bootstrap';
+import { Button, Card, Col, Row } from 'react-bootstrap';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
@@ -16,6 +16,7 @@ import { RoomCard } from './mytrip/RoomCard';
 import { TravelCard } from './mytrip/TravelCard';
 import { FoodCard } from './mytrip/FoodCard';
 import { DateLine, Plaque } from '../components/sgraffito/Ornaments';
+import { useSubmitFade } from '../components/SubmitFade';
 
 // The map library is large; load it only when this page shows a map.
 const TripMap = lazy(() => import('../components/TripMap').then((m) => ({ default: m.TripMap })));
@@ -25,6 +26,7 @@ export function MyTrip() {
   const trip = useTrip();
   const me = useMyParticipant();
   const people = usePeople();
+  const fade = useSubmitFade();
   if (!trip.data || !me.data) return null;
   const p = me.data;
   // Not coming: no trip to show, only the way back to the answer.
@@ -81,7 +83,7 @@ export function MyTrip() {
       <Col md={6}><TravelCard p={p} trip={trip.data} /></Col>
       <Col md={6}><RoomCard trip={trip.data} people={people.data ?? {}} /></Col>
       {/* The map shares its row with food & kitchen, so the kitchen duties are visible without scrolling far. */}
-      <Col md={7}><RouteMap points={points} route={route} stops={stops} direct={office ? { route: withHome(direct), stops: direct } : undefined} /></Col>
+      <Col md={7}><RouteMap points={points} route={route} stops={stops} direct={office ? { route: withHome(direct), stops: direct } : undefined} onExit={() => fade(t('m.exitFade'))} /></Col>
       <Col md={5}><FoodCard p={p} trip={trip.data} people={people.data ?? {}} /></Col>
     </Row>
   );
@@ -97,10 +99,12 @@ const viaPoints = (route: [number, number][], stops: RouteStop[]): RoadStop[] =>
 ];
 
 /** The map with my road to Scuol, snapped to real roads; straight segments between the stops until then (or without a key). */
-function RouteMap({ points, route, stops, direct }: {
+function RouteMap({ points, route, stops, direct, onExit }: {
   points: MapPoint[]; route: [number, number][]; stops: RouteStop[];
   /** The same drive without the office, when it goes through the office: to say how much the detour adds. */
   direct?: { route: [number, number][]; stops: RouteStop[] };
+  /** Exit: back to the house (in the card's bottom-left corner, under the map, like the other cards' links). */
+  onExit: () => void;
 }) {
   const { t } = useTranslation();
   const via = viaPoints(route, stops);
@@ -112,7 +116,8 @@ function RouteMap({ points, route, stops, direct }: {
   const line = road.data?.line.length ? road.data.line : route;
   const stopName = (s: RouteStop) => t(`places.${s.key}`, { defaultValue: s.name });
   return (
-    <Card body className="h-100">
+    <Card className="h-100">
+      <Card.Body className="d-flex flex-column">
       <h2 className="h5">{t('trip.map')}</h2>
       <ChunkBoundary fallback={(reload) => (
         <div className="trip-map d-grid text-center small" style={{ placeItems: 'center' }}>
@@ -128,6 +133,10 @@ function RouteMap({ points, route, stops, direct }: {
           {extra && <> ({t(extra.minutes > 0 ? 'trip.officeDetour' : 'trip.officeDetourKm', extra)})</>}
         </p>
       )}
+      {/* The card's bottom-left corner, below the map (never over its logo and attribution), like the other cards'
+          "Change in the questionnaire": Exit, back to the house with the same fade as on Review, in the dark ink of the managers' Exit. */}
+      <div className="mt-auto pt-3"><Button variant="secondary" onClick={onExit}>{t('q.exit')}</Button></div>
+      </Card.Body>
     </Card>
   );
 }

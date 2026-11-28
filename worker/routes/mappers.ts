@@ -1,5 +1,5 @@
 import type * as t from '../db/schema';
-import { ACTIVITIES } from '../../shared/constants';
+import { ACTIVITIES, isVanDriver } from '../../shared/constants';
 import type { Participant } from '../../shared/types';
 
 type ParticipantRow = typeof t.participants.$inferSelect;
@@ -7,7 +7,8 @@ type ParticipantRow = typeof t.participants.$inferSelect;
 export function toParticipant(r: ParticipantRow): Participant {
   // activity_other is no longer used, and an old "other" activity is dropped (it is no longer a choice).
   const { tripId: _t, skipass: _legacy, activityOther: _other, ...rest } = r;
-  return { ...rest, activities: rest.activities.filter((a) => (ACTIVITIES as readonly string[]).includes(a)), skipassDays: rest.skipassDays as Participant['skipassDays'] };
+  // A van driver needs a licence: an older answer saved without one does not count (isVanDriver).
+  return { ...rest, activities: rest.activities.filter((a) => (ACTIVITIES as readonly string[]).includes(a)), vanDriver: isVanDriver(rest), skipassDays: rest.skipassDays as Participant['skipassDays'] };
 }
 
 export function emptyParticipant(email: string): Participant {

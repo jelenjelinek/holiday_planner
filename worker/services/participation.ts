@@ -84,10 +84,21 @@ export const carId = (email: string) => `car:${email}`;
  *   up removes it and frees its passengers;
  * - travelling a way on their own frees that way's seat.
  */
+/**
+ * Van drivers need a driving licence: asking to be one without a licence (as saved, or in the same change) is refused.
+ * The licence is the one after the change.
+ */
+export function vanDriverError(before: { licence: boolean | null } | undefined, patch: ParticipantPatch): 'van_driver_needs_licence' | null {
+  const licence = patch.licence !== undefined ? patch.licence : before?.licence ?? null;
+  return patch.vanDriver === true && licence !== true ? 'van_driver_needs_licence' : null;
+}
+
 export async function saveParticipant(db: Db, tripId: string, email: string, patch: ParticipantPatch) {
   const before = (await db.select().from(t.participants).where(and(eq(t.participants.tripId, tripId), eq(t.participants.email, email))))[0];
   const now = new Date().toISOString();
   const set: Partial<typeof t.participants.$inferInsert> = { ...patch, updatedAt: now };
+  // No van driver without a licence: a licence answer other than yes (now or as saved) clears it in the same save.
+  if ((patch.licence !== undefined ? patch.licence : before?.licence ?? null) !== true) set.vanDriver = false;
   const goingChanged = patch.going !== undefined && patch.going !== (before?.going ?? null);
   if (goingChanged) set.submittedAt = null;
 

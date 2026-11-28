@@ -63,6 +63,11 @@ export function inviteStatus(p: { going: string | null; submittedAt: string | nu
  * not ask them); a licence that is not answered counts as none.
  */
 export const canDrive = (p: { licence: boolean | null; travelMode: string | null }) => p.licence === true || p.travelMode === 'car';
+/**
+ * A van driver ("I want to drive a rented van") must have a driving licence: someone counts as one only with
+ * licence === true, so older answers saved without a licence never show a van driver who cannot drive.
+ */
+export const isVanDriver = (p: { vanDriver: boolean; licence: boolean | null }) => p.vanDriver && p.licence === true;
 /** Seats in an own car, including the driver. */
 /** Personal cars: at most 4 seats including the driver (2 front + 2 back on the transport plan). */
 export const MAX_CAR_SEATS = 4;

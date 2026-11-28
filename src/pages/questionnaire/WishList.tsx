@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import type { People } from '../../../shared/types';
 import { useInvited } from '../../api/hooks';
 import { errorText } from '../../lib/errors';
+import { andList } from '../../lib/names';
 
 const fold = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
 
@@ -15,8 +16,8 @@ const fold = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCa
  */
 export function WishList({ id, label, hint, list, people, me, locked, max = 4, saving, error, onChange, chosenBy = [], chosenText }: {
   id: string; label: string; hint: string; list: string[]; people: People; me: string | undefined; locked: boolean; max?: number;
-  /** Colleagues who picked me (person ids) and the sentence that names them, e.g. "Would like to share a room with you: {{names}}". */
-  chosenBy?: string[]; chosenText?: (names: string) => string;
+  /** Colleagues who picked me (person ids) and the sentence that names them first, e.g. "Eva and Tom would like to share a room with you." */
+  chosenBy?: string[]; chosenText?: (names: string, count: number) => string;
   saving: boolean; error: unknown; onChange: (list: string[]) => void;
 }) {
   const { t, i18n } = useTranslation();
@@ -40,7 +41,7 @@ export function WishList({ id, label, hint, list, people, me, locked, max = 4, s
     <Form.Group controlId={id}>
       <Form.Label className="fw-semibold">{label}</Form.Label>
       {chosenBy.length > 0 && chosenText && (
-        <Alert variant="info" className="py-2">{chosenText(chosenBy.map((p) => people[p] ?? '?').join(', '))}</Alert>
+        <Alert variant="info" className="py-2">{chosenText(andList(chosenBy.map((p) => people[p] ?? '?'), i18n.language), chosenBy.length)}</Alert>
       )}
       <div className="d-flex flex-wrap align-items-center gap-3">
         {!full && (

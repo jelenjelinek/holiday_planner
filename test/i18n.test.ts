@@ -45,6 +45,7 @@ describe('i18n', () => {
       'recipe_required',
       // Job 17: van driver needs a licence, snorers apart
       'no_licence', 'snore_mismatch', 'ladies_only', 'ladies_room_self_managed', 'snore_override',
+      'van_driver_needs_licence',
     ];
     expect(codes.filter((c) => !EN[`errors.${c}`])).toEqual([]);
     expect(codes.filter((c) => !CS[`errors.${c}`])).toEqual([]);

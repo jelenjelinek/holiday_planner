@@ -11,3 +11,10 @@ export function splitNames(value: string, all = false): { names: string[]; rest:
   if (!all) parts.pop();
   return { names: parts.filter(Boolean), rest };
 }
+
+/**
+ * Names as a sentence lists them: "Eva", "Eva and Tom", "Eva, Tom and Jana" (no comma before "and"); Czech "Eva, Tom
+ * a Jana".
+ */
+export const andList = (names: string[], lang: string) =>
+  new Intl.ListFormat(lang.startsWith('cs') ? 'cs' : 'en-GB', { style: 'long', type: 'conjunction' }).format(names);
