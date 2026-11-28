@@ -5,7 +5,7 @@ import { arrivalIndex, dayIndex, helpPlaces, isEverybodyMeal, MAX_CAR_SEATS } fr
 import type { ShiftRole } from '../../shared/constants';
 import * as t from '../db/schema';
 import type { Db } from '../env';
-import type { ParticipantPatch } from '../../shared/schema';
+import { hasRequiredShifts, type ParticipantPatch } from '../../shared/schema';
 import { DIRECTIONS, ownWay } from './seating';
 
 /** Error codes returned as `{ error: code }`; the client translates them (src/i18n, `errors.*`). */
@@ -16,9 +16,8 @@ export type RuleError =
 interface MealCap { id: string; day: string; slot?: string; needCook: number; needClean: number }
 interface ShiftIn { mealId: string; role: ShiftRole }
 
-/** Everyone going needs one cooking shift (chef or cook) and one cleaning shift. */
-export const hasRequiredShifts = (shifts: { role: string }[]) =>
-  shifts.some((s) => s.role === 'chef' || s.role === 'cook') && shifts.some((s) => s.role === 'clean');
+/** Everyone going needs one cooking shift (chef or cook) and one cleaning shift (rule in shared/schema.ts). */
+export { hasRequiredShifts };
 
 /**
  * Checks a person's requested shifts against the meals and everyone else's shifts:

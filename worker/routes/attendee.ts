@@ -4,7 +4,7 @@ import { Hono } from 'hono';
 import * as t from '../db/schema';
 import type { AppEnv, Db } from '../env';
 import { bedSchema, gearSchema, menuSchema, participantPatchSchema, roommatesSchema, shiftsSchema } from '../../shared/schema';
-import { byMealTime, isEverybodyMeal } from '../../shared/constants';
+import { byMealTime, isEverybodyMeal, KITCHEN_STEP } from '../../shared/constants';
 import { travelGroups } from '../../shared/routes';
 import { groupStarts } from '../../shared/startPlaces';
 import type { BedTaken, Me, MyRide, People, RideLeg, StartGroupCount, TravelGroupCount, Trip } from '../../shared/types';
@@ -22,6 +22,9 @@ async function editable(db: Db, isManager: boolean) {
   const trip = await ensureTrip(db);
   return { trip, ok: isManager || registrationState(trip) === 'open' };
 }
+
+const myShifts = (db: Db, tripId: string, email: string) =>
+  db.select().from(t.shifts).where(and(eq(t.shifts.tripId, tripId), eq(t.shifts.email, email)));
 
 const findParticipant = async (db: Db, tripId: string, email: string) =>
   (await db.select().from(t.participants).where(and(eq(t.participants.tripId, tripId), eq(t.participants.email, email))))[0];
@@ -201,7 +204,14 @@ attendee.patch('/me/participant', zValidator('json', participantPatchSchema), as
   const user = c.get('user');
   const { trip, ok } = await editable(db, user.isManager);
   if (!ok) return c.json({ error: 'registration_closed' }, 409);
-  return c.json(toParticipant(await saveParticipant(db, trip.id, user.email, c.req.valid('json'))));
+  const patch = c.req.valid('json');
+  // Moving past the kitchen step needs the required shifts (people going only), the same rule as the questionnaire.
+  if (patch.step !== undefined && patch.step > KITCHEN_STEP) {
+    const p = await findParticipant(db, trip.id, user.email);
+    const going = patch.going !== undefined ? patch.going : p?.going;
+    if (going === 'yes' && !hasRequiredShifts(await myShifts(db, trip.id, user.email))) return c.json({ error: 'shifts_required' }, 400);
+  }
+  return c.json(toParticipant(await saveParticipant(db, trip.id, user.email, patch)));
 });
 
 /** Submit: answer "Are you coming?" first; people going also need one cooking and one cleaning shift. */
@@ -213,8 +223,7 @@ attendee.post('/me/submit', async (c) => {
   const p = await findParticipant(db, trip.id, user.email);
   if (!p?.going) return c.json({ error: 'going_required' }, 400);
   if (p.going === 'yes') {
-    const mine = await db.select().from(t.shifts).where(and(eq(t.shifts.tripId, trip.id), eq(t.shifts.email, user.email)));
-    if (!hasRequiredShifts(mine)) return c.json({ error: 'shifts_required' }, 400);
+    if (!hasRequiredShifts(await myShifts(db, trip.id, user.email))) return c.json({ error: 'shifts_required' }, 400);
   }
   const now = new Date().toISOString();
   const [row] = await db.update(t.participants).set({ submittedAt: now, updatedAt: now })
