@@ -14,6 +14,17 @@
 .sg-o-trunk { fill: $sg-graphite; }
 .sg-s-snow { stroke: $sg-snow; }
 .sg-halo-faint { opacity: 0.12; }
+// A falling star once every 30 seconds: it streaks down and to the left above the roof in about 1.2 s, then the sky is
+// still until the next one. Hidden under reduced motion.
+.sg-stop-lamp { stop-color: $sg-lamp; }
+.sg-falling-star { opacity: 0; animation: sg-falling-star 30s linear 5s infinite; }
+@keyframes sg-falling-star {
+  0% { opacity: 0; transform: translate(720px, -232px); }
+  0.6% { opacity: 1; }
+  3.4% { opacity: 1; }
+  4% { opacity: 0; transform: translate(330px, -122px); }
+  100% { opacity: 0; transform: translate(330px, -122px); }
+}
 .sg-twinkle { animation: sg-twinkle 3.2s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
 @keyframes sg-twinkle { 0%, 100% { opacity: 0.9; transform: scale(1); } 50% { opacity: 0.35; transform: scale(0.7); } }
 
@@ -49,10 +60,10 @@ $sg-house-ratio: 1.17;
 // it is locked. Letter spacing also follows the last letter, so the text is pulled back by the same amount.
 .sg-scene-sign {
   position: absolute; display: flex; align-items: center; justify-content: center; pointer-events: none; white-space: nowrap;
-  color: $sg-graphite; font: 500 1.8cqw/1 $mt-font-heading; text-transform: uppercase; letter-spacing: 0.1em;
+  color: $sg-graphite; font: 500 1.8cqw/1 $mt-font-heading; text-transform: uppercase; letter-spacing: 0.12em;
   transition: color 0.2s ease;
 }
-.sg-scene-sign > span { margin-right: -0.1em; padding-top: 0.1em; }
+.sg-scene-sign > span { margin-right: -0.12em; padding-top: 0.1em; }
 .sg-scene-sign-side { font-size: 1.35cqw; letter-spacing: 0.05em; }
 .sg-scene-sign-side > span { margin-right: -0.05em; }
 // The carved date over the main door (DateLine), scaled with the house.
@@ -118,10 +129,10 @@ $sg-flake-small: radial-gradient(circle, rgba($sg-snow, 0.75) 0 1.4px, transpare
 .sg-door-still { position: absolute; }
 
 // ---------- Ground-floor window (GroundWindow) ----------
-// The window fills the lower 202 of the box's 250 units; the plate sits above it. Shutters are closed at rest; in the
+// The window fills the lower 202 of the box's 268 units; the plate sits at the top, level with the side door's sign. Shutters are closed at rest; in the
 // button form they swing open on their outer hinges on hover and keyboard focus, and the panes glow.
 .sg-window { position: absolute; padding: 0; border: 0; background: none; color: inherit; }
-.sg-window-art { position: absolute; left: 0; bottom: 0; display: block; width: 100%; height: 80.8%; overflow: visible; color: $sg-ink; }
+.sg-window-art { position: absolute; left: 0; bottom: 0; display: block; width: 100%; height: 75.37%; overflow: visible; color: $sg-ink; }
 .sg-shutter { transform-box: fill-box; transition: transform 0.45s ease; }
 .sg-shutter-l { transform-origin: left center; }
 .sg-shutter-r { transform-origin: right center; }
@@ -133,15 +144,12 @@ $sg-flake-small: radial-gradient(circle, rgba($sg-snow, 0.75) 0 1.4px, transpare
   .sg-window-art { filter: drop-shadow(0 0 1.8cqw rgba($sg-lamp, 0.8)); }
 }
 .sg-window-btn:focus-visible { outline: 3px solid $sg-lamp; outline-offset: 0.4cqw; border-radius: 2px; }
-// A blue enamel house-number plate with a white rim, as on Swiss houses, sitting just above the window's pediment.
-.sg-window-plate {
-  position: absolute; bottom: 81.8%; left: 50%; transform: translateX(-50%); padding: 0.45em 0.9em 0.4em; white-space: nowrap;
-  background: $p-blue; color: $p-white; border: 0.22cqw solid $p-white; border-radius: 0.6cqw;
-  box-shadow: 0 0 0 0.16cqw $p-blue-dark, $mt-shadow-sm;
-  font: 500 1.45cqw/1 $mt-font-heading; text-transform: uppercase; letter-spacing: 0.08em;
-  transition: background-color 0.2s ease;
-}
-.sg-window-btn:is(:hover, :focus-visible) .sg-window-plate { background: $p-blue-dark; }
+// The window's sign: the side door's tablet and lettering (.sg-scene-sign-side), the same size and level with it, centred
+// over the window; its lettering turns blue on hover and focus like the door signs.
+.sg-window-plate { position: absolute; top: 0; left: 50%; width: 87.5%; height: 14.18%; transform: translateX(-50%); }
+.sg-window-plate-frame { position: absolute; inset: 0; display: block; width: 100%; height: 100%; overflow: visible; color: $sg-ink; }
+.sg-window-plate-text { inset: 0; }
+.sg-window-btn:is(:hover, :focus-visible) .sg-window-plate-text { color: $sg-ink-dark; }
 
 // ---------- Outro ----------
 .sg-outro {
@@ -166,8 +174,8 @@ $sg-flake-small: radial-gradient(circle, rgba($sg-snow, 0.75) 0 1.4px, transpare
 @keyframes sg-door-glow { from { filter: none; } to { filter: drop-shadow(0 0 2.4cqw rgba($sg-lamp, 0.85)); } }
 
 @media (prefers-reduced-motion: reduce) {
-  .sg-leaf, .sg-door-btn .sg-door-art, .sg-scene-sign, .sg-door-art .sg-o-lamp, .sg-shutter, .sg-window-btn .sg-window-art, .sg-window-plate { transition: none; }
+  .sg-leaf, .sg-door-btn .sg-door-art, .sg-scene-sign, .sg-door-art .sg-o-lamp, .sg-shutter, .sg-window-btn .sg-window-art { transition: none; }
   .sg-door-btn:not(.sg-door-locked):is(:hover, :focus-visible) :is(.sg-leaf-l, .sg-leaf-r) { transform: none; }
   .sg-outro, .sg-outro *, .sg-outro-leaving { animation: none !important; }
-  .sg-scene::after, .sg-twinkle { animation: none; }
+  .sg-scene::after, .sg-twinkle, .sg-falling-star { animation: none; }
 }

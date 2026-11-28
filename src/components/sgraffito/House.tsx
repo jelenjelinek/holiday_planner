@@ -21,11 +21,15 @@ export const HOUSE = {
   mainDoor: { x: 418, y: 564, w: 164, h: 296 },
   sideDoor: { x: 693, y: 646, w: 110, h: 214 },
   /** Lettered signs over the doors (who each door is for); the text is HTML. */
-  mainSign: { x: 376, y: 482, w: 248, h: 42 },
+  mainSign: { x: 364, y: 482, w: 272, h: 42 },
   /** The carved date over the main door, like "A◎D◈1✺9✦7◎9" on the real facade. */
   date: { x: 370, y: 434, w: 260, h: 32 },
-  /** The ground-floor window left of the main door with room for its plate above (see GroundWindow). */
-  groundWindow: { x: 126, y: 548, w: 192, h: 250 },
+  /**
+   * The ground-floor window left of the main door (see GroundWindow), on the centre line of the upper-left window
+   * (x 200): its sign at the top, level with and as big as the side door's (y 564–602), the window itself in the lower
+   * 202 units (y 630–832).
+   */
+  groundWindow: { x: 104, y: 564, w: 192, h: 268 },
   sideSign: { x: 664, y: 564, w: 168, h: 38 },
 };
 
@@ -83,8 +87,8 @@ function Lantern({ dark }: { dark?: boolean }) {
   );
 }
 
-/** A small lettered tablet over a door: lime panel, scratched double frame, a dot at each end. */
-function DoorSign({ x, y, w, h }: { x: number; y: number; w: number; h: number }) {
+/** A small lettered tablet over a door (or the ground-floor window): lime panel, scratched double frame, a dot at each end. */
+export function DoorSign({ x, y, w, h }: { x: number; y: number; w: number; h: number }) {
   return (
     <g>
       <rect x={x} y={y} width={w} height={h} className="sg-o-lime" strokeWidth={2.2} />

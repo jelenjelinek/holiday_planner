@@ -1,10 +1,11 @@
 // Winter scenery round the house, after the valley behind the real Chasa Plan Grond (Pradella, Lower Engadine) and
-// slide 1 of the presentation: a range of snowy peaks above and behind the roof, a dark forested slope below them,
+// slide 1 of the presentation: a range of snowy peaks above and behind the roof, a falling star now and then, a dark forested slope below them,
 // snow-covered terraced meadows down to the house, a crescent moon and a few twinkling stars; in front, fir trees
 // with snow on their tiers, a snowman, and snow lying on the roof. Drawn in the house's own coordinates (HOUSE in
 // House.tsx) but mostly outside the facade, so it shows wherever the scene is wider than the house and is clipped by
 // the scene elsewhere. Colours come from .sg-o-* / .sg-s-* classes; the twinkle and the falling snow (_scenes.scss)
 // stop under prefers-reduced-motion.
+import { useId } from 'react';
 import { range } from './geometry';
 
 const GROUND = 860;
@@ -66,8 +67,23 @@ const STARS: [number, number, number][] = [
 
 /** Sky, range, forest and meadows: behind the house and the snow. */
 export function WinterSky() {
+  const id = useId().replace(/[^a-zA-Z0-9_-]/g, '');
   return (
     <g stroke="none">
+      <defs>
+        {/* The falling star's tail: bright at the head, fading out behind it. */}
+        <linearGradient id={`${id}-tail`} x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" className="sg-stop-lamp" />
+          <stop offset="1" className="sg-stop-lamp" stopOpacity={0} />
+        </linearGradient>
+      </defs>
+      {/* A falling star once every 30 seconds, high above the roof (animation in _scenes.scss). */}
+      <g className="sg-falling-star">
+        <g transform="rotate(-15.7)">
+          <rect x={0} y={-1.8} width={130} height={3.6} rx={1.8} fill={`url(#${id}-tail)`} />
+        </g>
+        <circle r={3.4} className="sg-o-lamp" />
+      </g>
       {STARS.map(([x, y, r], i) => <path key={i} d={star(x, y, r)} className="sg-o-lamp sg-twinkle" style={{ animationDelay: `${(i * 0.73) % 3.2}s` }} />)}
       {/* Crescent moon with a faint halo, high on the left. */}
       <circle cx={-170} cy={-168} r={64} className="sg-o-lamp sg-halo-faint" />
