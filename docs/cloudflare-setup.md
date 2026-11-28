@@ -62,12 +62,13 @@ Each `secret put` on a deployed Worker goes live at once.
 | `GOOGLE_SHEET_ID` | for "Update my Excel" | `<sheet id>` from `docs.google.com/spreadsheets/d/<sheet id>/edit` |
 | `GOOGLE_DRIVE_FOLDER_ID` | for "Update my Excel" | `<folder id>` from `drive.google.com/drive/folders/<folder id>` |
 | `GOOGLE_SERVICE_ACCOUNT_KEY` | for "Update my Excel" | the service account's whole JSON key file (section 4) |
-| `ANTHROPIC_API_KEY` | optional | Claude API key for "Suggest ingredients" on the Shopping page; without it the button is hidden. Set a monthly spend limit in the Anthropic console. |
 
 - With `ACCESS_TEAM_DOMAIN` or `ACCESS_AUD` missing, every API request is refused (401, logged). It fails closed.
 - Without `MANAGER_EMAILS` nobody is a manager.
 - "Update my Excel" needs all three Google secrets. Until then the hourly cron does nothing and the button shows
   "Not set up yet".
+- The D1 table `app_secrets` (migration `0012`) is not a Worker secret: the Worker generates the key it holds on first
+  use (it keeps person ids stable). Nothing to set; it is in the backups like every other table.
 - **Not needed in access mode:** `SESSION_SECRET`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` (only the fallback in
   section 6 uses them) and `DEV_USER_EMAIL` (local only). Don't set them in production.
 

@@ -37,12 +37,12 @@ If wrangler asks to create the Worker because it does not exist yet, answer yes 
 - [ ] **Colleague:** `ACCESS_TEAM_DOMAIN` = `<team>.cloudflareaccess.com`
 - [ ] **Colleague:** `ACCESS_AUD` = the AUD tag
 - [ ] **Owner:** `MANAGER_EMAILS` = `<manager 1>@maptiler.com,<manager 2>@maptiler.com`
-- [ ] **Owner (optional):** `ANTHROPIC_API_KEY`, with a monthly spend limit set in the Anthropic console.
 - [ ] **Owner (may wait until after the smoke tests, see section 3):** `GOOGLE_SHEET_ID` = `<sheet id>`,
   `GOOGLE_DRIVE_FOLDER_ID` = `<folder id>`, and
   `jq -c . <path to key>.json | npx wrangler secret put GOOGLE_SERVICE_ACCOUNT_KEY`; then delete the local key file.
 - [ ] **Owner:** `npx wrangler secret list` shows the names above. `SESSION_SECRET`, `GOOGLE_CLIENT_ID` and
-  `GOOGLE_CLIENT_SECRET` are **not** needed with Access; don't set them.
+  `GOOGLE_CLIENT_SECRET` are **not** needed with Access; don't set them. (The D1 table `app_secrets` fills itself; there
+  is nothing to set for it.)
 
 ### Google service account (for "Update my Excel")
 - [ ] **Owner:** GCP project in the maptiler.com organisation with the **Google Sheets API** and **Google Drive API**
@@ -59,11 +59,11 @@ If wrangler asks to create the Worker because it does not exist yet, answer yes 
 
 ### Code
 - [ ] **Owner:** `main` has `"AUTH_MODE": "access"` in `wrangler.jsonc`, the real `database_id`, and migrations
-  `0000`–`0011` in `migrations/`. CI on the last merge is green.
+  `0000`–`0012` in `migrations/`. CI on the last merge is green.
 
 ## 2. Deploy
 - [ ] **Owner:** GitHub → Actions → **Deploy** → *Run workflow*, branch **`main`**.
-- [ ] **Owner:** the run is green. In the log: *Apply D1 migrations* lists `0000_init.sql` to `0011_excel_sync.sql`,
+- [ ] **Owner:** the run is green. In the log: *Apply D1 migrations* lists `0000_init.sql` to `0012_employee_nicknames.sql`,
   applied in that order to the empty database; *Deploy Worker* shows the custom domain `skiing.maptiler.dev` and the two
   cron triggers (`0 3 * * 1`, `0 * * * *`).
   - If the custom domain fails with a permission error: **colleague** adds *Zone → DNS → Edit* for `maptiler.dev` to
@@ -76,24 +76,31 @@ Use a private browser window for each person, so the Access sessions don't mix.
 - [ ] **Owner:** `https://skiing.maptiler.dev/api/health` in a browser: Access asks to sign in, then `{"ok":true}`.
   (`curl -sI https://skiing.maptiler.dev/api/health` without a sign-in answers with a redirect to
   `<team>.cloudflareaccess.com`: Access is in front.)
-- [ ] **Owner:** sign in through Access as a **manager**: the app opens signed in (no login page of its own) and the
-  manager pages are reachable (*Event manager*, or the crossroads' side door once that is deployed).
-- [ ] **Colleague (or any non-manager):** sign in as an **attendee**: no way into the manager pages (no *Event manager*
-  link, or the side door locked), and `https://skiing.maptiler.dev/api/manager/overview` answers
-  `{"error":"forbidden"}`.
+- [ ] **Owner:** sign in through Access as a **manager**: the app opens signed in (no login page of its own) on the
+  **crossroads** ("Where to?"). The main door **Registration** leads to the questionnaire; the side door **Organisers**
+  is open and leads to the manager pages. The ground-floor window is closed (art only) until the owner has registered.
+- [ ] **Colleague (or any non-manager):** sign in as an **attendee**: on the crossroads the **Organisers** door is locked
+  and greyed out ("Only for the organisers"); **Registration** opens the questionnaire, which says registration is not
+  open and cannot be answered yet. `https://skiing.maptiler.dev/api/manager/overview` answers `{"error":"forbidden"}`.
 - [ ] **Owner:** the trip was created on the first request (manager Overview shows the trip, rooms, vans and meals from
   the template). Registration shows as **scheduled** ("Registration opens soon", opens 7 Dec 09:00) or closed.
 - [ ] **Owner:** Overview → registration window → **Close now**. Registration shows **closed**, so it cannot open by
   itself on the scheduled date before the manager decides.
 - [ ] **Owner:** Employees → import the invite list from the local `.xlsx` (it stays on the owner's machine, never in
-  git). The count matches the file.
+  git). The file has the columns **Name, Surname, Nickname, Email**. The preview says **"Rows ready to import: 78"**
+  and lists no left-out rows; after *Import*, the list shows each person's nickname in bold before the name.
+- [ ] **Owner:** Kitchen: the help and cleaning places per meal are **view only** ("taken / places", from the
+  template); there is no way to edit them.
 - [ ] **Owner:** "Update my Excel" (manager menu) shows **"Not set up yet"** while the three Google secrets are missing.
 - [ ] **Owner:** set the three Google secrets now if not done (section 1), reload, press **Update my Excel** once:
   - the trip's Google Sheet has the tabs Attendees, Rooms, Transport, Kitchen, Shopping, Gear;
   - the Drive folder has a **"version history"** subfolder (it holds a copy when the sheet had content before; copies
     older than 48 hours go to the trash);
   - a second press right away says nothing has changed (or asks to wait a minute).
-- [ ] **Owner:** if `ANTHROPIC_API_KEY` is set: Shopping → *Suggest ingredients* is shown.
+- [ ] **Owner (optional, real data):** managers can register while registration is closed. If the owner registers
+  for the trip now: the questionnaire submits, the outro plays, then **My trip** opens. Back on the crossroads the
+  ground-floor **window** now opens (shutters swing open, "My trip" plate) and leads to My trip. Otherwise check the
+  window after registration opens.
 - [ ] **Owner:** **Sign out**: the browser lands on `https://skiing.maptiler.dev/cdn-cgi/access/logout`; opening the app
   again asks to sign in through Access.
 - [ ] **Colleague:** Workers → `holiday-planner` → Observability / Logs: no errors, in particular no
