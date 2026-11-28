@@ -200,6 +200,8 @@ describe('closed and scheduled registration', () => {
     await open();
     await patch(ATT, { going: 'yes', arrive: 'Sat' });
     await call('/me/shifts', { as: ATT, method: 'PUT', body: { shifts: [{ mealId: 'tue-b', role: 'chef' }, { mealId: 'tue-d', role: 'clean' }] } });
+    // A chef needs the recipe to submit.
+    expect((await call('/meals/tue-b/recipe', { as: ATT, method: 'PUT', body: { kind: 'link', url: 'https://example.com/eggs' } })).status).toBe(200);
     expect((await call('/me/submit', { as: ATT, method: 'POST' })).status).toBe(200);
   }
 
