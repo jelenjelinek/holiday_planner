@@ -3,6 +3,7 @@ export const en = {
   app: { trip: 'MapTiler Ski Holiday {{year}}', tagline: 'Join the great winter adventure!' },
   nav: { questionnaire: 'Questionnaire', myTrip: 'My trip', manager: 'Event manager', logout: 'Sign out' },
   login: {
+    endedTitle: 'You are signed out', endedLead: 'Your sign-in has ended. Sign in again with your MapTiler Google account to continue.', endedButton: 'Sign in again',
     title: 'MapTiler Ski Holiday {{year}}',
     lead: 'Sign in with your MapTiler Google account to register and see your trip.',
     google: 'Sign in with Google',

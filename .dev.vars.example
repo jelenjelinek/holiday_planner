@@ -15,7 +15,11 @@ SESSION_SECRET=change-me-to-a-long-random-string
 GOOGLE_CLIENT_ID=
 GOOGLE_CLIENT_SECRET=
 
-# Cloudflare Access (AUTH_MODE=access). See docs/cloudflare-setup.md.
+# Cloudflare Zero Trust Access (AUTH_MODE=access, production). See docs/cloudflare-setup.md.
+# Access signs people in; the Worker verifies the Cf-Access-Jwt-Assertion header on every request.
+# ACCESS_TEAM_DOMAIN: the team domain, e.g. your-team.cloudflareaccess.com (issuer; keys from /cdn-cgi/access/certs).
+# ACCESS_AUD: the Access application's "Application Audience (AUD) Tag".
+# With either missing, every request is refused. Sign-out goes to /cdn-cgi/access/logout.
 ACCESS_TEAM_DOMAIN=
 ACCESS_AUD=
 

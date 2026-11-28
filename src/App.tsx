@@ -1,10 +1,11 @@
 import { useTranslation } from 'react-i18next';
 import { Navigate, Route, Routes } from 'react-router';
-import { ApiError } from './api/client';
+import { ACCESS_REQUIRED, ApiError } from './api/client';
 import { errorText } from './lib/errors';
 import { useMe, useMyParticipant } from './api/hooks';
 import { AppShell } from './components/AppShell';
 import { LoginPage } from './components/LoginPage';
+import { SignInAgain } from './components/SignInAgain';
 import { SgSpinner } from './components/sgraffito/Ornaments';
 import { MyTrip } from './pages/MyTrip';
 import { Questionnaire } from './pages/Questionnaire';
@@ -22,7 +23,7 @@ export function App() {
   const { t } = useTranslation();
   const me = useMe();
   if (me.isPending) return <SgSpinner label={t('common.loading')} />;
-  if (me.error instanceof ApiError && me.error.status === 401) return <LoginPage />;
+  if (me.error instanceof ApiError && me.error.status === 401) return me.error.code === ACCESS_REQUIRED ? <SignInAgain /> : <LoginPage />;
   if (!me.data) return <div className="p-5 text-center">{errorText(t, me.error)}</div>;
   const user = me.data;
   return (
