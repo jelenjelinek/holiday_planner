@@ -223,6 +223,49 @@ owner chose in round 2).
   (`dl > div > dt + dd`) and a `.status-timeline` bar showing where today sits between the dates (`--pos`), then
   `.status-actions` as a tinted footer (label, the three mode buttons, a note on what the current mode does).
 
+### Editable timeline (registration dates as a slider)
+
+Add `is-editable` to `.status-timeline` to make it a slider: two handles set "opens" and "closes", the purple range
+between them is the registration window, and today's marker stays put. The bar spans whatever window of dates the
+page chooses (for example a few weeks round the window); the page converts dates to percentages of the bar and
+back, and owns dragging, keyboard steps and saving. The theme only draws.
+
+```tsx
+<div className={`status-timeline is-editable${dragging ? ' is-dragging' : ''}`}
+  style={{ '--from': `${opensPct}%`, '--to': `${closesPct}%`, '--pos': `${todayPct}%` } as CSSProperties}>
+  <span className="status-timeline-range" />
+  <span className="status-timeline-today"><span className="status-timeline-today-label">{t('m.today')}</span></span>
+  <button type="button" role="slider" data-edge="opens" className={`status-handle${dragging === 'opens' ? ' is-dragging' : ''}`}
+    aria-label={t('m.opens')} aria-valuemin={min} aria-valuemax={max} aria-valuenow={value} aria-valuetext={fmt(opens)}
+    onPointerDown={…} onPointerMove={…} onPointerUp={…} onKeyDown={…}>
+    <span className="status-handle-label">{fmtShort(opens)}</span>
+  </button>
+  <button type="button" role="slider" data-edge="closes" className="status-handle" …>
+    <span className="status-handle-label">{fmtShort(closes)}</span>
+  </button>
+</div>
+```
+
+| Class / attribute | Role |
+|---|---|
+| `--from`, `--to`, `--pos` on `.status-timeline` | opens, closes and today, in % of the bar |
+| `.status-timeline-range` | the purple window between the handles |
+| `.status-timeline-today` (+ `-label`) | a fixed tick with "Today" above it |
+| `button.status-handle[role=slider][data-edge=opens\|closes]` | a 32px hit area placed at `--from` / `--to`; its knob is lime with a blue rim and grip lines; grab cursor |
+| `.status-handle-label` | the date under the handle |
+| `.is-dragging` on the handle (and the timeline) | knob enlarged on light blue, grabbing cursor, label blue and bold |
+| `:hover`, `:focus-visible`, `:disabled` / `aria-disabled` | knob grows; blue focus ring; grey and still |
+
+Keyboard (in the page): arrow keys move a handle by one step (an hour or a day), Page Up/Down by a larger step,
+Home/End to the bar's ends; keep `aria-valuenow` and `aria-valuetext` current. Without `is-editable` the timeline
+stays the read-only bar (fill from opens to today, `--pos` only).
+
+### Buttons on hover
+
+Outline buttons get their lime background through Bootstrap's `--bs-btn-bg`, never a plain `background`, so hover,
+focus, active and `aria-pressed="true"` keep their filled colours and the label stays readable. Do the same for any
+new button background.
+
 ## Rules
 
 - Ornaments are SVG. Strokes use `currentColor`; lime, wall, larch and lamp fills use the `.sg-o-*` classes. No hex
