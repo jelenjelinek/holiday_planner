@@ -48,8 +48,10 @@ and Open Sans (text), self-hosted with Czech glyphs. Maps: `@maptiler/sdk` (wint
 page small. Excel import and export run in the browser (`read-excel-file`, `write-excel-file`).
 
 ## Deploy
-GitHub Actions on push to `main`: type check, tests and build, then `wrangler d1 migrations apply --remote`, then
-`wrangler deploy`. Production only. See [cloudflare-setup.md](cloudflare-setup.md).
+Merges to `main` are checked by CI (type check, tests, build). Production deploys run only when someone starts the
+**Deploy** workflow by hand (Actions → Deploy → Run workflow, on `main`): it re-runs the checks, applies D1 migrations
+(`wrangler d1 migrations apply --remote`), then runs `wrangler deploy`. Production only. Required reviewers on the GitHub
+`production` environment are a suggested extra guard (a repo setting). See [cloudflare-setup.md](cloudflare-setup.md).
 
 ## Security notes
 - Domain check happens on the server (the `hd` login hint alone is not trusted).
