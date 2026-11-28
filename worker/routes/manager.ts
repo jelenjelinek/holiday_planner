@@ -1,6 +1,7 @@
 import { zValidator } from '@hono/zod-validator';
 import { and, eq, ne } from 'drizzle-orm';
 import { Hono } from 'hono';
+import { chunkRows } from '../db/chunk';
 import * as t from '../db/schema';
 import type { AppEnv, Db } from '../env';
 import { employeeImportSchema, participantPatchSchema, recipeOf, recipeTitle, seatSchema, SHOPPING_LINES, SHOPPING_MAX_LINES, shoppingLineSchema, tripSettingsSchema, vehicleAreaSchema } from '../../shared/schema';
@@ -119,8 +120,7 @@ manager.post('/employees/import', zValidator('json', employeeImportSchema), asyn
   const unique = [...new Map(list.map((e) => [e.email, e])).values()];
   if (unique.length === 0) return c.json({ error: 'import_empty' }, 400);
   const now = new Date().toISOString();
-  for (let i = 0; i < unique.length; i += 20) {
-    const chunk = unique.slice(i, i + 20);
+  for (const chunk of chunkRows(t.employees, unique)) {
     await db.batch([
       db.insert(t.employees).values(chunk.map((e) => ({ ...e, nickname: e.nickname || null, active: true, importedAt: now }))).onConflictDoNothing(),
       ...chunk.map((e) => db.update(t.employees).set({
