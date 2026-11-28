@@ -4,9 +4,9 @@ import { Hono } from 'hono';
 import { chunkRows } from '../db/chunk';
 import * as t from '../db/schema';
 import type { AppEnv, Db } from '../env';
-import { employeeImportSchema, participantPatchSchema, recipeOf, recipeTitle, seatSchema, SHOPPING_LINES, SHOPPING_MAX_LINES, shoppingLineSchema, tripSettingsSchema, vehicleAreaSchema } from '../../shared/schema';
+import { employeeImportSchema, participantPatchSchema, recipeOf, recipeTitle, seatSchema, shoppingTextSchema, tripSettingsSchema, vehicleAreaSchema } from '../../shared/schema';
 import { groupStarts, ownStart, startGroup, startHubs } from '../../shared/startPlaces';
-import type { AttendeeRow, ChefInput, EmployeeRow, ExcelSyncResult, Kitchen, Overview, SeatArea, SeatPerson, ShoppingLine, ShoppingMenu, Transport, TransportPerson } from '../../shared/types';
+import type { AttendeeRow, ChefInput, EmployeeRow, ExcelSyncResult, Kitchen, Overview, SeatArea, SeatPerson, ShoppingMenu, Transport, TransportPerson } from '../../shared/types';
 import { byMealTime, inviteStatus, isEverybodyMeal, menuNeedsSync, type InviteStatus } from '../../shared/constants';
 import { buildAttendees } from '../services/attendees';
 import { buildSeating, checkSeat, withoutSeat, type Direction } from '../services/seating';
@@ -15,7 +15,7 @@ import { excelStatus, syncExcel } from '../services/excel';
 import { buildWorkbook, loadWorkbookData } from '../services/workbook';
 import { buildKitchen } from '../services/kitchen';
 import { kitchenByPerson, loadPeople } from '../services/people';
-import { buildShoppingList, eatersOf } from '../services/shopping';
+import { buildShoppingList, eatersOf, shoppingTextOf } from '../services/shopping';
 import { saveParticipant } from '../services/participation';
 import { ensureTrip, places } from '../services/trip';
 import { toParticipant } from './mappers';
@@ -190,54 +190,38 @@ manager.get('/shopping', async (c) => {
 });
 
 /**
- * Shopping per chef's menu: every meal whose chef has written a menu, in meal order, with SHOPPING_LINES lines or, when
- * rows were added, every line up to the last saved one (empty ones included, so the table keeps its shape).
+ * Shopping per meal: every meal whose chef has given a recipe (or, from before, a menu), in meal order, with the
+ * chef, the head count and the managers' shopping list as free text (see shoppingTextOf for the older lines).
  */
 manager.get('/shopping/menus', async (c) => {
   const db = c.get('db');
   const trip = await ensureTrip(db);
-  const [meals, shifts, lines, people] = await Promise.all([
+  const [meals, shifts, lines, participants, people] = await Promise.all([
     db.select().from(t.meals).where(eq(t.meals.tripId, trip.id)),
     db.select().from(t.shifts).where(and(eq(t.shifts.tripId, trip.id), eq(t.shifts.role, 'chef'))),
     db.select().from(t.shoppingLines).where(eq(t.shoppingLines.tripId, trip.id)),
+    db.select({ going: t.participants.going, arrive: t.participants.arrive, depart: t.participants.depart }).from(t.participants).where(eq(t.participants.tripId, trip.id)),
     loadPeople(db, trip.id),
   ]);
-  // The chef by the name everyone sees.
-  const chefName = people.nameOf;
-  // Every meal whose chef has given a recipe (or, from before, a menu), titled with its name.
   const body: ShoppingMenu[] = meals.filter((m) => recipeTitle(m)).sort(byMealTime).map((m) => {
     const chef = shifts.find((s) => s.mealId === m.id);
-    const mine = lines.filter((x) => x.mealId === m.id);
-    const length = Math.max(SHOPPING_LINES, ...mine.map((x) => x.line + 1));
     return {
-      mealId: m.id, day: m.day, slot: m.slot, menu: recipeTitle(m), chef: chef ? chefName(chef.email) : null,
-      lines: Array.from({ length }, (_, line): ShoppingLine => {
-        const l = mine.find((x) => x.line === line);
-        return { line, item: l?.item ?? '', qty: l?.qty ?? null, unit: l?.unit ?? '', shop: l?.shop ?? '' };
-      }),
+      mealId: m.id, day: m.day, slot: m.slot, menu: recipeTitle(m), chef: chef ? people.nameOf(chef.email) : null,
+      eaters: eatersOf(m, participants).length, ...shoppingTextOf(m, lines),
     };
   });
   return c.json(body);
 });
 
-/** Save one shopping line of a chef's menu (all fields empty: the line is cleared). */
-manager.put('/shopping/menus/:mealId/lines/:line', zValidator('json', shoppingLineSchema), async (c) => {
+/** Save a meal's shopping list (free text, up to SHOPPING_TEXT_MAX characters; empty clears it). Managers only. */
+manager.put('/shopping/menus/:mealId/text', zValidator('json', shoppingTextSchema), async (c) => {
   const db = c.get('db');
   const trip = await ensureTrip(db);
   const mealId = c.req.param('mealId');
-  const line = Number(c.req.param('line'));
-  if (!Number.isInteger(line) || line < 0 || line >= SHOPPING_MAX_LINES) return c.json({ error: 'line_invalid' }, 400);
-  const meal = (await db.select({ id: t.meals.id }).from(t.meals).where(and(eq(t.meals.tripId, trip.id), eq(t.meals.id, mealId))))[0];
-  if (!meal) return c.json({ error: 'line_invalid' }, 404);
-  const v = c.req.valid('json');
-  const key = and(eq(t.shoppingLines.tripId, trip.id), eq(t.shoppingLines.mealId, mealId), eq(t.shoppingLines.line, line));
-  if (!v.item && v.qty == null && !v.unit && !v.shop) await db.delete(t.shoppingLines).where(key);
-  else {
-    const set = { ...v, updatedAt: new Date().toISOString() };
-    await db.insert(t.shoppingLines).values({ tripId: trip.id, mealId, line, ...set })
-      .onConflictDoUpdate({ target: [t.shoppingLines.tripId, t.shoppingLines.mealId, t.shoppingLines.line], set });
-  }
-  await audit(db, c.get('user').email, 'shopping.line', 'meal', mealId, { line, ...v });
+  const { text } = c.req.valid('json');
+  const [row] = await db.update(t.meals).set({ shoppingText: text }).where(and(eq(t.meals.tripId, trip.id), eq(t.meals.id, mealId))).returning({ id: t.meals.id });
+  if (!row) return c.json({ error: 'meal_invalid' }, 404);
+  await audit(db, c.get('user').email, 'shopping.text', 'meal', mealId, { length: text.length });
   return c.json({ ok: true });
 });
 

@@ -43,3 +43,16 @@ export function buildShoppingList(meals: MealIn[], ingredients: IngredientIn[], 
     .map((r) => ({ ...r, qty: round(r.qty) }))
     .sort((a, b) => a.shop.localeCompare(b.shop) || a.item.localeCompare(b.item));
 }
+
+interface LineIn { mealId: string; line: number; item: string; qty: number | null; unit: string; shop: string }
+
+/**
+ * A meal's shopping list as text: the text the managers saved, or (never saved yet) the older shopping lines, one per
+ * row ("Rice 4 kg (CZ)"). The lines stay in their table, unused once a text is saved.
+ */
+export function shoppingTextOf(meal: { id: string; shoppingText: string | null }, lines: LineIn[]): { text: string; fromLines: boolean } {
+  if (meal.shoppingText != null) return { text: meal.shoppingText, fromLines: false };
+  const rows = lines.filter((l) => l.mealId === meal.id && (l.item || l.qty != null)).sort((a, b) => a.line - b.line)
+    .map((l) => [l.item, [l.qty ?? '', l.unit].filter((x) => x !== '').join(' '), l.shop && `(${l.shop})`].filter(Boolean).join(' '));
+  return { text: rows.join('\n'), fromLines: rows.length > 0 };
+}

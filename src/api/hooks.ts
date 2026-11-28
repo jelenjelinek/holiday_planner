@@ -69,9 +69,10 @@ export const useSeating = (direction: 'to' | 'back') =>
   useQuery({ queryKey: ['m', 'seating', direction], queryFn: () => api<Seating>(`/manager/seating?direction=${direction}`) });
 export const useTransport = () => useQuery({ queryKey: ['m', 'transport'], queryFn: () => api<Transport>('/manager/transport') });
 export const useShoppingMenus = () => useQuery({ queryKey: ['m', 'shoppingMenus'], queryFn: () => api<ShoppingMenu[]>('/manager/shopping/menus') });
-export const useSaveShoppingLine = () =>
-  useWrite(({ mealId, line, ...body }: { mealId: string; line: number; item: string; qty: number | null; unit: string; shop: string }) =>
-    api(`/manager/shopping/menus/${encodeURIComponent(mealId)}/lines/${line}`, { method: 'PUT', body }), [['m', 'shoppingMenus']]);
+/** Save a meal's shopping list (free text). */
+export const useSaveShoppingText = () =>
+  useWrite(({ mealId, text }: { mealId: string; text: string }) =>
+    api(`/manager/shopping/menus/${encodeURIComponent(mealId)}/text`, { method: 'PUT', body: { text } }), [['m', 'shoppingMenus'], ['m', 'excel']]);
 /** What each chef gave during registration, meal by meal, with the expected head count (Shopping page). */
 export const useShoppingChefs = () => useQuery({ queryKey: ['m', 'shoppingChefs'], queryFn: () => api<ChefInput[]>('/manager/shopping/chefs') });
 export const useExcelStatus = () => useQuery({ queryKey: ['m', 'excel'], queryFn: () => api<ExcelStatus>('/manager/excel') });

@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
-import { Button, ButtonGroup, Container, Nav, Navbar } from 'react-bootstrap';
+import { Button, ButtonGroup, Container, Navbar } from 'react-bootstrap';
 import { useTranslation } from 'react-i18next';
-import { Link, NavLink } from 'react-router';
+import { Link } from 'react-router';
 import type { Me } from '../../shared/types';
 import { logout, useTrip } from '../api/hooks';
 import { tripYear } from '../lib/tripYear';
@@ -20,10 +20,8 @@ export function AppShell({ me, children }: { me: Me; children: ReactNode }) {
             <SunRosette size={30} />
             {t('app.trip', { year: tripYear(trip.data?.startDate) })}
           </Navbar.Brand>
-          {/* The questionnaire and My trip open from the crossroads (doors and window); the brand goes home. */}
-          <Nav className="me-auto">
-            {me.isManager && <Nav.Link as={NavLink} to="/manager">{t('nav.manager')}</Nav.Link>}
-          </Nav>
+          {/* Everything opens from the crossroads (the doors and the window; managers leave with Exit in their menu); the brand goes home. */}
+          <div className="me-auto" />
           <ButtonGroup size="sm" className="me-3" aria-label="Language">
             {LANGS.map((l) => (
               <Button key={l} variant={i18n.language === l ? 'primary' : 'outline-primary'} onClick={() => void i18n.changeLanguage(l)}>
