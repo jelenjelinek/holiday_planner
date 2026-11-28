@@ -49,7 +49,7 @@ export function Attendees() {
             <tbody>
               {shown.map((r) => (
                 <tr key={r.email} className={r.status === 'notGoing' ? 'text-body-secondary' : undefined}>
-                  {/* One line per person: the name everyone sees (no email for now), the registration date next to the badge. */}
+                  {/* The name everyone sees, the email on a smaller second line (managers only); the registration date next to the badge. */}
                   <td className="text-nowrap"><Name r={r} /></td>
                   <td><Badge bg={STATUS_BADGE[r.status]}>{t(`m.attStatus.${r.status}`)}</Badge></td>
                   {/* When the registration was submitted; the time shows on hover. */}
@@ -77,9 +77,14 @@ export function Attendees() {
   );
 }
 
-/** The name everyone sees (nickname only; the list is ordered by it). */
+/** The name everyone sees (the list is ordered by it) and, for the managers, the email under it. */
 function Name({ r }: { r: AttendeeRow }) {
-  return <span className="fw-semibold">{r.name}</span>;
+  return (
+    <>
+      <div className="fw-semibold">{r.name}</div>
+      <div className="small text-body-secondary">{r.email}</div>
+    </>
+  );
 }
 
 function Travel({ r }: { r: AttendeeRow }) {

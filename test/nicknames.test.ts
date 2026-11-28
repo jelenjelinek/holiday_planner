@@ -127,3 +127,17 @@ describe('attendees never get their colleagues\' emails or surnames', () => {
     expect((await call('/me', { as: ANNA })).json).toMatchObject({ email: ANNA, name: 'Ája', id: id('Ája'), listNickname: true });
   });
 });
+
+describe('emails: managers on the Attendees page only', () => {
+  it('the managers\' attendee list carries emails (403 for attendees); the attendees\' people answers carry none', async () => {
+    await call('/manager/trip', { as: M, method: 'PATCH', body: { registrationOverride: 'open' } });
+    await call('/manager/employees/import', { as: M, method: 'POST', body: { employees: [{ email: ANNA, firstName: 'Anna', lastName: 'Fiktivní', nickname: 'Ája' }, { email: BEDA, firstName: 'Běda', lastName: 'Vymyšlený', nickname: 'Béďa' }] } });
+    for (const who of [ANNA, BEDA]) await call('/me/participant', { as: who, method: 'PATCH', body: { going: 'yes' } });
+    const rows = (await call('/manager/attendees', { as: M })).json as { email: string; name: string }[];
+    expect(rows).toEqual(expect.arrayContaining([expect.objectContaining({ email: ANNA, name: 'Ája' }), expect.objectContaining({ email: BEDA, name: 'Béďa' })]));
+    expect((await call('/manager/attendees', { as: ANNA })).status).toBe(403);
+    for (const path of ['/people', '/kitchen', '/beds', '/bed-holds', '/me/roommates', '/me/ridemates']) {
+      expect([path, JSON.stringify((await call(path, { as: ANNA })).json).includes('@')]).toEqual([path, false]);
+    }
+  });
+});
