@@ -1,12 +1,11 @@
 import { Fragment } from 'react';
-import { Card } from 'react-bootstrap';
 import { useTranslation } from 'react-i18next';
 import { gearName, vanName } from '../../lib/seedText';
-import { Link } from 'react-router';
 import { travelGroupOf } from '../../../shared/routes';
 import type { Participant, RideLeg, Trip } from '../../../shared/types';
 import { useMyId, useMyRide, useTravelGroups } from '../../api/hooks';
 import { dayAnswer } from '../questionnaire/fields';
+import { TripCard } from './TripCard';
 import { activitiesText } from '../../lib/activities';
 
 /** Getting there: where I start, my pickup group, how I travel, the days, and my assigned rides. */
@@ -36,7 +35,7 @@ export function TravelCard({ p, trip }: { p: Participant; trip: Trip }) {
   const carry = trip.gear.filter((g) => !!myId && g.carrier === myId).map((g) => gearName(t, g));
   if (carry.length) rows.push([t('trip.carry'), carry.join(', ')]);
   return (
-    <Card body className="h-100">
+    <TripCard change="/questionnaire?step=travel">
       <h2 className="h5">{t('trip.gettingThere')}</h2>
       <dl className="row mb-2">
         {rows.map(([k, v]) => <Fragment key={k}><dt className="col-5">{k}</dt><dd className="col-7">{v}</dd></Fragment>)}
@@ -45,8 +44,7 @@ export function TravelCard({ p, trip }: { p: Participant; trip: Trip }) {
         <Leg title={t('trip.rideTo')} leg={ride.data?.to ?? null} />
         <Leg title={t('trip.rideBack')} leg={ride.data?.back ?? null} />
       </div>
-      <Link to="/questionnaire?step=travel" className="small">{t('trip.change')}</Link>
-    </Card>
+    </TripCard>
   );
 }
 
