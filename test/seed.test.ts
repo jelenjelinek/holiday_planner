@@ -20,6 +20,8 @@ it('a trip created on deploy day stays closed: registration opens on its own onl
   const firstDeploy = new Date('2026-12-01T15:00:00+01:00');
   expect(registrationState({ ...trip, registrationOverride: null }, firstDeploy)).toBe('scheduled');
   expect(new Date(template.trip.registrationOpens) > firstDeploy).toBe(true);
+  // Registration closes on Christmas Eve.
+  expect(trip.registrationCloses).toBe('2026-12-24T23:59:00+01:00');
 });
 
 it('roommate wishes can name everyone else in the biggest room', () => {

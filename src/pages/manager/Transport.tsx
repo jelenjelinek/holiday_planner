@@ -1,5 +1,9 @@
+import { useState } from 'react';
 import { Badge, Card, Stack, Table } from 'react-bootstrap';
 import { useTranslation } from 'react-i18next';
+import { SortableTh } from '../../components/SortableTh';
+import { nextSort, sortRows } from '../../lib/sortRows';
+import { TRANSPORT_COLUMNS as COLUMNS, transportSortValue, type TransportColumn as Column, type TransportSort as Sort } from '../../lib/transportSort';
 import type { TransportPerson } from '../../../shared/types';
 import { useTransport, useTrip } from '../../api/hooks';
 import { vanName } from '../../lib/seedText';
@@ -12,6 +16,8 @@ import { SeatingPlan } from './Seating';
 export function Transport() {
   const { t } = useTranslation();
   const tr = useTransport();
+  const [sort, setSort] = useState<Sort>({ col: 'name', dir: 'asc' });
+  const onSort = (col: Column) => setSort((s) => nextSort(s, col));
   if (!tr.data) return null;
   const { groups, noStart } = tr.data;
   return (
@@ -31,22 +37,22 @@ export function Transport() {
               <h2 className="h5">{t(`places.${g.key}`, { defaultValue: g.name })}</h2>
               <span className="small">{t('m.trSummary', { people: g.members.length, lift, cars: cars.length, seats: freeSeats, vans: vanDrivers })}</span>
             </Card.Header>
-            <People people={g.members} />
+            <People people={g.members} sort={sort} onSort={onSort} />
           </Card>
         );
       })}
       {noStart.length > 0 && (
         <Card className="transport-group">
           <Card.Header><h2 className="h5">{t('m.trNoStart')}</h2></Card.Header>
-          <People people={noStart} />
+          <People people={noStart} sort={sort} onSort={onSort} />
         </Card>
       )}
     </Stack>
   );
 }
 
-function People({ people }: { people: TransportPerson[] }) {
-  const { t } = useTranslation();
+function People({ people, sort, onSort }: { people: TransportPerson[]; sort: Sort; onSort: (col: Column) => void }) {
+  const { t, i18n } = useTranslation();
   const trip = useTrip();
   // A rented van by its name in the UI language (the seat answer carries the stored name).
   const van = (name: string) => {
@@ -57,9 +63,9 @@ function People({ people }: { people: TransportPerson[] }) {
     // Same fixed columns in every group, so the groups line up under each other.
     <Table className="mb-0 mgr-table transport-people">
       <colgroup><col style={{ width: '24%' }} /><col style={{ width: '22%' }} /><col style={{ width: '34%' }} /><col style={{ width: '20%' }} /></colgroup>
-      <thead><tr><th>{t('m.name')}</th><th>{t('m.trFrom')}</th><th>{t('m.trHow')}</th><th>{t('m.trLicence')}</th></tr></thead>
+      <thead><tr>{COLUMNS.map(([col, label]) => <SortableTh key={col} label={t(label)} on={sort.col === col} dir={sort.dir} onSort={() => onSort(col)} />)}</tr></thead>
       <tbody>
-        {people.map((m) => (
+        {sortRows(people, (m) => transportSortValue(m, sort.col), sort.dir, i18n.language, (m) => m.name).map((m) => (
           <tr key={m.email}>
             <td className="mgr-name">{m.name}</td>
             <td>{m.homePlace || '—'}</td>

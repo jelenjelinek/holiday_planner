@@ -2,7 +2,7 @@
 // count on Attendees, and the registration date slider. Made-up people only.
 import { describe, expect, it } from 'vitest';
 import { recipeOf, recipeTitle } from '../shared/schema';
-import { DAY_MS, dragTo, sliderSpan } from '../src/lib/registration';
+import { calendarDay, DAY_MS, dayPct, dragTo, sliderSpan } from '../src/lib/registration';
 import { buildAttendees } from '../worker/services/attendees';
 import { call } from './helpers';
 
@@ -77,11 +77,20 @@ describe('the registration date slider', () => {
   const opens = Date.parse('2026-12-07T09:00:00+01:00');
   const closes = Date.parse('2026-12-20T23:59:00+01:00');
   const span = sliderSpan(opens, closes, Date.parse('2027-01-09'), Date.parse('2026-11-28T12:00:00Z'));
-  const day = (ms: number) => Math.round((ms - span.min) / DAY_MS);
+  const day = (ms: number) => calendarDay(ms, span.min);
 
-  it('spans from a week before today to the trip', () => {
-    expect(span.min).toBe(Date.parse('2026-11-28T12:00:00Z') - 7 * DAY_MS);
+  it('spans whole days, from a week before today to the trip', () => {
+    expect(new Date(span.min).toISOString()).toBe('2026-11-21T00:00:00.000Z'); // the tests run in UTC
     expect(span.max).toBe(Date.parse('2027-01-09'));
+  });
+  it('puts a handle on today exactly where today\'s marker is, whatever the time of day; the ends at 0% and 100%', () => {
+    const now = Date.parse('2026-11-28T12:00:00Z');
+    const openingToday = Date.parse('2026-11-28T09:00:00Z'), closingToday = Date.parse('2026-11-28T23:59:00Z');
+    expect(dayPct(openingToday, span)).toBe(dayPct(now, span));
+    expect(dayPct(closingToday, span)).toBe(dayPct(now, span));
+    expect(dayPct(span.min, span)).toBe(0);
+    expect(dayPct(span.max + 5 * 3600_000, span)).toBe(100);
+    expect(dayPct(span.min - 2 * DAY_MS, span)).toBe(0);
   });
   it('moves a date by whole days, keeping its time of day', () => {
     const moved = dragTo('opens', day(opens) - 3, { opens, closes }, span.min);

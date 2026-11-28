@@ -1,10 +1,11 @@
 import { DIETS, withoutRestrictions } from '../../shared/constants';
 import type { AttendeeRow } from '../../shared/types';
+import { sortRows, type SortDir } from './sortRows';
+export type { SortDir } from './sortRows';
 
 /** The Attendees table's columns, in order; every one can be sorted by. */
 export const ATTENDEE_COLUMNS = ['name', 'status', 'registeredOn', 'days', 'from', 'travel', 'room', 'chef', 'kitchen', 'diet'] as const;
 export type AttendeeColumn = (typeof ATTENDEE_COLUMNS)[number];
-export type SortDir = 'asc' | 'desc';
 
 const STATUS_ORDER = ['registered', 'inProgress', 'notGoing'];
 const DAY_ORDER = ['Sat', 'Sun', 'Mon', 'Tue', 'Wed', 'own'];
@@ -34,12 +35,5 @@ export function sortValue(r: AttendeeRow, col: AttendeeColumn): string | number 
 
 /** The rows sorted by a column (click again: reversed); unanswered values last either way, ties by name. */
 export function sortAttendees(rows: AttendeeRow[], col: AttendeeColumn, dir: SortDir, lang: string): AttendeeRow[] {
-  const coll = new Intl.Collator(lang, { sensitivity: 'base', numeric: true });
-  const cmp = (a: string | number, b: string | number) => (typeof a === 'number' && typeof b === 'number' ? a - b : coll.compare(String(a), String(b)));
-  const sign = dir === 'asc' ? 1 : -1;
-  return [...rows].sort((a, b) => {
-    const va = sortValue(a, col), vb = sortValue(b, col);
-    if (va == null || vb == null) return va == null && vb == null ? coll.compare(a.name, b.name) : va == null ? 1 : -1;
-    return sign * cmp(va, vb) || coll.compare(a.name, b.name);
-  });
+  return sortRows(rows, (r) => sortValue(r, col), dir, lang, (r) => r.name);
 }

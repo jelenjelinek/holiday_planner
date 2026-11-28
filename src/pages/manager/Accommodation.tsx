@@ -38,7 +38,7 @@ export function Accommodation() {
     });
   };
   const pickBtn = (person: string, name: string, inBed: boolean) => (
-    <Button size="sm" variant={picked?.person === person ? 'primary' : 'outline-primary'} className="py-0 px-2" aria-pressed={picked?.person === person}
+    <Button size="sm" variant="primary" className="py-0 px-2" active={picked?.person === person} aria-pressed={picked?.person === person}
       title={t('m.accPickTitle', { name })} onClick={() => setPicked(picked?.person === person ? null : { person, name, inBed })}>{name}</Button>
   );
   const rooms = trip.data.rooms;
@@ -63,6 +63,7 @@ export function Accommodation() {
       <div className="d-flex align-items-baseline gap-3 flex-wrap mb-2">
         <h1 className="h3 mb-0 me-auto">{t('m.nav.accommodation')}</h1>
         <span>{t('m.accSummary', { taken: beds.data.length, total: totalBeds, held: holds.data.length })}</span>
+        <p className="w-100 mb-0">{t('m.accLead')}</p>
       </div>
       {withoutBed.length > 0 && (
         <Card body className="py-2">
@@ -128,7 +129,7 @@ export function Accommodation() {
                         <span className="fw-semibold">{r.name}</span>
                         <Badge bg={used(r) >= size(r) ? 'success' : 'light'} text={used(r) >= size(r) ? undefined : 'dark'} className="border">{used(r)}/{size(r)}</Badge>
                       </div>
-                      {r.ladiesOnly && <div className="small">{t('q.ladiesOnly')} · {t('m.accLadiesSelf')}</div>}
+                      {r.ladiesOnly && <div className="small">{t('q.ladiesOnly')}</div>}
                       <div className="mt-1"><RoomSleepMark sleep={sleep.data?.[r.id]} /></div>
                       <ol className="acc-beds">
                         {Array.from({ length: size(r) }, (_, i) => {
@@ -139,7 +140,7 @@ export function Accommodation() {
                               {/* Outside ladies-only rooms: pick who sleeps here, or put the picked person in a free (or held) bed. */}
                               {who ? (r.ladiesOnly ? nameOf(who) : pickBtn(who, nameOf(who), true)) : hold ? t('trip.heldFor', { name: nameOf(hold.forPerson) }) : t('q.bedFree')}
                               {!who && picked && !r.ladiesOnly && (
-                                <Button size="sm" variant="link" className="py-0" disabled={place.isPending} onClick={() => send(picked.person, { roomId: r.id, bedIndex: i })}>
+                                <Button size="sm" variant="primary" className="py-0 px-2 ms-2" disabled={place.isPending} onClick={() => send(picked.person, { roomId: r.id, bedIndex: i })}>
                                   {t('m.accPutHere', { name: picked.name })}
                                 </Button>
                               )}
