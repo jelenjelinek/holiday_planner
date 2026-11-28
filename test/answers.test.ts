@@ -16,7 +16,7 @@ describe('diet and activities answers', () => {
 describe('roommate wishes', () => {
   it('accept colleague emails or typed names, up to 4', async () => {
     const { roommatesSchema } = await import('../shared/schema');
-    expect(roommatesSchema.parse({ emails: ['Eva.Test@MapTiler.com', '  Colleague from Brno '] })).toEqual(['Eva.Test@MapTiler.com', 'Colleague from Brno']);
+    expect(roommatesSchema.parse({ emails: ['Echo.Tester@MapTiler.com', '  Colleague from Brno '] })).toEqual(['Echo.Tester@MapTiler.com', 'Colleague from Brno']);
     expect(roommatesSchema.parse({ people: ['pAbc', 'Someone'] })).toEqual(['pAbc', 'Someone']);
     expect(roommatesSchema.safeParse({ emails: ['a', 'b', 'c', 'd', 'e'] }).success).toBe(false);
     expect(roommatesSchema.safeParse({ emails: [''] }).success).toBe(false);

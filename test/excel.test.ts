@@ -94,15 +94,15 @@ function fakeGoogle(o: { tabs?: string[]; files?: { id: string; parent: string; 
 
 async function seedTrip() {
   await call('/manager/trip', { as: M, method: 'PATCH', body: { registrationOverride: 'open' } });
-  await call('/manager/employees/import', { as: M, method: 'POST', body: { employees: [{ email: 'eva.example@maptiler.com', firstName: 'Eva', lastName: 'Example' }] } });
-  const eva = 'eva.example@maptiler.com';
-  await call('/me/participant', { as: eva, method: 'PATCH', body: { going: 'yes', arrive: 'Sat', depart: 'Wed', travelMode: 'ride', diet: ['vegetarian'], allergy: 'nuts' } });
-  await call('/me/shifts', { as: eva, method: 'PUT', body: { shifts: [{ mealId: 'mon-d', role: 'chef' }, { mealId: 'tue-d', role: 'clean' }] } });
-  await call('/meals/mon-d/menu', { as: eva, method: 'PUT', body: { menu: 'Goulash' } });
-  await call('/meals/mon-d/recipe', { as: eva, method: 'PUT', body: { kind: 'text', text: '=SUM(A1) is text here', servings: 20 } });
-  await call('/me/bed', { as: eva, method: 'PUT', body: { roomId: 'manader', bedIndex: 1 } });
-  await call('/me/gear', { as: eva, method: 'PUT', body: { itemIds: ['g1'] } });
-  await call('/manager/seats', { as: M, method: 'PUT', body: { direction: 'to', email: eva, vehicleId: 'v1', seatIndex: 2 } });
+  await call('/manager/employees/import', { as: M, method: 'POST', body: { employees: [{ email: 'echo.example@maptiler.com', firstName: 'Echo', lastName: 'Example' }] } });
+  const echo = 'echo.example@maptiler.com';
+  await call('/me/participant', { as: echo, method: 'PATCH', body: { going: 'yes', arrive: 'Sat', depart: 'Wed', travelMode: 'ride', diet: ['vegetarian'], allergy: 'nuts' } });
+  await call('/me/shifts', { as: echo, method: 'PUT', body: { shifts: [{ mealId: 'mon-d', role: 'chef' }, { mealId: 'tue-d', role: 'clean' }] } });
+  await call('/meals/mon-d/menu', { as: echo, method: 'PUT', body: { menu: 'Goulash' } });
+  await call('/meals/mon-d/recipe', { as: echo, method: 'PUT', body: { kind: 'text', text: '=SUM(A1) is text here', servings: 20 } });
+  await call('/me/bed', { as: echo, method: 'PUT', body: { roomId: 'manader', bedIndex: 1 } });
+  await call('/me/gear', { as: echo, method: 'PUT', body: { itemIds: ['g1'] } });
+  await call('/manager/seats', { as: M, method: 'PUT', body: { direction: 'to', email: echo, vehicleId: 'v1', seatIndex: 2 } });
   await call('/manager/shopping/menus/mon-d/lines/0', { as: M, method: 'PUT', body: { item: 'Beef', qty: 4, unit: 'kg', shop: 'CZ' } });
 }
 
@@ -116,14 +116,14 @@ describe('the workbook', () => {
     const find = (title: string, pred: (r: (string | number)[]) => boolean) => tab(title).find(pred);
 
     expect(tab('Attendees')[0]!.slice(0, 4)).toEqual(['Name', 'Nickname', 'Email', 'Status']);
-    expect(find('Attendees', (r) => r[2] === 'eva.example@maptiler.com')).toEqual(expect.arrayContaining(['Eva Example', 'Eva', 'in progress', 'vegetarian', 'nuts', 'Manader', 'Mon · Dinner (chef), Tue · Dinner (clean)']));
-    expect(find('Rooms', (r) => r[2] === 'Manader' && r[3] === 2)).toEqual(expect.arrayContaining(['Eva Example', 'eva.example@maptiler.com']));
+    expect(find('Attendees', (r) => r[2] === 'echo.example@maptiler.com')).toEqual(expect.arrayContaining(['Echo Example', 'Echo', 'in progress', 'vegetarian', 'nuts', 'Manader', 'Mon · Dinner (chef), Tue · Dinner (clean)']));
+    expect(find('Rooms', (r) => r[2] === 'Manader' && r[3] === 2)).toEqual(expect.arrayContaining(['Echo Example', 'echo.example@maptiler.com']));
     expect(find('Rooms', (r) => r[2] === 'Manader' && r[3] === 1)![6]).toBe('');
-    expect(find('Transport', (r) => r[6] === 'Eva Example')).toEqual(['to Scuol', 'Cargo van', 'cargo', expect.any(String), 3, 'passenger', 'Eva Example', 'eva.example@maptiler.com']);
-    expect(find('Transport', (r) => r[0] === 'back home' && r[6] === 'Eva Example')![5]).toBe('waiting for a seat');
-    expect(find('Kitchen', (r) => r[0] === 'Mon · Dinner')).toEqual(expect.arrayContaining(['Goulash', '=SUM(A1) is text here', 20, 'Eva Example']));
-    expect(tab('Shopping').slice(1)).toEqual([['Mon · Dinner', 'Goulash', 'Eva Example', 'Beef', 4, 'kg', 'CZ']]);
-    expect(find('Gear', (r) => r[3] === 'eva.example@maptiler.com')![2]).toBe('Eva Example');
+    expect(find('Transport', (r) => r[6] === 'Echo Example')).toEqual(['to Scuol', 'Cargo van', 'cargo', expect.any(String), 3, 'passenger', 'Echo Example', 'echo.example@maptiler.com']);
+    expect(find('Transport', (r) => r[0] === 'back home' && r[6] === 'Echo Example')![5]).toBe('waiting for a seat');
+    expect(find('Kitchen', (r) => r[0] === 'Mon · Dinner')).toEqual(expect.arrayContaining(['Goulash', '=SUM(A1) is text here', 20, 'Echo Example']));
+    expect(tab('Shopping').slice(1)).toEqual([['Mon · Dinner', 'Goulash', 'Echo Example', 'Beef', 4, 'kg', 'CZ']]);
+    expect(find('Gear', (r) => r[3] === 'echo.example@maptiler.com')![2]).toBe('Echo Example');
     // Only plain values: nothing the Sheets API cannot take.
     for (const x of tabs) for (const r of x.rows) for (const v of r) expect(['string', 'number']).toContain(typeof v);
   });
@@ -132,7 +132,7 @@ describe('the workbook', () => {
     const trip = await ensureTrip(db);
     const a = await workbookHash(buildWorkbook(await loadWorkbookData(db, trip.id)));
     expect(await workbookHash(buildWorkbook(await loadWorkbookData(db, trip.id)))).toBe(a);
-    await call('/me/participant', { as: 'eva.example@maptiler.com', method: 'PATCH', body: { allergy: 'nuts, celery' } });
+    await call('/me/participant', { as: 'echo.example@maptiler.com', method: 'PATCH', body: { allergy: 'nuts, celery' } });
     expect(await workbookHash(buildWorkbook(await loadWorkbookData(db, trip.id)))).not.toBe(a);
   });
 });
@@ -162,7 +162,7 @@ describe('without its secrets', () => {
     expect(google.calls).toEqual([]);
     expect((await call('/manager/excel', { as: M })).json).toMatchObject({ enabled: false, sheetUrl: null });
     expect(await call('/manager/excel/sync', { as: M, method: 'POST' })).toMatchObject({ status: 503, json: { error: 'excel_off' } });
-    expect((await call('/manager/excel/sync', { as: 'eva.example@maptiler.com', method: 'POST' })).status).toBe(403);
+    expect((await call('/manager/excel/sync', { as: 'echo.example@maptiler.com', method: 'POST' })).status).toBe(403);
   });
 });
 
@@ -208,7 +208,7 @@ describe('syncing the sheet', () => {
   });
 
   it('writes again after a change, creating the history folder if it is missing', async () => {
-    await call('/me/participant', { as: 'eva.example@maptiler.com', method: 'PATCH', body: { snores: true } });
+    await call('/me/participant', { as: 'echo.example@maptiler.com', method: 'PATCH', body: { snores: true } });
     const google = fakeGoogle({ tabs: ['Sheet1', ...TAB_TITLES] });
     expect(await syncExcel(withSecrets(), db, at(4))).toBe('written');
     expect(google.calls).toContain('POST www.googleapis.com/drive/v3/files');
@@ -217,7 +217,7 @@ describe('syncing the sheet', () => {
   });
 
   it('remembers a failure for the managers, and writes on the next run', async () => {
-    await call('/me/participant', { as: 'eva.example@maptiler.com', method: 'PATCH', body: { snores: false } });
+    await call('/me/participant', { as: 'echo.example@maptiler.com', method: 'PATCH', body: { snores: false } });
     let google = fakeGoogle({ failOn: 'values:batchUpdate' });
     expect(await syncExcel(withSecrets(), db, at(6))).toBe('failed');
     expect((await excelStatus(withSecrets(), db)).lastError).toBe('Google writing tabs failed (500)');
@@ -229,7 +229,7 @@ describe('syncing the sheet', () => {
 
   it('the hourly cron runs it; the button answers with the outcome and is rate-limited', async () => {
     let google = fakeGoogle({ tabs: ['Sheet1', ...TAB_TITLES] });
-    await call('/me/participant', { as: 'eva.example@maptiler.com', method: 'PATCH', body: { gearNote: 'skis' } });
+    await call('/me/participant', { as: 'echo.example@maptiler.com', method: 'PATCH', body: { gearNote: 'skis' } });
     await runScheduled(EXCEL_CRON, withSecrets());
     expect(google.written).not.toBeNull();
 

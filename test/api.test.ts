@@ -286,11 +286,11 @@ describe('questionnaire steps 2-6 support', () => {
     expect((await call('/me/gear', { as: 'other@maptiler.com', method: 'PUT', body: { itemIds: ['g2'] } })).status).toBe(200);
   });
   it('lists people, kitchen crews and taken beds for attendees', async () => {
-    await call('/manager/employees/import', { as: MANAGER, method: 'POST', body: { employees: [{ email: 'eva.test@maptiler.com', firstName: 'Eva', lastName: 'Test' }] } });
+    await call('/manager/employees/import', { as: MANAGER, method: 'POST', body: { employees: [{ email: 'echo.tester@maptiler.com', firstName: 'Echo', lastName: 'Tester' }] } });
     // By person id, with the name everyone sees (no nickname on the list: the first name), never the email.
     const people = (await call('/people', { as: ATTENDEE })).json as Record<string, string>;
-    expect(Object.values(people)).toContain('Eva');
-    expect(JSON.stringify(people)).not.toContain('eva.test@');
+    expect(Object.values(people)).toContain('Echo');
+    expect(JSON.stringify(people)).not.toContain('echo.tester@');
     expect((await call('/kitchen', { as: ATTENDEE })).json.slots.length).toBe(10);
     expect(Array.isArray((await call('/beds', { as: ATTENDEE })).json)).toBe(true);
   });

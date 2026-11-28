@@ -6,26 +6,26 @@ import { call } from './helpers';
 
 // Obviously made-up people (public repo).
 const M = 'manager@maptiler.com';
-const ANNA = 'anna.fiktivni@maptiler.com';
-const BEDA = 'beda.vymysleny@maptiler.com';
-const CYRIL = 'cyril.smysleny@maptiler.com';
-const DANA = 'dana.nahodna@maptiler.com';
+const ALPHA = 'alpha.tester@maptiler.com';
+const REHOR = 'rehor.zkusebni@maptiler.com';
+const CHARLIE = 'charlie.sample@maptiler.com';
+const DELTA = 'delta.exampleova@maptiler.com';
 
 describe('reading the employee file', () => {
   it('reads Nickname by its header, in any case; a blank cell is no nickname', () => {
     const { rows } = employeesFromSheet([
       ['NAME', 'surname', 'NickName', 'E-mail'],
-      ['Anna', 'Fiktivní', 'Ája', ANNA],
-      ['Běda', 'Vymyšlený', '', BEDA],
+      ['Alpha', 'Tester', 'Alfi', ALPHA],
+      ['Řehoř', 'Zkušební', '', REHOR],
     ]);
     expect(rows).toEqual([
-      { email: ANNA, firstName: 'Anna', lastName: 'Fiktivní', nickname: 'Ája' },
-      { email: BEDA, firstName: 'Běda', lastName: 'Vymyšlený', nickname: null },
+      { email: ALPHA, firstName: 'Alpha', lastName: 'Tester', nickname: 'Alfi' },
+      { email: REHOR, firstName: 'Řehoř', lastName: 'Zkušební', nickname: null },
     ]);
   });
   it('still takes files without a Nickname column (nicknames are then left as they are)', () => {
-    const { rows } = employeesFromSheet([['Name', 'Surname', 'Email'], ['Anna', 'Fiktivní', ANNA]]);
-    expect(rows).toEqual([{ email: ANNA, firstName: 'Anna', lastName: 'Fiktivní' }]);
+    const { rows } = employeesFromSheet([['Name', 'Surname', 'Email'], ['Alpha', 'Tester', ALPHA]]);
+    expect(rows).toEqual([{ email: ALPHA, firstName: 'Alpha', lastName: 'Tester' }]);
     expect('nickname' in rows[0]!).toBe(false);
   });
 });
@@ -34,20 +34,20 @@ describe('the display name', () => {
   const emp = (email: string, firstName: string, lastName: string, nickname: string | null = null) => ({ email, firstName, lastName, nickname });
   it('is the list nickname, else the own nickname, else the first name, else the email before "@"', () => {
     const names = displayNames(
-      [emp(ANNA, 'Anna', 'Fiktivní', 'Ája'), emp(BEDA, 'Běda', 'Vymyšlený'), emp(CYRIL, 'Cyril', 'Smyšlený')],
-      [{ email: ANNA, nickname: 'Annie' }, { email: BEDA, nickname: 'Bedřich' }, { email: 'guest.person@maptiler.com', nickname: null }],
+      [emp(ALPHA, 'Alpha', 'Tester', 'Alfi'), emp(REHOR, 'Řehoř', 'Zkušební'), emp(CHARLIE, 'Charlie', 'Sample')],
+      [{ email: ALPHA, nickname: 'Alphie' }, { email: REHOR, nickname: 'Řehořek' }, { email: 'guest.person@maptiler.com', nickname: null }],
     );
-    expect(names.get(ANNA)).toBe('Ája');
-    expect(names.get(BEDA)).toBe('Bedřich');
-    expect(names.get(CYRIL)).toBe('Cyril');
+    expect(names.get(ALPHA)).toBe('Alfi');
+    expect(names.get(REHOR)).toBe('Řehořek');
+    expect(names.get(CHARLIE)).toBe('Charlie');
     expect(names.get('guest.person@maptiler.com')).toBe('guest.person');
   });
   it('stays unique: the same name gets the surname\'s initial, then a number', () => {
     const names = displayNames([
-      emp('t1@example.com', 'Tom', 'Novák'), emp('t2@example.com', 'Tom', 'Dvořák'),
-      emp('t3@example.com', 'Tom', 'Nováček'), emp('t4@example.com', 'Eva', '', 'tom'),
+      emp('t1@example.com', 'Testa', 'Pokusná'), emp('t2@example.com', 'Testa', 'Zkoušková'),
+      emp('t3@example.com', 'Testa', 'Pokusnější'), emp('t4@example.com', 'Echo', '', 'testa'),
     ], []);
-    expect([...names.values()].sort()).toEqual(['Tom D.', 'Tom N.', 'Tom N. 2', 'tom'].sort());
+    expect([...names.values()].sort()).toEqual(['Testa Z.', 'Testa P.', 'Testa P. 2', 'testa'].sort());
     expect(new Set([...names.values()].map((n) => n.toLowerCase())).size).toBe(4);
   });
 });
@@ -58,31 +58,31 @@ describe('the employee import', () => {
   const nick = async (email: string) => (await list()).find((e) => e.email === email)?.nickname;
 
   it('sets nicknames, updates them on re-import, keeps them for a file without the column, clears them for a blank', async () => {
-    expect((await imp([{ email: ANNA, firstName: 'Anna', lastName: 'Fiktivní', nickname: 'Ája' }, { email: BEDA, firstName: 'Běda', lastName: 'Vymyšlený', nickname: 'Béďa' }])).status).toBe(200);
-    expect(await nick(ANNA)).toBe('Ája');
-    await imp([{ email: ANNA, firstName: 'Anna', lastName: 'Fiktivní', nickname: 'Anča' }, { email: BEDA, firstName: 'Běda', lastName: 'Vymyšlený', nickname: 'Béďa' }]);
-    expect(await nick(ANNA)).toBe('Anča');
-    await imp([{ email: ANNA, firstName: 'Anna', lastName: 'Fiktivní' }, { email: BEDA, firstName: 'Běda', lastName: 'Vymyšlený' }]);
-    expect(await nick(ANNA)).toBe('Anča');
-    await imp([{ email: ANNA, firstName: 'Anna', lastName: 'Fiktivní', nickname: null }, { email: BEDA, firstName: 'Běda', lastName: 'Vymyšlený', nickname: 'Béďa' }]);
-    expect(await nick(ANNA)).toBeNull();
+    expect((await imp([{ email: ALPHA, firstName: 'Alpha', lastName: 'Tester', nickname: 'Alfi' }, { email: REHOR, firstName: 'Řehoř', lastName: 'Zkušební', nickname: 'Řeďa' }])).status).toBe(200);
+    expect(await nick(ALPHA)).toBe('Alfi');
+    await imp([{ email: ALPHA, firstName: 'Alpha', lastName: 'Tester', nickname: 'Alfik' }, { email: REHOR, firstName: 'Řehoř', lastName: 'Zkušební', nickname: 'Řeďa' }]);
+    expect(await nick(ALPHA)).toBe('Alfik');
+    await imp([{ email: ALPHA, firstName: 'Alpha', lastName: 'Tester' }, { email: REHOR, firstName: 'Řehoř', lastName: 'Zkušební' }]);
+    expect(await nick(ALPHA)).toBe('Alfik');
+    await imp([{ email: ALPHA, firstName: 'Alpha', lastName: 'Tester', nickname: null }, { email: REHOR, firstName: 'Řehoř', lastName: 'Zkušební', nickname: 'Řeďa' }]);
+    expect(await nick(ALPHA)).toBeNull();
   });
 });
 
 describe('a manager corrects a nickname', () => {
   it('managers only, audited; the new nickname is the name everyone sees', async () => {
-    await call('/manager/employees/import', { as: M, method: 'POST', body: { employees: [{ email: CYRIL, firstName: 'Cyril', lastName: 'Smyšlený', nickname: 'Cyda' }] } });
-    expect((await call(`/manager/employees/${CYRIL}`, { as: ANNA, method: 'PATCH', body: { nickname: 'X' } })).status).toBe(403);
-    expect((await call(`/manager/employees/${CYRIL}`, { as: M, method: 'PATCH', body: { nickname: 'x'.repeat(61) } })).json.error).toBe('nickname_invalid');
+    await call('/manager/employees/import', { as: M, method: 'POST', body: { employees: [{ email: CHARLIE, firstName: 'Charlie', lastName: 'Sample', nickname: 'Charli' }] } });
+    expect((await call(`/manager/employees/${CHARLIE}`, { as: ALPHA, method: 'PATCH', body: { nickname: 'X' } })).status).toBe(403);
+    expect((await call(`/manager/employees/${CHARLIE}`, { as: M, method: 'PATCH', body: { nickname: 'x'.repeat(61) } })).json.error).toBe('nickname_invalid');
     expect((await call('/manager/employees/nobody@maptiler.com', { as: M, method: 'PATCH', body: { nickname: 'X' } })).status).toBe(404);
-    expect(await call(`/manager/employees/${CYRIL}`, { as: M, method: 'PATCH', body: { nickname: 'Cyrda' } })).toMatchObject({ status: 200, json: { nickname: 'Cyrda' } });
-    expect((await call('/me', { as: CYRIL })).json).toMatchObject({ name: 'Cyrda', listNickname: true });
-    expect(Object.values((await call('/people', { as: ANNA })).json)).toContain('Cyrda');
+    expect(await call(`/manager/employees/${CHARLIE}`, { as: M, method: 'PATCH', body: { nickname: 'Charlo' } })).toMatchObject({ status: 200, json: { nickname: 'Charlo' } });
+    expect((await call('/me', { as: CHARLIE })).json).toMatchObject({ name: 'Charlo', listNickname: true });
+    expect(Object.values((await call('/people', { as: ALPHA })).json)).toContain('Charlo');
     const log = await env.DB.prepare("SELECT actor, entity_id AS who, data FROM audit_log WHERE action = 'employee.nickname' ORDER BY id DESC LIMIT 1").first<{ actor: string; who: string; data: string }>();
-    expect(log).toMatchObject({ actor: M, who: CYRIL });
+    expect(log).toMatchObject({ actor: M, who: CHARLIE });
     // Cleared: back to the first name.
-    await call(`/manager/employees/${CYRIL}`, { as: M, method: 'PATCH', body: { nickname: '' } });
-    expect((await call('/me', { as: CYRIL })).json).toMatchObject({ name: 'Cyril', listNickname: false });
+    await call(`/manager/employees/${CHARLIE}`, { as: M, method: 'PATCH', body: { nickname: '' } });
+    expect((await call('/me', { as: CHARLIE })).json).toMatchObject({ name: 'Charlie', listNickname: false });
   });
 });
 
@@ -90,54 +90,54 @@ describe('attendees never get their colleagues\' emails or surnames', () => {
   it('in any answer: people, kitchen, beds, holds, trip, wishes, ride, groups', async () => {
     await call('/manager/trip', { as: M, method: 'PATCH', body: { registrationOverride: 'open' } });
     await call('/manager/employees/import', { as: M, method: 'POST', body: { employees: [
-      { email: ANNA, firstName: 'Anna', lastName: 'Fiktivní', nickname: 'Ája' },
-      { email: BEDA, firstName: 'Běda', lastName: 'Vymyšlený', nickname: 'Béďa' },
-      { email: DANA, firstName: 'Dana', lastName: 'Náhodná', nickname: 'Danka' },
+      { email: ALPHA, firstName: 'Alpha', lastName: 'Tester', nickname: 'Alfi' },
+      { email: REHOR, firstName: 'Řehoř', lastName: 'Zkušební', nickname: 'Řeďa' },
+      { email: DELTA, firstName: 'Delta', lastName: 'Exampleová', nickname: 'Delti' },
     ] } });
-    // Běda and Dana register with a bed, shifts, gear and an own car; Anna wishes Dana as roommate and Běda as ride mate.
-    for (const [who, room, meal] of [[BEDA, 'uors', 'sun-d'], [DANA, 'manader', 'mon-d']] as const) {
+    // Řehoř and Delta register with a bed, shifts, gear and an own car; Alpha wishes Delta as roommate and Řehoř as ride mate.
+    for (const [who, room, meal] of [[REHOR, 'uors', 'sun-d'], [DELTA, 'manader', 'mon-d']] as const) {
       await call('/me/participant', { as: who, method: 'PATCH', body: { going: 'yes', arrive: 'Sat', depart: 'Wed', travelMode: 'car', carSeats: 4, homePlace: 'Brno', ladiesRoom: false } });
       await call('/me/shifts', { as: who, method: 'PUT', body: { shifts: [{ mealId: meal, role: 'chef' }, { mealId: 'tue-d', role: 'clean' }] } });
       await call('/meals/' + meal + '/menu', { as: who, method: 'PUT', body: { menu: 'Soup' } });
       await call('/me/bed', { as: who, method: 'PUT', body: { roomId: room, bedIndex: 0 } });
     }
-    await call('/me/gear', { as: BEDA, method: 'PUT', body: { itemIds: ['g2'] } });
-    await call('/me/participant', { as: ANNA, method: 'PATCH', body: { going: 'yes', arrive: 'Sat', depart: 'Wed', travelMode: 'ride', ladiesRoom: false } });
-    await call('/me/bed', { as: BEDA, method: 'PUT', body: { roomId: 'uors', bedIndex: 0 } });
-    await call('/me/roommates', { as: BEDA, method: 'PUT', body: { people: [ANNA] } }); // holds a bed for Anna
-    const people = (await call('/people', { as: ANNA })).json as Record<string, string>;
+    await call('/me/gear', { as: REHOR, method: 'PUT', body: { itemIds: ['g2'] } });
+    await call('/me/participant', { as: ALPHA, method: 'PATCH', body: { going: 'yes', arrive: 'Sat', depart: 'Wed', travelMode: 'ride', ladiesRoom: false } });
+    await call('/me/bed', { as: REHOR, method: 'PUT', body: { roomId: 'uors', bedIndex: 0 } });
+    await call('/me/roommates', { as: REHOR, method: 'PUT', body: { people: [ALPHA] } }); // holds a bed for Alpha
+    const people = (await call('/people', { as: ALPHA })).json as Record<string, string>;
     const id = (name: string) => Object.keys(people).find((k) => people[k] === name)!;
-    expect((await call('/me/roommates', { as: ANNA, method: 'PUT', body: { people: [id('Danka')] } })).json).toEqual({ people: [id('Danka')] });
-    expect((await call('/me/ridemates', { as: ANNA, method: 'PUT', body: { people: [id('Béďa'), 'Someone typed'] } })).json).toEqual({ people: [id('Béďa'), 'Someone typed'] });
-    await call('/manager/seats', { as: M, method: 'PUT', body: { direction: 'to', email: ANNA, vehicleId: `car:${BEDA}`, seatIndex: 1 } });
+    expect((await call('/me/roommates', { as: ALPHA, method: 'PUT', body: { people: [id('Delti')] } })).json).toEqual({ people: [id('Delti')] });
+    expect((await call('/me/ridemates', { as: ALPHA, method: 'PUT', body: { people: [id('Řeďa'), 'Someone typed'] } })).json).toEqual({ people: [id('Řeďa'), 'Someone typed'] });
+    await call('/manager/seats', { as: M, method: 'PUT', body: { direction: 'to', email: ALPHA, vehicleId: `car:${REHOR}`, seatIndex: 1 } });
 
-    const others = [BEDA, DANA, 'fiktivn', 'vymyšl', 'náhodn', 'beda.', 'dana.', '@maptiler'];
+    const others = [REHOR, DELTA, 'zkušebn', 'exampleov', 'rehor.', 'delta.', '@maptiler'];
     for (const path of ['/people', '/kitchen', '/beds', '/bed-holds', '/trip', '/me/roommates', '/me/ridemates', '/me/ride', '/start-groups', '/travel-groups', '/me', '/me/shifts']) {
-      const r = await call(path, { as: ANNA });
+      const r = await call(path, { as: ALPHA });
       expect([path, r.status]).toEqual([path, 200]);
-      const text = JSON.stringify(r.json).toLowerCase().replaceAll(ANNA, '<me>');
+      const text = JSON.stringify(r.json).toLowerCase().replaceAll(ALPHA, '<me>');
       for (const bit of others) expect([path, bit, text.includes(bit.toLowerCase())]).toEqual([path, bit, false]);
     }
     // What the answers carry instead: ids and names.
-    expect(Object.values(people)).toEqual(expect.arrayContaining(['Ája', 'Béďa', 'Danka']));
-    const ride = (await call('/me/ride', { as: ANNA })).json;
-    expect(ride.to).toMatchObject({ kind: 'car', name: 'Béďa', driver: 'Béďa' });
-    const holds = (await call('/bed-holds', { as: ANNA })).json as { forPerson: string; byPerson: string }[];
-    expect(holds).toContainEqual(expect.objectContaining({ forPerson: id('Ája'), byPerson: id('Béďa') }));
-    expect((await call('/me', { as: ANNA })).json).toMatchObject({ email: ANNA, name: 'Ája', id: id('Ája'), listNickname: true });
+    expect(Object.values(people)).toEqual(expect.arrayContaining(['Alfi', 'Řeďa', 'Delti']));
+    const ride = (await call('/me/ride', { as: ALPHA })).json;
+    expect(ride.to).toMatchObject({ kind: 'car', name: 'Řeďa', driver: 'Řeďa' });
+    const holds = (await call('/bed-holds', { as: ALPHA })).json as { forPerson: string; byPerson: string }[];
+    expect(holds).toContainEqual(expect.objectContaining({ forPerson: id('Alfi'), byPerson: id('Řeďa') }));
+    expect((await call('/me', { as: ALPHA })).json).toMatchObject({ email: ALPHA, name: 'Alfi', id: id('Alfi'), listNickname: true });
   });
 });
 
 describe('emails: managers on the Attendees page only', () => {
   it('the managers\' attendee list carries emails (403 for attendees); the attendees\' people answers carry none', async () => {
     await call('/manager/trip', { as: M, method: 'PATCH', body: { registrationOverride: 'open' } });
-    await call('/manager/employees/import', { as: M, method: 'POST', body: { employees: [{ email: ANNA, firstName: 'Anna', lastName: 'Fiktivní', nickname: 'Ája' }, { email: BEDA, firstName: 'Běda', lastName: 'Vymyšlený', nickname: 'Béďa' }] } });
-    for (const who of [ANNA, BEDA]) await call('/me/participant', { as: who, method: 'PATCH', body: { going: 'yes' } });
+    await call('/manager/employees/import', { as: M, method: 'POST', body: { employees: [{ email: ALPHA, firstName: 'Alpha', lastName: 'Tester', nickname: 'Alfi' }, { email: REHOR, firstName: 'Řehoř', lastName: 'Zkušební', nickname: 'Řeďa' }] } });
+    for (const who of [ALPHA, REHOR]) await call('/me/participant', { as: who, method: 'PATCH', body: { going: 'yes' } });
     const rows = (await call('/manager/attendees', { as: M })).json as { email: string; name: string }[];
-    expect(rows).toEqual(expect.arrayContaining([expect.objectContaining({ email: ANNA, name: 'Ája' }), expect.objectContaining({ email: BEDA, name: 'Béďa' })]));
-    expect((await call('/manager/attendees', { as: ANNA })).status).toBe(403);
+    expect(rows).toEqual(expect.arrayContaining([expect.objectContaining({ email: ALPHA, name: 'Alfi' }), expect.objectContaining({ email: REHOR, name: 'Řeďa' })]));
+    expect((await call('/manager/attendees', { as: ALPHA })).status).toBe(403);
     for (const path of ['/people', '/kitchen', '/beds', '/bed-holds', '/me/roommates', '/me/ridemates']) {
-      expect([path, JSON.stringify((await call(path, { as: ANNA })).json).includes('@')]).toEqual([path, false]);
+      expect([path, JSON.stringify((await call(path, { as: ALPHA })).json).includes('@')]).toEqual([path, false]);
     }
   });
 });

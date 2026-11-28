@@ -27,10 +27,10 @@ describe('attendee list', () => {
   const people = [...employees.map((e) => ({ ...base, email: e.email })), { ...base, email: 'guest@example.com', nickname: 'Dudlík', submittedAt: null }];
 
   it('sorts by the name everyone sees, in Czech order (Č after C, Ch after H)', () => {
-    const withNicks = employees.map((e, i) => ({ ...e, nickname: ['Cyril', 'Čestmír', 'Hugo', 'Chrocht', null][i]! }));
+    const withNicks = employees.map((e, i) => ({ ...e, nickname: ['Cvičňák', 'Čtvrťák', 'Hroch Test', 'Chobotnice Test', null][i]! }));
     const names = displayNames(withNicks, people);
     const rows = buildAttendees(people, employees, [], [], [], (e) => names.get(e)!);
-    expect(rows.map((r) => r.name)).toEqual(['Cyril', 'Čestmír', 'Dudlík', 'Hugo', 'Chrocht', 'Test A']);
+    expect(rows.map((r) => r.name)).toEqual(['Cvičňák', 'Čtvrťák', 'Dudlík', 'Hroch Test', 'Chobotnice Test', 'Test A']);
   });
 
   it('marks people not on the invite list, or removed from it, and fills in shifts and room', () => {
