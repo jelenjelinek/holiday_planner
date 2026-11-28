@@ -14,7 +14,7 @@ export const en = {
     devButton: 'Continue',
   },
   crossroads: { title: 'Where to?', registration: 'Registration', organisers: 'Organisers', organisersOnly: 'Only for the organisers' },
-  outro: { title: 'See you in Scuol!', sub: 'Registered' },
+  outro: { title: 'See you in Scuol!', sub: 'You are registered' },
   reg: { scheduled: 'Registration opens soon', open: 'Registration is open', closed: 'Registration is closed' },
   q: {
     recipeTitle: 'Your recipe: {{meal}}', recipeName: 'Name of the dish', recipeNamePlaceholder: 'e.g. Goulash with dumplings',

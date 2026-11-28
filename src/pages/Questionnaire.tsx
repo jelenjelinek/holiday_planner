@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
 import { Alert, Badge, Button, Card, Form, Modal, Stack } from 'react-bootstrap';
 import { Trans, useTranslation } from 'react-i18next';
-import { Link, useLocation, useNavigate, useSearchParams } from 'react-router';
+import { Link, useLocation, useSearchParams } from 'react-router';
 import { afterSubmit } from '../lib/doors';
+import { useSubmitFade } from '../components/SubmitFade';
 
 import { ACTIVITIES, ARRIVE, byMealTime, GOING, KITCHEN_STEP, QUESTIONNAIRE_STEPS as STEPS, SKIPASS_DAYS } from '../../shared/constants';
 import { hasRequiredShifts, mealsMissingRecipe, type ParticipantPatch } from '../../shared/schema';
@@ -27,13 +28,13 @@ export function Questionnaire() {
   const save = useSaveParticipant();
   const submit = useSubmit();
   const [justSubmitted, setJustSubmitted] = useState(false);
-  const navigate = useNavigate();
-  // Coming: straight to the house (the crossroads), its plaque saying "See you in Scuol!", where the person decides
-  // where to go next (no scene in between, so nothing flashes). Not coming: glide up to the
+  const startFade = useSubmitFade();
+  // Coming: a fade to the night and into the house (the crossroads), its plaque saying "See you in Scuol! You are
+  // registered", where the person decides where to go next. Not coming: glide up to the
   // "Thank you" banner that appears at the top (instantly if motion is reduced).
   const submitAndShow = () => submit.mutate(undefined, {
     onSuccess: (p) => {
-      if (afterSubmit(p) === 'house') return navigate('/', { state: { registered: true } });
+      if (afterSubmit(p) === 'house') return startFade();
       setJustSubmitted(true);
       const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       requestAnimationFrame(() => requestAnimationFrame(() => window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' })));

@@ -16,7 +16,7 @@ export const cs: Strings = {
     devButton: 'Pokračovat',
   },
   crossroads: { title: 'Kam dál?', registration: 'Registrace', organisers: 'Organizátoři', organisersOnly: 'Jen pro organizátory' },
-  outro: { title: 'Uvidíme se ve Scuolu!', sub: 'Přihlášeno' },
+  outro: { title: 'Uvidíme se ve Scuolu!', sub: 'Jste zaregistrováni' },
   reg: { scheduled: 'Registrace se brzy otevře', open: 'Registrace je otevřená', closed: 'Registrace je uzavřená' },
   q: {
     recipeTitle: 'Váš recept: {{meal}}', recipeName: 'Název jídla', recipeNamePlaceholder: 'např. Guláš s knedlíkem',
