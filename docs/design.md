@@ -259,7 +259,7 @@ from above.
 
 Every Vito on the plan has the same length. `seatRows(kind, seats)` takes all three kinds. `vehicleLayout(kind, seats, vanRows)` returns the rows, the outer size and
 the cabin box, and `VehicleBody` picks the drawing; the parking lot can use those two instead of branching on the kind.
-An occupied seat stands out (light blue with a blue rim and backrest, the name bold in dark blue); empty seats stay
+In a 3-seat car the back passenger sits behind the driver (car rows start on the left). An occupied seat stands out (light blue with a blue rim and backrest, the name bold in dark blue); empty seats stay
 quiet grey; a picked person is solid blue with white text. A long vehicle name in the bay header (`.lot-bay-head`) wraps onto a second line instead of being cut off. A cargo
 van uses the van's markup with the class `vehicle-cargo` instead of `vehicle-van`; its `.vehicle-luggage`
 box (labelled "Cargo") stretches over the cargo area. The seats' cabin box always ends 18px before the back.
