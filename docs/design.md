@@ -149,8 +149,8 @@ outlines with the outer facets hatched, never in the logo's own colours. Both do
 (voussoirs, keystone, jamb blocks), without pediments or cornices:
 
 Round the house (`Winter.tsx`), after the valley behind the real house and slide 1: a range of snowy peaks above and
-behind the roof, a dark forested slope, snow-covered terraced meadows down to the house, a crescent moon and
-twinkling stars; in front, a plain snowy foreground, fir trees with snow on their tiers and a snowman; snow lying
+behind the roof, a dark forested slope, snow-covered terraced meadows down to the house, a crescent moon,
+twinkling stars and a falling star once every 30 seconds; in front, a plain snowy foreground, fir trees with snow on their tiers and a snowman; snow lying
 along the roof; and snow falling over the whole scene (`.sg-scene::after`, four layers of flakes that loop, clicks
 pass through). The drawing reaches above the house (`HOUSE.top`) for the sky and mountains. The scenery beside the
 house shows when the scene is wider than the house (for example a 760px house in the 1176px content column).
@@ -290,7 +290,7 @@ new button background.
 - Repeating bands are CSS masks (`sg-mask` mixin) painted with a token colour, so they recolour by changing
   `background`.
 - Ornaments are decorative: `aria-hidden` unless given a `title`. `DateLine` exposes its text as an accessible label.
-- Motion is limited to the spinner, the step hover turn, the progress fill, the crossroads doors, the falling snow and
-  twinkling stars of the scenes, and the outro; all of it stops under `prefers-reduced-motion`.
+- Motion is limited to the spinner, the step hover turn, the progress fill, the crossroads doors and window, the falling
+  snow, twinkling stars and falling star of the scenes, and the outro; all of it stops under `prefers-reduced-motion`.
 - Use ornaments sparingly: one hero motif per screen, bands as edges, rosettes as markers.
 - Add `sg-plain` to a page `h1` that should not get the dentil underline (for example when a band follows).
