@@ -1,0 +1,2 @@
+CREATE UNIQUE INDEX `ingredient_once` ON `meal_ingredients` (`trip_id`,`meal_id`,`item`,`unit`);--> statement-breakpoint
+CREATE UNIQUE INDEX `extra_once` ON `shopping_extras` (`trip_id`,`item`,`unit`);

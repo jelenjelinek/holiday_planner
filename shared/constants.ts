@@ -1,0 +1,54 @@
+// Values shared by the Worker API and the React app. Labels live in src/i18n.
+
+export const DAYS = ['Sat', 'Sun', 'Mon', 'Tue', 'Wed'] as const;
+export type Day = (typeof DAYS)[number];
+export const dayIndex = (d: string) => DAYS.indexOf(d as Day);
+
+/** Meals in the order they happen: by day, then time. */
+export const byMealTime = (a: { day: string; time: string }, b: { day: string; time: string }) =>
+  dayIndex(a.day) - dayIndex(b.day) || a.time.localeCompare(b.time);
+
+/** Answers to "Are you coming?". Older registrations may still hold "maybe", which is no longer offered. */
+export const GOING = ['yes', 'no'] as const;
+/** Arrival: a day, or "own" (travelling on your own; counted as there from the first day). */
+export const ARRIVE = ['Sat', 'Sun', 'own'] as const;
+/** Day index a person is there from, for meals and kitchen shifts. Unknown or "own" counts as the first day. */
+export const arrivalIndex = (arrive: string | null) => (arrive && arrive !== 'own' ? Math.max(0, dayIndex(arrive)) : 0);
+/** Ski pass from MapTiler: number of days (0 = no ski pass). */
+export const SKIPASS_DAYS = [0, 1, 2] as const;
+export type SkipassDays = (typeof SKIPASS_DAYS)[number];
+export const TRAVEL_MODES = ['ride', 'car'] as const;
+
+/**
+ * Where someone is in registering, the same on every manager page: "not going" is final (submitted or not);
+ * otherwise registered once submitted while going, else in progress (an old "maybe" has to be answered again).
+ */
+export function attendeeStatus(p: { going: string | null; submittedAt: string | null }): 'registered' | 'inProgress' | 'notGoing' {
+  if (p.going === 'no') return 'notGoing';
+  return p.going === 'yes' && p.submittedAt ? 'registered' : 'inProgress';
+}
+/** Seats in an own car, including the driver. */
+/** Personal cars: at most 4 seats including the driver (2 front + 2 back on the transport plan). */
+export const MAX_CAR_SEATS = 4;
+export const ACTIVITIES = ['ski', 'board', 'tour', 'xc', 'skate', 'sledge', 'walk', 'wellness', 'cosy'] as const;
+export const DIETS = ['vegetarian', 'vegan', 'nodairy', 'gluten', 'nopork', 'nofish'] as const;
+/** Optional explicit answer "Without restrictions". Excludes the diets above; leaving the question empty is also fine. */
+export const DIET_NONE = 'none';
+/** No food restriction ticked (or an older explicit "none") counts as "Without restrictions". */
+export const withoutRestrictions = (diet: string[]) => diet.every((d) => d === DIET_NONE);
+export const DRINKS = ['beer', 'white', 'red', 'none'] as const;
+export const SHIFT_ROLES = ['chef', 'cook', 'clean'] as const;
+/** The whole-house clean-up (slot "Clean") is done by everybody: nobody signs up and it is not anyone's cleaning shift. */
+/** True while a chef's menu change has not been synced by a manager. */
+export const menuNeedsSync = (m: { menuChangedAt?: string | null; menuSyncedAt?: string | null }) =>
+  !!m.menuChangedAt && (!m.menuSyncedAt || m.menuSyncedAt < m.menuChangedAt);
+export const isEverybodyMeal = (m: { slot?: string }) => m.slot === 'Clean';
+/** Helper places on a cooking crew: one of the meal's cooking places is always the chef's ("Help 0/5" next to a chef). */
+export const helpPlaces = (m: { needCook: number }) => Math.max(0, m.needCook - 1);
+export type ShiftRole = (typeof SHIFT_ROLES)[number];
+/** Where the shopping is done: in Czechia before leaving, or in Switzerland. */
+export const SHOPS = ['CZ', 'CH'] as const;
+export const GEAR_SOURCES = ['brno', 'swiss'] as const;
+
+/** Number of questionnaire questions; drives the progress bar. */
+export const QUESTION_COUNT = 15;

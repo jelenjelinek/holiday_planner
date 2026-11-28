@@ -1,0 +1,368 @@
+import { zValidator } from '@hono/zod-validator';
+import { and, eq, inArray, isNull, ne, or } from 'drizzle-orm';
+import { Hono } from 'hono';
+import * as t from '../db/schema';
+import type { AppEnv, Db } from '../env';
+import { bedSchema, gearSchema, menuSchema, participantPatchSchema, roommatesSchema, shiftsSchema } from '../../shared/schema';
+import { byMealTime, isEverybodyMeal } from '../../shared/constants';
+import { travelGroups } from '../../shared/routes';
+import { groupStarts } from '../../shared/startPlaces';
+import type { BedTaken, Me, MyRide, People, RideLeg, StartGroupCount, TravelGroupCount, Trip } from '../../shared/types';
+import { audit } from '../services/audit';
+import { bedHolds } from '../services/beds';
+import { buildKitchen } from '../services/kitchen';
+import { clearMenus, hasRequiredShifts, releaseEverything, saveParticipant, validateShifts } from '../services/participation';
+import { ensureTrip, places, registrationState } from '../services/trip';
+import { emptyParticipant, toParticipant } from './mappers';
+
+export const attendee = new Hono<AppEnv>();
+
+/** Attendees may edit only while registration is open; managers always. */
+async function editable(db: Db, isManager: boolean) {
+  const trip = await ensureTrip(db);
+  return { trip, ok: isManager || registrationState(trip) === 'open' };
+}
+
+const findParticipant = async (db: Db, tripId: string, email: string) =>
+  (await db.select().from(t.participants).where(and(eq(t.participants.tripId, tripId), eq(t.participants.email, email))))[0];
+
+attendee.get('/me', async (c) => {
+  const user = c.get('user');
+  const onList = await c.get('db').select({ e: t.employees.email }).from(t.employees)
+    .where(and(eq(t.employees.email, user.email), eq(t.employees.active, true)));
+  const me: Me = { ...user, onInviteList: onList.length > 0, authMode: c.env.AUTH_MODE as Me['authMode'] };
+  return c.json(me);
+});
+
+attendee.get('/trip', async (c) => {
+  const db = c.get('db');
+  const trip = await ensureTrip(db);
+  const [rooms, meals, vehicles, gear] = await Promise.all([
+    db.select().from(t.rooms).where(eq(t.rooms.tripId, trip.id)),
+    db.select().from(t.meals).where(eq(t.meals.tripId, trip.id)),
+    db.select().from(t.vehicles).where(eq(t.vehicles.tripId, trip.id)),
+    db.select().from(t.gearItems).where(eq(t.gearItems.tripId, trip.id)),
+  ]);
+  const body: Trip = {
+    ...trip,
+    registration: registrationState(trip),
+    rooms: rooms.map(({ tripId: _, ...r }) => r),
+    meals: meals.map(({ tripId: _, ...m }) => m).sort(byMealTime),
+    vehicles: vehicles.map(({ tripId: _, note: __, ...v }) => v),
+    gear: gear.map(({ id, name, source, carrierEmail }) => ({ id, name, source, carrierEmail })),
+    places,
+  };
+  return c.json(body);
+});
+
+/** Names for everyone on the invite list or registered (for roommate wishes, crews, rooms). Nickname wins. */
+attendee.get('/people', async (c) => {
+  const db = c.get('db');
+  const trip = await ensureTrip(db);
+  const [emps, people] = await Promise.all([
+    db.select().from(t.employees).where(eq(t.employees.active, true)),
+    db.select({ email: t.participants.email, nickname: t.participants.nickname }).from(t.participants).where(eq(t.participants.tripId, trip.id)),
+  ]);
+  const names: People = {};
+  for (const e of emps) names[e.email] = `${e.firstName} ${e.lastName}`.trim();
+  for (const p of people) names[p.email] = p.nickname || names[p.email] || p.email.split('@')[0]!;
+  return c.json(names);
+});
+
+/** Pickup groups with the number of people going in each, so attendees see who starts near them. */
+attendee.get('/start-groups', async (c) => {
+  const db = c.get('db');
+  const trip = await ensureTrip(db);
+  const rows = await db.select({ going: t.participants.going, homePlace: t.participants.homePlace, homeLon: t.participants.homeLon, homeLat: t.participants.homeLat })
+    .from(t.participants).where(eq(t.participants.tripId, trip.id));
+  const groups = groupStarts(rows.filter((r) => r.going === 'yes'), places);
+  return c.json(groups.map((g): StartGroupCount => ({ key: g.key, name: g.name, count: g.members.length })));
+});
+
+/** People going per travel group (where they join the convoy), with a breakdown by start town; counts only. */
+attendee.get('/travel-groups', async (c) => {
+  const db = c.get('db');
+  const trip = await ensureTrip(db);
+  const rows = await db.select({ going: t.participants.going, homePlace: t.participants.homePlace, homeLon: t.participants.homeLon, homeLat: t.participants.homeLat })
+    .from(t.participants).where(eq(t.participants.tripId, trip.id));
+  const body: TravelGroupCount[] = travelGroups(rows.filter((r) => r.going === 'yes'), places);
+  return c.json(body);
+});
+
+/** Kitchen crews per meal, so attendees can see which shifts still need people. */
+attendee.get('/kitchen', async (c) => {
+  const db = c.get('db');
+  const trip = await ensureTrip(db);
+  const [meals, shifts] = await Promise.all([
+    db.select().from(t.meals).where(eq(t.meals.tripId, trip.id)),
+    db.select().from(t.shifts).where(eq(t.shifts.tripId, trip.id)),
+  ]);
+  const { slots } = buildKitchen(meals.map(({ tripId: _, ...m }) => m), shifts.map(({ mealId, email, role }) => ({ mealId, email, role })), []);
+  return c.json({ slots, missing: [] });
+});
+
+/** Taken beds (room, bed, who) for the house plan. */
+attendee.get('/beds', async (c) => {
+  const db = c.get('db');
+  const trip = await ensureTrip(db);
+  const rows = await db.select().from(t.bedAssignments).where(eq(t.bedAssignments.tripId, trip.id));
+  return c.json(rows.map(({ roomId, bedIndex, email }): BedTaken => ({ roomId, bedIndex, email })));
+});
+
+/** Load everything needed to work out held beds for a trip. */
+async function holdsFor(db: Db, tripId: string) {
+  const [rooms, beds, wishes, people] = await Promise.all([
+    db.select().from(t.rooms).where(eq(t.rooms.tripId, tripId)),
+    db.select().from(t.bedAssignments).where(eq(t.bedAssignments.tripId, tripId)),
+    db.select().from(t.roommateWishes).where(eq(t.roommateWishes.tripId, tripId)),
+    db.select({ email: t.participants.email, going: t.participants.going, ladiesRoom: t.participants.ladiesRoom }).from(t.participants).where(eq(t.participants.tripId, tripId)),
+  ]);
+  return bedHolds(rooms, beds, wishes, people);
+}
+
+/** My seats to Scuol and back, as far as the organisers have assigned them. */
+attendee.get('/me/ride', async (c) => {
+  const db = c.get('db');
+  const trip = await ensureTrip(db);
+  const me = c.get('user').email;
+  const [seats, vehicles, emps, people] = await Promise.all([
+    db.select().from(t.seats).where(eq(t.seats.tripId, trip.id)),
+    db.select().from(t.vehicles).where(eq(t.vehicles.tripId, trip.id)),
+    db.select().from(t.employees),
+    db.select({ email: t.participants.email, nickname: t.participants.nickname }).from(t.participants).where(eq(t.participants.tripId, trip.id)),
+  ]);
+  const nameOf = (e: string) => {
+    const nick = people.find((p) => p.email === e)?.nickname;
+    if (nick) return nick;
+    const emp = emps.find((m) => m.email === e);
+    return emp ? `${emp.firstName} ${emp.lastName}`.trim() : e.split('@')[0]!;
+  };
+  const leg = (direction: 'to' | 'back'): RideLeg | null => {
+    const mine = seats.find((s) => s.direction === direction && s.email === me);
+    const v = mine && vehicles.find((x) => x.id === mine.vehicleId);
+    if (!mine || !v) return null;
+    const here = seats.filter((s) => s.direction === direction && s.vehicleId === v.id);
+    const driver = here.find((s) => s.isDriver);
+    return {
+      // An own car is named after its owner as everyone sees them.
+      vehicleId: v.id, name: v.kind === 'car' && v.ownerEmail ? nameOf(v.ownerEmail) : v.name, kind: v.kind, departs: direction === 'to' ? v.departTo : v.departBack, isDriver: mine.isDriver,
+      driver: driver ? nameOf(driver.email) : null, others: here.filter((s) => s.email !== me && !s.isDriver).map((s) => nameOf(s.email)),
+    };
+  };
+  const body: MyRide = { to: leg('to'), back: leg('back') };
+  return c.json(body);
+});
+
+/** Beds held for the roommates people wished for (see services/beds.ts). */
+attendee.get('/bed-holds', async (c) => {
+  const db = c.get('db');
+  const trip = await ensureTrip(db);
+  return c.json(await holdsFor(db, trip.id));
+});
+
+attendee.get('/me/roommates', async (c) => {
+  const db = c.get('db');
+  const trip = await ensureTrip(db);
+  const rows = await db.select().from(t.roommateWishes).where(and(eq(t.roommateWishes.tripId, trip.id), eq(t.roommateWishes.email, c.get('user').email)));
+  return c.json({ emails: rows.map((r) => r.wishEmail) });
+});
+
+/** Carry office gear: claim free items (or ones I already carry); items not listed are released. */
+attendee.put('/me/gear', zValidator('json', gearSchema), async (c) => {
+  const db = c.get('db');
+  const user = c.get('user');
+  const { trip, ok } = await editable(db, user.isManager);
+  if (!ok) return c.json({ error: 'registration_closed' }, 409);
+  const p = await findParticipant(db, trip.id, user.email);
+  const ids = [...new Set(c.req.valid('json').itemIds)];
+  if (ids.length && p?.going !== 'yes') return c.json({ error: 'not_going' }, 409);
+  const wanted = ids.length ? await db.select().from(t.gearItems).where(and(eq(t.gearItems.tripId, trip.id), inArray(t.gearItems.id, ids))) : [];
+  if (wanted.some((g) => g.carrierEmail && g.carrierEmail !== user.email)) return c.json({ error: 'gear_taken' }, 409);
+  await db.batch([
+    db.update(t.gearItems).set({ carrierEmail: null }).where(and(eq(t.gearItems.tripId, trip.id), eq(t.gearItems.carrierEmail, user.email))),
+    ...(ids.length
+      ? [db.update(t.gearItems).set({ carrierEmail: user.email })
+          .where(and(eq(t.gearItems.tripId, trip.id), inArray(t.gearItems.id, ids), or(isNull(t.gearItems.carrierEmail), eq(t.gearItems.carrierEmail, user.email))))]
+      : []),
+  ]);
+  return c.json({ itemIds: ids });
+});
+
+attendee.get('/me/participant', async (c) => {
+  const db = c.get('db');
+  const trip = await ensureTrip(db);
+  const email = c.get('user').email;
+  const row = await findParticipant(db, trip.id, email);
+  return c.json(row ? toParticipant(row) : emptyParticipant(email));
+});
+
+attendee.patch('/me/participant', zValidator('json', participantPatchSchema), async (c) => {
+  const db = c.get('db');
+  const user = c.get('user');
+  const { trip, ok } = await editable(db, user.isManager);
+  if (!ok) return c.json({ error: 'registration_closed' }, 409);
+  return c.json(toParticipant(await saveParticipant(db, trip.id, user.email, c.req.valid('json'))));
+});
+
+/** Submit: answer "Are you coming?" first; people going also need one cooking and one cleaning shift. */
+attendee.post('/me/submit', async (c) => {
+  const db = c.get('db');
+  const user = c.get('user');
+  const { trip, ok } = await editable(db, user.isManager);
+  if (!ok) return c.json({ error: 'registration_closed' }, 409);
+  const p = await findParticipant(db, trip.id, user.email);
+  if (!p?.going) return c.json({ error: 'going_required' }, 400);
+  if (p.going === 'yes') {
+    const mine = await db.select().from(t.shifts).where(and(eq(t.shifts.tripId, trip.id), eq(t.shifts.email, user.email)));
+    if (!hasRequiredShifts(mine)) return c.json({ error: 'shifts_required' }, 400);
+  }
+  const now = new Date().toISOString();
+  const [row] = await db.update(t.participants).set({ submittedAt: now, updatedAt: now })
+    .where(and(eq(t.participants.tripId, trip.id), eq(t.participants.email, user.email))).returning();
+  return c.json(toParticipant(row!));
+});
+
+/**
+ * Start over: delete my answers, shifts, bed, seats, roommate and travel wishes, my own car and the menus I wrote as
+ * chef, so the questionnaire starts from scratch. Only the display name (nickname) stays.
+ */
+attendee.delete('/me/participant', async (c) => {
+  const db = c.get('db');
+  const user = c.get('user');
+  const { trip, ok } = await editable(db, user.isManager);
+  if (!ok) return c.json({ error: 'registration_closed' }, 409);
+  const id = trip.id;
+  const me = user.email;
+  const nickname = (await findParticipant(db, id, me))?.nickname ?? null;
+  await db.batch([
+    db.delete(t.participants).where(and(eq(t.participants.tripId, id), eq(t.participants.email, me))),
+    ...(nickname ? [db.insert(t.participants).values({ tripId: id, email: me, nickname })] : []),
+    db.delete(t.roommateWishes).where(and(eq(t.roommateWishes.tripId, id), eq(t.roommateWishes.email, me))),
+    db.delete(t.rideWishes).where(and(eq(t.rideWishes.tripId, id), eq(t.rideWishes.email, me))),
+    ...(await releaseEverything(db, id, me)),
+  ]);
+  await audit(db, me, 'participant.start_over', 'participant', me);
+  return c.json({ ...emptyParticipant(me), nickname });
+});
+
+attendee.get('/me/shifts', async (c) => {
+  const db = c.get('db');
+  const trip = await ensureTrip(db);
+  const rows = await db.select().from(t.shifts).where(and(eq(t.shifts.tripId, trip.id), eq(t.shifts.email, c.get('user').email)));
+  return c.json(rows.map(({ mealId, role }) => ({ mealId, role })));
+});
+
+attendee.put('/me/shifts', zValidator('json', shiftsSchema), async (c) => {
+  const db = c.get('db');
+  const user = c.get('user');
+  const { trip, ok } = await editable(db, user.isManager);
+  if (!ok) return c.json({ error: 'registration_closed' }, 409);
+  const p = await findParticipant(db, trip.id, user.email);
+  if (p?.going !== 'yes') return c.json({ error: 'not_going' }, 409);
+  const requested = [...new Map(c.req.valid('json').shifts.map((s) => [s.mealId, s])).values()];
+  const [meals, others, mine] = await Promise.all([
+    db.select().from(t.meals).where(eq(t.meals.tripId, trip.id)),
+    db.select().from(t.shifts).where(and(eq(t.shifts.tripId, trip.id), ne(t.shifts.email, user.email))),
+    db.select().from(t.shifts).where(and(eq(t.shifts.tripId, trip.id), eq(t.shifts.email, user.email))),
+  ]);
+  const error = validateShifts(requested, meals, others, p.arrive);
+  if (error) return c.json({ error }, 409);
+  // Meals where I stop being the chef lose the menu I wrote.
+  const stillChef = new Set(requested.filter((s) => s.role === 'chef').map((s) => s.mealId));
+  const leftChef = mine.filter((s) => s.role === 'chef' && !stillChef.has(s.mealId)).map((s) => s.mealId);
+  await db.batch([
+    db.delete(t.shifts).where(and(eq(t.shifts.tripId, trip.id), eq(t.shifts.email, user.email))),
+    ...clearMenus(db, trip.id, leftChef),
+    ...requested.map((s) => db.insert(t.shifts).values({ tripId: trip.id, mealId: s.mealId, email: user.email, role: s.role })),
+    // Dropping below the required shifts withdraws a submitted registration.
+    ...(p.submittedAt && !hasRequiredShifts(requested)
+      ? [db.update(t.participants).set({ submittedAt: null }).where(and(eq(t.participants.tripId, trip.id), eq(t.participants.email, user.email)))]
+      : []),
+  ]);
+  return c.json(requested);
+});
+
+/** The chef of a meal (or a manager) writes its menu. */
+attendee.put('/meals/:id/menu', zValidator('json', menuSchema), async (c) => {
+  const db = c.get('db');
+  const user = c.get('user');
+  const { trip, ok } = await editable(db, user.isManager);
+  if (!ok) return c.json({ error: 'registration_closed' }, 409);
+  const mealId = c.req.param('id');
+  const where = and(eq(t.meals.tripId, trip.id), eq(t.meals.id, mealId));
+  const [meal] = await db.select().from(t.meals).where(where);
+  if (!meal || isEverybodyMeal(meal)) return c.json({ error: 'not_found' }, 404);
+  if (!user.isManager) {
+    const chef = await db.select().from(t.shifts)
+      .where(and(eq(t.shifts.tripId, trip.id), eq(t.shifts.mealId, mealId), eq(t.shifts.email, user.email), eq(t.shifts.role, 'chef')));
+    if (!chef.length) return c.json({ error: 'not_chef' }, 403);
+  }
+  const { menu } = c.req.valid('json');
+  if (menu === meal.menu) return c.json({ id: mealId, menu });
+  const now = new Date().toISOString();
+  // A manager's edit counts as synced; a chef's edit waits for the managers (ingredients are not regenerated).
+  await db.update(t.meals).set(user.isManager ? { menu, menuSyncedAt: now } : { menu, menuChangedBy: user.email, menuChangedAt: now }).where(where);
+  return c.json({ id: mealId, menu });
+});
+
+attendee.put('/me/bed', zValidator('json', bedSchema), async (c) => {
+  const db = c.get('db');
+  const user = c.get('user');
+  const { trip, ok } = await editable(db, user.isManager);
+  if (!ok) return c.json({ error: 'registration_closed' }, 409);
+  const bed = c.req.valid('json');
+  const clear = db.delete(t.bedAssignments).where(and(eq(t.bedAssignments.tripId, trip.id), eq(t.bedAssignments.email, user.email)));
+  if (!bed) {
+    await clear;
+    return c.json(null);
+  }
+  const p = await findParticipant(db, trip.id, user.email);
+  if (p?.going !== 'yes') return c.json({ error: 'not_going' }, 409);
+  const room = (await db.select().from(t.rooms).where(and(eq(t.rooms.tripId, trip.id), eq(t.rooms.id, bed.roomId))))[0];
+  if (!room || bed.bedIndex >= room.beds + room.extraBeds) return c.json({ error: 'bed_invalid' }, 400);
+  const taken = await db.select().from(t.bedAssignments)
+    .where(and(eq(t.bedAssignments.tripId, trip.id), eq(t.bedAssignments.roomId, bed.roomId), eq(t.bedAssignments.bedIndex, bed.bedIndex)));
+  if (taken[0] && taken[0].email !== user.email) return c.json({ error: 'bed_taken' }, 409);
+  const held = (await holdsFor(db, trip.id)).find((h) => h.roomId === bed.roomId && h.bedIndex === bed.bedIndex);
+  if (held && held.forEmail !== user.email) return c.json({ error: 'bed_held' }, 409);
+  try {
+    await db.batch([clear, db.insert(t.bedAssignments).values({ tripId: trip.id, roomId: bed.roomId, bedIndex: bed.bedIndex, email: user.email })]);
+  } catch {
+    return c.json({ error: 'bed_taken' }, 409); // someone took it a moment ago (primary key on the bed)
+  }
+  return c.json(bed);
+});
+
+/** My travel companion wishes (same shape as roommate wishes): emails of colleagues, or names as typed. */
+attendee.get('/me/ridemates', async (c) => {
+  const db = c.get('db');
+  const trip = await ensureTrip(db);
+  const rows = await db.select().from(t.rideWishes).where(and(eq(t.rideWishes.tripId, trip.id), eq(t.rideWishes.email, c.get('user').email)));
+  return c.json({ emails: rows.map((r) => r.wishEmail) });
+});
+
+attendee.put('/me/ridemates', zValidator('json', roommatesSchema), async (c) => {
+  const db = c.get('db');
+  const user = c.get('user');
+  const { trip, ok } = await editable(db, user.isManager);
+  if (!ok) return c.json({ error: 'registration_closed' }, 409);
+  const emails = [...new Set(c.req.valid('json').emails.filter((e) => e !== user.email))];
+  await db.batch([
+    db.delete(t.rideWishes).where(and(eq(t.rideWishes.tripId, trip.id), eq(t.rideWishes.email, user.email))),
+    ...emails.map((wishEmail) => db.insert(t.rideWishes).values({ tripId: trip.id, email: user.email, wishEmail })),
+  ]);
+  return c.json({ emails });
+});
+
+attendee.put('/me/roommates', zValidator('json', roommatesSchema), async (c) => {
+  const db = c.get('db');
+  const user = c.get('user');
+  const { trip, ok } = await editable(db, user.isManager);
+  if (!ok) return c.json({ error: 'registration_closed' }, 409);
+  const emails = [...new Set(c.req.valid('json').emails.filter((e) => e !== user.email))];
+  await db.batch([
+    db.delete(t.roommateWishes).where(and(eq(t.roommateWishes.tripId, trip.id), eq(t.roommateWishes.email, user.email))),
+    ...emails.map((wishEmail) => db.insert(t.roommateWishes).values({ tripId: trip.id, email: user.email, wishEmail })),
+  ]);
+  return c.json({ emails });
+});

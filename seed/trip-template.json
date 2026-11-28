@@ -1,0 +1,1105 @@
+{
+  "_note": "Trip template derived from the 2025/2026 Scuol trips. Contains no personal data. Edited by hand; loaded into D1 when a trip is created.",
+  "trip": {
+    "name": "Company ski holiday 2027",
+    "place": "Scuol, Engadin",
+    "start": "2027-01-09",
+    "days": [
+      "Sat",
+      "Sun",
+      "Mon",
+      "Tue",
+      "Wed"
+    ],
+    "registrationOpens": "2026-12-01T09:00:00+01:00",
+    "registrationCloses": "2026-12-20T23:59:00+01:00"
+  },
+  "rooms": [
+    {
+      "id": "manader",
+      "name": "Manader",
+      "building": "Neubau",
+      "floor": "ground",
+      "beds": 3,
+      "extraBeds": 1,
+      "ladiesOnly": false
+    },
+    {
+      "id": "uors",
+      "name": "Uors",
+      "building": "Neubau",
+      "floor": "up",
+      "beds": 3,
+      "extraBeds": 0,
+      "ladiesOnly": false
+    },
+    {
+      "id": "muantanella",
+      "name": "Muantanella",
+      "building": "Neubau",
+      "floor": "up",
+      "beds": 3,
+      "extraBeds": 0,
+      "ladiesOnly": false
+    },
+    {
+      "id": "tschiervi",
+      "name": "Tschiervi",
+      "building": "Neubau",
+      "floor": "up",
+      "beds": 3,
+      "extraBeds": 0,
+      "ladiesOnly": false
+    },
+    {
+      "id": "chamuotsch",
+      "name": "Chamuotsch",
+      "building": "Neubau",
+      "floor": "up",
+      "beds": 3,
+      "extraBeds": 0,
+      "ladiesOnly": false
+    },
+    {
+      "id": "capricorn",
+      "name": "Capricorn",
+      "building": "Neubau",
+      "floor": "up",
+      "beds": 5,
+      "extraBeds": 0,
+      "ladiesOnly": true
+    },
+    {
+      "id": "champatsch",
+      "name": "Champatsch",
+      "building": "Altbau",
+      "floor": "ground",
+      "beds": 8,
+      "extraBeds": 2,
+      "ladiesOnly": false
+    },
+    {
+      "id": "lavetscha",
+      "name": "Lavetscha",
+      "building": "Altbau",
+      "floor": "ground",
+      "beds": 2,
+      "extraBeds": 0,
+      "ladiesOnly": false
+    },
+    {
+      "id": "stuva",
+      "name": "Stuva",
+      "building": "Altbau",
+      "floor": "ground",
+      "beds": 2,
+      "extraBeds": 0,
+      "ladiesOnly": false
+    },
+    {
+      "id": "arina",
+      "name": "Arina",
+      "building": "Altbau",
+      "floor": "up",
+      "beds": 3,
+      "extraBeds": 0,
+      "ladiesOnly": false
+    },
+    {
+      "id": "jon",
+      "name": "Jon",
+      "building": "Altbau",
+      "floor": "up",
+      "beds": 1,
+      "extraBeds": 0,
+      "ladiesOnly": false
+    },
+    {
+      "id": "ajuz",
+      "name": "Ajuz",
+      "building": "Altbau",
+      "floor": "up",
+      "beds": 3,
+      "extraBeds": 3,
+      "ladiesOnly": false
+    },
+    {
+      "id": "lischana",
+      "name": "Lischana",
+      "building": "Altbau",
+      "floor": "up",
+      "beds": 4,
+      "extraBeds": 0,
+      "ladiesOnly": true
+    }
+  ],
+  "meals": [
+    {
+      "id": "sat-d",
+      "day": "Sat",
+      "slot": "Dinner",
+      "time": "19:30",
+      "cleanTime": "21:00",
+      "dish": "Soup & salad, chicken wraps with a roasted-veg alternative",
+      "needCook": 5,
+      "needClean": 5,
+      "baseServings": 45,
+      "vegetarianOption": true,
+      "veganOption": false,
+      "ingredients": [
+        {
+          "item": "Onions",
+          "qty": 10,
+          "unit": "kg",
+          "shop": "CH"
+        },
+        {
+          "item": "Garlic",
+          "qty": 15,
+          "unit": "bulbs",
+          "shop": "CH"
+        },
+        {
+          "item": "Mixed peppers",
+          "qty": 10,
+          "unit": "kg",
+          "shop": "CH"
+        },
+        {
+          "item": "Cherry tomatoes",
+          "qty": 3,
+          "unit": "kg",
+          "shop": "CH"
+        },
+        {
+          "item": "Cucumber",
+          "qty": 8,
+          "unit": "kg",
+          "shop": "CH"
+        },
+        {
+          "item": "Carrots",
+          "qty": 3,
+          "unit": "kg",
+          "shop": "CH"
+        },
+        {
+          "item": "Walnuts",
+          "qty": 2,
+          "unit": "kg",
+          "shop": "CH"
+        },
+        {
+          "item": "Lemons",
+          "qty": 30,
+          "unit": "pcs",
+          "shop": "CH"
+        },
+        {
+          "item": "Greek yogurt",
+          "qty": 6,
+          "unit": "kg",
+          "shop": "CH"
+        },
+        {
+          "item": "Butternut squash",
+          "qty": 10,
+          "unit": "kg",
+          "shop": "CH"
+        },
+        {
+          "item": "Vegetable stock",
+          "qty": 20,
+          "unit": "l",
+          "shop": "CH"
+        },
+        {
+          "item": "Chicken thighs, boneless",
+          "qty": 10,
+          "unit": "kg",
+          "shop": "Turkish shop"
+        },
+        {
+          "item": "Flatbreads",
+          "qty": 50,
+          "unit": "pcs",
+          "shop": "Turkish shop"
+        },
+        {
+          "item": "Tahini",
+          "qty": 2,
+          "unit": "jars",
+          "shop": "Turkish shop"
+        }
+      ]
+    },
+    {
+      "id": "sun-b",
+      "day": "Sun",
+      "slot": "Breakfast",
+      "time": "08:00",
+      "cleanTime": "09:30",
+      "dish": "General breakfast: pastry, muesli, spreads",
+      "needCook": 3,
+      "needClean": 3,
+      "baseServings": 45,
+      "vegetarianOption": true,
+      "veganOption": false,
+      "ingredients": [
+        {
+          "item": "Butter portions",
+          "qty": 1,
+          "unit": "box",
+          "shop": "CZ"
+        },
+        {
+          "item": "Jam portions",
+          "qty": 1,
+          "unit": "box",
+          "shop": "CZ"
+        },
+        {
+          "item": "Sliced cheese",
+          "qty": 1,
+          "unit": "kg",
+          "shop": "CZ"
+        },
+        {
+          "item": "Sliced salami",
+          "qty": 0.5,
+          "unit": "kg",
+          "shop": "CZ"
+        },
+        {
+          "item": "Ham",
+          "qty": 0.5,
+          "unit": "kg",
+          "shop": "CZ"
+        },
+        {
+          "item": "White yogurt",
+          "qty": 2,
+          "unit": "kg",
+          "shop": "CZ"
+        },
+        {
+          "item": "Muesli",
+          "qty": 2,
+          "unit": "kg",
+          "shop": "CZ"
+        },
+        {
+          "item": "Tea, fruit + black",
+          "qty": 2,
+          "unit": "pack",
+          "shop": "CZ"
+        },
+        {
+          "item": "Milk",
+          "qty": 4,
+          "unit": "l",
+          "shop": "CZ"
+        },
+        {
+          "item": "Bread rolls",
+          "qty": 50,
+          "unit": "pcs",
+          "shop": "CH"
+        },
+        {
+          "item": "Bread",
+          "qty": 3,
+          "unit": "loaves",
+          "shop": "CH"
+        }
+      ]
+    },
+    {
+      "id": "sun-d",
+      "day": "Sun",
+      "slot": "Dinner",
+      "time": "19:00",
+      "cleanTime": "20:30",
+      "dish": "Turkey Thai red curry with jasmine rice (veggie version)",
+      "needCook": 6,
+      "needClean": 5,
+      "baseServings": 45,
+      "vegetarianOption": true,
+      "veganOption": false,
+      "ingredients": [
+        {
+          "item": "Turkey breast",
+          "qty": 8,
+          "unit": "kg",
+          "shop": "CZ"
+        },
+        {
+          "item": "Garlic",
+          "qty": 0.8,
+          "unit": "kg",
+          "shop": "CZ"
+        },
+        {
+          "item": "Broccoli",
+          "qty": 6,
+          "unit": "pcs",
+          "shop": "CZ"
+        },
+        {
+          "item": "Onions",
+          "qty": 2,
+          "unit": "kg",
+          "shop": "CZ"
+        },
+        {
+          "item": "Jasmine rice",
+          "qty": 5,
+          "unit": "kg",
+          "shop": "Asia shop"
+        },
+        {
+          "item": "Coconut milk",
+          "qty": 10,
+          "unit": "l",
+          "shop": "Asia shop"
+        },
+        {
+          "item": "Red curry paste",
+          "qty": 1,
+          "unit": "kg",
+          "shop": "Asia shop"
+        },
+        {
+          "item": "Ginger",
+          "qty": 1,
+          "unit": "kg",
+          "shop": "Asia shop"
+        },
+        {
+          "item": "Bamboo shoots",
+          "qty": 2,
+          "unit": "kg",
+          "shop": "Asia shop"
+        },
+        {
+          "item": "Lemongrass",
+          "qty": 0.5,
+          "unit": "kg",
+          "shop": "Asia shop"
+        },
+        {
+          "item": "Fish sauce",
+          "qty": 1,
+          "unit": "l",
+          "shop": "Asia shop"
+        },
+        {
+          "item": "Limes",
+          "qty": 20,
+          "unit": "pcs",
+          "shop": "Asia shop"
+        },
+        {
+          "item": "Mangetout",
+          "qty": 2,
+          "unit": "kg",
+          "shop": "Asia shop"
+        },
+        {
+          "item": "Tofu",
+          "qty": 4,
+          "unit": "pcs",
+          "shop": "Asia shop"
+        }
+      ]
+    },
+    {
+      "id": "mon-b",
+      "day": "Mon",
+      "slot": "Breakfast",
+      "time": "08:00",
+      "cleanTime": "09:30",
+      "dish": "General breakfast: pastry, muesli, spreads",
+      "needCook": 3,
+      "needClean": 3,
+      "baseServings": 45,
+      "vegetarianOption": true,
+      "veganOption": false,
+      "ingredients": [
+        {
+          "item": "Butter portions",
+          "qty": 1,
+          "unit": "box",
+          "shop": "CZ"
+        },
+        {
+          "item": "Jam portions",
+          "qty": 1,
+          "unit": "box",
+          "shop": "CZ"
+        },
+        {
+          "item": "Sliced cheese",
+          "qty": 1,
+          "unit": "kg",
+          "shop": "CZ"
+        },
+        {
+          "item": "Sliced salami",
+          "qty": 0.5,
+          "unit": "kg",
+          "shop": "CZ"
+        },
+        {
+          "item": "Ham",
+          "qty": 0.5,
+          "unit": "kg",
+          "shop": "CZ"
+        },
+        {
+          "item": "White yogurt",
+          "qty": 2,
+          "unit": "kg",
+          "shop": "CZ"
+        },
+        {
+          "item": "Muesli",
+          "qty": 2,
+          "unit": "kg",
+          "shop": "CZ"
+        },
+        {
+          "item": "Tea, fruit + black",
+          "qty": 2,
+          "unit": "pack",
+          "shop": "CZ"
+        },
+        {
+          "item": "Milk",
+          "qty": 4,
+          "unit": "l",
+          "shop": "CZ"
+        },
+        {
+          "item": "Bread rolls",
+          "qty": 50,
+          "unit": "pcs",
+          "shop": "CH"
+        },
+        {
+          "item": "Bread",
+          "qty": 3,
+          "unit": "loaves",
+          "shop": "CH"
+        }
+      ]
+    },
+    {
+      "id": "mon-l",
+      "day": "Mon",
+      "slot": "Lunch",
+      "time": "13:00",
+      "cleanTime": "14:00",
+      "dish": "Sausages and broth with noodles, for whoever is back from the slopes",
+      "needCook": 2,
+      "needClean": 2,
+      "baseServings": 45,
+      "vegetarianOption": true,
+      "veganOption": false,
+      "ingredients": [
+        {
+          "item": "Sausages",
+          "qty": 4,
+          "unit": "kg",
+          "shop": "CZ"
+        },
+        {
+          "item": "Veggie sausages",
+          "qty": 3,
+          "unit": "pack",
+          "shop": "Lidl"
+        },
+        {
+          "item": "Ketchup",
+          "qty": 2,
+          "unit": "bottles",
+          "shop": "CZ"
+        },
+        {
+          "item": "Mustard",
+          "qty": 2,
+          "unit": "bottles",
+          "shop": "CZ"
+        },
+        {
+          "item": "Meat on the bone for broth",
+          "qty": 2,
+          "unit": "kg",
+          "shop": "CZ"
+        },
+        {
+          "item": "Soup noodles",
+          "qty": 2,
+          "unit": "kg",
+          "shop": "CZ"
+        },
+        {
+          "item": "Bread rolls",
+          "qty": 40,
+          "unit": "pcs",
+          "shop": "CH"
+        }
+      ]
+    },
+    {
+      "id": "mon-d",
+      "day": "Mon",
+      "slot": "Dinner",
+      "time": "19:00",
+      "cleanTime": "20:30",
+      "dish": "Turkey goulash with bread, vegan version",
+      "needCook": 6,
+      "needClean": 5,
+      "baseServings": 45,
+      "vegetarianOption": true,
+      "veganOption": true,
+      "ingredients": [
+        {
+          "item": "Turkey thigh, boneless",
+          "qty": 8,
+          "unit": "kg",
+          "shop": "CZ"
+        },
+        {
+          "item": "English bacon",
+          "qty": 1,
+          "unit": "kg",
+          "shop": "CZ"
+        },
+        {
+          "item": "Onions",
+          "qty": 5,
+          "unit": "kg",
+          "shop": "CZ"
+        },
+        {
+          "item": "Carrots",
+          "qty": 1,
+          "unit": "kg",
+          "shop": "CZ"
+        },
+        {
+          "item": "Red peppers",
+          "qty": 2,
+          "unit": "kg",
+          "shop": "CZ"
+        },
+        {
+          "item": "Sweet paprika",
+          "qty": 4,
+          "unit": "pack",
+          "shop": "CZ"
+        },
+        {
+          "item": "Goulash spice mix",
+          "qty": 4,
+          "unit": "pack",
+          "shop": "CZ"
+        },
+        {
+          "item": "Chicken stock cubes",
+          "qty": 10,
+          "unit": "pcs",
+          "shop": "CZ"
+        },
+        {
+          "item": "Rice flour",
+          "qty": 0.5,
+          "unit": "kg",
+          "shop": "CZ"
+        },
+        {
+          "item": "Lard",
+          "qty": 1,
+          "unit": "kg",
+          "shop": "CZ"
+        },
+        {
+          "item": "Soy chunks (vegan)",
+          "qty": 1,
+          "unit": "pack",
+          "shop": "Lidl"
+        },
+        {
+          "item": "Bread",
+          "qty": 3,
+          "unit": "loaves",
+          "shop": "CH"
+        }
+      ]
+    },
+    {
+      "id": "tue-b",
+      "day": "Tue",
+      "slot": "Breakfast",
+      "time": "08:00",
+      "cleanTime": "09:30",
+      "dish": "Scrambled eggs, English-breakfast style",
+      "needCook": 3,
+      "needClean": 3,
+      "baseServings": 45,
+      "vegetarianOption": true,
+      "veganOption": false,
+      "ingredients": [
+        {
+          "item": "Eggs",
+          "qty": 200,
+          "unit": "pcs",
+          "shop": "CZ"
+        },
+        {
+          "item": "Sliced bacon",
+          "qty": 3,
+          "unit": "kg",
+          "shop": "CZ"
+        },
+        {
+          "item": "Eidam cheese",
+          "qty": 2,
+          "unit": "kg",
+          "shop": "CZ"
+        },
+        {
+          "item": "Butter",
+          "qty": 1,
+          "unit": "kg",
+          "shop": "CZ"
+        },
+        {
+          "item": "Milk",
+          "qty": 2,
+          "unit": "l",
+          "shop": "CZ"
+        },
+        {
+          "item": "Baked beans",
+          "qty": 8,
+          "unit": "cans",
+          "shop": "CZ"
+        },
+        {
+          "item": "Bread",
+          "qty": 3,
+          "unit": "loaves",
+          "shop": "CH"
+        }
+      ]
+    },
+    {
+      "id": "tue-d",
+      "day": "Tue",
+      "slot": "Dinner",
+      "time": "19:00",
+      "cleanTime": "20:30",
+      "dish": "Lasagne, vegan lasagne too",
+      "needCook": 6,
+      "needClean": 5,
+      "baseServings": 45,
+      "vegetarianOption": true,
+      "veganOption": true,
+      "ingredients": [
+        {
+          "item": "Minced beef/pork 50:50",
+          "qty": 5.5,
+          "unit": "kg",
+          "shop": "CZ"
+        },
+        {
+          "item": "Onions",
+          "qty": 1.5,
+          "unit": "kg",
+          "shop": "CZ"
+        },
+        {
+          "item": "Carrots",
+          "qty": 2,
+          "unit": "kg",
+          "shop": "CZ"
+        },
+        {
+          "item": "Tomato paste",
+          "qty": 0.8,
+          "unit": "kg",
+          "shop": "CZ"
+        },
+        {
+          "item": "Red wine",
+          "qty": 2.2,
+          "unit": "l",
+          "shop": "CZ"
+        },
+        {
+          "item": "Mozzarella",
+          "qty": 2.5,
+          "unit": "kg",
+          "shop": "CZ"
+        },
+        {
+          "item": "Grana Padano",
+          "qty": 0.55,
+          "unit": "kg",
+          "shop": "CZ"
+        },
+        {
+          "item": "Lasagne sheets",
+          "qty": 3,
+          "unit": "kg",
+          "shop": "CZ"
+        },
+        {
+          "item": "Butter",
+          "qty": 0.5,
+          "unit": "kg",
+          "shop": "CZ"
+        },
+        {
+          "item": "Plain flour",
+          "qty": 1,
+          "unit": "kg",
+          "shop": "CZ"
+        },
+        {
+          "item": "Milk",
+          "qty": 6,
+          "unit": "l",
+          "shop": "CZ"
+        },
+        {
+          "item": "Vegan lasagne 800 g",
+          "qty": 2,
+          "unit": "pack",
+          "shop": "Lidl"
+        }
+      ]
+    },
+    {
+      "id": "wed-b",
+      "day": "Wed",
+      "slot": "Breakfast",
+      "time": "08:00",
+      "cleanTime": "09:00",
+      "dish": "Leftovers breakfast before departure",
+      "needCook": 3,
+      "needClean": 3,
+      "baseServings": 45,
+      "vegetarianOption": true,
+      "veganOption": false,
+      "ingredients": [
+        {
+          "item": "Bread rolls",
+          "qty": 40,
+          "unit": "pcs",
+          "shop": "CH"
+        },
+        {
+          "item": "Milk",
+          "qty": 2,
+          "unit": "l",
+          "shop": "CZ"
+        }
+      ]
+    },
+    {
+      "id": "wed-c",
+      "day": "Wed",
+      "slot": "Clean",
+      "time": "09:00",
+      "cleanTime": "09:00",
+      "dish": "Whole house: rooms, bathrooms, kitchen, bins",
+      "needCook": 0,
+      "needClean": 10,
+      "baseServings": 45,
+      "vegetarianOption": true,
+      "veganOption": true,
+      "ingredients": []
+    }
+  ],
+  "vehicles": [
+    {
+      "id": "v1",
+      "name": "Van 1",
+      "seats": 6,
+      "from": "brno",
+      "departTo": "Sat 08:00 · Brno office",
+      "departBack": "Wed 10:00 · Scuol"
+    },
+    {
+      "id": "v2",
+      "name": "Van 2",
+      "seats": 8,
+      "from": "brno",
+      "departTo": "Sat 08:00 · Brno office",
+      "departBack": "Wed 10:00 · Scuol"
+    },
+    {
+      "id": "v3",
+      "name": "Van 3",
+      "seats": 8,
+      "from": "brno",
+      "departTo": "Sat 08:00 · Brno office",
+      "departBack": "Wed 10:00 · Scuol"
+    }
+  ],
+  "gear": [
+    {
+      "id": "g1",
+      "name": "Projector + cable",
+      "source": "swiss"
+    },
+    {
+      "id": "g2",
+      "name": "Swiss extension cords ×3",
+      "source": "swiss"
+    },
+    {
+      "id": "g3",
+      "name": "CH plug adapters ×4",
+      "source": "swiss"
+    },
+    {
+      "id": "g4",
+      "name": "Darts",
+      "source": "swiss"
+    },
+    {
+      "id": "g5",
+      "name": "Fondue set",
+      "source": "swiss"
+    },
+    {
+      "id": "g6",
+      "name": "TP-Link router + 3 m Cat5e cable",
+      "source": "brno"
+    },
+    {
+      "id": "g7",
+      "name": "Extension cords ×6",
+      "source": "brno"
+    },
+    {
+      "id": "g8",
+      "name": "Brother label maker",
+      "source": "brno"
+    },
+    {
+      "id": "g9",
+      "name": "Board games",
+      "source": "brno"
+    },
+    {
+      "id": "g10",
+      "name": "Philips coffee machine",
+      "source": "brno"
+    },
+    {
+      "id": "g11",
+      "name": "Photo gear box",
+      "source": "brno"
+    },
+    {
+      "id": "g12",
+      "name": "Chromecast",
+      "source": "brno"
+    },
+    {
+      "id": "g13",
+      "name": "HDMI cable",
+      "source": "brno"
+    },
+    {
+      "id": "g14",
+      "name": "Jabra speaker",
+      "source": "brno"
+    },
+    {
+      "id": "g15",
+      "name": "USB-C extenders ×2",
+      "source": "brno"
+    },
+    {
+      "id": "g16",
+      "name": "De'Longhi coffee machine",
+      "source": "brno"
+    },
+    {
+      "id": "g17",
+      "name": "Rechargeable batteries AA/AAA",
+      "source": "brno"
+    },
+    {
+      "id": "g18",
+      "name": "Mugs",
+      "source": "brno"
+    },
+    {
+      "id": "g19",
+      "name": "Polo shirts",
+      "source": "brno"
+    },
+    {
+      "id": "g20",
+      "name": "Blankets ×5",
+      "source": "brno"
+    }
+  ],
+  "extras": [
+    {
+      "item": "Coffee",
+      "qty": 6,
+      "unit": "kg",
+      "shop": "CZ"
+    },
+    {
+      "item": "Beer, Pilsner 0.5 l cans",
+      "qty": 120,
+      "unit": "cans",
+      "shop": "CZ"
+    },
+    {
+      "item": "Beer, IPA 0.5 l cans",
+      "qty": 48,
+      "unit": "cans",
+      "shop": "CZ"
+    },
+    {
+      "item": "Wine, Vinné sklepy Maršovice",
+      "qty": 42,
+      "unit": "bottles",
+      "shop": "CZ"
+    },
+    {
+      "item": "Crisps, crackers, peanut puffs",
+      "qty": 28,
+      "unit": "packs",
+      "shop": "CZ"
+    },
+    {
+      "item": "Opavia biscuits and wafers",
+      "qty": 36,
+      "unit": "packs",
+      "shop": "CZ"
+    },
+    {
+      "item": "Fruit syrups",
+      "qty": 5,
+      "unit": "l",
+      "shop": "CZ"
+    },
+    {
+      "item": "Juice 100%",
+      "qty": 24,
+      "unit": "l",
+      "shop": "CH"
+    },
+    {
+      "item": "Still mineral water",
+      "qty": 10,
+      "unit": "l",
+      "shop": "CH"
+    },
+    {
+      "item": "Toilet paper",
+      "qty": 30,
+      "unit": "rolls",
+      "shop": "CH"
+    },
+    {
+      "item": "Scuol bin bags (official)",
+      "qty": 1,
+      "unit": "pack",
+      "shop": "CH"
+    }
+  ],
+  "places": {
+    "brno": {
+      "name": "Brno",
+      "lon": 16.61,
+      "lat": 49.2
+    },
+    "praha": {
+      "name": "Praha",
+      "lon": 14.42,
+      "lat": 50.08
+    },
+    "hk": {
+      "name": "Hradec Králové",
+      "lon": 15.83,
+      "lat": 50.21
+    },
+    "jesenik": {
+      "name": "Jeseník",
+      "lon": 17.2,
+      "lat": 50.23
+    },
+    "plzen": {
+      "name": "Plzeň",
+      "lon": 13.38,
+      "lat": 49.75
+    },
+    "cb": {
+      "name": "České Budějovice",
+      "lon": 14.47,
+      "lat": 48.97
+    },
+    "wien": {
+      "name": "Wien",
+      "lon": 16.37,
+      "lat": 48.21
+    },
+    "linz": {
+      "name": "Linz",
+      "lon": 14.29,
+      "lat": 48.31
+    },
+    "salzburg": {
+      "name": "Salzburg",
+      "lon": 13.04,
+      "lat": 47.81
+    },
+    "munchen": {
+      "name": "München",
+      "lon": 11.58,
+      "lat": 48.14
+    },
+    "innsbruck": {
+      "name": "Innsbruck",
+      "lon": 11.4,
+      "lat": 47.27
+    },
+    "landeck": {
+      "name": "Landeck",
+      "lon": 10.57,
+      "lat": 47.14
+    },
+    "scuol": {
+      "name": "Scuol",
+      "lon": 10.3,
+      "lat": 46.8
+    },
+    "zrh": {
+      "name": "Zürich Airport",
+      "lon": 8.56,
+      "lat": 47.45
+    },
+    "aegeri": {
+      "name": "Unterägeri",
+      "lon": 8.58,
+      "lat": 47.14
+    },
+    "chur": {
+      "name": "Chur",
+      "lon": 9.53,
+      "lat": 46.85
+    }
+  }
+}

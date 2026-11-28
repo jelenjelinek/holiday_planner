@@ -1,0 +1,111 @@
+import { z } from 'zod';
+import { ACTIVITIES, ARRIVE, DAYS, DIET_NONE, DIETS, DRINKS, GOING, SHIFT_ROLES, SHOPS, SKIPASS_DAYS, TRAVEL_MODES, MAX_CAR_SEATS } from './constants';
+
+const email = z.string().trim().toLowerCase().email().max(200);
+
+/** Fields an attendee can change on their own registration. Every field is optional (partial save per step). */
+export const participantPatchSchema = z
+  .object({
+    nickname: z.string().trim().max(60).nullable(),
+    going: z.enum(GOING).nullable(),
+    arrive: z.enum(ARRIVE).nullable(),
+    depart: z.union([z.enum(DAYS), z.literal('own')]).nullable(),
+    activities: z.array(z.enum(ACTIVITIES)).max(ACTIVITIES.length),
+    skipassDays: z.union(SKIPASS_DAYS.map((d) => z.literal(d)) as [z.ZodLiteral<0>, z.ZodLiteral<1>, z.ZodLiteral<2>]).nullable(),
+    homePlace: z.string().trim().max(120).nullable(),
+    homeLon: z.number().min(-180).max(180).nullable(),
+    homeLat: z.number().min(-90).max(90).nullable(),
+    travelMode: z.enum(TRAVEL_MODES).nullable(),
+    carSeats: z.number().int().min(1).max(MAX_CAR_SEATS).nullable(),
+    roofBox: z.boolean(),
+    licence: z.boolean().nullable(),
+    vanDriver: z.boolean(),
+    diet: z.array(z.enum([...DIETS, DIET_NONE])).max(DIETS.length)
+      .refine((d) => !(d.includes(DIET_NONE) && d.length > 1), 'Without restrictions excludes other diets'),
+    allergy: z.string().trim().max(200),
+    drinks: z.array(z.enum(DRINKS)).max(DRINKS.length),
+    ladiesRoom: z.boolean().nullable(),
+    snores: z.boolean(),
+    gearNote: z.string().trim().max(300),
+    step: z.number().int().min(0).max(10),
+  })
+  .partial()
+  .strict();
+export type ParticipantPatch = z.infer<typeof participantPatchSchema>;
+
+/** A manager moves someone into a vehicle seat (or out of any, vehicleId null) for one direction. */
+export const seatSchema = z.object({
+  direction: z.enum(['to', 'back']),
+  email,
+  vehicleId: z.string().max(240).nullable(),
+  /** 0 is the driver's seat. Null together with vehicleId null. */
+  seatIndex: z.number().int().min(0).max(20).nullable(),
+}).strict();
+
+/** A manager parks a van in another departure area (a travel group key, e.g. 'praha'). */
+export const vehicleAreaSchema = z.object({ area: z.string().min(1).max(40) }).strict();
+
+/** Lines each chef's menu shows on the Shopping page at least; managers can add rows up to SHOPPING_MAX_LINES. */
+export const SHOPPING_LINES = 10;
+export const SHOPPING_MAX_LINES = 40;
+/** One shopping line for a chef's menu (all empty: the line is cleared). */
+export const shoppingLineSchema = z.object({
+  item: z.string().trim().max(100),
+  qty: z.number().min(0).max(100000).nullable(),
+  unit: z.string().trim().max(20),
+  shop: z.union([z.enum(SHOPS), z.literal('')]),
+}).strict();
+
+/** Several lines of one menu saved at once (suggestions a manager keeps); each line number at most once. */
+export const shoppingLinesSchema = z.object({
+  lines: z.array(shoppingLineSchema.extend({ line: z.number().int().min(0).max(SHOPPING_MAX_LINES - 1) }).strict())
+    .min(1).max(SHOPPING_MAX_LINES)
+    .refine((ls) => new Set(ls.map((l) => l.line)).size === ls.length, 'line numbers repeat'),
+}).strict();
+
+/** Units a suggested line uses (people typing a line may use any unit). */
+export const SUGGEST_UNITS = ['g', 'kg', 'ml', 'l', 'pcs', 'pack'] as const;
+/**
+ * Ask Claude for a menu's ingredients; item names come back in this language. `current` is the menu's list so far
+ * (saved and suggested lines): asking again sends it, and Claude returns an improved list.
+ */
+export const suggestRequestSchema = z.object({
+  lang: z.enum(['en', 'cs']),
+  current: z.array(shoppingLineSchema).max(SHOPPING_MAX_LINES).default([]),
+}).strict();
+
+/** The chef's menu for their meal. */
+export const menuSchema = z.object({ menu: z.string().trim().max(200) });
+
+export const shiftsSchema = z.object({
+  shifts: z.array(z.object({ mealId: z.string().max(40), role: z.enum(SHIFT_ROLES) })).max(10),
+});
+
+export const bedSchema = z.object({ roomId: z.string().max(40), bedIndex: z.number().int().min(0).max(20) }).nullable();
+
+/**
+ * Roommate wishes, typed by the attendee: a colleague's email when the typed name matched exactly one person,
+ * otherwise the name as written (kept for the organisers, not linked to a room).
+ */
+export const roommatesSchema = z.object({
+  emails: z.array(z.string().trim().min(1).max(80).transform((s) => (s.includes('@') ? s.toLowerCase() : s))).max(4),
+});
+
+export const gearSchema = z.object({ itemIds: z.array(z.string().max(40)).max(30) });
+
+export const employeeImportSchema = z.object({
+  employees: z
+    .array(z.object({ email, firstName: z.string().trim().min(1).max(80), lastName: z.string().trim().max(80) }))
+    .min(1)
+    .max(2000),
+});
+export type EmployeeImport = z.infer<typeof employeeImportSchema>;
+
+export const tripSettingsSchema = z
+  .object({
+    registrationOpens: z.string().datetime({ offset: true }),
+    registrationCloses: z.string().datetime({ offset: true }),
+    registrationOverride: z.enum(['open', 'closed']).nullable(),
+  })
+  .partial()
+  .strict();

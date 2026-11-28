@@ -1,6 +1,32 @@
-# Input data with personal information — keep local only
+# Input data with personal information: keep local only, never commit
 *.xlsx
 ~$*.xlsx
+*.csv
+*.sql.backup
+backups/
+
+# Secrets and local env
+.dev.vars
+.dev.vars.*
+!.dev.vars.example
+.env
+.env.*
+!.env.example
+
+# Build, deps, local state
+node_modules/
+dist/
+.wrangler/
+*.tsbuildinfo
+coverage/
 
 # OS / editor
+/Screenshot *.png
 .DS_Store
+.vscode/*
+!.vscode/extensions.json
+.idea/
+
+# Kept local, outside git: the presentation and third-party reference images
+/Holiday-Planner-presentation.*
+/design-reference/

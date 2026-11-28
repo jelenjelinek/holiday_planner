@@ -1,0 +1,32 @@
+// MapTiler brand tokens, mirrored from the Bootstrap 5 theme used by www.maptiler.com and cloud.maptiler.com
+// (captured 2026-11-26). MapTiler publishes no design-system package; if an internal one becomes available,
+// replace this file and keep the rest of the app unchanged.
+
+$mt-primary: #3174ff;
+$mt-primary-hover: #275dcc;
+$mt-heading: #333359;
+$mt-body: #6b7c92;
+$mt-border: #d3dbec;
+
+$mt-gray-100: #f3f6ff;
+$mt-gray-200: #eff3fb;
+$mt-gray-300: #d3dbec;
+$mt-gray-400: #c1cfe4;
+$mt-gray-500: #aeb6c7;
+$mt-gray-600: #6b7c92;
+$mt-gray-700: #444952;
+$mt-gray-800: #3e4048;
+$mt-gray-900: #333359;
+
+$mt-success: #64a856;
+$mt-warning: #ff905e;
+$mt-danger: #dc3545;
+$mt-info: #a1acb7;
+
+$mt-radius: 12px;
+$mt-radius-sm: 4px;
+$mt-shadow-sm: 0 2px 8px rgba(51, 51, 89, 0.15);
+$mt-shadow: 0 10px 35px rgba(51, 51, 89, 0.15);
+
+$mt-font-heading: 'Ubuntu', 'Segoe UI', sans-serif;
+$mt-font-body: 'Open Sans', 'Segoe UI', sans-serif;

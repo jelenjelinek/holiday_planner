@@ -1,0 +1,272 @@
+// Bootstrap 5 compiled with MapTiler's type, radii and spacing. Theme colours come from the five-colour palette in
+// _engadin-tokens.scss (white, very light grey, dark grey, blue, purple). Components come from react-bootstrap.
+@import './maptiler-tokens';
+@import './engadin-tokens';
+
+$primary: $sg-ink-dark;
+$secondary: $sg-ink;
+$success: $sg-sage;
+$warning: $sg-attention;
+$danger: $sg-danger;
+$info: $sg-slate;
+$light: $sg-plaster;
+$dark: $sg-graphite;
+
+$gray-100: $mt-gray-100;
+$gray-200: $mt-gray-200;
+$gray-300: $mt-gray-300;
+$gray-400: $mt-gray-400;
+$gray-500: $mt-gray-500;
+$gray-600: $mt-gray-600;
+$gray-700: $mt-gray-700;
+$gray-800: $mt-gray-800;
+$gray-900: $mt-gray-900;
+
+$body-color: $sg-slate;
+$body-bg: #ffffff;
+$headings-color: $sg-graphite;
+$headings-font-family: $mt-font-heading;
+$headings-font-weight: 400;
+$font-family-sans-serif: $mt-font-body;
+$link-color: $sg-larch;
+$link-hover-color: $sg-larch-dark;
+$border-color: $sg-border;
+
+$border-radius: $mt-radius;
+$border-radius-sm: $mt-radius-sm;
+$border-radius-lg: 1rem;
+$btn-border-radius: $mt-radius-sm;
+$btn-border-radius-sm: $mt-radius-sm;
+$btn-border-radius-lg: $mt-radius-sm;
+$btn-font-family: $mt-font-heading;
+$btn-font-weight: 500;
+$btn-padding-y: 0.6rem;
+$btn-padding-x: 1.1rem;
+$input-border-radius: $mt-radius-sm;
+$box-shadow-sm: $mt-shadow-sm;
+$box-shadow: $mt-shadow;
+$card-border-color: $sg-border;
+$card-cap-bg: #ffffff;
+$enable-shadows: false;
+
+@import 'bootstrap/scss/bootstrap';
+
+// App layout (desktop only)
+body { min-width: 1200px; }
+.app-top .navbar-brand { font-family: $mt-font-heading; color: $sg-graphite; }
+.app-main { max-width: 1240px; margin: 0 auto; padding: 24px; }
+.card { box-shadow: $mt-shadow-sm; border-radius: $mt-radius; }
+.stat { font: 500 32px/1.1 $mt-font-heading; color: $sg-graphite; }
+.stat-label { font-size: 13px; color: $sg-slate; }
+.manager-nav { width: 220px; flex: none; }
+.manager-nav .nav-link { color: $sg-graphite; border-radius: $mt-radius-sm; }
+.manager-nav .nav-link.active { font-weight: 600; }
+.trip-map-wrap { position: relative; }
+.trip-map-styles { position: absolute; top: 10px; left: 10px; z-index: 2; box-shadow: $mt-shadow-sm; }
+.trip-map { height: 380px; border-radius: $mt-radius; overflow: hidden; }
+.maplibregl-ctrl-group button.trip-map-fit { display: grid; place-items: center; color: $sg-graphite; }
+// Full screen (native, or MapLibre's CSS fallback): the map fills the screen, the style switcher stays on top.
+.trip-map-wrap:fullscreen, .trip-map-wrap.maplibregl-pseudo-fullscreen { background: $sg-plaster; }
+.trip-map-wrap:fullscreen .trip-map, .trip-map-wrap.maplibregl-pseudo-fullscreen .trip-map { height: 100%; border-radius: 0; }
+
+// Questionnaire: house plan (rooms and beds)
+.room-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; }
+.room-card { background: $sg-lime; border: 1px solid $sg-border; border-radius: $mt-radius-sm; padding: 10px 12px; }
+.room-card.room-wish { border-color: $sg-larch; box-shadow: inset 0 0 0 1px $sg-larch; }
+.room-card.room-ladies { background: $p-purple-light; }
+.bed {
+  font-size: 12px; line-height: 1.2; padding: 5px 8px; border-radius: $mt-radius-sm; max-width: 100%;
+  border: 1px dashed $sg-ink-dark; background: $sg-lime; color: $sg-ink-dark; cursor: pointer;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.bed:hover:not(:disabled) { background: $p-blue-light; }
+.bed.bed-extra { border-style: dotted; }
+.bed.bed-taken { border: 1px solid $sg-border; background: $sg-plaster; color: $sg-slate; cursor: default; }
+.bed.bed-mine { border: 1px solid $sg-ink-dark; background: $sg-ink-dark; color: $p-white; font-weight: 600; }
+.bed.bed-held { border: 1px solid $p-green; background: $p-green-light; color: $sg-graphite; }
+.bed.bed-held:disabled { opacity: 1; cursor: default; }
+.bed-held-swatch { display: inline-block; width: 12px; height: 12px; vertical-align: -1px; border: 1px solid $p-green; background: $p-green-light; border-radius: 2px; }
+.bed:disabled:not(.bed-taken):not(.bed-mine):not(.bed-held) { opacity: 0.45; cursor: not-allowed; }
+.room-card.room-focus { outline: 2px solid $sg-ink-dark; outline-offset: 2px; }
+
+// Floor plans with clickable rooms (questionnaire, Sleeping step)
+.floor { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+.floor .room-grid { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); }
+.floor-plan { position: relative; width: 100%; border: 1px solid $sg-border; border-radius: $mt-radius-sm; background: $p-white; overflow: hidden; }
+.floor-plan img { display: block; width: 100%; height: 100%; }
+.plan-room {
+  position: absolute; display: grid; place-items: center; padding: 0; cursor: pointer;
+  border: 2px solid $sg-ink-dark; border-radius: 3px; background: rgba($p-blue, 0.1); color: $sg-graphite;
+  font: 600 11px/1.15 $mt-font-body; text-align: center; transition: background 0.15s;
+}
+.plan-room span { background: rgba($p-white, 0.92); padding: 1px 5px; border-radius: 3px; }
+.plan-room small { display: block; font-weight: 400; color: $sg-slate; }
+.plan-room:hover, .plan-room.plan-focus { background: rgba($p-blue, 0.28); }
+.plan-room.plan-mine { background: rgba($p-blue, 0.45); border-color: $p-blue-dark; }
+.plan-room.plan-wish { border-color: $sg-larch; background: rgba($p-purple, 0.18); }
+.plan-room.plan-ladies { border-color: $p-purple-soft; background: rgba($p-purple, 0.1); }
+.plan-room.plan-full { border-color: $sg-ink; border-style: dashed; background: rgba($p-ink, 0.12); }
+.plan-room.plan-part { border-color: $p-blue; background: rgba($p-blue, 0.14); }
+.plan-room:focus-visible { outline: 3px solid $sg-larch; outline-offset: 1px; }
+
+.shift-table td { border-color: $sg-line; }
+// Each day gets its own band: every other day on a light grey background, a firmer line where a day starts.
+// Invitations: label over the file box, the box as wide as the label, a small Clear button centred to its right.
+.invite-upload { display: inline-grid; grid-template-columns: max-content auto; column-gap: 8px; align-items: center; }
+.invite-upload .form-label { grid-column: 1; grid-row: 1; white-space: nowrap; }
+.invite-upload .form-control { grid-column: 1; grid-row: 2; width: 100%; min-width: 0; }
+.invite-upload .invite-clear { grid-column: 2; grid-row: 2; }
+// Shopping: one compact table per chef's menu; the cells hold the app's usual input boxes (small size, narrow rows).
+.shopping-head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; background: $sg-lime; }
+.shopping-table { table-layout: fixed; }
+.shopping-table th { font-size: 12px; font-weight: 600; color: $sg-slate; padding: 8px 4px 4px; }
+// The same space below the last line as above the column headers.
+.shopping-table > tbody > tr:last-child > td { padding-bottom: 8px; }
+.shopping-table td { padding: 3px 4px; border-bottom-width: 0; }
+// "Add row" under the lines, aligned with the item column; the last line's bottom padding stays the gap above it.
+.shopping-add { padding: 0 $card-cap-padding-x 6px; }
+.shopping-add .btn { padding: 0; text-decoration: none; }
+// Suggested lines (not saved yet) are tinted until they are kept or discarded.
+.shopping-suggested .form-control, .shopping-suggested .shopping-shop .dropdown-toggle { background: $p-purple-light; }
+.shopping-draft { display: flex; align-items: center; gap: 8px; padding: 6px $card-cap-padding-x 8px; }
+.shopping-note { padding: 4px $card-cap-padding-x 8px; }
+.shopping-suggest { align-self: center; }
+.shopping-table th:first-child, .shopping-table td:first-child { padding-left: $card-cap-padding-x; }
+.shopping-table th:last-child, .shopping-table td:last-child { padding-right: $card-cap-padding-x; }
+// Shop: a compact dropdown that looks like the inputs beside it; its menu is only as big as CZ / CH need.
+.shopping-shop .dropdown-toggle { width: 100%; display: flex; align-items: center; justify-content: space-between; background: $p-white; border: $input-border-width solid $input-border-color; font-weight: 400; }
+.shopping-shop .dropdown-menu { min-width: 0; width: 100%; padding: 2px 0; font-size: 13px; }
+.shopping-shop .dropdown-item { padding: 2px 10px; }
+// Accommodation: each bed of a room on its own line, numbered.
+.acc-beds { margin: 8px 0 0; padding-left: 20px; font-size: 14px; }
+.acc-beds li { padding: 1px 0; }
+.acc-beds .acc-taken { color: $sg-graphite; font-weight: 500; }
+.acc-beds .acc-held { color: $p-green; }
+.acc-beds .acc-free { color: $sg-slate; }
+// Activities: compact name chips under each activity.
+.act-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; background: $sg-lime; }
+.act-label { font-weight: 600; color: $sg-graphite; margin-bottom: 6px; }
+.act-people { display: flex; flex-wrap: wrap; gap: 4px; }
+.act-person { padding: 2px 8px; border: 1px solid $sg-border; border-radius: $mt-radius-sm; background: $p-mist; font-size: 14px; color: $sg-graphite; }
+// Wish lists (roommates, travel companions): the name box and Add button as tall as the other text boxes.
+.wish-row { align-items: center; }
+.wish-row .btn { height: $input-height; padding-top: 0; padding-bottom: 0; }
+// Kitchen & cooking: all columns left-aligned; the day/meal column only as wide as its text, so the menu gets the room.
+.kitchen-table th:first-child, .kitchen-table td:first-child { width: 1%; white-space: nowrap; padding-right: 48px; }
+.shift-table tr.shift-day-alt > td, .kitchen-table tr.kitchen-day-alt > td { --bs-table-bg: #{$p-mist}; }
+.shift-table tr.shift-day-start > td, .kitchen-table tr.kitchen-day-start > td { border-top: 1.5px solid $sg-border; }
+.shift-table .dish-box-readonly { background: rgba($p-white, 0.6); color: $sg-slate; cursor: default; }
+// No colour highlight while typing in the menu box: it keeps its plain border and background.
+.shift-table .dish-box:focus { border-color: $sg-border; box-shadow: none; background-color: $p-white; }
+.shift-table .dish-box-readonly:focus { background: rgba($p-white, 0.6); }
+.shift-everybody { pointer-events: none; }
+// The menu cell takes the free width but never grows past it, so the chef's note stays on one line.
+.shift-table td.dish-cell { width: 100%; max-width: 0; }
+.shift-table td.day-cell { white-space: nowrap; padding-right: 16px; }
+.shift-table .dish-note { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+// Back / Next (or "Registration submitted") sit a clear step below the last question on every step.
+.q-actions { margin-top: 2.75rem; }
+// The review ends with a long list of answers: its buttons sit a little closer to it.
+.q-actions.q-actions-review { margin-top: 2rem; }
+// Answer buttons (Yes / No, days…) a step smaller than the Back / Next actions.
+.choice-group .btn { padding: 0.45rem 0.9rem; font-size: 0.94rem; }
+.review-list dt { font-weight: 600; color: $sg-graphite; }
+.start-place-list {
+  position: absolute; z-index: 20; top: calc(100% + 4px); left: 0; right: 0; max-height: 260px; overflow: auto;
+  box-shadow: $mt-shadow-sm; font-size: 14px;
+}
+.start-analysis { display: flex; align-items: center; gap: 8px; margin-top: 8px; font-size: 13px; color: $sg-slate; }
+.start-analysis .sg-ornament { color: $sg-larch; }
+.transport-group .card-header { display: flex; align-items: baseline; gap: 12px; background: $sg-lime; }
+.transport-group .card-header h2 { margin: 0; }
+// The parking lot: one area per departure location. Waiting people on the left, parking bays (dashed lines) on the
+// asphalt-grey right. Vehicles are drawn at fixed sizes in VehicleArt.tsx.
+.lot-area { margin-top: 16px; }
+.lot-area-body { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 12px; align-items: stretch; }
+.lot-waiting { padding: 10px; border: 1px dashed $sg-border; border-radius: $mt-radius-sm; background: $p-mist; }
+.lot-waiting.seat-target { border-color: $p-blue; cursor: pointer; }
+.lot-bays { display: flex; flex-wrap: wrap; align-items: flex-start; padding: 10px 6px; border-radius: $mt-radius-sm; background: $p-mist-2; }
+.lot-empty { align-self: center; padding: 8px 12px; color: $sg-slate; }
+.lot-bay { width: 196px; padding: 6px 12px 10px; border-left: 2px dashed $p-white; }
+.lot-bay:first-child { border-left: 0; }
+.lot-bay-head { display: flex; align-items: center; gap: 6px; justify-content: space-between; }
+
+.vehicle { position: relative; margin: 6px auto 0; }
+.vehicle-art { position: absolute; inset: 0; overflow: visible; }
+.vehicle-art .body { fill: $p-white; stroke: $sg-ink; stroke-width: 1.6; }
+.vehicle-art .line { fill: none; stroke: $sg-border; stroke-width: 1.2; }
+.vehicle-art .glass { fill: var(--sg-glass, #{$sg-glass}); stroke: $sg-ink; stroke-width: 1.2; }
+.vehicle-art .mirror { fill: $sg-ink; }
+.vehicle-art .tyre { fill: $sg-graphite; }
+.vehicle-cabin { position: absolute; display: flex; flex-direction: column; gap: 5px; }
+.vehicle-luggage { flex: 1 1 auto; min-height: 0; margin-top: 3px; display: grid; place-items: center; border: 1px dashed $sg-border; border-radius: 5px;
+  color: $sg-slate; font-size: 9px; letter-spacing: .05em; text-transform: uppercase; }
+
+// Seats: fixed squares in rows, centred (a van's two front seats sit side by side; a lone back seat in the middle).
+.seat-row { display: grid; gap: 5px; justify-content: center; }
+.seat { position: relative; width: 40px; height: 40px; display: grid; }
+.vehicle-van .seat-row-front { justify-content: stretch; }
+.vehicle-van .seat-row-front .seat { width: auto; }
+// Seen from above: the thick bottom edge is the backrest.
+.seat-free, .seat-person { width: 100%; height: 100%; min-height: 0; padding: 2px; border: 1.2px solid $sg-border; border-bottom-width: 5px; border-radius: 8px 8px 4px 4px;
+  font-size: 9px; line-height: 1.1; text-align: center; overflow: hidden; }
+.seat-free { background: $p-mist; color: $sg-slate; }
+.seat-free:disabled { cursor: default; opacity: 1; }
+.seat.seat-target .seat-free { border-color: $p-blue; color: $p-blue; background: $p-blue-light; cursor: pointer; }
+.seat-person { background: $p-white; color: $sg-graphite; cursor: grab; }
+.seat-name { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+.seat-tag { display: block; font-size: 8px; color: $p-purple; }
+.seat .seat-tag { display: none; }
+.lot-waiting .seat-person, .lot-bay .mt-2 .seat-person { width: auto; height: auto; max-width: 100%; padding: 3px 7px; border-bottom-width: 1.2px; border-radius: $mt-radius-sm; font-size: 12px; text-align: left; }
+.lot-waiting .seat-tag, .lot-bay .mt-2 .seat-tag { display: block; font-size: 10px; }
+.seat-driver .seat-person, .seat-driver .seat-free { border-color: $p-blue; padding-top: 12px; }
+.seat-person.picked { outline: 2px solid $p-blue; outline-offset: 1px; background: $p-blue-light; }
+.seat-person:disabled { cursor: default; opacity: 1; background: $p-blue-light; }
+// The steering wheel, in front of the driver.
+.steering { position: absolute; top: 2px; left: 50%; z-index: 1; width: 10px; height: 10px; margin-left: -5px; border: 1.5px solid $sg-ink; border-radius: 50%; pointer-events: none; }
+.steering::after { content: ''; position: absolute; left: 50%; top: 50%; width: 3px; height: 3px; margin: -1.5px 0 0 -1.5px; border-radius: 50%; background: $sg-ink; }
+// Fixed columns (see the colgroup) and the first column indented like the card header, so names line up with it.
+.transport-people { table-layout: fixed; }
+
+// A table that fills a card keeps the card's rounded corners: its corner cells are rounded like the card (their
+// backgrounds would otherwise paint square corners over it).
+.card > .table:first-child > :first-child > tr:first-child > :first-child,
+.card > .table-responsive:first-child > .table > :first-child > tr:first-child > :first-child { border-top-left-radius: var(--bs-card-inner-border-radius); }
+.card > .table:first-child > :first-child > tr:first-child > :last-child,
+.card > .table-responsive:first-child > .table > :first-child > tr:first-child > :last-child { border-top-right-radius: var(--bs-card-inner-border-radius); }
+.card > .table:last-child > :last-child > tr:last-child > :first-child,
+.card > .table-responsive:last-child > .table > :last-child > tr:last-child > :first-child { border-bottom-left-radius: var(--bs-card-inner-border-radius); }
+.card > .table:last-child > :last-child > tr:last-child > :last-child,
+.card > .table-responsive:last-child > .table > :last-child > tr:last-child > :last-child { border-bottom-right-radius: var(--bs-card-inner-border-radius); }
+
+// One look for the managers' lists (Attendees, Transport, Invitations, Kitchen): same text size (15px), row height and
+// headers; the first and last columns line up with the card's own padding.
+.mgr-table { font-size: 15px; }
+.mgr-table > thead > tr > th { padding: 8px 10px; font-size: 14px; font-weight: 600; color: $sg-graphite; white-space: nowrap; border-bottom-width: 1px; }
+.mgr-table > tbody > tr > td { padding: 8px 10px; vertical-align: middle; }
+.mgr-table > :not(caption) > * > :first-child { padding-left: $card-cap-padding-x; }
+.mgr-table > :not(caption) > * > :last-child { padding-right: $card-cap-padding-x; }
+.mgr-table .mgr-name { font-weight: 600; color: $sg-graphite; }
+
+// Engadin sgraffito ornaments (see docs/design.md)
+@import './sgraffito';
+
+// My trip: rides and room
+.trip-rides { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+.trip-ride { padding: 10px 12px; border: 1px solid $sg-border; border-radius: $mt-radius-sm; background: $p-mist; }
+// Room facts on the left, a small floor plan on the right that never makes the card taller than its content.
+.trip-room { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 16px; align-items: start; }
+.trip-room .floor-plan { height: 254px; width: auto; margin-right: 16px; }
+.trip-room .floor-plan img { width: auto; height: 100%; }
+.trip-room-name { font: 500 22px/1.2 $mt-font-heading; color: $sg-graphite; }
+.trip-room .plan-room { pointer-events: none; }
+.trip-food { display: grid; gap: 4px; margin-bottom: 12px; }
+.trip-duties { display: grid; gap: 8px; }
+.trip-duty { padding: 8px 12px; border: 1px solid $sg-border; border-radius: $mt-radius-sm; background: $p-mist; }
+.trip-duty-all { background: $p-white; }
+.badge.trip-held { border: 1px solid $p-green; background: $p-green-light; color: $sg-graphite; font-weight: 500; }
+
+
+// Attendees: one line per person. A long diet note is cut with "…" (the full text shows on hover).
+.attendee-table td { white-space: nowrap; }
+.attendee-table td.attendee-diet { max-width: 240px; overflow: hidden; text-overflow: ellipsis; }

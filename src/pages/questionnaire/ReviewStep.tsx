@@ -1,0 +1,66 @@
+import { Fragment } from 'react';
+import { Alert } from 'react-bootstrap';
+import { useTranslation } from 'react-i18next';
+import { withoutRestrictions } from '../../../shared/constants';
+import type { Participant, People, Trip } from '../../../shared/types';
+import { useBeds, useMyRideMates, useMyRoommates, useMyShifts } from '../../api/hooks';
+import { dayAnswer, skipassAnswer } from './fields';
+
+/** Questions still unanswered, as i18n keys of the question text (empty = ready to submit). */
+export function missingAnswers(p: Participant, opts: { hasCook: boolean; hasClean: boolean; hasBed: boolean }): string[] {
+  if (!p.going) return ['q.going'];
+  if (p.going !== 'yes') return [];
+  const miss: string[] = [];
+  if (!p.arrive) miss.push('q.arrive');
+  if (!p.depart) miss.push('q.depart');
+  if (!p.homePlace) miss.push('q.home');
+  if (!p.travelMode) miss.push('q.travelMode');
+  if (p.licence == null && p.travelMode !== 'car') miss.push('q.licence'); // own-car drivers have one
+  if (!opts.hasCook || !opts.hasClean) miss.push('q.shifts');
+  if (!opts.hasBed) miss.push('q.bed');
+  return miss;
+}
+
+export function ReviewStep({ p, trip, people }: { p: Participant; trip: Trip; people: People }) {
+  const { t } = useTranslation();
+  const shifts = useMyShifts();
+  const beds = useBeds();
+  const mates = useMyRoommates();
+  const rideMates = useMyRideMates();
+  const my = shifts.data ?? [];
+  const bed = beds.data?.find((b) => b.email === p.email);
+  const room = bed && trip.rooms.find((r) => r.id === bed.roomId);
+  const miss = missingAnswers(p, { hasCook: my.some((s) => s.role !== 'clean'), hasClean: my.some((s) => s.role === 'clean'), hasBed: !!bed });
+  const meal = (id: string) => trip.meals.find((m) => m.id === id);
+  const yesNo = (v: boolean | null) => (v == null ? '—' : v ? t('q.yes') : t('q.no'));
+  const rows: [string, string][] = [
+    [t('q.going'), p.going ? t(`q.${p.going}`) : '—'],
+    ...(p.going === 'yes' ? ([
+      [t('q.arrive'), dayAnswer(t, p.arrive)],
+      [t('q.depart'), dayAnswer(t, p.depart)],
+      [t('q.activities'), p.activities.map((a) => t(`activities.${a}`)).join(', ') || '—'],
+      [t('q.skipass'), skipassAnswer(t, p.skipassDays)],
+      [t('q.home'), p.homePlace || '—'],
+      [t('q.travelMode'), p.travelMode === 'car' ? t('q.modeCarWith', { count: (p.carSeats ?? 4) - 1 }) : p.travelMode === 'ride' ? t('q.modeRide') : '—'],
+      [t('q.licence'), yesNo(p.travelMode === 'car' ? true : p.licence) + (p.vanDriver ? ` · ${t('q.vanDriver')}` : '')],
+      [t('q.rideMatesShort'), (rideMates.data?.emails ?? []).map((e) => people[e] ?? e).join(', ') || '—'],
+      [t('q.diet'), [withoutRestrictions(p.diet) ? t('q.dietNone') : p.diet.filter((d) => d !== 'none').map((d) => t(`diets.${d}`)).join(', '), p.allergy].filter(Boolean).join(', ')],
+      [t('q.drinks'), p.drinks.map((d) => t(`drinks.${d}`)).join(', ') || '—'],
+      [t('q.shifts'), my.map((s) => { const m = meal(s.mealId); return m ? `${t(`days.${m.day}`)} ${t(`slots.${m.slot}`, { defaultValue: m.slot })} · ${t(`q.${s.role}`)}` : ''; }).filter(Boolean).join('; ') || '—'],
+      [t('q.roommates'), (mates.data?.emails ?? []).map((e) => people[e] ?? e).join(', ') || '—'],
+      [t('q.bed'), room ? `${room.name} · ${bed!.bedIndex + 1}` : '—'],
+      [t('q.gearCarry'), trip.gear.filter((g) => g.carrierEmail === p.email).map((g) => g.name).join(', ') || '—'],
+      [t('q.gearNote'), p.gearNote || '—'],
+    ] as [string, string][]) : []),
+  ];
+  return (
+    <>
+      {miss.length
+        ? <Alert variant="warning"><div className="fw-semibold">{t('q.reviewMissing')}</div><ul className="mb-0">{miss.map((k) => <li key={k}>{t(k)}</li>)}</ul></Alert>
+        : !p.submittedAt && <Alert variant="success">{t('q.reviewAllDone')}</Alert>}
+      <dl className="row mb-0 review-list">
+        {rows.map(([k, v]) => <Fragment key={k}><dt className="col-5">{k}</dt><dd className="col-7">{v}</dd></Fragment>)}
+      </dl>
+    </>
+  );
+}

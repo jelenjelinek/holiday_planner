@@ -1,18 +1,37 @@
 # Holiday Planner
 
 Planning app for the MapTiler company ski holiday (home base Brno, destination Scuol, Switzerland).
+Served at **https://labs.maptiler.com/holiday** for MapTiler employees (Sign in with Google, `@maptiler.com` only).
 
-## Current state
+| Part | What |
+|---|---|
+| Attendees | Step-by-step questionnaire, *My trip* page (ride, room, kitchen shifts, map) |
+| Managers | Overview, attendees, employee list import (.xlsx), transport, kitchen shifts, rooms, activities, shopping lists, exports (.xlsx) |
+| Stack | React 19 + Vite + react-bootstrap (MapTiler theme) · Cloudflare Worker (Hono) + D1 · MapTiler SDK |
 
-`scuol-planner.html` is a single-file prototype covering:
+## Quick start (local)
 
-- **Attendee questionnaire** — 15 questions in 6 steps (attendance, travel, food & kitchen shifts, sleeping with a visual room layout, gear, review)
-- **My trip** — the attendee's own dashboard: ride, room, roommates, kitchen shifts, gear
-- **Event manager** — overview, attendees, transport, kitchen & shifts, shopping, rooms, equipment, registration settings
-- Czech / English language switch
+```bash
+npm install
+cp .dev.vars.example .dev.vars        # local sign-in without Google
+cp .env.example .env.local            # optional: MapTiler key for maps
+npm run db:migrate:local
+npm run dev                           # http://localhost:5173/holiday/
+```
 
-Open the file in a browser to try it in example mode. All people in the example data are made up; real attendees live only in the app's database, never in this repo.
+`npm run check` runs type checks, tests and a production build.
 
-## Input data
+## Docs
 
-Employee lists and past event sheets (`*.xlsx`) contain personal data and are kept out of git — see `.gitignore`.
+- [docs/architecture.md](docs/architecture.md): how the pieces fit together
+- [docs/data-model.md](docs/data-model.md): tables and rules
+- [docs/cloudflare-setup.md](docs/cloudflare-setup.md): one-time setup for Cloudflare, Google sign-in, MapTiler key, GitHub
+- [docs/roadmap.md](docs/roadmap.md): V1 scope and what is built
+- [docs/design.md](docs/design.md): the Engadin sgraffito design layer (motifs, tokens, components)
+- [CLAUDE.md](CLAUDE.md): working conventions for development with Claude Code
+- `prototype/scuol-planner.html`: the clickable prototype the app is built from (demo data is made up)
+
+## Privacy
+
+This repository is public. Real people's data lives only in the production database. Never commit spreadsheets, exports,
+database dumps or `.dev.vars`; `.gitignore` blocks the common cases. Manager emails are a secret (`MANAGER_EMAILS`), not code.

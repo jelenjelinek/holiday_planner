@@ -1,0 +1,46 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "holiday-planner",
+  "main": "./worker/index.ts",
+  "compatibility_date": "2026-11-20",
+  "compatibility_flags": ["nodejs_compat"],
+
+  // Served only at labs.maptiler.com/holiday; the rest of labs stays on GitHub Pages.
+  // Two patterns so /holidays or /holiday-foo are not captured.
+  "routes": [
+    { "pattern": "labs.maptiler.com/holiday", "zone_name": "maptiler.com" },
+    { "pattern": "labs.maptiler.com/holiday/*", "zone_name": "maptiler.com" }
+  ],
+  // No public *.workers.dev or preview URLs: the app is only reachable on labs.maptiler.com.
+  "workers_dev": false,
+  "preview_urls": false,
+
+  "assets": {
+    "base_path": "/holiday",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/holiday/api/*"],
+    "binding": "ASSETS"
+  },
+
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "holiday-planner",
+      "database_id": "00000000-0000-0000-0000-000000000000", // replace after `wrangler d1 create holiday-planner`
+      "migrations_dir": "migrations"
+    }
+  ],
+
+  // Weekly JSON snapshot of the database into a private R2 bucket (never into GitHub: the repo is public).
+  "r2_buckets": [{ "binding": "BACKUPS", "bucket_name": "holiday-planner-backups" }],
+  "triggers": { "crons": ["0 3 * * 1"] },
+
+  // Non-secret settings. Secrets (see .dev.vars.example) are set with `wrangler secret put`.
+  "vars": {
+    "AUTH_MODE": "google",
+    "ALLOWED_EMAIL_DOMAIN": "maptiler.com",
+    "PUBLIC_BASE_URL": "https://labs.maptiler.com/holiday"
+  },
+
+  "observability": { "enabled": true }
+}
