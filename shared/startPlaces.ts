@@ -1,30 +1,24 @@
-// "Where do you start from?" is free text. These helpers recognise the text (known start towns, their other names
-// and city districts) and put each person in a pickup group: the nearest start town within GROUP_RADIUS_KM, or a group
-// of their own place. Used by the questionnaire (instant feedback) and the Worker (transport planning).
+// "Where do you start from?" is free text. These helpers recognise the text (departure towns, their other names and
+// city districts) and put each person in a pickup group: the nearest of the DEPARTURES. Only text that cannot be placed
+// on the map makes a group of its own (by name), for the organisers to sort out. Used by the questionnaire (instant
+// feedback) and the Worker (transport planning).
 
 export interface Place { name: string; lon: number; lat: number }
 export interface StartAnswer { homePlace: string | null; homeLon: number | null; homeLat: number | null }
 export interface StartGroup { key: string; name: string; lon: number | null; lat: number | null; km: number | null }
 
-/** Template places that are on the way or the destination, never a pickup group. */
-export const TRANSIT_PLACES = new Set(['scuol', 'landeck', 'innsbruck', 'linz', 'salzburg', 'munchen', 'chur']);
-
-/** People within this distance of a start town ride in that town's group. */
-export const GROUP_RADIUS_KM = 40;
+/** The only places the group departs from (template place keys, in the order the organisers list them). */
+export const DEPARTURES = ['brno', 'praha', 'zrh', 'jesenik', 'aegeri', 'hk', 'cb'] as const;
 
 /** Other names people type for the start towns (compared without accents or case). */
 const ALIASES: Record<string, string[]> = {
   praha: ['prague', 'prag'],
-  wien: ['vienna', 'viden', 'vieden'],
-  plzen: ['pilsen'],
   cb: ['budejovice', 'budweis', 'ceske budejovice', 'c budejovice', 'cb'],
   hk: ['hradec', 'hradec kralove', 'hk'],
-  frydek: ['frydek', 'mistek', 'frydek mistek'],
-  ba: ['bratislava', 'pressburg', 'pozsony'],
   zrh: ['zurich', 'zuerich', 'zurich airport', 'kloten', 'zrh'],
   aegeri: ['unteraegeri', 'unterageri', 'aegeri', 'ageri'],
   brno: ['brunn'],
-  olomouc: ['olmutz'],
+  jesenik: ['freiwaldau'],
 };
 
 /** Lowercase, no accents, single spaces, letters and digits only. */
@@ -43,9 +37,9 @@ function candidates(text: string): string[] {
   return [...out];
 }
 
-/** Start towns: template places minus transit points. */
-export const startHubs = (places: Record<string, Place>) =>
-  Object.entries(places).filter(([k]) => !TRANSIT_PLACES.has(k));
+/** Departure towns with their coordinates, in DEPARTURES order. */
+export const startHubs = (places: Record<string, Place>): [string, Place][] =>
+  DEPARTURES.filter((k) => places[k]).map((k) => [k, places[k]!]);
 
 /** The start town the text names, if any. */
 export function matchHub(text: string, places: Record<string, Place>): (Place & { key: string }) | null {
@@ -85,12 +79,23 @@ export function startGroup(a: StartAnswer, places: Record<string, Place>): Start
     const nearest = startHubs(places)
       .map(([key, pl]) => ({ key, pl, d: km(here, pl) }))
       .sort((x, y) => x.d - y.d)[0];
-    if (nearest && nearest.d <= GROUP_RADIUS_KM) return { key: nearest.key, name: nearest.pl.name, lon: nearest.pl.lon, lat: nearest.pl.lat, km: Math.round(nearest.d) };
-    const own = text.split(',')[0]!.trim() || text;
-    return { key: `place:${normalize(own)}`, name: own, lon: a.homeLon, lat: a.homeLat, km: null };
+    if (nearest) return { key: nearest.key, name: nearest.pl.name, lon: nearest.pl.lon, lat: nearest.pl.lat, km: Math.round(nearest.d) };
   }
   const own = text.split(',')[0]!.trim();
   return { key: `place:${normalize(own)}`, name: own, lon: null, lat: null, km: null };
+}
+
+/**
+ * Where someone actually sets off: the departure town their text names, else their own place ("Olomouc"). An own car
+ * parks here on the seating plan, so a car from Olomouc is not mixed in with the Brno vans.
+ */
+export function ownStart(a: StartAnswer, places: Record<string, Place>): { key: string; name: string } | null {
+  const text = a.homePlace?.trim() ?? '';
+  if (!text) return null;
+  const hub = matchHub(text, places);
+  if (hub) return { key: hub.key, name: hub.name };
+  const own = text.split(',')[0]!.trim() || text;
+  return { key: `place:${normalize(own)}`, name: own };
 }
 
 /** People grouped by pickup group, biggest group first. People without an answer are left out. */

@@ -266,3 +266,7 @@ body { min-width: 1200px; }
 .trip-duty-all { background: $p-white; }
 .badge.trip-held { border: 1px solid $p-green; background: $p-green-light; color: $sg-graphite; font-weight: 500; }
 
+
+// Attendees: one line per person. A long diet note is cut with "…" (the full text shows on hover).
+.attendee-table td { white-space: nowrap; }
+.attendee-table td.attendee-diet { max-width: 240px; overflow: hidden; text-overflow: ellipsis; }

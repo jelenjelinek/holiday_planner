@@ -4,8 +4,7 @@ import { Hono } from 'hono';
 import * as t from '../db/schema';
 import type { AppEnv, Db } from '../env';
 import { employeeImportSchema, participantPatchSchema, seatSchema, SHOPPING_LINES, SHOPPING_MAX_LINES, shoppingLineSchema, shoppingLinesSchema, suggestRequestSchema, tripSettingsSchema, vehicleAreaSchema } from '../../shared/schema';
-import { groupStarts, startGroup, startHubs } from '../../shared/startPlaces';
-import { ROUTE_PLACES, ROUTES, travelGroupOf } from '../../shared/routes';
+import { groupStarts, ownStart, startGroup, startHubs } from '../../shared/startPlaces';
 import type { AttendeeRow, EmployeeRow, Overview, SeatArea, SeatPerson, ShoppingLine, ShoppingMenu, ShoppingSuggestion, Transport, TransportPerson } from '../../shared/types';
 import { attendeeStatus, byMealTime, menuNeedsSync } from '../../shared/constants';
 import { buildAttendees } from '../services/attendees';
@@ -191,17 +190,24 @@ manager.get('/shopping', async (c) => {
 manager.get('/shopping/menus', async (c) => {
   const db = c.get('db');
   const trip = await ensureTrip(db);
-  const [meals, shifts, lines] = await Promise.all([
+  const [meals, shifts, lines, people, emps] = await Promise.all([
     db.select().from(t.meals).where(eq(t.meals.tripId, trip.id)),
     db.select().from(t.shifts).where(and(eq(t.shifts.tripId, trip.id), eq(t.shifts.role, 'chef'))),
     db.select().from(t.shoppingLines).where(eq(t.shoppingLines.tripId, trip.id)),
+    db.select({ email: t.participants.email, nickname: t.participants.nickname }).from(t.participants).where(eq(t.participants.tripId, trip.id)),
+    db.select().from(t.employees),
   ]);
+  // The chef by name as everyone sees them: nickname, else the invite-list name, else the start of the email.
+  const chefName = (email: string) => {
+    const e = emps.find((x) => x.email === email);
+    return people.find((x) => x.email === email)?.nickname || (e && `${e.firstName} ${e.lastName}`.trim()) || email.split('@')[0]!;
+  };
   const body: ShoppingMenu[] = meals.filter((m) => m.menu.trim()).sort(byMealTime).map((m) => {
     const chef = shifts.find((s) => s.mealId === m.id);
     const mine = lines.filter((x) => x.mealId === m.id);
     const length = Math.max(SHOPPING_LINES, ...mine.map((x) => x.line + 1));
     return {
-      mealId: m.id, day: m.day, slot: m.slot, menu: m.menu.trim(), chef: chef ? chef.email.split('@')[0]! : null,
+      mealId: m.id, day: m.day, slot: m.slot, menu: m.menu.trim(), chef: chef ? chefName(chef.email) : null,
       lines: Array.from({ length }, (_, line): ShoppingLine => {
         const l = mine.find((x) => x.line === line);
         return { line, item: l?.item ?? '', qty: l?.qty ?? null, unit: l?.unit ?? '', shop: l?.shop ?? '' };
@@ -336,39 +342,40 @@ async function seatingData(db: Db, tripId: string) {
     const p = people.find((x) => x.email === email);
     return {
       email, name: nameOf(email),
-      area: p ? travelGroupOf(p, places) : null,
+      // The parking-lot area: the departure town (see DEPARTURES), or the typed place when it is not on the map.
+      area: p ? departureArea(p) : null,
       travelMode: p?.travelMode ?? null, licence: p?.licence ?? null, vanDriver: p?.vanDriver ?? false,
       // Wishes are emails of colleagues, or names as typed.
       rideWith: wishes.filter((w) => w.email === email).map((w) => nameOf(w.wishEmail)),
     };
   };
-  // A van is parked where it departs from: an area it was moved to, or else the area of its start town; an own car
-  // with its owner.
+  // A van is parked where it departs from: an area it was moved to, or else the area of its start town. An own car
+  // parks where its owner sets off: their departure town, or their own town when that is not one (Olomouc).
+  const ownerStart = (email: string) => {
+    const o = people.find((x) => x.email === email);
+    return o ? ownStart(o, places) : null;
+  };
   const areas = seatAreas();
   const vehicleArea = (v: { kind: string; fromPlace: string; ownerEmail: string | null }): SeatArea | null => {
-    if (v.kind === 'car') return v.ownerEmail ? person(v.ownerEmail).area : null;
+    if (v.kind === 'car') return v.ownerEmail ? ownerStart(v.ownerEmail) : null;
     const chosen = areas.find((a) => a.key === v.fromPlace);
     if (chosen) return chosen;
     const pl = places[v.fromPlace];
     if (!pl) return v.fromPlace ? { key: `place:${v.fromPlace}`, name: v.fromPlace } : null;
-    return travelGroupOf({ homePlace: pl.name, homeLon: pl.lon, homeLat: pl.lat }, places);
+    return departureArea({ homePlace: pl.name, homeLon: pl.lon, homeLat: pl.lat });
   };
   return { vehicles, seats, people, person, vehicleArea };
 }
 
-/**
- * Departure areas a van can be parked in: the travel group of every start town, and every stop on the routes (where
- * people from farther away join), once each. Not Scuol, the destination.
- */
+/** The departure town an answer (or a place) belongs to: the nearest of the DEPARTURES. */
+function departureArea(a: { homePlace: string | null; homeLon: number | null; homeLat: number | null }): SeatArea | null {
+  const g = startGroup(a, places);
+  return g ? { key: g.key, name: g.name } : null;
+}
+
+/** Departure areas a van can be parked in: the departure towns only (DEPARTURES), never a stop on the way. */
 function seatAreas(): SeatArea[] {
-  const areas = new Map<string, SeatArea>();
-  for (const [, pl] of startHubs(places)) {
-    const g = travelGroupOf({ homePlace: pl.name, homeLon: pl.lon, homeLat: pl.lat }, places);
-    if (g) areas.set(g.key, g);
-  }
-  const all = { ...places, ...ROUTE_PLACES };
-  for (const key of new Set(Object.values(ROUTES).flat())) if (key !== 'scuol' && all[key]) areas.set(key, { key, name: all[key]!.name });
-  return [...areas.values()].sort((a, b) => a.name.localeCompare(b.name, 'cs'));
+  return startHubs(places).map(([key, pl]) => ({ key, name: pl.name })).sort((a, b) => a.name.localeCompare(b.name, 'cs'));
 }
 
 /** Seating plan for one direction (?direction=to|back): vehicles with driver and passengers, and who still waits for a seat. */

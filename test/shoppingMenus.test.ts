@@ -7,13 +7,14 @@ const CHEF = 'shop.chef@maptiler.com';
 describe('shopping per chef menu', () => {
   it('lists meals with a chef menu, each with 10 lines (more when rows are added); lines save, update and clear', async () => {
     await call('/manager/trip', { as: M, method: 'PATCH', body: { registrationOverride: 'open' } });
-    await call('/me/participant', { as: CHEF, method: 'PATCH', body: { going: 'yes', arrive: 'Sat' } });
+    await call('/me/participant', { as: CHEF, method: 'PATCH', body: { going: 'yes', arrive: 'Sat', nickname: 'Chefy' } });
     expect((await call('/me/shifts', { as: CHEF, method: 'PUT', body: { shifts: [{ mealId: 'sun-d', role: 'chef' }] } })).status).toBe(200);
     expect((await call('/meals/sun-d/menu', { as: CHEF, method: 'PUT', body: { menu: 'Test curry' } })).status).toBe(200);
 
     let menus = (await call('/manager/shopping/menus', { as: M })).json;
     const curry = menus.find((m: { mealId: string }) => m.mealId === 'sun-d');
-    expect(curry).toMatchObject({ menu: 'Test curry', day: 'Sun', chef: 'shop.chef' });
+    // The chef by name as everyone sees them (nickname), not the start of the email.
+    expect(curry).toMatchObject({ menu: 'Test curry', day: 'Sun', chef: 'Chefy' });
     expect(curry.lines).toHaveLength(10);
     expect(curry.lines.every((l: { item: string; qty: number | null }) => l.item === '' && l.qty === null)).toBe(true);
     // Meals without a menu are not listed.

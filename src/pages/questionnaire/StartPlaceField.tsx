@@ -95,8 +95,8 @@ function StartAnalysis({ p, trip, busy }: { p: Participant; trip: Trip; busy: bo
   else {
     const count = counts.data?.find((g) => g.key === group.key)?.count ?? 0;
     const people = t('q.homeGroupCount', { count });
-    if (group.key.startsWith('place:') && group.lon == null) text = t('q.homeUnknown', { name: group.name });
-    else if (group.key.startsWith('place:')) text = `${t('q.homeOwnGroup', { name: group.name })} · ${people}`;
+    // Placed on the map: the nearest departure town. Not found: grouped by name for the organisers.
+    if (group.key.startsWith('place:')) text = t('q.homeUnknown', { name: group.name });
     else text = `${t('q.homeGroup', { name: group.name })}${group.km ? ` · ${t('q.homeKm', { km: group.km })}` : ''} · ${people}`;
   }
   return (

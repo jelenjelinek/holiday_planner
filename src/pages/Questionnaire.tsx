@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Alert, Badge, Button, Card, Form, Stack } from 'react-bootstrap';
+import { Alert, Badge, Button, Card, Form, Modal, Stack } from 'react-bootstrap';
 import { Trans, useTranslation } from 'react-i18next';
 import { Link, useLocation, useSearchParams } from 'react-router';
 import { ACTIVITIES, ARRIVE, GOING, SKIPASS_DAYS } from '../../shared/constants';
@@ -35,6 +35,18 @@ export function Questionnaire() {
     },
   });
   const startOver = useStartOver();
+  const [confirmStartOver, setConfirmStartOver] = useState(false);
+  // Bumped on start over: remounts the step so no typed-in text survives from before.
+  const [fresh, setFresh] = useState(0);
+  const doStartOver = () => startOver.mutate(undefined, {
+    onSuccess: () => {
+      setConfirmStartOver(false);
+      setJustSubmitted(false);
+      setStep(0);
+      setFresh((n) => n + 1);
+      window.scrollTo({ top: 0 });
+    },
+  });
   // ?step=travel (or another step name) opens that step, e.g. from the "Change" links on My trip.
   const [params] = useSearchParams();
   const urlStep = STEPS.indexOf(params.get('step') as (typeof STEPS)[number]);
@@ -47,13 +59,16 @@ export function Questionnaire() {
   }, [location.key]);
   if (!me.data || !trip.data) return null;
   const p = me.data;
-  const current = step ?? Math.min(p.step, STEPS.length - 1);
+  // Not coming: the questionnaire ends after "Are you coming?". Nothing else is asked, and the answer is sent from step 1.
+  const notComing = p.going === 'no';
+  const steps = notComing ? STEPS.slice(0, 1) : STEPS;
+  const current = notComing ? 0 : step ?? Math.min(p.step, STEPS.length - 1);
   // Attendees can edit only while registration is open; managers always (the API enforces the same rule).
   const locked = trip.data.registration !== 'open' && !user.data?.isManager;
   const set = (patch: ParticipantPatch) => save.save(patch);
   // Moving between steps is remembered on the server only when the person can edit (no failing saves when locked).
   const go = (i: number) => { setStep(i); if (!locked) save.save({ step: i }); };
-  const progress = ((current + (p.submittedAt ? 1 : 0)) / STEPS.length) * 100;
+  const progress = ((current + (p.submittedAt ? 1 : 0)) / steps.length) * 100;
 
   return (
     <Stack gap={3}>
@@ -67,7 +82,7 @@ export function Questionnaire() {
           <span className="sg-progress-fill" style={{ width: `${progress}%` }} />
         </div>
         <ol className="sg-steps">
-          {STEPS.map((s, i) => {
+          {steps.map((s, i) => {
             const done = i < current || !!p.submittedAt;
             return (
               <li key={s} className={done ? 'done' : undefined}>
@@ -92,18 +107,28 @@ export function Questionnaire() {
         <div className={`sg-vine-frame sg-registered ${justSubmitted ? 'sg-registered-new' : ''}`} role="status">
           {/* One row, every item centred on the banner's horizontal midline. */}
           <FlowerVase size={104} polychrome />
-          <Plaque sub={t('deco.registeredSub')}>{t('deco.registered')}</Plaque>
-          <p className="sg-registered-text mb-0"><Trans i18nKey="q.submitted" components={{ trip: <Link to="/my-trip" /> }} /></p>
+          {notComing ? (
+            <>
+              <Plaque sub={t('deco.notComingSub')}>{t('deco.notComing')}</Plaque>
+              <p className="sg-registered-text mb-0">{t('q.submittedNo')}</p>
+            </>
+          ) : (
+            <>
+              <Plaque sub={t('deco.registeredSub')}>{t('deco.registered')}</Plaque>
+              <p className="sg-registered-text mb-0"><Trans i18nKey="q.submitted" components={{ trip: <Link to="/my-trip" /> }} /></p>
+            </>
+          )}
           <DateLine text={`AD${new Date(p.submittedAt).getFullYear()}`} />
         </div>
       )}
 
       <Card body>
         <h2 className="h4">{t(`q.steps.${STEPS[current]}`)}</h2>
-        <fieldset disabled={locked}>
+        <fieldset disabled={locked} key={fresh}>
           {STEPS[current] === 'attend' ? (
             <Stack gap={3}>
               <Choice label={t('q.going')} value={p.going} options={GOING.map((v) => [v, t(`q.${v}`)])} onChange={(going) => set({ going: going as typeof GOING[number] })} />
+              {!notComing && <>
               <Choice label={t('q.arrive')} value={p.arrive} options={ARRIVE.map((v) => [v, dayAnswer(t, v)])} onChange={(arrive) => set({ arrive: arrive as typeof ARRIVE[number] })} />
               <Choice label={t('q.depart')} value={p.depart} options={['Wed', 'own'].map((v) => [v, dayAnswer(t, v)])} onChange={(depart) => set({ depart: depart as 'Wed' | 'own' })} />
               <Form.Group>
@@ -121,6 +146,7 @@ export function Questionnaire() {
               <Choice label={t('q.skipass')} value={p.skipassDays == null ? null : String(p.skipassDays)}
                 options={[1, 2, 0].map((d) => [String(d), skipassAnswer(t, d)])}
                 onChange={(d) => set({ skipassDays: Number(d) as typeof SKIPASS_DAYS[number] })} />
+              </>}
             </Stack>
           ) : STEPS[current] === 'travel' ? (
             <TravelStep p={p} trip={trip.data} save={set} people={people.data ?? {}} locked={locked} />
@@ -142,23 +168,34 @@ export function Questionnaire() {
             </>
           )}
         </fieldset>
-        {STEPS[current] === 'review' && p.submittedAt ? (
-          // Submitted: the review ends with a single confirmation instead of Back / Submit / Start over.
-          <div className="q-actions q-actions-review"><span className="btn btn-success pe-none" role="status">{t('q.submittedButton')}</span></div>
+        {current === steps.length - 1 && p.submittedAt ? (
+          // Submitted: the last step ends with a single confirmation instead of Back / Submit / Start over.
+          <div className="q-actions q-actions-review"><span className="btn btn-success pe-none" role="status">{t(notComing ? 'q.submittedNoButton' : 'q.submittedButton')}</span></div>
         ) : (
         <div className={`d-flex gap-2 q-actions${STEPS[current] === 'review' ? ' q-actions-review' : ''}`}>
           <Button variant="outline-secondary" disabled={current === 0} onClick={() => go(current - 1)}>{t('q.back')}</Button>
-          {current < STEPS.length - 1
+          {current < steps.length - 1
             ? <Button onClick={() => go(current + 1)}>{t('q.next')}</Button>
-            : <Button variant="success" disabled={locked || submit.isPending} onClick={submitAndShow}>{t('q.submit')}</Button>}
+            : <Button variant="success" disabled={locked || submit.isPending} onClick={submitAndShow}>{t(notComing ? 'q.submitNo' : 'q.submit')}</Button>}
           <span className="ms-auto align-self-center small" role="status">{save.isError ? <span className="text-danger">{errorText(t, save.error)}</span> : save.isSuccess && t('q.saved')}</span>
-          <Button variant="link" className="text-danger" disabled={locked} onClick={() => { if (confirm(t('q.startOverConfirm'))) { setStep(0); startOver.mutate(); } }}>
+          <Button variant="link" className="text-danger" disabled={locked} onClick={() => setConfirmStartOver(true)}>
             {t('q.startOver')}
           </Button>
         </div>
         )}
         {submit.error && <Alert variant="warning" className="mt-3">{errorText(t, submit.error)}</Alert>}
       </Card>
+      <Modal show={confirmStartOver} onHide={() => setConfirmStartOver(false)} centered>
+        <Modal.Header closeButton><Modal.Title as="h2" className="h5">{t('q.startOverConfirm')}</Modal.Title></Modal.Header>
+        <Modal.Body>
+          <p className="mb-0">{t('q.startOverBody')}</p>
+          {startOver.error && <Alert variant="warning" className="mt-3 mb-0">{errorText(t, startOver.error)}</Alert>}
+        </Modal.Body>
+        <Modal.Footer>
+          <Button variant="outline-secondary" onClick={() => setConfirmStartOver(false)}>{t('common.cancel')}</Button>
+          <Button variant="danger" disabled={startOver.isPending} onClick={doStartOver}>{t('q.startOverYes')}</Button>
+        </Modal.Footer>
+      </Modal>
     </Stack>
   );
 }

@@ -15,7 +15,7 @@ export function TravelCard({ p, trip }: { p: Participant; trip: Trip }) {
   const group = travelGroupOf(p, trip.places);
   const mine = group && groups.data?.find((g) => g.key === group.key);
   const count = mine?.count ?? 0;
-  // With people from several towns, say where they come from: "Brno 3, Olomouc 2".
+  // With people from several towns, say where they come from: "Brno 3, Jeseník 2".
   const towns = mine && mine.towns.length > 1 ? mine.towns.map((x) => `${x.name} ${x.count}`).join(', ') : '';
   // My role on the road: driving my own car, driving a rented van, or riding along.
   // A driver sees the seats as driver + passengers: "Private driver + 4 passengers".
@@ -28,6 +28,9 @@ export function TravelCard({ p, trip }: { p: Participant; trip: Trip }) {
     [t('trip.arrival'), dayAnswer(t, p.arrive)],
     [t('trip.departure'), dayAnswer(t, p.depart)],
   ];
+  // What I take along from the office (picked on the Gear step).
+  const carry = trip.gear.filter((g) => g.carrierEmail === p.email).map((g) => g.name);
+  if (carry.length) rows.push([t('trip.carry'), carry.join(', ')]);
   return (
     <Card body className="h-100">
       <h2 className="h5">{t('trip.gettingThere')}</h2>
@@ -50,7 +53,7 @@ function Leg({ title, leg }: { title: string; leg: RideLeg | null }) {
       <div className="fw-semibold">{title}</div>
       {leg ? (
         <>
-          <div>{leg.kind === 'car' ? t('trip.carName', { name: leg.name }) : leg.name}{leg.departs && <> · {leg.departs}</>}</div>
+          <div>{leg.kind === 'car' ? t('trip.carName', { name: leg.name }) : leg.name}</div>
           <div className="small">{leg.isDriver ? t('trip.youDrive') : leg.driver ? t('trip.driver', { name: leg.driver }) : ''}</div>
           {leg.others.length > 0 && <div className="small">{t('trip.with', { names: leg.others.join(', ') })}</div>}
         </>

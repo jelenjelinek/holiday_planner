@@ -1036,11 +1036,6 @@
       "lon": 15.83,
       "lat": 50.21
     },
-    "olomouc": {
-      "name": "Olomouc",
-      "lon": 17.25,
-      "lat": 49.59
-    },
     "jesenik": {
       "name": "Jeseník",
       "lon": 17.2,
@@ -1055,31 +1050,6 @@
       "name": "České Budějovice",
       "lon": 14.47,
       "lat": 48.97
-    },
-    "jihlava": {
-      "name": "Jihlava",
-      "lon": 15.59,
-      "lat": 49.4
-    },
-    "mikulov": {
-      "name": "Mikulov",
-      "lon": 16.64,
-      "lat": 48.81
-    },
-    "frydek": {
-      "name": "Frýdek-Místek",
-      "lon": 18.35,
-      "lat": 49.68
-    },
-    "vsetin": {
-      "name": "Vsetín",
-      "lon": 17.99,
-      "lat": 49.34
-    },
-    "ba": {
-      "name": "Bratislava",
-      "lon": 17.11,
-      "lat": 48.15
     },
     "wien": {
       "name": "Wien",

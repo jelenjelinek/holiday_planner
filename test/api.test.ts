@@ -182,6 +182,33 @@ describe('questionnaire', () => {
     expect(r.json.going).toBeNull();
     expect((await call('/me/participant', { as: ATTENDEE })).json.going).toBeNull();
   });
+  it('a chef who leaves the chef role takes the menu along', async () => {
+    const who = 'leaving.chef@maptiler.com';
+    await call('/manager/trip', { as: MANAGER, method: 'PATCH', body: { registrationOverride: 'open' } });
+    await call('/me/participant', { as: who, method: 'PATCH', body: { going: 'yes', arrive: 'Sat' } });
+    await call('/me/shifts', { as: who, method: 'PUT', body: { shifts: [{ mealId: 'sun-b', role: 'chef' }, { mealId: 'mon-l', role: 'clean' }] } });
+    expect((await call('/meals/sun-b/menu', { as: who, method: 'PUT', body: { menu: 'Pancakes' } })).status).toBe(200);
+    const menuOf = async (id: string) => ((await call('/kitchen', { as: who })).json.slots as { id: string; menu: string }[]).find((s) => s.id === id)!.menu;
+    // Other shift changes keep it; switching from chef to helper on the same meal clears it.
+    await call('/me/shifts', { as: who, method: 'PUT', body: { shifts: [{ mealId: 'sun-b', role: 'chef' }] } });
+    expect(await menuOf('sun-b')).toBe('Pancakes');
+    expect((await call('/me/shifts', { as: who, method: 'PUT', body: { shifts: [{ mealId: 'sun-b', role: 'cook' }] } })).status).toBe(200);
+    expect(await menuOf('sun-b')).toBe('');
+  });
+  it('start over keeps the nickname, frees my shifts and clears the menu I wrote as chef', async () => {
+    const who = 'fresh.start@maptiler.com';
+    await call('/manager/trip', { as: MANAGER, method: 'PATCH', body: { registrationOverride: 'open' } });
+    await call('/me/participant', { as: who, method: 'PATCH', body: { going: 'yes', arrive: 'Sat', nickname: 'Freshy', allergy: 'nuts' } });
+    await call('/me/shifts', { as: who, method: 'PUT', body: { shifts: [{ mealId: 'sun-d', role: 'chef' }, { mealId: 'mon-b', role: 'clean' }] } });
+    expect((await call('/meals/sun-d/menu', { as: who, method: 'PUT', body: { menu: 'Goulash' } })).status).toBe(200);
+    const r = await call('/me/participant', { as: who, method: 'DELETE' });
+    expect(r.status).toBe(200);
+    const after = (await call('/me/participant', { as: who })).json;
+    expect(after).toMatchObject({ nickname: 'Freshy', going: null, allergy: '', step: 0, submittedAt: null });
+    expect((await call('/me/shifts', { as: who })).json).toEqual([]);
+    const slots = (await call('/kitchen', { as: who })).json.slots as { id: string; menu: string; chef: string[] }[];
+    expect(slots.find((s) => s.id === 'sun-d')).toMatchObject({ menu: '', chef: [] });
+  });
 });
 
 describe('employees import', () => {

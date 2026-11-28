@@ -26,6 +26,15 @@ export function MyTrip() {
   const people = usePeople();
   if (!trip.data || !me.data) return null;
   const p = me.data;
+  // Not coming: no trip to show, only the way back to the answer.
+  if (p.going && p.going !== 'yes') {
+    return (
+      <Card body className="text-center p-4">
+        <p>{t('trip.notComing')}</p>
+        <Link className="btn btn-outline-primary align-self-center" to="/questionnaire?step=attend">{t('trip.changeAnswer')}</Link>
+      </Card>
+    );
+  }
   if (!p.going) {
     return (
       <Card body className="text-center p-4">

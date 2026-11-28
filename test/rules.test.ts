@@ -14,10 +14,13 @@ describe('validateShifts', () => {
     expect(validateShifts([{ mealId: 'wed-c', role: 'cook' }], meals, [], 'Sat')).toBe('shift_role_invalid');
     expect(validateShifts([{ mealId: 'nope', role: 'clean' }], meals, [], 'Sat')).toBe('shift_role_invalid');
   });
-  it('rejects full slots, counting a chef as a cook', () => {
+  it('rejects full slots; one cooking place is always the chef\'s, so a chef never takes a helper place', () => {
     const others = [{ mealId: 'sat-d', role: 'chef' }, { mealId: 'sat-d', role: 'cook' }, { mealId: 'sat-d', role: 'clean' }];
     expect(validateShifts([{ mealId: 'sat-d', role: 'cook' }], meals, others, 'Sat')).toBe('shift_full');
     expect(validateShifts([{ mealId: 'sat-d', role: 'clean' }], meals, others, 'Sat')).toBe('shift_full');
+    // sat-d cooks 2: the chef and one helper. A chef alone leaves the helper place free, a helper leaves the chef's.
+    expect(validateShifts([{ mealId: 'sat-d', role: 'cook' }], meals, [{ mealId: 'sat-d', role: 'chef' }], 'Sat')).toBeNull();
+    expect(validateShifts([{ mealId: 'sat-d', role: 'chef' }], meals, [{ mealId: 'sat-d', role: 'cook' }], 'Sat')).toBeNull();
   });
   it('allows one chef per meal', () => {
     expect(validateShifts([{ mealId: 'sat-d', role: 'chef' }], meals, [{ mealId: 'sat-d', role: 'chef' }], 'Sat')).toBe('chef_taken');

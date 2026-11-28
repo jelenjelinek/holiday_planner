@@ -8,9 +8,10 @@ import { byMealTime, isEverybodyMeal } from '../../shared/constants';
 import { travelGroups } from '../../shared/routes';
 import { groupStarts } from '../../shared/startPlaces';
 import type { BedTaken, Me, MyRide, People, RideLeg, StartGroupCount, TravelGroupCount, Trip } from '../../shared/types';
+import { audit } from '../services/audit';
 import { bedHolds } from '../services/beds';
 import { buildKitchen } from '../services/kitchen';
-import { hasRequiredShifts, releaseEverything, saveParticipant, validateShifts } from '../services/participation';
+import { clearMenus, hasRequiredShifts, releaseEverything, saveParticipant, validateShifts } from '../services/participation';
 import { ensureTrip, places, registrationState } from '../services/trip';
 import { emptyParticipant, toParticipant } from './mappers';
 
@@ -221,7 +222,10 @@ attendee.post('/me/submit', async (c) => {
   return c.json(toParticipant(row!));
 });
 
-/** Start over: delete my answers, shifts, bed, seats, roommate and travel wishes and my own car for this trip. */
+/**
+ * Start over: delete my answers, shifts, bed, seats, roommate and travel wishes, my own car and the menus I wrote as
+ * chef, so the questionnaire starts from scratch. Only the display name (nickname) stays.
+ */
 attendee.delete('/me/participant', async (c) => {
   const db = c.get('db');
   const user = c.get('user');
@@ -229,13 +233,16 @@ attendee.delete('/me/participant', async (c) => {
   if (!ok) return c.json({ error: 'registration_closed' }, 409);
   const id = trip.id;
   const me = user.email;
+  const nickname = (await findParticipant(db, id, me))?.nickname ?? null;
   await db.batch([
     db.delete(t.participants).where(and(eq(t.participants.tripId, id), eq(t.participants.email, me))),
+    ...(nickname ? [db.insert(t.participants).values({ tripId: id, email: me, nickname })] : []),
     db.delete(t.roommateWishes).where(and(eq(t.roommateWishes.tripId, id), eq(t.roommateWishes.email, me))),
     db.delete(t.rideWishes).where(and(eq(t.rideWishes.tripId, id), eq(t.rideWishes.email, me))),
     ...(await releaseEverything(db, id, me)),
   ]);
-  return c.json(emptyParticipant(me));
+  await audit(db, me, 'participant.start_over', 'participant', me);
+  return c.json({ ...emptyParticipant(me), nickname });
 });
 
 attendee.get('/me/shifts', async (c) => {
@@ -253,14 +260,19 @@ attendee.put('/me/shifts', zValidator('json', shiftsSchema), async (c) => {
   const p = await findParticipant(db, trip.id, user.email);
   if (p?.going !== 'yes') return c.json({ error: 'not_going' }, 409);
   const requested = [...new Map(c.req.valid('json').shifts.map((s) => [s.mealId, s])).values()];
-  const [meals, others] = await Promise.all([
+  const [meals, others, mine] = await Promise.all([
     db.select().from(t.meals).where(eq(t.meals.tripId, trip.id)),
     db.select().from(t.shifts).where(and(eq(t.shifts.tripId, trip.id), ne(t.shifts.email, user.email))),
+    db.select().from(t.shifts).where(and(eq(t.shifts.tripId, trip.id), eq(t.shifts.email, user.email))),
   ]);
   const error = validateShifts(requested, meals, others, p.arrive);
   if (error) return c.json({ error }, 409);
+  // Meals where I stop being the chef lose the menu I wrote.
+  const stillChef = new Set(requested.filter((s) => s.role === 'chef').map((s) => s.mealId));
+  const leftChef = mine.filter((s) => s.role === 'chef' && !stillChef.has(s.mealId)).map((s) => s.mealId);
   await db.batch([
     db.delete(t.shifts).where(and(eq(t.shifts.tripId, trip.id), eq(t.shifts.email, user.email))),
+    ...clearMenus(db, trip.id, leftChef),
     ...requested.map((s) => db.insert(t.shifts).values({ tripId: trip.id, mealId: s.mealId, email: user.email, role: s.role })),
     // Dropping below the required shifts withdraws a submitted registration.
     ...(p.submittedAt && !hasRequiredShifts(requested)

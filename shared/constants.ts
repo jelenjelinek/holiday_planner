@@ -43,6 +43,8 @@ export const SHIFT_ROLES = ['chef', 'cook', 'clean'] as const;
 export const menuNeedsSync = (m: { menuChangedAt?: string | null; menuSyncedAt?: string | null }) =>
   !!m.menuChangedAt && (!m.menuSyncedAt || m.menuSyncedAt < m.menuChangedAt);
 export const isEverybodyMeal = (m: { slot?: string }) => m.slot === 'Clean';
+/** Helper places on a cooking crew: one of the meal's cooking places is always the chef's ("Help 0/5" next to a chef). */
+export const helpPlaces = (m: { needCook: number }) => Math.max(0, m.needCook - 1);
 export type ShiftRole = (typeof SHIFT_ROLES)[number];
 /** Where the shopping is done: in Czechia before leaving, or in Switzerland. */
 export const SHOPS = ['CZ', 'CH'] as const;

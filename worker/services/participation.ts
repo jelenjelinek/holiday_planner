@@ -1,7 +1,7 @@
 // Rules that keep a person's registration consistent. Used by attendee routes and by managers filling in for someone.
 import { and, eq, gte, inArray, ne } from 'drizzle-orm';
 import type { BatchItem } from 'drizzle-orm/batch';
-import { arrivalIndex, dayIndex, isEverybodyMeal, MAX_CAR_SEATS } from '../../shared/constants';
+import { arrivalIndex, dayIndex, helpPlaces, isEverybodyMeal, MAX_CAR_SEATS } from '../../shared/constants';
 import type { ShiftRole } from '../../shared/constants';
 import * as t from '../db/schema';
 import type { Db } from '../env';
@@ -23,28 +23,42 @@ export const hasRequiredShifts = (shifts: { role: string }[]) =>
 /**
  * Checks a person's requested shifts against the meals and everyone else's shifts:
  * the role must exist for that meal, the meal must not be full, one chef per meal, and not before the person arrives.
+ * One cooking place is always the chef's: helpers fill the others (helpPlaces), so a chef never takes a helper's place.
  */
 export function validateShifts(requested: ShiftIn[], meals: MealCap[], others: { mealId: string; role: string }[], arrive: string | null): RuleError | null {
   for (const s of requested) {
     const meal = meals.find((m) => m.id === s.mealId);
     if (!meal || isEverybodyMeal(meal)) return 'shift_role_invalid';
-    const cooking = s.role === 'chef' || s.role === 'cook';
-    if ((cooking && meal.needCook <= 0) || (s.role === 'clean' && meal.needClean <= 0)) return 'shift_role_invalid';
+    if ((s.role === 'chef' && meal.needCook <= 0) || (s.role === 'cook' && helpPlaces(meal) <= 0) || (s.role === 'clean' && meal.needClean <= 0)) return 'shift_role_invalid';
     if (dayIndex(meal.day) < arrivalIndex(arrive)) return 'shift_before_arrival';
     const here = others.filter((o) => o.mealId === meal.id);
     if (s.role === 'chef' && here.some((o) => o.role === 'chef')) return 'chef_taken';
-    const taken = here.filter((o) => (cooking ? o.role === 'chef' || o.role === 'cook' : o.role === 'clean')).length;
-    if (taken >= (cooking ? meal.needCook : meal.needClean)) return 'shift_full';
+    if (s.role === 'chef') continue;
+    const taken = here.filter((o) => o.role === s.role).length;
+    if (taken >= (s.role === 'cook' ? helpPlaces(meal) : meal.needClean)) return 'shift_full';
   }
   return null;
 }
 
-/** Statements that remove a person's bed, shifts, seats, carried gear and own car (freeing its passengers). */
+/** Blanks these meals' menus. A menu belongs to its chef: when the chef leaves, the next one starts from an empty box. */
+export const clearMenus = (db: Db, tripId: string, mealIds: string[]): BatchItem<'sqlite'>[] =>
+  mealIds.length
+    ? [db.update(t.meals).set({ menu: '', menuChangedBy: null, menuChangedAt: null, menuSyncedAt: null })
+        .where(and(eq(t.meals.tripId, tripId), inArray(t.meals.id, mealIds)))]
+    : [];
+
+/**
+ * Statements that remove a person's bed, shifts (and the menus they wrote as chef), seats, carried gear and own car
+ * (freeing its passengers).
+ */
 export async function releaseEverything(db: Db, tripId: string, email: string): Promise<BatchItem<'sqlite'>[]> {
-  const cars = await db.select({ id: t.vehicles.id }).from(t.vehicles)
-    .where(and(eq(t.vehicles.tripId, tripId), eq(t.vehicles.ownerEmail, email)));
+  const [cars, chefOf] = await Promise.all([
+    db.select({ id: t.vehicles.id }).from(t.vehicles).where(and(eq(t.vehicles.tripId, tripId), eq(t.vehicles.ownerEmail, email))),
+    db.select({ mealId: t.shifts.mealId }).from(t.shifts).where(and(eq(t.shifts.tripId, tripId), eq(t.shifts.email, email), eq(t.shifts.role, 'chef'))),
+  ]);
   const carIds = cars.map((c) => c.id);
   return [
+    ...clearMenus(db, tripId, chefOf.map((s) => s.mealId)),
     db.delete(t.shifts).where(and(eq(t.shifts.tripId, tripId), eq(t.shifts.email, email))),
     db.delete(t.bedAssignments).where(and(eq(t.bedAssignments.tripId, tripId), eq(t.bedAssignments.email, email))),
     db.delete(t.seats).where(and(eq(t.seats.tripId, tripId), eq(t.seats.email, email))),

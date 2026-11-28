@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { routeFrom, routingStops, travelGroupOf, travelGroups } from '../shared/routes';
-import { groupStarts, matchHub, startGroup, suggestHubs } from '../shared/startPlaces';
+import { groupStarts, matchHub, ownStart, startGroup, startHubs, suggestHubs } from '../shared/startPlaces';
 import template from '../seed/trip-template.json';
 
 const places = template.places as Record<string, { name: string; lon: number; lat: number }>;
@@ -11,28 +11,41 @@ describe('recognising the start place', () => {
     expect(matchHub('Brno-Líšeň', places)?.key).toBe('brno');
     expect(matchHub('Praha 6', places)?.key).toBe('praha');
     expect(matchHub('prague', places)?.key).toBe('praha');
-    expect(matchHub('Vienna', places)?.key).toBe('wien');
-    expect(matchHub('plzen', places)?.key).toBe('plzen');
     expect(matchHub('Hradec Kralove, Czechia', places)?.key).toBe('hk');
+    expect(matchHub('Ceske Budejovice', places)?.key).toBe('cb');
+    expect(matchHub('jesenik', places)?.key).toBe('jesenik');
+    expect(matchHub('Unterageri', places)?.key).toBe('aegeri');
+    expect(matchHub('Zurich', places)?.key).toBe('zrh');
     expect(matchHub('Kolín', places)).toBeNull();
   });
-  it('never offers transit points or the destination as a start town', () => {
-    expect(matchHub('Scuol', places)).toBeNull();
-    expect(matchHub('München', places)).toBeNull();
+  it('departs only from the seven departure towns, never from a stop on the way or the destination', () => {
+    expect(startHubs(places).map(([k]) => k)).toEqual(['brno', 'praha', 'zrh', 'jesenik', 'aegeri', 'hk', 'cb']);
+    for (const town of ['Scuol', 'München', 'Vienna', 'Plzeň', 'Linz', 'Chur']) expect(matchHub(town, places), town).toBeNull();
   });
-  it('suggests start towns for a partly typed name', () => {
-    expect(suggestHubs('ol', places).map((h) => h.key)).toContain('olomouc');
+  it('suggests departure towns for a partly typed name', () => {
+    expect(suggestHubs('je', places).map((h) => h.key)).toEqual(['jesenik']);
+    expect(suggestHubs('pl', places)).toEqual([]);
     expect(suggestHubs('', places)).toEqual([]);
   });
 });
 
 describe('pickup groups', () => {
-  it('joins the nearest start town within 40 km', () => {
+  it('joins the nearest departure town, however far', () => {
     expect(startGroup(at('Kuřim', 16.53, 49.3), places)).toMatchObject({ key: 'brno', name: 'Brno' });
     expect(startGroup(at('Brno'), places)).toMatchObject({ key: 'brno', km: 0 });
+    expect(startGroup(at('Olomouc', 17.25, 49.59), places)).toMatchObject({ key: 'brno', km: 63 });
+    expect(startGroup(at('Šumperk', 16.97, 49.97), places)).toMatchObject({ key: 'jesenik' });
+    expect(startGroup(at('Plzeň', 13.38, 49.75), places)).toMatchObject({ key: 'praha' });
+    expect(startGroup(at('Kolín, Czechia', 15.2, 50.03), places)).toMatchObject({ key: 'hk' });
+    expect(startGroup(at('Wien', 16.37, 48.21), places)).toMatchObject({ key: 'brno' });
+    expect(startGroup(at('Zug', 8.52, 47.17), places)).toMatchObject({ key: 'aegeri' });
   });
-  it('keeps far places as their own group, and unplaced text grouped by name', () => {
-    expect(startGroup(at('Kolín, Czechia', 15.2, 50.03), places)).toMatchObject({ key: 'place:kolin', name: 'Kolín' });
+  it('knows where someone actually sets off (own cars park there)', () => {
+    expect(ownStart(at('Brno-Líšeň', 16.68, 49.21), places)).toEqual({ key: 'brno', name: 'Brno' });
+    expect(ownStart(at('Olomouc, Czechia', 17.25, 49.59), places)).toEqual({ key: 'place:olomouc', name: 'Olomouc' });
+    expect(ownStart(at(null), places)).toBeNull();
+  });
+  it('groups text that is not on the map by name', () => {
     expect(startGroup(at('Nowhere Town'), places)).toMatchObject({ key: 'place:nowhere town', lon: null });
     expect(startGroup(at(null), places)).toBeNull();
   });
@@ -51,8 +64,8 @@ describe('routes to Scuol', () => {
     expect(stopsFrom('praha')).toEqual(['praha', 'plzen', 'nurnberg', 'munchen', 'innsbruck', 'landeck', 'scuol']);
   });
   it('joins at the nearest stop', () => {
-    expect(stopsFrom('olomouc').slice(0, 2)).toEqual(['olomouc', 'brno']);
-    expect(stopsFrom('ba').slice(0, 2)).toEqual(['ba', 'wien']);
+    expect(stopsFrom('jesenik').slice(0, 2)).toEqual(['jesenik', 'brno']);
+    expect(stopsFrom('hk').slice(0, 2)).toEqual(['hk', 'praha']);
     expect(stopsFrom('cb').slice(0, 2)).toEqual(['cb', 'linz']);
     expect(stopsFrom('zrh')).toEqual(['zrh', 'chur', 'scuol']);
   });
@@ -60,11 +73,11 @@ describe('routes to Scuol', () => {
 
 describe('travel groups', () => {
   it('puts everyone who joins the convoy at the same stop together, with their towns', () => {
-    const groups = travelGroups([at('Brno'), at('Kuřim', 16.53, 49.3), at('Olomouc'), at('Bratislava'), at('Praha 6'), at('Hradec Králové')], places);
+    const groups = travelGroups([at('Brno'), at('Kuřim', 16.53, 49.3), at('Jeseník'), at('České Budějovice'), at('Praha 6'), at('Hradec Králové')], places);
     const brno = groups.find((g) => g.key === 'brno')!;
     expect(brno.count).toBe(3);
-    expect(brno.towns).toEqual([{ name: 'Brno', count: 2 }, { name: 'Olomouc', count: 1 }]);
-    expect(groups.find((g) => g.key === 'wien')?.count).toBe(1);
+    expect(brno.towns).toEqual([{ name: 'Brno', count: 2 }, { name: 'Jeseník', count: 1 }]);
+    expect(groups.find((g) => g.key === 'linz')?.count).toBe(1);
     expect(groups.find((g) => g.key === 'praha')?.count).toBe(2);
   });
   it('has no group without a start place', () => {
@@ -76,10 +89,10 @@ describe('routing through pickups only', () => {
   it('passes towns on the motorway instead of driving into their centres', () => {
     // From Brno nothing in between is needed: the fastest road passes Vienna on the S1.
     expect(routingStops(routeFrom({ key: 'brno', ...places.brno! }, places)).map((s) => s.key)).toEqual(['brno', 'scuol']);
-    // From Olomouc the convoy is met on the D52 by Brno, not in the city.
-    const olomouc = routingStops(routeFrom({ key: 'olomouc', ...places.olomouc! }, places));
-    expect(olomouc.map((s) => s.key)).toEqual(['olomouc', 'brno', 'scuol']);
-    expect(olomouc[1]).toMatchObject({ lon: 16.60452, lat: 49.11729, pass: true, heading: 180 });
+    // From Jeseník the convoy is met on the D52 by Brno, not in the city.
+    const jesenik = routingStops(routeFrom({ key: 'jesenik', ...places.jesenik! }, places));
+    expect(jesenik.map((s) => s.key)).toEqual(['jesenik', 'brno', 'scuol']);
+    expect(jesenik[1]).toMatchObject({ lon: 16.60452, lat: 49.11729, pass: true, heading: 180 });
     // From Hradec Králové, Prague is passed on the ring.
     expect(routingStops(routeFrom({ key: 'hk', ...places.hk! }, places)).map((s) => s.key)).toEqual(['hk', 'plzen', 'nurnberg', 'scuol']);
     // An airport is a meeting place, not a town: kept as a stop.

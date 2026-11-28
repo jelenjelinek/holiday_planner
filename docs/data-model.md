@@ -32,9 +32,10 @@ D1 (SQLite). Source of truth: `worker/db/schema.ts`. All trip data is keyed by `
 ## Derived data (not stored)
 - **Servings per meal**: people going who have arrived by that day and have not left (`worker/services/shopping.ts`). Arriving "on my own" counts from the first day.
 - **Shopping list**: ingredients scaled from `base_servings` to the servings, summed per shop + item + unit, plus extras.
-- **Pickup groups**: the free-text start place is recognised (known start towns, other names like Prague/Vienna, city
-  districts like "Brno-Líšeň") or placed with MapTiler geocoding in the browser. People within 40 km of a start town join
-  its group; others form a group of their own place (`shared/startPlaces.ts`). Attendees see only counts per group;
+- **Pickup groups**: the free-text start place is recognised (the departure towns, other names like Prague/Zurich, city
+  districts like "Brno-Líšeň") or placed with MapTiler geocoding in the browser. Everyone joins the nearest of the seven
+  departure towns (`DEPARTURES` in `shared/startPlaces.ts`); only text that cannot be placed on the map is grouped by
+  name. Attendees see only counts per group;
   managers see the people on the Transport page.
 - **Kitchen**: shift grid per meal and the list of people still missing a cook or clean shift (`worker/services/kitchen.ts`).
 

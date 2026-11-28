@@ -53,7 +53,8 @@ export function useStartOver() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: () => api<Participant>('/me/participant', { method: 'DELETE' }),
-    onSuccess: () => qc.invalidateQueries(),
+    // Show the empty questionnaire at once, then refetch everything (shifts, beds, menus, rides).
+    onSuccess: (p) => { qc.setQueryData(['participant'], p); return qc.invalidateQueries(); },
   });
 }
 

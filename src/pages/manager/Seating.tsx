@@ -11,7 +11,7 @@ const DRAG_TYPE = 'text/x-holiday-person';
 const NO_AREA = '';
 
 /**
- * The parking lot: one area per departure location (travel group), each with the people from there still waiting
+ * The parking lot: one area per departure town (see DEPARTURES), each with the people from there still waiting
  * for a seat and the vans and cars parked there. Drag a person onto a seat (any area), or click a person and then a
  * free seat; "Move to waiting" or dropping on a waiting list takes them out. A van's "Departs from" moves it to
  * another area. To Scuol and back home are planned separately.
@@ -131,7 +131,6 @@ function Vehicle({ v, areas, areaName, vanRows, picked, chip, onSeat, allowDrop,
         <span className="fw-semibold text-truncate" title={title}>{title}</span>
         <Badge bg={taken > v.seats ? 'danger' : taken === v.seats ? 'success' : 'light'} text={taken < v.seats ? 'dark' : undefined} className="border">{taken}/{v.seats}</Badge>
       </div>
-      {v.depart && <div className="small text-body-secondary text-truncate" title={v.depart}>{v.depart}</div>}
       {/* Drawn from above, front at the top; seats sit over the cabin. */}
       <div className={`vehicle ${car ? 'vehicle-car' : 'vehicle-van'}`} style={size}>
         {car ? <CarBody rows={rows.length} /> : <VanBody h={size.height} />}

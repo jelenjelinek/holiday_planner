@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Alert, Badge, Button, Form, Stack, Table } from 'react-bootstrap';
 import { useTranslation } from 'react-i18next';
-import { DIET_NONE, DIETS, withoutRestrictions, DRINKS, arrivalIndex, dayIndex, isEverybodyMeal, type ShiftRole } from '../../../shared/constants';
+import { DIET_NONE, DIETS, withoutRestrictions, DRINKS, arrivalIndex, dayIndex, helpPlaces, isEverybodyMeal, type ShiftRole } from '../../../shared/constants';
 import type { ParticipantPatch } from '../../../shared/schema';
 import type { Participant, People } from '../../../shared/types';
 import { useKitchenCrews, useMyShifts, useSetMenu, useSetShifts } from '../../api/hooks';
@@ -82,8 +82,9 @@ function ShiftPicker({ arrive, people, locked }: { arrive: string | null; people
           {slots.map((s) => {
             const mineHere = roleAt(s.id);
             const before = dayIndex(s.day) < arrivalIndex(arrive);
-            const cooks = s.chef.length + s.cooks.length;
-            const cookFull = cooks >= s.needCook && mineHere !== 'cook' && mineHere !== 'chef';
+            // "Help" counts helpers only: one cooking place is always the chef's.
+            const helpers = helpPlaces(s);
+            const cookFull = s.cooks.length >= helpers && mineHere !== 'cook';
             const cleanFull = s.cleaners.length >= s.needClean && mineHere !== 'clean';
             const all = everybody.has(s.id);
             // Who is already on the crew shows on hover over the role button.
@@ -106,7 +107,7 @@ function ShiftPicker({ arrive, people, locked }: { arrive: string | null; people
                   )}
                 </td>
                 <td className="text-nowrap" style={{ width: 300 }}>
-                  {s.needCook > 0 && <>{btn('chef', s.chef.length > 0 && mineHere !== 'chef', t('q.chef'), s.chef)}{' '}{btn('cook', cookFull, `${t('q.cook')} ${cooks}/${s.needCook}`, s.cooks)}{' '}</>}
+                  {s.needCook > 0 && <>{btn('chef', s.chef.length > 0 && mineHere !== 'chef', t('q.chef'), s.chef)}{' '}{helpers > 0 && <>{btn('cook', cookFull, `${t('q.cook')} ${s.cooks.length}/${helpers}`, s.cooks)}{' '}</>}</>}
                   {all
                     ? <span className="btn btn-sm btn-primary shift-everybody" title={t('q.everybodyTitle')}>{t('q.everybody')}</span>
                     : s.needClean > 0 && btn('clean', cleanFull, `${t('q.clean')} ${s.cleaners.length}/${s.needClean}`, s.cleaners)}
@@ -124,10 +125,11 @@ function ShiftPicker({ arrive, people, locked }: { arrive: string | null; people
 function MenuBox({ menu, canEdit, saving, onSave }: { menu: string; canEdit: boolean; saving: boolean; onSave: (menu: string) => void }) {
   const { t } = useTranslation();
   const [text, setText] = useState(menu);
-  useEffect(() => setText(menu), [menu]);
+  // Back to the saved menu whenever it changes or I stop being the chef (leaving the role clears my menu).
+  useEffect(() => setText(menu), [menu, canEdit]);
   return (
     <>
-      <Form.Control size="sm" value={text} maxLength={200} readOnly={!canEdit} disabled={saving && canEdit}
+      <Form.Control size="sm" value={canEdit ? text : menu} maxLength={200} readOnly={!canEdit} disabled={saving && canEdit}
         aria-label={t('q.dishLabel')} placeholder={t('q.dishPlaceholder')} title={canEdit ? undefined : t('q.dishChefOnly')}
         className={canEdit ? 'dish-box' : 'dish-box dish-box-readonly'}
         onChange={(e) => setText(e.target.value)} onBlur={() => { if (canEdit && text.trim() !== menu) onSave(text.trim()); }}

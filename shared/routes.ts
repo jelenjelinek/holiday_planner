@@ -1,6 +1,7 @@
 // The routes the group drives to Scuol, as main stops (drawn as a straight-segment path, not turn-by-turn).
 // Brno and the south-east go via Vienna, Linz, Salzburg and Innsbruck; Prague via Plzeň and Nuremberg; Switzerland
-// via Chur. A start town joins its route at the nearest stop (Olomouc at Brno, Bratislava at Vienna, Budějovice at Linz).
+// via Chur. A departure town joins its route at the nearest stop (Jeseník at Brno, Hradec Králové at Prague,
+// Budějovice at Linz).
 import { km, startGroup, type Place, type StartAnswer } from './startPlaces';
 
 /** Stops that are not start towns or template places. */
@@ -18,7 +19,7 @@ export const ROUTES = {
  * the way, or the convoy must meet there, the route goes through a point on the motorway by the town instead (not a
  * stop, so the router never leaves the motorway to reach it). The heading is the direction of travel there; it guards
  * against the point snapping to the opposite carriageway.
- * Brno: where Olomouc, Jihlava and the rest of Moravia meet the convoy, on the D52 southbound just past the D1 (the
+ * Brno: where the Jeseník group meets the convoy, on the D52 southbound just past the D1 (the
  * road to Vienna), not in the city.
  * Plzeň: met on the D5 just before the town (the convoy does not drive into Plzeň and back out).
  * Nuremberg: Prague drivers take the A6 to the Nürnberg-Ost interchange and the A9 south (without it the router
@@ -73,7 +74,7 @@ export function routeFrom(start: { key: string; name?: string; lon: number; lat:
 
 /**
  * Travel group: the route stop where I join the convoy. Everyone joining at the same stop travels together, so people
- * from Kuřim, Olomouc or Jihlava are in the Brno group and people from Bratislava in the Vienna group.
+ * departing from Brno or Jeseník are in the Brno group and people from České Budějovice in the Linz group.
  */
 export function travelGroupOf(a: StartAnswer, places: Record<string, Place>): { key: string; name: string } | null {
   const g = startGroup(a, places);

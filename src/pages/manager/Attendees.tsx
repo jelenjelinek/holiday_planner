@@ -20,7 +20,9 @@ export function Attendees() {
   const shown = filter === 'all' ? rows : rows.filter((r) => r.status === filter);
   // A day not answered yet shows as "?" next to the one that is ("Sat – ?").
   const day = (v: string | null) => (v ? t(`m.daysShort.${v}`, { defaultValue: v }) : '?');
-  const date = (iso: string) => new Date(iso).toLocaleDateString(i18n.language, { day: 'numeric', month: 'numeric' });
+  // "27 Nov" / "27. 11." (en-GB: day before month, never the ambiguous 11/27).
+  const locale = i18n.language === 'cs' ? 'cs' : 'en-GB';
+  const date = (iso: string) => new Date(iso).toLocaleDateString(locale, i18n.language === 'cs' ? { day: 'numeric', month: 'numeric' } : { day: 'numeric', month: 'short' });
 
   return (
     <Stack gap={3}>
@@ -37,23 +39,22 @@ export function Attendees() {
       </div>
       <Card>
         {shown.length === 0 ? <Card.Body>{t('m.attEmpty')}</Card.Body> : (
-          <Table hover responsive className="mb-0 mgr-table attendee-table">
+          <Table hover responsive className="mb-0 mgr-table attendee-table align-middle">
             <thead>
               <tr>
-                <th>{t('m.attName')}</th><th>{t('m.attStatusCol')}</th><th>{t('m.attDays')}</th><th>{t('m.attFrom')}</th>
+                <th>{t('m.attName')}</th><th>{t('m.attStatusCol')}</th><th>{t('m.attRegisteredOn')}</th><th>{t('m.attDays')}</th><th>{t('m.attFrom')}</th>
                 <th>{t('m.attTravel')}</th><th>{t('m.attRoom')}</th><th>{t('m.attChef')}</th><th>{t('m.attKitchen')}</th><th>{t('m.attDiet')}</th>
               </tr>
             </thead>
             <tbody>
               {shown.map((r) => (
                 <tr key={r.email} className={r.status === 'notGoing' ? 'text-body-secondary' : undefined}>
-                  <td>
-                    <Name r={r} />
-                    <div className="small text-body-secondary">{r.email}</div>
-                  </td>
-                  <td>
-                    <Badge bg={STATUS_BADGE[r.status]}>{t(`m.attStatus.${r.status}`)}</Badge>
-                    {r.status === 'registered' && r.submittedAt && <div className="small text-body-secondary">{date(r.submittedAt)}</div>}
+                  {/* One line per person: the email shows on hover over the name, the registration date next to the badge. */}
+                  <td className="text-nowrap" title={r.email}><Name r={r} /></td>
+                  <td><Badge bg={STATUS_BADGE[r.status]}>{t(`m.attStatus.${r.status}`)}</Badge></td>
+                  {/* When the registration was submitted; the time shows on hover. */}
+                  <td title={r.status === 'registered' && r.submittedAt ? t('m.attSubmittedOn', { date: new Date(r.submittedAt).toLocaleString(locale, { dateStyle: 'medium', timeStyle: 'short' }) }) : undefined}>
+                    {r.status === 'registered' && r.submittedAt ? date(r.submittedAt) : <span className="text-body-secondary">—</span>}
                   </td>
                   {r.status === 'notGoing' ? <td colSpan={7} /> : (
                     <>
@@ -63,7 +64,7 @@ export function Attendees() {
                       <td>{r.room ?? (r.status === 'registered' ? <Badge bg="warning">{t('m.attNoBed')}</Badge> : '—')}</td>
                       <td>{r.chef ? <Badge bg="primary">{t('m.attYes')}</Badge> : <span className="text-body-secondary">{t('m.attNo')}</span>}</td>
                       <td><Kitchen r={r} /></td>
-                      <td className="small">{diet(t, r) || '—'}</td>
+                      <td className="small attendee-diet" title={diet(t, r) || undefined}>{diet(t, r) || '—'}</td>
                     </>
                   )}
                 </tr>
@@ -76,16 +77,10 @@ export function Attendees() {
   );
 }
 
-/** Surname first (the list is ordered by it); people not on the invite list show their nickname. */
+/** Surname first (the list is ordered by it); without a name on the invite list, the nickname or the start of the email. */
 function Name({ r }: { r: AttendeeRow }) {
-  const { t } = useTranslation();
   if (r.lastName || r.firstName) return <div><span className="fw-semibold">{r.lastName}</span> {r.firstName}</div>;
-  return (
-    <div className="d-flex flex-wrap align-items-center column-gap-2">
-      <span className="fw-semibold">{r.nickname || r.email.split('@')[0]}</span>
-      {!r.invited && <Badge bg="light" text="dark" className="border fw-normal">{t('m.attNotInvited')}</Badge>}
-    </div>
-  );
+  return <span className="fw-semibold">{r.nickname || r.email.split('@')[0]}</span>;
 }
 
 function Travel({ r }: { r: AttendeeRow }) {

@@ -121,10 +121,11 @@ describe('seating API', () => {
     p = await plan('to');
     // The van is in the chosen area, and its departure text names the new place (time kept).
     expect(p.vehicles.find((v: { id: string }) => v.id === 'v3')).toMatchObject({ area: { key: 'praha' }, depart: 'Sat 08:00 · Praha' });
-    // Route stops where people from farther away join can take a van too, and it stays where it was put.
-    expect(p.areas.map((a: { key: string }) => a.key)).toEqual(expect.arrayContaining(['munchen', 'nurnberg']));
-    expect((await call('/manager/vehicles/v3', { as: M, method: 'PATCH', body: { area: 'nurnberg' } })).status).toBe(200);
-    expect((await plan('to')).vehicles.find((v: { id: string }) => v.id === 'v3').area).toMatchObject({ key: 'nurnberg' });
+    // Only the departure towns are areas: never a stop on the way.
+    expect(p.areas.map((a: { key: string }) => a.key).sort()).toEqual(['aegeri', 'brno', 'cb', 'hk', 'jesenik', 'praha', 'zrh']);
+    expect((await call('/manager/vehicles/v3', { as: M, method: 'PATCH', body: { area: 'nurnberg' } })).status).toBe(400);
+    expect((await call('/manager/vehicles/v3', { as: M, method: 'PATCH', body: { area: 'jesenik' } })).status).toBe(200);
+    expect((await plan('to')).vehicles.find((v: { id: string }) => v.id === 'v3').area).toMatchObject({ key: 'jesenik', name: 'Jeseník' });
     expect((await call('/manager/vehicles/v3', { as: M, method: 'PATCH', body: { area: 'scuol' } })).json.error).toBe('vehicle_invalid');
     expect((await call('/manager/vehicles/v3', { as: M, method: 'PATCH', body: { area: 'nowhere' } })).status).toBe(400);
     expect((await call('/manager/vehicles/v3', { as: 'seat.rider@maptiler.com', method: 'PATCH', body: { area: 'brno' } })).status).toBe(403);
@@ -135,6 +136,11 @@ describe('seating API', () => {
     expect(p.waiting.find((x: { email: string }) => x.email === local).area).toMatchObject({ key: 'brno' });
     expect(p.vehicles.find((v: { id: string }) => v.id === 'v1').area).toMatchObject({ key: 'brno' });
     expect((await call(`/manager/vehicles/${encodeURIComponent('car:seat.owner@maptiler.com')}`, { as: M, method: 'PATCH', body: { area: 'brno' } })).status).toBe(404);
+    // An own car parks where its owner sets off: Olomouc is its own parking area, not the Brno one.
+    const driver = 'olomouc.driver@maptiler.com';
+    await call('/me/participant', { as: driver, method: 'PATCH', body: { going: 'yes', arrive: 'Sat', depart: 'Wed', homePlace: 'Olomouc', homeLon: 17.25, homeLat: 49.59, travelMode: 'car', carSeats: 4 } });
+    p = await plan('to');
+    expect(p.vehicles.find((v: { ownerEmail: string | null }) => v.ownerEmail === driver).area).toEqual({ key: 'place:olomouc', name: 'Olomouc' });
   });
 
   it('stores travel companion wishes and shows them on the seating plan', async () => {
