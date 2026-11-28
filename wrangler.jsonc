@@ -36,8 +36,11 @@
 
   // Non-secret settings. Secrets (see .dev.vars.example) are set with `wrangler secret put`.
   // PUBLIC_BASE_URL is the origin only; paths come from shared/constants.ts.
+  // AUTH_MODE "access": Cloudflare Zero Trust Access signs people in (needs the ACCESS_TEAM_DOMAIN and ACCESS_AUD
+  // secrets; without them every request is refused). Fallback: "google" (own OAuth flow, docs/cloudflare-setup.md).
+  // Local dev and tests override it with "dev" (.dev.vars, vitest.config.ts).
   "vars": {
-    "AUTH_MODE": "google",
+    "AUTH_MODE": "access",
     "ALLOWED_EMAIL_DOMAIN": "maptiler.com",
     "PUBLIC_BASE_URL": "https://skiing.maptiler.dev"
   },
