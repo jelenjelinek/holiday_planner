@@ -24,8 +24,11 @@ export const HOUSE = {
   mainSign: { x: 376, y: 482, w: 248, h: 42 },
   /** The carved date over the main door, like "A◎D◈1✺9✦7◎9" on the real facade. */
   date: { x: 370, y: 434, w: 260, h: 32 },
-  /** The ground-floor window left of the main door with room for its plate above (see GroundWindow). */
-  groundWindow: { x: 126, y: 548, w: 192, h: 250 },
+  /**
+   * The ground-floor window left of the main door (see GroundWindow): its plate at the top, level with the side door's
+   * sign (y 564–602), the window itself in the lower 202 units (y 630–832).
+   */
+  groundWindow: { x: 126, y: 564, w: 192, h: 268 },
   sideSign: { x: 664, y: 564, w: 168, h: 38 },
 };
 

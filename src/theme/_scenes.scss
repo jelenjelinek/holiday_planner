@@ -118,10 +118,10 @@ $sg-flake-small: radial-gradient(circle, rgba($sg-snow, 0.75) 0 1.4px, transpare
 .sg-door-still { position: absolute; }
 
 // ---------- Ground-floor window (GroundWindow) ----------
-// The window fills the lower 202 of the box's 250 units; the plate sits above it. Shutters are closed at rest; in the
+// The window fills the lower 202 of the box's 268 units; the plate sits at the top, level with the side door's sign. Shutters are closed at rest; in the
 // button form they swing open on their outer hinges on hover and keyboard focus, and the panes glow.
 .sg-window { position: absolute; padding: 0; border: 0; background: none; color: inherit; }
-.sg-window-art { position: absolute; left: 0; bottom: 0; display: block; width: 100%; height: 80.8%; overflow: visible; color: $sg-ink; }
+.sg-window-art { position: absolute; left: 0; bottom: 0; display: block; width: 100%; height: 75.37%; overflow: visible; color: $sg-ink; }
 .sg-shutter { transform-box: fill-box; transition: transform 0.45s ease; }
 .sg-shutter-l { transform-origin: left center; }
 .sg-shutter-r { transform-origin: right center; }
@@ -133,9 +133,11 @@ $sg-flake-small: radial-gradient(circle, rgba($sg-snow, 0.75) 0 1.4px, transpare
   .sg-window-art { filter: drop-shadow(0 0 1.8cqw rgba($sg-lamp, 0.8)); }
 }
 .sg-window-btn:focus-visible { outline: 3px solid $sg-lamp; outline-offset: 0.4cqw; border-radius: 2px; }
-// A blue enamel house-number plate with a white rim, as on Swiss houses, sitting just above the window's pediment.
+// A blue enamel house-number plate with a white rim, as on Swiss houses: as tall as the side door's sign (38 units)
+// and level with it, 150 units wide, centred over the window.
 .sg-window-plate {
-  position: absolute; bottom: 81.8%; left: 50%; transform: translateX(-50%); padding: 0.45em 0.9em 0.4em; white-space: nowrap;
+  position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 15cqw; height: 14.18%; box-sizing: border-box;
+  display: flex; align-items: center; justify-content: center; padding: 0.1em 0 0; white-space: nowrap;
   background: $p-blue; color: $p-white; border: 0.22cqw solid $p-white; border-radius: 0.6cqw;
   box-shadow: 0 0 0 0.16cqw $p-blue-dark, $mt-shadow-sm;
   font: 500 1.45cqw/1 $mt-font-heading; text-transform: uppercase; letter-spacing: 0.08em;
