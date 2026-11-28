@@ -1,8 +1,11 @@
+import type { TFunction } from 'i18next';
 import { Fragment } from 'react';
 import { Alert } from 'react-bootstrap';
 import { useTranslation } from 'react-i18next';
 import { gearName } from '../../lib/seedText';
+import { Link } from 'react-router';
 import { withoutRestrictions } from '../../../shared/constants';
+import { mealsMissingRecipe } from '../../../shared/schema';
 import type { Participant, People, Trip } from '../../../shared/types';
 import { useBeds, useMyRideMates, useMyRoommates, useMyShifts } from '../../api/hooks';
 import { dayAnswer, skipassAnswer } from './fields';
@@ -33,6 +36,8 @@ export function ReviewStep({ p, trip, people }: { p: Participant; trip: Trip; pe
   const room = bed && trip.rooms.find((r) => r.id === bed.roomId);
   const miss = missingAnswers(p, { hasCook: my.some((s) => s.role !== 'clean'), hasClean: my.some((s) => s.role === 'clean'), hasBed: !!bed });
   const meal = (id: string) => trip.meals.find((m) => m.id === id);
+  // Meals I cook as chef that still need my recipe (required to submit).
+  const noRecipe = p.going === 'yes' ? mealsMissingRecipe(my, trip.meals) : [];
   const yesNo = (v: boolean | null) => (v == null ? '—' : v ? t('q.yes') : t('q.no'));
   const rows: [string, string][] = [
     [t('q.going'), p.going ? t(`q.${p.going}`) : '—'],
@@ -58,10 +63,20 @@ export function ReviewStep({ p, trip, people }: { p: Participant; trip: Trip; pe
     <>
       {miss.length
         ? <Alert variant="warning"><div className="fw-semibold">{t('q.reviewMissing')}</div><ul className="mb-0">{miss.map((k) => <li key={k}>{t(k)}</li>)}</ul></Alert>
-        : !p.submittedAt && <Alert variant="success">{t('q.reviewAllDone')}</Alert>}
+        : !noRecipe.length && !p.submittedAt && <Alert variant="success">{t('q.reviewAllDone')}</Alert>}
+      {noRecipe.length > 0 && (
+        <Alert variant="warning">
+          {t('q.recipeMissingReview', { meals: mealNames(t, noRecipe) })}{' '}
+          <Link to="/questionnaire?step=food">{t('q.recipeAddLink', { food: t('q.steps.food') })}</Link>
+        </Alert>
+      )}
       <dl className="row mb-0 review-list">
         {rows.map(([k, v]) => <Fragment key={k}><dt className="col-5">{k}</dt><dd className="col-7">{v}</dd></Fragment>)}
       </dl>
     </>
   );
 }
+
+/** "Monday · Dinner, Tuesday · Dinner" for a list of meals. */
+export const mealNames = (t: TFunction, meals: { day: string; slot: string }[]) =>
+  meals.map((m) => `${t(`days.${m.day}`)} · ${t(`slots.${m.slot}`, { defaultValue: m.slot })}`).join(', ');

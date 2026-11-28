@@ -48,6 +48,10 @@ export const en = {
     diet: 'Food restrictions', dietNone: 'Without restrictions', allergy: 'Allergies or anything else the cooks should know', allergyPlaceholder: 'e.g. nuts',
     drinks: 'What do you drink in the evening?',
     withdrawTitle: 'Withdraw your registration?', withdrawBody: 'Without this shift you no longer have both a cooking and a cleaning shift, so your registration is withdrawn. Pick a new shift, then submit again in the {{review}} step.', withdrawYes: 'Remove the shift and withdraw',
+    withdrawBodyRecipe: 'A chef needs a recipe for each meal they cook as chef, so without it your registration is withdrawn. Add a recipe, then submit again in the {{review}} step.', withdrawYesRecipe: 'Remove the recipe and withdraw',
+    withdrawBodyChef: 'As this meal\'s chef you need to add its recipe; until then your registration is withdrawn. Add the recipe, then submit again in the {{review}} step.', withdrawYesChef: 'Become the chef and withdraw',
+    withdrawnRecipe: 'Your registration is withdrawn: as a chef you need a recipe for each of your meals. Add it, then submit again in the {{review}} step.',
+    recipeNeeded: 'Add your recipe first: {{meals}}.', recipeMissingReview: 'As the chef, add the recipe for: {{meals}}.', recipeAddLink: 'Add it in {{food}}',
     withdrawn: 'Your registration is withdrawn: everyone who comes needs one cooking and one cleaning shift. Pick the missing shift, then submit again in the {{review}} step.',
     shifts: 'Kitchen shifts', shiftsNeeded: 'Pick one cooking shift and one cleaning shift to continue.', shiftsHint: '1 cooking shift & 1 cleaning shift is mandatory for all of us.',
     shiftsChef: 'You can also serve as a chef, lead a crew and cook for others.',
@@ -148,6 +152,7 @@ export const en = {
     satorWords: 'SATOR AREPO TENET OPERA ROTAS', satorReads: 'reads the same in every direction.', satorCheck: 'Check that your answers do too, then submit.',
   },
   errors: {
+    recipe_required: 'As a chef, add the recipe for your meal first (step Food & kitchen).',
     excel_off: 'The Google Sheet connection is not set up yet.', excel_busy: 'The sheet was updated a moment ago. Try again in a minute.', excel_failed: 'Updating the sheet failed. Try again later.',
     recipe_invalid: 'Add either a recipe link (https://…) or the recipe text with a whole number of servings.',
     menu_invalid: 'That menu does not exist any more. Reload the page.', suggest_off: 'Suggestions are not set up.', suggest_limit: 'Today\'s limit of suggestions is used up. Try again tomorrow.', suggest_busy: 'Claude is busy right now. Try again in a minute.', suggest_failed: 'Claude could not suggest ingredients for this menu. Try again, or fill it in by hand.',

@@ -2,13 +2,21 @@ import { useEffect, useState } from 'react';
 import { Alert, Badge, Button, Form, Modal, Stack, Table } from 'react-bootstrap';
 import { useTranslation } from 'react-i18next';
 import { DIET_NONE, DIETS, withoutRestrictions, DRINKS, arrivalIndex, dayIndex, helpPlaces, isEverybodyMeal, type ShiftRole } from '../../../shared/constants';
-import { hasRequiredShifts, type ParticipantPatch } from '../../../shared/schema';
+import { hasRequiredShifts, mealsMissingRecipe, type ParticipantPatch } from '../../../shared/schema';
 import type { Participant, People } from '../../../shared/types';
 import { useKitchenCrews, useMyShifts, useSetMenu, useSetShifts } from '../../api/hooks';
 import { errorText } from '../../lib/errors';
 import { BlurText, toggle } from './fields';
 import { RecipeEditor } from './RecipeEditor';
 import { dishText } from '../../lib/seedText';
+
+/** Why a change would withdraw a submitted registration, with the confirm dialog's text and button. */
+type Withdrawal = 'shifts' | 'chef' | 'recipe';
+const WITHDRAW = {
+  shifts: { body: 'q.withdrawBody', yes: 'q.withdrawYes' },
+  chef: { body: 'q.withdrawBodyChef', yes: 'q.withdrawYesChef' },
+  recipe: { body: 'q.withdrawBodyRecipe', yes: 'q.withdrawYesRecipe' },
+} as const;
 
 type Save = (patch: ParticipantPatch | ((cur: Participant) => ParticipantPatch)) => void;
 
@@ -54,9 +62,10 @@ function ShiftPicker({ arrive, submitted, people, locked }: { arrive: string | n
   const mine = useMyShifts();
   const setShifts = useSetShifts();
   const setMenu = useSetMenu();
-  // Removing a required shift after submitting withdraws the registration (server rule): ask first, then say so.
-  const [confirm, setConfirm] = useState<{ mealId: string; role: ShiftRole }[] | null>(null);
-  const [withdrawn, setWithdrawn] = useState(false);
+  // After submitting, a change that breaks the rules (a required shift gone, a chef meal without its recipe) withdraws
+  // the registration on the server: ask first, then say so.
+  const [confirm, setConfirm] = useState<{ reason: Withdrawal; run: () => void } | null>(null);
+  const [withdrawn, setWithdrawn] = useState<'shifts' | 'recipe' | null>(null);
   if (!crews.data || !mine.data) return null;
   const slots = crews.data.slots;
   const everybody = new Set(slots.filter(isEverybodyMeal).map((s) => s.id));
@@ -65,15 +74,20 @@ function ShiftPicker({ arrive, submitted, people, locked }: { arrive: string | n
   const roleAt = (mealId: string) => my.find((s) => s.mealId === mealId)?.role;
   const cooking = my.filter((s) => s.role !== 'clean').length;
   const cleaning = my.filter((s) => s.role === 'clean').length;
-  const send = (next: { mealId: string; role: ShiftRole }[]) => {
-    const withdraws = submitted && hasRequiredShifts(my) && !hasRequiredShifts(next);
-    setShifts.mutate(next, { onSuccess: () => { if (withdraws) setWithdrawn(true); } });
-  };
+  const breaks = (next: { mealId: string; role: ShiftRole }[]): Withdrawal | null =>
+    !submitted ? null : !hasRequiredShifts(next) ? 'shifts' : mealsMissingRecipe(next, slots).length ? 'chef' : null;
   const choose = (mealId: string, role: ShiftRole) => {
     const rest = my.filter((s) => s.mealId !== mealId);
     const next = roleAt(mealId) === role ? rest : [...rest, { mealId, role }];
-    if (submitted && hasRequiredShifts(my) && !hasRequiredShifts(next)) setConfirm(next);
-    else send(next);
+    const reason = breaks(next);
+    const send = () => setShifts.mutate(next, { onSuccess: () => { if (reason) setWithdrawn(reason === 'shifts' ? 'shifts' : 'recipe'); } });
+    if (reason) setConfirm({ reason, run: send });
+    else send();
+  };
+  // Removing a recipe as a submitted chef withdraws too.
+  const confirmRemoveRecipe = (remove: (done: () => void) => void) => {
+    if (!submitted) return remove(() => {});
+    setConfirm({ reason: 'recipe', run: () => remove(() => setWithdrawn('recipe')) });
   };
   const review = t('q.steps.review');
   const name = (e: string) => people[e] ?? e.split('@')[0];
@@ -89,13 +103,13 @@ function ShiftPicker({ arrive, submitted, people, locked }: { arrive: string | n
         <Badge bg={cooking && cleaning ? 'success' : 'warning'} className="me-2">{t('q.shiftsHave', { cook: cooking, clean: cleaning })}</Badge>
       </div>
       {error && <Alert variant="warning">{errorText(t, error)}</Alert>}
-      {withdrawn && !submitted && <Alert variant="warning" role="status">{t('q.withdrawn', { review })}</Alert>}
+      {withdrawn && !submitted && <Alert variant="warning" role="status">{t(withdrawn === 'shifts' ? 'q.withdrawn' : 'q.withdrawnRecipe', { review })}</Alert>}
       <Modal show={!!confirm} onHide={() => setConfirm(null)} centered>
         <Modal.Header closeButton><Modal.Title as="h2" className="h5">{t('q.withdrawTitle')}</Modal.Title></Modal.Header>
-        <Modal.Body><p className="mb-0">{t('q.withdrawBody', { review })}</p></Modal.Body>
+        <Modal.Body><p className="mb-0">{confirm && t(WITHDRAW[confirm.reason].body, { review })}</p></Modal.Body>
         <Modal.Footer>
           <Button variant="outline-secondary" onClick={() => setConfirm(null)}>{t('common.cancel')}</Button>
-          <Button variant="danger" onClick={() => { send(confirm!); setConfirm(null); }}>{t('q.withdrawYes')}</Button>
+          <Button variant="danger" onClick={() => { confirm!.run(); setConfirm(null); }}>{confirm && t(WITHDRAW[confirm.reason].yes)}</Button>
         </Modal.Footer>
       </Modal>
       <Table size="sm" className="align-middle shift-table">
@@ -140,7 +154,7 @@ function ShiftPicker({ arrive, submitted, people, locked }: { arrive: string | n
       </Table>
       {/* Chef step 1: a recipe for every meal I am the chef of. */}
       {slots.filter((s) => roleAt(s.id) === 'chef').map((s) => (
-        <RecipeEditor key={s.id} slot={s} locked={locked} mealName={`${t(`days.${s.day}`)} · ${t(`slots.${s.slot}`, { defaultValue: s.slot })}`} />
+        <RecipeEditor key={s.id} slot={s} locked={locked} confirmRemove={confirmRemoveRecipe} mealName={`${t(`days.${s.day}`)} · ${t(`slots.${s.slot}`, { defaultValue: s.slot })}`} />
       ))}
     </div>
   );

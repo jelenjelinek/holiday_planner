@@ -50,6 +50,10 @@ export const cs: Strings = {
     diet: 'Omezení ve stravě', dietNone: 'Bez omezení', allergy: 'Alergie nebo cokoli dalšího, co by kuchaři měli vědět', allergyPlaceholder: 'např. ořechy',
     drinks: 'Co večer pijete?',
     withdrawTitle: 'Zrušit registraci?', withdrawBody: 'Bez této služby už nemáte službu ve vaření i v úklidu, takže se vaše registrace zruší. Vyberte si novou službu a v kroku {{review}} registraci odešlete znovu.', withdrawYes: 'Odebrat službu a zrušit registraci',
+    withdrawBodyRecipe: 'Šéfkuchař potřebuje recept ke každému jídlu, které vaří, takže bez něj se vaše registrace zruší. Přidejte recept a v kroku {{review}} registraci odešlete znovu.', withdrawYesRecipe: 'Odebrat recept a zrušit registraci',
+    withdrawBodyChef: 'Jako šéfkuchař tohoto jídla potřebujete přidat jeho recept; do té doby je vaše registrace zrušená. Přidejte recept a v kroku {{review}} registraci odešlete znovu.', withdrawYesChef: 'Vařit jako šéfkuchař a zrušit registraci',
+    withdrawnRecipe: 'Vaše registrace je zrušená: jako šéfkuchař potřebujete recept ke každému svému jídlu. Přidejte ho a v kroku {{review}} registraci odešlete znovu.',
+    recipeNeeded: 'Nejdřív přidejte svůj recept: {{meals}}.', recipeMissingReview: 'Jako šéfkuchař přidejte recept k jídlu: {{meals}}.', recipeAddLink: 'Přidat v kroku {{food}}',
     withdrawn: 'Vaše registrace je zrušená: každý, kdo jede, potřebuje jednu službu ve vaření a jednu v úklidu. Vyberte chybějící službu a v kroku {{review}} registraci odešlete znovu.',
     shifts: 'Služby v kuchyni', shiftsNeeded: 'Než budete pokračovat, vyberte si jednu službu ve vaření a jednu v úklidu.', shiftsHint: '1 služba ve vaření a 1 služba v úklidu je povinná pro nás všechny.',
     shiftsChef: 'Můžete se také stát šéfkuchařem, vést partu a vařit pro ostatní.',
@@ -150,6 +154,7 @@ export const cs: Strings = {
     satorWords: 'SATOR AREPO TENET OPERA ROTAS', satorReads: 'se čte stejně všemi směry.', satorCheck: 'Zkontrolujte, že vaše odpovědi sedí, a odešlete je.',
   },
   errors: {
+    recipe_required: 'Jako šéfkuchař nejdřív přidejte recept ke svému jídlu (krok Jídlo a kuchyně).',
     excel_off: 'Propojení s tabulkou Google zatím není nastavené.', excel_busy: 'Tabulka se právě aktualizovala. Zkuste to za minutu.', excel_failed: 'Aktualizace tabulky se nepovedla. Zkuste to později.',
     recipe_invalid: 'Přidejte buď odkaz na recept (https://…), nebo text receptu s celým počtem porcí.',
     menu_invalid: 'Toto menu už neexistuje. Načtěte stránku znovu.', suggest_off: 'Návrhy nejsou nastavené.', suggest_limit: 'Dnešní limit návrhů je vyčerpaný. Zkuste to zítra.', suggest_busy: 'Claude je teď vytížený. Zkuste to za minutu.', suggest_failed: 'Claude k tomuto menu suroviny nenavrhl. Zkuste to znovu, nebo je vyplňte ručně.',

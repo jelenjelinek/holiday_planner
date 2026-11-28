@@ -101,6 +101,16 @@ export function recipeOf(m: { recipeUrl?: string | null; recipeText?: string | n
   return null;
 }
 
+/**
+ * Meals a person is chef of that still have no recipe. A chef needs a recipe for each to submit; a submitted chef who
+ * loses one (removes it, or takes another meal as chef) is withdrawn until it is added.
+ */
+export function mealsMissingRecipe<M extends { id: string; recipeUrl?: string | null; recipeText?: string | null; recipeServings?: number | null }>(
+  shifts: { mealId: string; role: string }[], meals: M[],
+): M[] {
+  return shifts.filter((s) => s.role === 'chef').flatMap((s) => meals.filter((m) => m.id === s.mealId && !recipeOf(m)));
+}
+
 /** The chef's menu for their meal. */
 export const menuSchema = z.object({ menu: z.string().trim().max(200) });
 
