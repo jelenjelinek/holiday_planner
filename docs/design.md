@@ -113,7 +113,7 @@ and `$p-purple`.
 | Painted corner stones (quoins) | `$sg-quoins` | login facade wall |
 | Window with larch shutters | `EngadinWindow` | login facade |
 | Arched door | `.sg-door` | the sign-in card is the lit front door |
-| Window with shutters (closed, or open once it leads to My trip) and a lettered sign | `GroundWindow`, `ShutteredWindowArt`, `.sg-window-plate` | crossroads: the way into My trip after registering |
+| Window with shutters that open on hover once it leads to My trip, and a lettered sign | `GroundWindow`, `ShutteredWindowArt`, `.sg-window-plate` | crossroads: the way into My trip after registering |
 | Scherenschnitt Alpaufzug: herdsmen with belled cows, Alpine ibexes (the emblem of Graubünden) | `AlpFrieze` | footer on every signed-in page |
 | Edelweiss | `Edelweiss` | empty states |
 | Baroque scroll surround, red shutters, bird on the crest | `BaroqueWindow` | house card on *My trip* |
@@ -159,10 +159,10 @@ house shows when the scene is wider than the house (for example a 760px house in
 upper-left window, has its shutters closed.
 Pass `windowLabel` and `onWindow` to `CrossroadsScene` (once the person has registered, to open My trip) and it
 becomes a real `<button>` named by `windowLabel`: a lettered sign above it (the side door's tablet and capitals,
-level with it and as tall, a little shorter) carries the label, and the window is **open at rest**: the shutters swing
-open once when the house appears and stay open, the panes lit, so people notice it. Hover and focus add a glow and
-turn the sign blue; click, Enter or Space calls `onWindow`. Without both props it is a closed window, art only. With
-reduced motion the shutters are simply open, without the swing.
+level with it and as tall, a little shorter) carries the label. The shutters stay **closed at rest** and swing open
+on their outer hinges on hover and keyboard focus, onto the lit panes with a glow, and close again when the pointer
+leaves; the sign turns blue. Click, Enter or Space calls `onWindow`. Without both props it is a closed window, art
+only. With reduced motion the shutters just show open on hover and focus, without the swing.
 
 ```tsx
 <CrossroadsScene … windowLabel={submitted ? t('nav.myTrip') : undefined} onWindow={submitted ? () => navigate('/my-trip') : undefined} />
@@ -176,7 +176,8 @@ over the main door like the facade's "A◎D◈1✺9✦7◎9" (`DateLine`).
   larch-purple leaves with carved lozenge panels, rows of studs, curled strap hinges, a keyhole and a ring knocker.
 - **Side door** (Organisers): a low segmental arch, a blue leaf with boards laid in a herringbone, a small window
   with crossed iron bars and a rosette, strap hinges, a lock plate and ring pull, and a wrought-iron lantern beside
-  it. Locked: paint and iron go grey, the window and lantern are dark, a padlocked hasp crosses the lock plate.
+  it. Locked (attendees): paint and iron go grey, the window and lantern are dark, and a heavy black iron bar runs
+  across the whole door into the stone jambs, held by two staples, with a big padlock hanging from it.
 
 **Crossroads** (`CrossroadsScene` in `Crossroads.tsx`), after sign-in on every visit and the screen people land on
 after submitting the registration. Once registered, the plaque reads "See you in Scuol!" over "You are registered"
@@ -199,13 +200,13 @@ larger. The side door with its surround, sign and lantern stands a little right 
   door is for; the side door's sign turns grey while it is locked.
 - Hover and keyboard focus: the leaves swing open onto the lit hall, the door glows and its sign turns blue; focus
   also draws a light-blue ring round the door.
-- `sideLocked`: grey paint and iron, padlocked hasp, unlit window and lantern, grey sign, `aria-disabled`, `cursor: not-allowed`,
+- `sideLocked`: grey paint and iron, a heavy iron bar and big padlock across the door, unlit window and lantern, grey sign, `aria-disabled`, `cursor: not-allowed`,
   nothing moves and clicks do nothing. `sideLockedHint` is the tooltip and is read by screen readers. The door is only
   a picture: the server decides access.
 
 **After submitting** (`SubmitTransition` in `SubmitTransition.tsx`): a gentle fade, not a scene. The page fades into
-the winter night (the crossroads' own sky, so nothing flashes), the MapTiler mark shows for a moment in the middle,
-and the night lifts onto the crossroads. About 2 s in all.
+the winter night (the crossroads' own sky, so nothing flashes) and the night lifts onto the crossroads. About 2 s in
+all. With `mark` the MapTiler mark shows for a moment in the middle (off by default, as the owner prefers).
 
 ```tsx
 {fading && <SubmitTransition label={t('…saved')} onMidpoint={() => navigate('/')} onDone={() => setFading(false)} />}
@@ -216,7 +217,7 @@ and the night lifts onto the crossroads. About 2 s in all.
 | `onMidpoint?: () => void` | once, when the night is fully in (navigate to the crossroads here); straight away when skipped |
 | `onDone: () => void` | once, when the overlay has faded away (unmount it here) |
 | `duration?: number` | total ms, default 2000 (1500–2500 feels calm) |
-| `mark?: boolean` | show the MapTiler mark, default true |
+| `mark?: boolean` | show the MapTiler mark in the middle, default false |
 | `label?: string` | announced to screen readers |
 
 The midpoint and the end follow the fade animation itself, so the page changes only behind the full night and the

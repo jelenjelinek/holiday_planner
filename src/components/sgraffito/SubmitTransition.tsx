@@ -1,5 +1,5 @@
-// A gentle transition after the registration is submitted: the page fades into the winter night, the MapTiler mark
-// appears for a moment, and the night fades away again onto the crossroads. Navigate at `onMidpoint` (the darkest
+// A gentle transition after the registration is submitted: the page fades into the winter night (optionally the
+// MapTiler mark appears for a moment, `mark`), and the night fades away again onto the crossroads. Navigate at `onMidpoint` (the darkest
 // point) so the house is already there when the night lifts; `onDone` runs when the overlay is gone. A click or
 // Escape skips it. With prefers-reduced-motion it is a quick fade only, without the mark.
 import { useEffect, useRef } from 'react';
@@ -12,7 +12,7 @@ export interface SubmitTransitionProps {
   onDone: () => void;
   /** Total time in ms (default 2000; 1500–2500 feels calm). */
   duration?: number;
-  /** Show the MapTiler mark in the middle (default true). */
+  /** Show the MapTiler mark in the middle (default false: a plain fade). */
   mark?: boolean;
   /** Announced to screen readers, e.g. "Registration saved". */
   label?: string;
@@ -22,7 +22,7 @@ export interface SubmitTransitionProps {
 const MIDPOINT = 0.4;
 const REDUCED_TOTAL = 450;
 
-export function SubmitTransition({ onMidpoint, onDone, duration = 2000, mark = true, label }: SubmitTransitionProps) {
+export function SubmitTransition({ onMidpoint, onDone, duration = 2000, mark = false, label }: SubmitTransitionProps) {
   const mid = useRef(onMidpoint);
   const done = useRef(onDone);
   mid.current = onMidpoint;

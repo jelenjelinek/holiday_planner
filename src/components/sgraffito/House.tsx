@@ -231,7 +231,7 @@ export function MainDoorArt() {
 
 /**
  * The side door leaf (box HOUSE.sideDoor): painted boards laid in a herringbone under a small barred window, iron
- * strap hinges, a lock plate and ring pull. Locked: greyed out with a padlocked hasp across the lock plate.
+ * strap hinges, a lock plate and ring pull. Locked: greyed out, with a heavy iron bar across the door and a big padlock.
  */
 export function SideDoorArt({ locked }: { locked?: boolean }) {
   const clip = `${useId().replace(/[^a-zA-Z0-9_-]/g, '')}-field`;
@@ -253,15 +253,29 @@ export function SideDoorArt({ locked }: { locked?: boolean }) {
         <rect x={10} y={82} width={90} height={124} className="sg-s-board" strokeWidth={1.6} />
         <StrapHinge y={40} len={30} />
         <StrapHinge y={186} len={56} />
-        <rect x={80} y={116} width={14} height={28} rx={2} className="sg-o-iron" stroke="none" />
-        <path d="M87 121.6a2.4 2.4 0 1 1 -0.01 0L89 132H85Z" className="sg-o-stud" stroke="none" />
-        <circle cx={87} cy={158} r={7} className="sg-s-iron" strokeWidth={2.4} />
+        {!locked && (
+          <>
+            <rect x={80} y={116} width={14} height={28} rx={2} className="sg-o-iron" stroke="none" />
+            <path d="M87 121.6a2.4 2.4 0 1 1 -0.01 0L89 132H85Z" className="sg-o-stud" stroke="none" />
+            <circle cx={87} cy={158} r={7} className="sg-s-iron" strokeWidth={2.4} />
+          </>
+        )}
         {locked && (
+          // A heavy iron bar across the whole door, reaching into the stone jambs, held by two staples and a big
+          // padlock hanging from it. It stays black while the rest of the door goes grey.
           <g className="sg-padlock">
-            <rect x={66} y={124} width={36} height={6} rx={2} className="sg-o-iron" stroke="none" />
-            <path d="M93 136V130A6 6 0 0 1 105 130V136" className="sg-s-iron" strokeWidth={3} />
-            <rect x={90} y={136} width={18} height={15} rx={2.5} className="sg-o-iron" stroke="none" />
-            <circle cx={99} cy={143} r={2.2} className="sg-o-stud" />
+            <rect x={-12} y={104} width={134} height={13} rx={2} className="sg-o-iron" stroke="none" />
+            {[-6, 116].map((x) => <circle key={x} cx={x} cy={110.5} r={2.6} className="sg-o-stud" />)}
+            {[14, 92].map((x) => (
+              <g key={x}>
+                <path d={`M${x - 7} 102V98H${x + 7}V102`} className="sg-s-iron" strokeWidth={3.4} />
+                <path d={`M${x - 7} 119V123H${x + 7}V119`} className="sg-s-iron" strokeWidth={3.4} />
+              </g>
+            ))}
+            <path d="M60 132V120A12 12 0 0 1 84 120V132" className="sg-s-iron" strokeWidth={5} />
+            <rect x={52} y={128} width={40} height={32} rx={5} className="sg-o-iron" stroke="none" />
+            <rect x={56} y={132} width={32} height={24} rx={3} className="sg-s-lime" strokeWidth={1.2} opacity={0.35} />
+            <path d="M72 138.6a3.4 3.4 0 1 1 -0.01 0L74.6 151H69.4Z" className="sg-o-stud" stroke="none" />
           </g>
         )}
       </g>
@@ -271,8 +285,8 @@ export function SideDoorArt({ locked }: { locked?: boolean }) {
 
 /**
  * The ground-floor window (box HOUSE.groundWindow, the window in its lower 202 units): the same surround as the upper
- * windows, with larch shutters that close over the panes. As art only they are closed; in the button form they swing
- * open once on their outer hinges and stay open (_scenes.scss).
+ * windows, with larch shutters closed over the panes. In the button form they swing open on their outer hinges on
+ * hover and keyboard focus (_scenes.scss).
  */
 export function ShutteredWindowArt() {
   const slats = (x0: number) => [6, 12, 18, 24, 30, 36, 42, 48].map((dy) => `M${x0 + 3} ${44 + dy}H${x0 + 23}`).join('');
