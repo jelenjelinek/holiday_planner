@@ -97,8 +97,8 @@ $enable-shadows: false;
 .btn-lg { --bs-btn-line-height: 18px; }
 .btn-link, .choice-group .btn, .dropdown-toggle.btn-light { text-transform: none; }
 .btn-link { font-family: $mt-font-body; font-weight: 400; }
-// An icon or spinner before the label sits 8px from it.
-.btn > svg:first-child:not(:only-child), .btn > .spinner-border:first-child:not(:only-child) { margin-right: 8px; vertical-align: -0.15em; }
+// An icon or spinner before the label sits 8px from it (an icon-only button has nothing to space).
+.btn:has(> svg:first-child), .btn:has(> .spinner-border:first-child) { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
 
 // App layout (desktop only). Spacing rhythm: 4, 8, 12, 16, 24, 32, 48 px.
 body { min-width: 1200px; }
