@@ -18,19 +18,21 @@ export function Shopping() {
   const chefs = useShoppingChefs();
   const menus = useShoppingMenus();
   if (!menus.data) return null;
+  const dayList = [...new Set((chefs.data ?? []).map((c) => c.day))];
   const meal = (m: { day: string; slot: string }) => `${t(`days.${m.day}`)} · ${t(`slots.${m.slot}`, { defaultValue: m.slot })}`;
   return (
     <Stack gap={3}>
       <h1 className="h3 mb-0">{t('m.nav.shopping')}</h1>
       <Card>
         <Card.Header><h2 className="h6 mb-0 fw-bold">{t('m.chefsTitle')}</h2></Card.Header>
-        <Table className="mb-0 mgr-table align-middle chefs-table">
-          {/* As on Kitchen: Meal ("Saturday · Dinner"), Chef, Recipe (name, link under it), then the head count. */}
+        {/* As on Kitchen: Meal ("Saturday · Dinner"), Chef, Recipe (name, link under it), then the head count, with the
+            same grey and white day bands (Kitchen's table classes). */}
+        <Table className="mb-0 mgr-table align-middle chefs-table kitchen-table">
           <colgroup><col style={{ width: 190 }} /><col style={{ width: 170 }} /><col /><col style={{ width: 120 }} /></colgroup>
           <thead><tr><th>{t('m.meal')}</th><th>{t('m.chef')}</th><th>{t('m.recipe')}</th><th>{t('m.chefsEaters')}</th></tr></thead>
           <tbody>
-            {(chefs.data ?? []).map((c) => (
-              <tr key={c.mealId}>
+            {(chefs.data ?? []).map((c, i, all) => (
+              <tr key={c.mealId} className={[dayList.indexOf(c.day) % 2 === 1 ? 'kitchen-day-alt' : '', all.findIndex((x) => x.day === c.day) === i ? 'kitchen-day-start' : ''].filter(Boolean).join(' ') || undefined}>
                 <td className="fw-semibold">{meal(c)}</td>
                 <td>{c.chef ?? <span className="text-body-secondary">{t('m.chefsNoChef')}</span>}</td>
                 <td><ChefRecipe c={c} /></td>

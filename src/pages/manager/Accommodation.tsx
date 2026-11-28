@@ -11,10 +11,11 @@ import { FLOOR_PLANS } from '../questionnaire/housePlans';
 /**
  * Accommodation: who sleeps where. Per floor, the plan with each room coloured by how full it is, beside the rooms
  * with every bed: who sleeps in it, a bed held for a wished roommate, or free. On top, the totals and who is coming
- * without a bed yet. People pick their beds in the questionnaire; the organisers can place them by hand here: pick a
- * person (in a bed or without one), then a free bed, or "Take out of bed". A bed held for a wished roommate can be
- * given away; a snorer among non-snorers (or the other way round) needs a confirmation. Ladies-only rooms are the
- * ladies' own: nobody is placed in or out of them here.
+ * without a bed yet. People pick their beds in the questionnaire; the organisers can move them here, like the seats on
+ * Transport: clicking someone's name takes them out of their bed into the waiting room above the rooms; picking
+ * someone there and clicking "free" in a room puts them in that bed. A bed held for a wished roommate can be given
+ * away; a snorer among non-snorers (or the other way round) needs a confirmation. Ladies-only rooms are the ladies'
+ * own: nobody is moved in or out of them here.
  */
 export function Accommodation() {
   const { t } = useTranslation();
@@ -26,21 +27,25 @@ export function Accommodation() {
   const attendees = useAttendees();
   const [focus, setFocus] = useState<string | null>(null);
   const place = useManagerSetBed();
-  // The person being placed: a person id (someone in a bed) or an email (someone without one), with their name.
-  const [picked, setPicked] = useState<{ person: string; name: string; inBed: boolean } | null>(null);
+  // The person in the waiting room being placed: a person id (just taken out of a bed) or an email, with their name
+  // (display names are unique, so the name also finds them in the waiting list).
+  const [picked, setPicked] = useState<{ person: string; name: string } | null>(null);
   // A placement waiting for "Place anyway" (it mixes snorers and non-snorers).
   const [confirm, setConfirm] = useState<{ person: string; bed: { roomId: string; bedIndex: number } } | null>(null);
   if (!trip.data || !beds.data || !holds.data) return null;
-  const send = (person: string, bed: { roomId: string; bedIndex: number } | null, confirmed = false) => {
+  const send = (person: string, bed: { roomId: string; bedIndex: number } | null, confirmed = false, done?: () => void) => {
     place.mutate({ person, bed, confirm: confirmed || undefined }, {
-      onSuccess: () => { setPicked(null); setConfirm(null); },
+      onSuccess: () => { setConfirm(null); if (done) done(); else setPicked(null); },
       onError: (e) => { if (bed && e instanceof ApiError && e.code === 'snore_override') setConfirm({ person, bed }); },
     });
   };
-  // A person as a bubble (a solid badge with the name, like elsewhere), a button that picks them; the picked one in the dark ink.
-  const pickBtn = (person: string, name: string, inBed: boolean) => (
-    <button type="button" className={`badge border-0 ${picked?.person === person ? 'text-bg-secondary' : 'text-bg-primary'}`} aria-pressed={picked?.person === person}
-      title={t('m.accPickTitle', { name })} onClick={() => setPicked(picked?.person === person ? null : { person, name, inBed })}>{name}</button>
+  const isPicked = (person: string, name: string) => !!picked && (picked.person === person || picked.name === name);
+  // Out of the bed into the waiting room, picked there, ready for a free bed.
+  const takeOut = (id: string, name: string) => send(id, null, false, () => setPicked({ person: id, name }));
+  // A person as a bubble (a solid badge with the name, like elsewhere); the picked one in the dark ink.
+  const bubble = (name: string, title: string, onClick: () => void, pressed?: boolean) => (
+    <button type="button" className={`badge border-0 ${pressed ? 'text-bg-secondary' : 'text-bg-primary'}`} aria-pressed={pressed}
+      title={title} disabled={place.isPending} onClick={onClick}>{name}</button>
   );
   const rooms = trip.data.rooms;
   const nameOf = (id: string) => people.data?.[id] ?? '?';
@@ -66,21 +71,17 @@ export function Accommodation() {
         <p className="mb-0">{t('m.accLead')}</p>
         <p className="mb-0">{t('m.accSummary', { taken: beds.data.length, total: totalBeds, held: holds.data.length })}</p>
       </div>
-      {withoutBed.length > 0 && (
-        <Card body className="py-2">
-          <span className="fw-semibold">{t('m.accWithoutBed', { count: withoutBed.length })}:</span>{' '}
-          <span className="d-inline-flex flex-wrap gap-1 align-middle">{withoutBed.map((a) => <span key={a.email}>{pickBtn(a.email, a.name, false)}</span>)}</span>
-        </Card>
-      )}
-      {picked && (
-        <Card body className="py-2 position-sticky top-0" style={{ zIndex: 2 }}>
-          <div className="d-flex align-items-center gap-3 flex-wrap">
-            <span>{t('m.accPlacing', { name: picked.name })}</span>
-            {picked.inBed && <Button size="sm" variant="outline-danger" disabled={place.isPending} onClick={() => send(picked.person, null)}>{t('m.accTakeOut')}</Button>}
-            <Button size="sm" variant="outline-secondary" onClick={() => setPicked(null)}>{t('common.cancel')}</Button>
-          </div>
-        </Card>
-      )}
+      {/* The waiting room: everyone coming without a bed, like the people waiting for a seat on Transport. It stays in
+          view while scrolling the rooms; pick someone, then click "free" in a room. */}
+      <Card body className="py-2 position-sticky top-0" style={{ zIndex: 2 }}>
+        <div className="d-flex align-items-center gap-2 flex-wrap">
+          <span className="fw-semibold">{t('m.accWaiting', { count: withoutBed.length })}</span>
+          {withoutBed.length === 0 ? <span className="small">{t('m.accWaitingNone')}</span>
+            : withoutBed.map((a) => <span key={a.email}>{bubble(a.name, t('m.accPickTitle', { name: a.name }),
+              () => setPicked(isPicked(a.email, a.name) ? null : { person: a.email, name: a.name }), isPicked(a.email, a.name))}</span>)}
+        </div>
+        {picked && <div className="small mt-1">{t('m.accPlacing', { name: picked.name })}</div>}
+      </Card>
       {place.error && !(place.error instanceof ApiError && place.error.code === 'snore_override') && (
         <Alert variant="warning" className="mb-0" dismissible onClose={() => place.reset()}>{errorText(t, place.error)}</Alert>
       )}
@@ -138,12 +139,16 @@ export function Accommodation() {
                           const hold = who ? undefined : held.get(`${r.id}/${i}`);
                           return (
                             <li key={i} className={who ? 'acc-taken' : hold ? 'acc-held' : 'acc-free'}>
-                              {/* Outside ladies-only rooms: pick who sleeps here, or put the picked person in a free (or held) bed. */}
-                              {who ? (r.ladiesOnly ? nameOf(who) : pickBtn(who, nameOf(who), true)) : hold ? t('trip.heldFor', { name: nameOf(hold.forPerson) }) : t('q.bedFree')}
-                              {!who && picked && !r.ladiesOnly && (
-                                <Button variant="link" className="p-0 ms-2 align-baseline small" disabled={place.isPending} aria-label={t('m.accPutHere', { name: picked.name })}
-                                  onClick={() => send(picked.person, { roomId: r.id, bedIndex: i })}>{t('m.accPutHereShort')}</Button>
-                              )}
+                              {/* Outside ladies-only rooms: a name takes that person out into the waiting room; with someone picked
+                                  there, "free" (or a held bed) is a button that puts them in this bed. */}
+                              {who ? (r.ladiesOnly ? nameOf(who) : bubble(nameOf(who), t('m.accTakeOutTitle', { name: nameOf(who) }), () => takeOut(who, nameOf(who))))
+                                : picked && !r.ladiesOnly ? (
+                                  <button type="button" className="btn btn-link link-primary link-underline-opacity-0 link-underline-opacity-100-hover p-0 align-baseline"
+                                    style={{ fontSize: 'inherit' }} disabled={place.isPending} aria-label={t('m.accPlaceHere', { name: picked.name })}
+                                    onClick={() => send(picked.person, { roomId: r.id, bedIndex: i })}>
+                                    {hold ? t('trip.heldFor', { name: nameOf(hold.forPerson) }) : t('q.bedFree')}
+                                  </button>
+                                ) : hold ? t('trip.heldFor', { name: nameOf(hold.forPerson) }) : t('q.bedFree')}
                               {i >= r.beds && <span className="small text-body-secondary"> · {t('q.bedExtra')}</span>}
                             </li>
                           );
