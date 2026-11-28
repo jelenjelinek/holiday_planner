@@ -164,6 +164,11 @@ export function Questionnaire() {
                   ))}
                 </div>
               </Form.Group>
+              {/* "Other" asks what else, in a few words. Unticking it clears the text (on the server). */}
+              {p.activities.includes('other') && (
+                <BlurText id="activity-other" label={t('q.activityOther')} placeholder={t('q.activityOtherPlaceholder')} value={p.activityOther ?? ''}
+                  onSave={(activityOther) => set({ activityOther: activityOther || null })} />
+              )}
               <Choice label={t('q.skipass')} value={p.skipassDays == null ? null : String(p.skipassDays)}
                 options={[1, 2, 0].map((d) => [String(d), skipassAnswer(t, d)])}
                 onChange={(d) => set({ skipassDays: Number(d) as typeof SKIPASS_DAYS[number] })} />

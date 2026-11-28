@@ -7,6 +7,7 @@ import { travelGroupOf } from '../../../shared/routes';
 import type { Participant, RideLeg, Trip } from '../../../shared/types';
 import { useMyId, useMyRide, useTravelGroups } from '../../api/hooks';
 import { dayAnswer } from '../questionnaire/fields';
+import { activitiesText } from '../../lib/activities';
 
 /** Getting there: where I start, my pickup group, how I travel, the days, and my assigned rides. */
 export function TravelCard({ p, trip }: { p: Participant; trip: Trip }) {
@@ -28,6 +29,7 @@ export function TravelCard({ p, trip }: { p: Participant; trip: Trip }) {
     [t('trip.how'), how],
     [t('trip.arrival'), dayAnswer(t, p.arrive)],
     [t('trip.departure'), dayAnswer(t, p.depart)],
+    [t('trip.activities'), activitiesText(t, p)],
   ];
   // What I take along from the office (picked on the Gear step).
   const myId = useMyId();
