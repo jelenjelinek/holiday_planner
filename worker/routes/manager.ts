@@ -7,7 +7,7 @@ import type { AppEnv, Db } from '../env';
 import { employeeImportSchema, managerBedSchema, participantPatchSchema, recipeOf, recipeTitle, seatSchema, shoppingTextSchema, tripSettingsSchema, vehicleAreaSchema } from '../../shared/schema';
 import { groupStarts, ownStart, startGroup, startHubs } from '../../shared/startPlaces';
 import type { AttendeeRow, ChefInput, EmployeeRow, ExcelSyncResult, Kitchen, Overview, SeatArea, SeatPerson, ShoppingMenu, Transport, TransportPerson } from '../../shared/types';
-import { byMealTime, inviteStatus, isEverybodyMeal, menuNeedsSync, type InviteStatus } from '../../shared/constants';
+import { byMealTime, inviteStatus, isVanDriver, isEverybodyMeal, menuNeedsSync, type InviteStatus } from '../../shared/constants';
 import { buildAttendees } from '../services/attendees';
 import { buildSeating, checkSeat, withoutSeat, type Direction } from '../services/seating';
 import { audit } from '../services/audit';
@@ -16,7 +16,7 @@ import { buildWorkbook, loadWorkbookData } from '../services/workbook';
 import { buildKitchen } from '../services/kitchen';
 import { kitchenByPerson, loadPeople } from '../services/people';
 import { buildShoppingList, eatersOf, shoppingTextOf } from '../services/shopping';
-import { saveParticipant } from '../services/participation';
+import { saveParticipant, vanDriverError } from '../services/participation';
 import { fitsRoom, roomSleep } from '../../shared/rooms';
 import { ensureTrip, places } from '../services/trip';
 import { toParticipant } from './mappers';
@@ -88,6 +88,9 @@ manager.patch('/participants/:email', zValidator('json', participantPatchSchema)
   const email = c.req.param('email').toLowerCase();
   if (!email.endsWith('@' + c.env.ALLOWED_EMAIL_DOMAIN)) return c.json({ error: 'bad_email' }, 400);
   const patch = c.req.valid('json');
+  const before = (await db.select({ licence: t.participants.licence }).from(t.participants).where(and(eq(t.participants.tripId, trip.id), eq(t.participants.email, email))))[0];
+  const van = vanDriverError(before, patch);
+  if (van) return c.json({ error: van }, 400);
   const row = await saveParticipant(db, trip.id, email, patch);
   await audit(db, c.get('user').email, 'participant.update', 'participant', email, patch);
   return c.json(toParticipant(row));
@@ -270,7 +273,7 @@ manager.get('/transport', async (c) => {
   };
   const person = (p: (typeof people)[number]): TransportPerson => ({
     email: p.email, name: nameOf(p.email), homePlace: p.homePlace, travelMode: p.travelMode,
-    carSeats: p.carSeats, roofBox: p.roofBox, licence: p.licence, vanDriver: p.vanDriver, rideTo: rideTo(p.email),
+    carSeats: p.carSeats, roofBox: p.roofBox, licence: p.licence, vanDriver: isVanDriver(p), rideTo: rideTo(p.email),
   });
   const body: Transport = {
     groups: groupStarts(people, places).map(({ km: _km, members, ...g }) => ({ ...g, members: members.map(person) })),
@@ -295,7 +298,7 @@ async function seatingData(db: Db, tripId: string) {
       email, name: nameOf(email),
       // The parking-lot area: the departure town (see DEPARTURES), or the typed place when it is not on the map.
       area: p ? departureArea(p) : null,
-      travelMode: p?.travelMode ?? null, licence: p?.licence ?? null, vanDriver: p?.vanDriver ?? false,
+      travelMode: p?.travelMode ?? null, licence: p?.licence ?? null, vanDriver: p ? isVanDriver(p) : false,
       // Wishes are emails of colleagues, or names as typed.
       rideWith: wishes.filter((w) => w.email === email).map((w) => nameOf(w.wishEmail)),
     };

@@ -188,6 +188,7 @@ export const cs: Strings = {
     ladies_room_self_managed: 'Pokoje jen pro ženy si ženy organizují samy, proto tu do nich ani z nich nikoho nepřesouváme.',
     snore_override: 'Tím se chrápající dostane mezi nechrápající (nebo naopak).',
     snore_mismatch: 'Chrápající a nechrápající spí v oddělených pokojích a tento pokoj je toho druhého druhu. Vyberte postel v jiném pokoji.',
+    van_driver_needs_licence: 'Půjčenou dodávku může řídit jen někdo s řidičským průkazem. Nejdřív odpovězte ano na otázku o řidičském průkazu.',
     no_licence: 'Na místo řidiče dodávky může jen někdo s řidičským průkazem.',
     own_travel: 'Tento člověk jede touto cestou po své ose.',
     not_chef: 'Menu tohoto jídla může měnit jen jeho šéfkuchař.',

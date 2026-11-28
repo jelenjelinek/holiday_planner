@@ -188,6 +188,7 @@ export const en = {
     ladies_room_self_managed: 'The ladies organise the ladies-only rooms themselves, so nobody is placed in or out of them here.',
     snore_override: 'This puts a snorer among non-snorers (or the other way round).',
     snore_mismatch: 'Snorers and non-snorers sleep in separate rooms, and this room is of the other kind. Pick a bed in another room.',
+    van_driver_needs_licence: 'Only someone with a driving licence can drive a rented van. Answer yes to the driving licence question first.',
     no_licence: 'Only someone with a driving licence can take the driver seat of a van.',
     own_travel: 'This person travels on their own that way.',
     shift_role_invalid: 'That shift does not exist for this meal.',
