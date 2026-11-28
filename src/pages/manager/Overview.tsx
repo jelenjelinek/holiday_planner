@@ -2,7 +2,7 @@ import { Alert, Button, ButtonGroup, Card, Col, Row, Stack, Table } from 'react-
 import { useRef, useState, type CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { Trip } from '../../../shared/types';
-import { DAY_MS, dragTo, sliderSpan } from '../../lib/registration';
+import { calendarDay, dayPct, dragTo, sliderSpan } from '../../lib/registration';
 import { errorText } from '../../lib/errors';
 import { useMenuSynced, useOverview, useTrip, useUpdateTrip } from '../../api/hooks';
 
@@ -65,12 +65,12 @@ function RegistrationStatus({ trip, fmt, busy, error, onMode, onDates }: {
   const [draft, setDraft] = useState<{ opens: number; closes: number } | null>(null);
   const dates = draft ?? saved;
   const span = sliderSpan(saved.opens, saved.closes, Date.parse(trip.startDate));
-  const days = Math.round((span.max - span.min) / DAY_MS);
-  const dayOf = (ms: number) => Math.round((ms - span.min) / DAY_MS);
+  const days = calendarDay(span.max, span.min);
+  const dayOf = (ms: number) => calendarDay(ms, span.min);
   const iso = (ms: number) => new Date(ms).toISOString();
   const changed = !!draft && (draft.opens !== saved.opens || draft.closes !== saved.closes);
-  // Dates <-> percent of the bar, and a pointer position -> a day.
-  const pct = (ms: number) => Math.min(100, Math.max(0, ((ms - span.min) / (span.max - span.min)) * 100));
+  // Dates <-> percent of the bar (by calendar day, the same for the handles and today), and a pointer position -> a day.
+  const pct = (ms: number) => dayPct(ms, span);
   const bar = useRef<HTMLDivElement>(null);
   const [dragging, setDragging] = useState<'opens' | 'closes' | null>(null);
   const dayAt = (clientX: number) => {
@@ -81,7 +81,8 @@ function RegistrationStatus({ trip, fmt, busy, error, onMode, onDates }: {
   const fmtShort = (ms: number) => new Date(ms).toLocaleDateString(i18n.language, { day: 'numeric', month: 'short' });
   const state = trip.registration;
   const mode = trip.registrationOverride ?? 'auto';
-  const modes = [[null, 'm.auto'], ['open', 'm.openNow'], ['closed', 'm.closeNow']] as const;
+  // Until one is pressed, registration follows the dates. Pressing the one that is on again goes back to the dates.
+  const modes = [['open', 'm.openNow'], ['closed', 'm.closeNow']] as const;
   return (
     <Card className="status-card">
       <Card.Body>
@@ -96,8 +97,10 @@ function RegistrationStatus({ trip, fmt, busy, error, onMode, onDates }: {
             <div><dt>{t('m.closes')}</dt><dd>{fmt(iso(dates.closes))}</dd></div>
           </dl>
           {/* The registration window as Design's editable timeline: drag a handle, or use the keys (arrows: a day,
-              Page Up/Down: a week, Home/End: the ends of the bar). Nothing is saved until the manager confirms. */}
-          <div className={`status-timeline is-editable${dragging ? ' is-dragging' : ''}`} ref={bar}
+              Page Up/Down: a week, Home/End: the ends of the bar). Nothing is saved until the manager confirms with
+              the buttons beside it (the handles show the new dates). */}
+          <div className="d-flex align-items-center gap-3 flex-wrap">
+          <div className={`status-timeline is-editable flex-grow-1${dragging ? ' is-dragging' : ''}`} ref={bar}
             style={{ '--from': `${pct(dates.opens)}%`, '--to': `${pct(dates.closes)}%`, '--pos': `${pct(Date.now())}%` } as CSSProperties}>
             <span className="status-timeline-range" />
             <span className="status-timeline-today"><span className="status-timeline-today-label">{t('m.statusToday')}</span></span>
@@ -121,13 +124,11 @@ function RegistrationStatus({ trip, fmt, busy, error, onMode, onDates }: {
               </button>
             ))}
           </div>
-          {changed && (
-            <div className="d-flex align-items-center gap-2 flex-wrap mt-2" role="status">
-              <span className="small">{t('m.sliderConfirm', { opens: fmt(iso(dates.opens)), closes: fmt(iso(dates.closes)) })}</span>
-              <Button size="sm" disabled={busy} onClick={() => onDates({ registrationOpens: iso(dates.opens), registrationCloses: iso(dates.closes) }, () => setDraft(null))}>{t('m.sliderSave')}</Button>
-              <Button size="sm" variant="outline-secondary" disabled={busy} onClick={() => setDraft(null)}>{t('common.cancel')}</Button>
-            </div>
-          )}
+          <div className="d-flex gap-2">
+            <Button size="sm" disabled={busy || !changed} onClick={() => onDates({ registrationOpens: iso(dates.opens), registrationCloses: iso(dates.closes) }, () => setDraft(null))}>{t('m.sliderSave')}</Button>
+            <Button size="sm" variant="outline-secondary" disabled={busy || !changed} onClick={() => setDraft(null)}>{t('common.cancel')}</Button>
+          </div>
+          </div>
           {error != null && <Alert variant="warning" className="mt-2 mb-0">{errorText(t, error)}</Alert>}
         </div>
         <div className="status-actions">
@@ -135,7 +136,7 @@ function RegistrationStatus({ trip, fmt, busy, error, onMode, onDates }: {
           <ButtonGroup>
             {modes.map(([value, label]) => (
               <Button key={label} variant={trip.registrationOverride === value ? 'primary' : 'outline-primary'} disabled={busy}
-                aria-pressed={trip.registrationOverride === value} onClick={() => onMode(value)}>{t(label)}</Button>
+                aria-pressed={trip.registrationOverride === value} onClick={() => onMode(trip.registrationOverride === value ? null : value)}>{t(label)}</Button>
             ))}
           </ButtonGroup>
           <span className="status-note">{t(`m.modeNote.${mode}`)}</span>

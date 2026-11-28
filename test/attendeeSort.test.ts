@@ -39,3 +39,28 @@ describe('sorting the Attendees table', () => {
     expect(names(sortAttendees(more, 'registeredOn', 'asc', 'en'))).toEqual(['Alpha', 'Beta', 'Gamma']);
   });
 });
+
+describe('sorting the Transport tables', async () => {
+  const { sortRows } = await import('../src/lib/sortRows');
+  const { transportSortValue } = await import('../src/lib/transportSort');
+  const person = (name: string, more: object = {}) => ({ email: `${name}@example.com`, name, homePlace: 'Brno', travelMode: 'ride' as const, carSeats: null, roofBox: false, licence: null, vanDriver: false, rideTo: null, ...more });
+  const people = [
+    person('Dora', { licence: false }),
+    person('Ada', { travelMode: 'car', carSeats: 4 }),
+    person('Cyril', { licence: true, rideTo: { kind: 'van', name: 'Van 1', driver: false } }),
+    person('Bob', { licence: true, vanDriver: true, rideTo: { kind: 'van', name: 'Van 1', driver: true } }),
+    person('Emil', { travelMode: null, homePlace: null }),
+  ];
+  const names = (col: 'name' | 'from' | 'how' | 'licence', dir: 'asc' | 'desc' = 'asc') => sortRows(people, (m) => transportSortValue(m as never, col), dir, 'en', (m) => m.name).map((m) => m.name);
+  it('travel: own cars, then drivers and passengers placed, then people needing a lift; not answered last', () => {
+    expect(names('how')).toEqual(['Ada', 'Bob', 'Cyril', 'Dora', 'Emil']);
+    expect(names('how', 'desc')).toEqual(['Dora', 'Cyril', 'Bob', 'Ada', 'Emil']);
+  });
+  it('licence: van drivers, other licences (own-car drivers have one), no licence; not answered last', () => {
+    expect(names('licence')).toEqual(['Bob', 'Ada', 'Cyril', 'Dora', 'Emil']);
+  });
+  it('start and name', () => {
+    expect(names('from')).toEqual(['Ada', 'Bob', 'Cyril', 'Dora', 'Emil']);
+    expect(names('name', 'desc')).toEqual(['Emil', 'Dora', 'Cyril', 'Bob', 'Ada']);
+  });
+});

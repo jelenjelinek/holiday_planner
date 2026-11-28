@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { withoutRestrictions } from '../../../shared/constants';
 import type { AttendeeRow, AttendeeStatus } from '../../../shared/types';
 import { useAttendees } from '../../api/hooks';
+import { SortableTh } from '../../components/SortableTh';
 import { ATTENDEE_COLUMNS, sortAttendees, type AttendeeColumn, type SortDir } from '../../lib/attendeeSort';
 
 const FILTERS = ['all', 'registered', 'inProgress', 'notGoing'] as const;
@@ -52,18 +53,7 @@ export function Attendees() {
             <thead>
               <tr>
                 {/* Every title sorts by its column (a button, so the keyboard works too); again reverses. */}
-                {ATTENDEE_COLUMNS.map((col) => {
-                  const on = sort.col === col;
-                  return (
-                    <th key={col} aria-sort={on ? (sort.dir === 'asc' ? 'ascending' : 'descending') : 'none'} className="text-nowrap">
-                      <button type="button" className="btn btn-link p-0 text-reset fw-semibold text-decoration-none" onClick={() => sortBy(col)}
-                        title={t(on && sort.dir === 'asc' ? 'm.sortDesc' : 'm.sortAsc')}>
-                        {t(COLUMN_TITLE[col])}
-                        <span aria-hidden="true" className={`ms-1${on ? '' : ' opacity-25'}`}>{on && sort.dir === 'desc' ? '▼' : '▲'}</span>
-                      </button>
-                    </th>
-                  );
-                })}
+                {ATTENDEE_COLUMNS.map((col) => <SortableTh key={col} label={t(COLUMN_TITLE[col])} on={sort.col === col} dir={sort.dir} onSort={() => sortBy(col)} />)}
               </tr>
             </thead>
             <tbody>
