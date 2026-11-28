@@ -58,6 +58,9 @@ export const cs: Strings = {
     recipeNeeded: 'Nejdřív přidejte svůj recept: {{meals}}.', recipeMissingReview: 'Jako šéfkuchař přidejte recept k jídlu: {{meals}}.', recipeAddLink: 'Přidat v kroku {{food}}',
     withdrawn: 'Vaše registrace je zrušená: každý, kdo jede, potřebuje jednu službu ve vaření a jednu v úklidu. Vyberte chybějící službu a v kroku {{review}} registraci odešlete znovu.',
     nickname: 'Jak vám tu mají kolegové říkat? (nepovinné)',
+    noTitle: 'Nakonec nepojedete?', noBodySubmitted: 'Odpověď Ne zruší vaši registraci a vzdáte se:', noBody: 'Odpovědí Ne se vzdáte:',
+    noShifts: 'svých služeb v kuchyni (i receptu k jídlu, které vaříte jako šéfkuchař)', noBed: 'své postele', noSeats: 'svých míst v dodávkách a autech a svého auta v plánu', noGear: 'firemního vybavení, které jste slíbili vézt',
+    noNote: 'Když později znovu zvolíte Ano, nic z toho se nevrátí: mezitím to mohou zabrat jiní.', noYes: 'Ano, nepojedu',
     goingHint: 'Zbytek dotazníku se řídí touto odpovědí.',
     shifts: 'Služby v kuchyni', shiftsNeeded: 'Než budete pokračovat, vyberte si jednu službu ve vaření a jednu v úklidu.', shiftsHint: '1 služba ve vaření a 1 služba v úklidu je povinná pro nás všechny.',
     shiftsChef: 'Můžete se také stát šéfkuchařem, vést partu a vařit pro ostatní.',
@@ -104,8 +107,6 @@ export const cs: Strings = {
   m: {
     excelUpdate: 'Aktualizovat můj Excel', excelUpdating: 'Aktualizuji…', excelOff: 'Zatím nenastaveno: chybí propojení s tabulkou Google zájezdu.', excelUnchanged: 'Od poslední aktualizace se nic nezměnilo.', excelLast: 'Naposledy aktualizováno {{when}}. Aktualizuje se i každou hodinu.', excelNever: 'Zatím neaktualizováno. Aktualizuje se každou hodinu.', excelLastFailed: 'Poslední aktualizace se nepovedla. Zkuste to později.', excelOpen: 'Otevřít tabulku',
     menuChanges: 'Změny receptů od šéfkuchařů', menuChangesHint: 'Suroviny se negenerují znovu. Projděte nový recept s šéfkuchařem, upravte nákup a pak označte jako vyřešené.',
-    placesHint: 'Pomoc a Úklid ukazují obsazená místa / počet míst u jídla. Když přijede víc lidí, počet míst zvyšte; nemůže klesnout pod už obsazená místa.',
-    placesHelpers: 'Místa na pomoc, {{meal}}', placesCleaners: 'Místa na úklid, {{meal}}', placesMin_one: 'Aspoň {{count}} (už obsazeno)', placesMin_few: 'Aspoň {{count}} (už obsazeno)', placesMin_other: 'Aspoň {{count}} (už obsazeno)',
     recipe: 'Recept', recipeOpen: 'Otevřít recept', recipeServes_one: 'Recept na {{count}} porci', recipeServes_few: 'Recept na {{count}} porce', recipeServes_other: 'Recept na {{count}} porcí',
     menuBy: '{{name}}, {{when}}', menuSynced: 'Suroviny vyřešeny', menuChanged: 'změněný recept',
     seatTitle: 'Vozidla', seatTo: 'Do Scuolu', seatBack: 'Zpět domů', seatWaiting: 'Čekají na místo', seatNobody: 'Všichni mají místo.',
@@ -167,7 +168,6 @@ export const cs: Strings = {
     satorWords: 'SATOR AREPO TENET OPERA ROTAS', satorReads: 'se čte stejně všemi směry.', satorCheck: 'Zkontrolujte, že vaše odpovědi sedí, a odešlete je.',
   },
   errors: {
-    places_below_taken: 'Na tuto službu je už přihlášeno víc lidí. Zvolte aspoň tolik míst, nebo nejdřív někoho přesuňte.', places_invalid: 'Zadejte celý počet míst od 0 do 30.',
     recipe_required: 'Jako šéfkuchař nejdřív přidejte recept ke svému jídlu (krok Jídlo a kuchyně).',
     excel_off: 'Propojení s tabulkou Google zatím není nastavené.', excel_busy: 'Tabulka se právě aktualizovala. Zkuste to za minutu.', excel_failed: 'Aktualizace tabulky se nepovedla. Zkuste to později.',
     recipe_invalid: 'Přidejte buď odkaz na recept (https://…), nebo text receptu s celým počtem porcí.',

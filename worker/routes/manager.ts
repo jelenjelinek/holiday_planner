@@ -1,9 +1,9 @@
 import { zValidator } from '@hono/zod-validator';
-import { and, eq, ne, sql } from 'drizzle-orm';
+import { and, eq, ne } from 'drizzle-orm';
 import { Hono } from 'hono';
 import * as t from '../db/schema';
 import type { AppEnv, Db } from '../env';
-import { employeeImportSchema, mealPlacesSchema, participantPatchSchema, recipeOf, recipeTitle, seatSchema, SHOPPING_LINES, SHOPPING_MAX_LINES, shoppingLineSchema, tripSettingsSchema, vehicleAreaSchema } from '../../shared/schema';
+import { employeeImportSchema, participantPatchSchema, recipeOf, recipeTitle, seatSchema, SHOPPING_LINES, SHOPPING_MAX_LINES, shoppingLineSchema, tripSettingsSchema, vehicleAreaSchema } from '../../shared/schema';
 import { groupStarts, ownStart, startGroup, startHubs } from '../../shared/startPlaces';
 import type { AttendeeRow, ChefInput, EmployeeRow, ExcelSyncResult, Kitchen, Overview, SeatArea, SeatPerson, ShoppingLine, ShoppingMenu, Transport, TransportPerson } from '../../shared/types';
 import { attendeeStatus, byMealTime, isEverybodyMeal, menuNeedsSync } from '../../shared/constants';
@@ -416,33 +416,4 @@ manager.post('/excel/sync', async (c) => {
   if (outcome === 'failed') return c.json({ error: 'excel_failed' }, 502);
   await audit(db, c.get('user').email, 'excel.sync', 'excel', null, { outcome });
   return c.json({ ...(await excelStatus(c.env, db)), outcome } satisfies ExcelSyncResult);
-});
-
-/**
- * A manager changes a meal's cooking-helper and cleaning places (e.g. more people registered than planned). Never fewer
- * than already taken: the update itself checks the count, so a shift picked at the same moment cannot be squeezed out.
- */
-manager.patch('/meals/:id/places', zValidator('json', mealPlacesSchema, (r, c) => {
-  if (!r.success) return c.json({ error: 'places_invalid' }, 400);
-}), async (c) => {
-  const db = c.get('db');
-  const trip = await ensureTrip(db);
-  const mealId = c.req.param('id');
-  const { helpers, cleaners } = c.req.valid('json');
-  const meal = (await db.select().from(t.meals).where(and(eq(t.meals.tripId, trip.id), eq(t.meals.id, mealId))))[0];
-  // The whole-house clean-up is everybody's (no places); a meal nobody cooks has no helper places to change.
-  if (!meal || isEverybodyMeal(meal) || (helpers !== undefined && meal.needCook < 1)) return c.json({ error: 'not_found' }, 404);
-  const taken = (role: 'cook' | 'clean') =>
-    sql`(SELECT COUNT(*) FROM ${t.shifts} WHERE ${t.shifts.tripId} = ${trip.id} AND ${t.shifts.mealId} = ${mealId} AND ${t.shifts.role} = ${role})`;
-  const updated = await db.update(t.meals)
-    .set({ ...(helpers !== undefined ? { needCook: helpers + 1 } : {}), ...(cleaners !== undefined ? { needClean: cleaners } : {}) })
-    .where(and(
-      eq(t.meals.tripId, trip.id), eq(t.meals.id, mealId),
-      ...(helpers !== undefined ? [sql`${taken('cook')} <= ${helpers}`] : []),
-      ...(cleaners !== undefined ? [sql`${taken('clean')} <= ${cleaners}`] : []),
-    ))
-    .returning({ needCook: t.meals.needCook, needClean: t.meals.needClean });
-  if (!updated.length) return c.json({ error: 'places_below_taken' }, 409);
-  await audit(db, c.get('user').email, 'meal.places', 'meal', mealId, { helpers, cleaners });
-  return c.json({ id: mealId, helpers: Math.max(0, updated[0]!.needCook - 1), cleaners: updated[0]!.needClean });
 });

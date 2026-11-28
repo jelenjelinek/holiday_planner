@@ -4,7 +4,7 @@ import { Alert } from 'react-bootstrap';
 import { useTranslation } from 'react-i18next';
 import { gearName } from '../../lib/seedText';
 import { Link } from 'react-router';
-import { withoutRestrictions } from '../../../shared/constants';
+import { byMealTime, withoutRestrictions } from '../../../shared/constants';
 import { mealsMissingRecipe } from '../../../shared/schema';
 import type { Participant, People, Trip } from '../../../shared/types';
 import { useBeds, useMyId, useMyRideMates, useMyRoommates, useMyShifts } from '../../api/hooks';
@@ -53,7 +53,7 @@ export function ReviewStep({ p, trip, people }: { p: Participant; trip: Trip; pe
       [t('q.rideMatesShort'), (rideMates.data?.people ?? []).map((e) => people[e] ?? e).join(', ') || '—'],
       [t('q.diet'), [withoutRestrictions(p.diet) ? t('q.dietNone') : p.diet.filter((d) => d !== 'none').map((d) => t(`diets.${d}`)).join(', '), p.allergy].filter(Boolean).join(', ')],
       [t('q.drinks'), p.drinks.map((d) => t(`drinks.${d}`)).join(', ') || '—'],
-      [t('q.shifts'), my.map((s) => { const m = meal(s.mealId); return m ? `${t(`days.${m.day}`)} ${t(`slots.${m.slot}`, { defaultValue: m.slot })} · ${t(`q.${s.role}`)}` : ''; }).filter(Boolean).join('; ') || '—'],
+      [t('q.shifts'), [...my].sort((a, b) => { const ma = meal(a.mealId), mb = meal(b.mealId); return ma && mb ? byMealTime(ma, mb) : 0; }).map((s) => { const m = meal(s.mealId); return m ? `${t(`days.${m.day}`)} ${t(`slots.${m.slot}`, { defaultValue: m.slot })} · ${t(`q.${s.role}`)}` : ''; }).filter(Boolean).join('; ') || '—'],
       [t('q.roommates'), (mates.data?.people ?? []).map((e) => people[e] ?? e).join(', ') || '—'],
       [t('q.bed'), room ? `${room.name} · ${bed!.bedIndex + 1}` : '—'],
       [t('q.gearCarry'), trip.gear.filter((g) => !!myId && g.carrier === myId).map((g) => gearName(t, g)).join(', ') || '—'],
@@ -68,7 +68,7 @@ export function ReviewStep({ p, trip, people }: { p: Participant; trip: Trip; pe
       {noRecipe.length > 0 && (
         <Alert variant="warning">
           {t('q.recipeMissingReview', { meals: mealNames(t, noRecipe) })}{' '}
-          <Link to="/questionnaire?step=food">{t('q.recipeAddLink', { food: t('q.steps.food') })}</Link>
+          <Link to={`/questionnaire?step=food#recipe-${noRecipe[0]!.id}`}>{t('q.recipeAddLink', { food: t('q.steps.food') })}</Link>
         </Alert>
       )}
       <dl className="row mb-0 review-list">

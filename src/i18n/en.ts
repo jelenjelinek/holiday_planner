@@ -56,6 +56,9 @@ export const en = {
     recipeNeeded: 'Add your recipe first: {{meals}}.', recipeMissingReview: 'As the chef, add the recipe for: {{meals}}.', recipeAddLink: 'Add it in {{food}}',
     withdrawn: 'Your registration is withdrawn: everyone who comes needs one cooking and one cleaning shift. Pick the missing shift, then submit again in the {{review}} step.',
     nickname: 'What should colleagues call you here? (optional)',
+    noTitle: 'Not coming after all?', noBodySubmitted: 'Answering No withdraws your registration and gives up:', noBody: 'Answering No gives up:',
+    noShifts: 'your kitchen shifts (and the recipe of any meal you cook as chef)', noBed: 'your bed', noSeats: 'your seats in the vans and cars, and your own car on the plan', noGear: 'the office gear you said you would carry',
+    noNote: 'Choosing Yes again later does not bring them back: others may have taken them.', noYes: 'Yes, I am not coming',
     goingHint: 'The rest of the questionnaire follows from this answer.',
     shifts: 'Kitchen shifts', shiftsNeeded: 'Pick one cooking shift and one cleaning shift to continue.', shiftsHint: '1 cooking shift & 1 cleaning shift is mandatory for all of us.',
     shiftsChef: 'You can also serve as a chef, lead a crew and cook for others.',
@@ -102,8 +105,6 @@ export const en = {
   m: {
     excelUpdate: 'Update my Excel', excelUpdating: 'Updating…', excelOff: 'Not set up yet: the connection to the trip\'s Google Sheet is missing.', excelUnchanged: 'Nothing has changed since the last update.', excelLast: 'Last updated {{when}}. Also updated every hour.', excelNever: 'Not updated yet. Updated every hour.', excelLastFailed: 'The last update failed. Try again later.', excelOpen: 'Open the sheet',
     menuChanges: 'Recipe changes from chefs', menuChangesHint: 'Ingredients are not regenerated. Go through each new recipe with its chef, update the shopping, then mark it synced.',
-    placesHint: 'Help and Cleaning show places taken / places per meal. Change the number of places if more people come; it cannot go below the places already taken.',
-    placesHelpers: 'Help places, {{meal}}', placesCleaners: 'Cleaning places, {{meal}}', placesMin_one: 'At least {{count}} (already taken)', placesMin_few: 'At least {{count}} (already taken)', placesMin_other: 'At least {{count}} (already taken)',
     recipe: 'Recipe', recipeOpen: 'Open recipe', recipeServes_one: 'Recipe for {{count}} serving', recipeServes_few: 'Recipe for {{count}} servings', recipeServes_other: 'Recipe for {{count}} servings',
     menuBy: 'by {{name}}, {{when}}', menuSynced: 'Ingredients synced', menuChanged: 'recipe changed',
     seatTitle: 'Vehicles', seatTo: 'To Scuol', seatBack: 'Back home', seatWaiting: 'Waiting for a seat', seatNobody: 'Everyone has a seat.',
@@ -165,7 +166,6 @@ export const en = {
     satorWords: 'SATOR AREPO TENET OPERA ROTAS', satorReads: 'reads the same in every direction.', satorCheck: 'Check that your answers do too, then submit.',
   },
   errors: {
-    places_below_taken: 'More people are already signed up for that shift. Choose at least that many places, or move someone first.', places_invalid: 'Enter a whole number of places from 0 to 30.',
     recipe_required: 'As a chef, add the recipe for your meal first (step Food & kitchen).',
     excel_off: 'The Google Sheet connection is not set up yet.', excel_busy: 'The sheet was updated a moment ago. Try again in a minute.', excel_failed: 'Updating the sheet failed. Try again later.',
     recipe_invalid: 'Add either a recipe link (https://…) or the recipe text with a whole number of servings.',

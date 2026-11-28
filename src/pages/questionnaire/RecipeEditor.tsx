@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { useLocation } from 'react-router';
 import { Button, Card, Form, Stack } from 'react-bootstrap';
 import { useTranslation } from 'react-i18next';
 import { RECIPE_MAX_NAME, RECIPE_MAX_SERVINGS, RECIPE_MAX_TEXT, recipeOf, recipeSchema, type Recipe } from '../../../shared/schema';
@@ -19,6 +20,14 @@ export function RecipeEditor({ slot, mealName, locked, confirmRemove }: {
 }) {
   const { t } = useTranslation();
   const setRecipe = useSetRecipe();
+  // A link to #recipe-<meal> (the Review step's "Add it") scrolls here and puts the cursor in the first field.
+  const { hash, key: locationKey } = useLocation();
+  const first = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    if (hash !== `#recipe-${slot.id}`) return;
+    first.current?.closest('.card')?.scrollIntoView({ block: 'start' });
+    first.current?.focus({ preventScroll: true });
+  }, [hash, locationKey, slot.id]);
   const saved = recipeOf(slot);
   const [kind, setKind] = useState<Kind>(saved?.kind ?? 'link');
   const [url, setUrl] = useState(saved?.kind === 'link' ? saved.url : '');
@@ -55,14 +64,14 @@ export function RecipeEditor({ slot, mealName, locked, confirmRemove }: {
   };
 
   return (
-    <Card body className="mt-3">
+    <Card body className="mt-3" id={`recipe-${slot.id}`}>
       <h4 className="h6">{t('q.recipeTitle', { meal: mealName })}</h4>
       <p className="small mb-2">{t('q.recipeHint')}</p>
       <fieldset disabled={locked || setRecipe.isPending}>
         <Stack gap={2}>
           <Form.Group controlId={`recipe-${slot.id}-name`}>
             <Form.Label className="small fw-semibold mb-1">{t('q.recipeName')}</Form.Label>
-            <Form.Control maxLength={RECIPE_MAX_NAME} placeholder={t('q.recipeNamePlaceholder')} value={name} onChange={(e) => setName(e.target.value)} />
+            <Form.Control ref={first} maxLength={RECIPE_MAX_NAME} placeholder={t('q.recipeNamePlaceholder')} value={name} onChange={(e) => setName(e.target.value)} />
           </Form.Group>
           <div>
             {(['link', 'text'] as const).map((k) => (
@@ -73,7 +82,7 @@ export function RecipeEditor({ slot, mealName, locked, confirmRemove }: {
           {kind === 'link' ? (
             <Form.Group controlId={`recipe-${slot.id}-url`}>
               <Form.Label className="small fw-semibold mb-1">{t('q.recipeUrl')}</Form.Label>
-              <Form.Control type="url" inputMode="url" placeholder="https://" maxLength={500} value={url} isInvalid={urlBad}
+              <Form.Control type="url" inputMode="url" placeholder="https://" aria-label={t('q.recipeUrl')} maxLength={500} value={url} isInvalid={urlBad}
                 onChange={(e) => setUrl(e.target.value)} onBlur={() => url.trim() && setTouched(true)} />
               <Form.Control.Feedback type="invalid">{t('q.recipeUrlInvalid')}</Form.Control.Feedback>
             </Form.Group>

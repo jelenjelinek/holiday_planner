@@ -41,6 +41,8 @@ export function Questionnaire() {
   });
   const startOver = useStartOver();
   const [confirmStartOver, setConfirmStartOver] = useState(false);
+  // Switching from Yes to No gives up shifts, bed, seats, gear and a chef's recipe on the server: ask first.
+  const [confirmNo, setConfirmNo] = useState(false);
   // Bumped on start over: remounts the step so no typed-in text survives from before.
   const [fresh, setFresh] = useState(0);
   const doStartOver = () => startOver.mutate(undefined, {
@@ -59,7 +61,7 @@ export function Questionnaire() {
   // Follow ?step= on every navigation, also a repeated click on the same link (the location key changes each time).
   const location = useLocation();
   useEffect(() => {
-    if (urlStep >= 0) { setStep(urlStep); window.scrollTo({ top: 0 }); }
+    if (urlStep >= 0) { setStep(urlStep); if (!location.hash) window.scrollTo({ top: 0 }); }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- run per navigation, not per render
   }, [location.key]);
   if (!me.data || !trip.data) return null;
@@ -144,7 +146,7 @@ export function Questionnaire() {
         <fieldset disabled={locked} key={fresh}>
           {STEPS[current] === 'attend' ? (
             <Stack gap={3}>
-              <LeadChoice label={t('q.going')} hint={t('q.goingHint')} value={p.going} options={GOING.map((v) => [v, t(`q.${v}`)])} onChange={(going) => set({ going: going as typeof GOING[number] })} />
+              <LeadChoice label={t('q.going')} hint={t('q.goingHint')} value={p.going} options={GOING.map((v) => [v, t(`q.${v}`)])} onChange={(going) => (going === 'no' && p.going === 'yes' ? setConfirmNo(true) : set({ going: going as typeof GOING[number] }))} />
               {/* The app calls everyone by the nickname from the employee list; only people it gives none may pick one. */}
               {user.data && !user.data.listNickname && (
                 <BlurText id="nickname" label={t('q.nickname')} placeholder={user.data.name} value={p.nickname ?? ''}
@@ -212,6 +214,20 @@ export function Questionnaire() {
         )}
         {submit.error && <Alert variant="warning" className="mt-3">{errorText(t, submit.error)}</Alert>}
       </Card>
+      <Modal show={confirmNo} onHide={() => setConfirmNo(false)} centered>
+        <Modal.Header closeButton><Modal.Title as="h2" className="h5">{t('q.noTitle')}</Modal.Title></Modal.Header>
+        <Modal.Body>
+          <p className="mb-2">{t(p.submittedAt ? 'q.noBodySubmitted' : 'q.noBody')}</p>
+          <ul className="mb-2">
+            {(['noShifts', 'noBed', 'noSeats', 'noGear'] as const).map((k) => <li key={k}>{t(`q.${k}`)}</li>)}
+          </ul>
+          <p className="mb-0">{t('q.noNote')}</p>
+        </Modal.Body>
+        <Modal.Footer>
+          <Button variant="outline-secondary" onClick={() => setConfirmNo(false)}>{t('common.cancel')}</Button>
+          <Button variant="danger" onClick={() => { setConfirmNo(false); set({ going: 'no' }); }}>{t('q.noYes')}</Button>
+        </Modal.Footer>
+      </Modal>
       <Modal show={confirmStartOver} onHide={() => setConfirmStartOver(false)} centered>
         <Modal.Header closeButton><Modal.Title as="h2" className="h5">{t('q.startOverConfirm')}</Modal.Title></Modal.Header>
         <Modal.Body>
