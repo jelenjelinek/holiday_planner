@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { ParticipantPatch, Recipe } from '../../shared/schema';
+import type { RoomSleep } from '../../shared/rooms';
 import type { ShiftRole } from '../../shared/constants';
 import type { ChefInput, ExcelStatus, ExcelSyncResult, WishedBy, Wishes, AttendeeRow, Seating, ShoppingMenu, BedHold, BedTaken, MyRide, EmployeeRow, Kitchen, Me, Overview, Participant, People, PersonId, StartGroupCount, Transport, TravelGroupCount, Trip } from '../../shared/types';
 import { api, ApiError } from './client';
@@ -68,9 +69,14 @@ export const useSeating = (direction: 'to' | 'back') =>
   useQuery({ queryKey: ['m', 'seating', direction], queryFn: () => api<Seating>(`/manager/seating?direction=${direction}`) });
 export const useTransport = () => useQuery({ queryKey: ['m', 'transport'], queryFn: () => api<Transport>('/manager/transport') });
 export const useShoppingMenus = () => useQuery({ queryKey: ['m', 'shoppingMenus'], queryFn: () => api<ShoppingMenu[]>('/manager/shopping/menus') });
-export const useSaveShoppingLine = () =>
-  useWrite(({ mealId, line, ...body }: { mealId: string; line: number; item: string; qty: number | null; unit: string; shop: string }) =>
-    api(`/manager/shopping/menus/${encodeURIComponent(mealId)}/lines/${line}`, { method: 'PUT', body }), [['m', 'shoppingMenus']]);
+/** A manager places someone (person id or email) in a bed, or (bed null) out of theirs; confirm: snorer override. */
+export const useManagerSetBed = () =>
+  useWrite((v: { person: string; bed: { roomId: string; bedIndex: number } | null; confirm?: boolean }) =>
+    api('/manager/beds', { method: 'PUT', body: v }), [['beds'], ['bedHolds'], ['m']]);
+/** Save a meal's shopping list (free text). */
+export const useSaveShoppingText = () =>
+  useWrite(({ mealId, text }: { mealId: string; text: string }) =>
+    api(`/manager/shopping/menus/${encodeURIComponent(mealId)}/text`, { method: 'PUT', body: { text } }), [['m', 'shoppingMenus'], ['m', 'excel']]);
 /** What each chef gave during registration, meal by meal, with the expected head count (Shopping page). */
 export const useShoppingChefs = () => useQuery({ queryKey: ['m', 'shoppingChefs'], queryFn: () => api<ChefInput[]>('/manager/shopping/chefs') });
 export const useExcelStatus = () => useQuery({ queryKey: ['m', 'excel'], queryFn: () => api<ExcelStatus>('/manager/excel') });
@@ -129,6 +135,8 @@ export const useInvited = () => useQuery({ queryKey: ['invited'], queryFn: () =>
 export const useKitchenCrews = () => useQuery({ queryKey: ['kitchen'], queryFn: () => api<Kitchen>('/kitchen') });
 export const useBeds = () => useQuery({ queryKey: ['beds'], queryFn: () => api<BedTaken[]>('/beds') });
 export const useMyRide = () => useQuery({ queryKey: ['myRide'], queryFn: () => api<MyRide>('/me/ride') });
+/** Per room, how many sleepers snore and how many do not (refreshed with the beds). */
+export const useRoomSleep = () => useQuery({ queryKey: ['beds', 'sleep'], queryFn: () => api<Record<string, RoomSleep>>('/room-sleep') });
 export const useBedHolds = () => useQuery({ queryKey: ['bedHolds'], queryFn: () => api<BedHold[]>('/bed-holds') });
 export const useMyShifts = () => useQuery({ queryKey: ['myShifts'], queryFn: () => api<{ mealId: string; role: ShiftRole }[]>('/me/shifts') });
 /** Who picked me as a roommate or travel companion. */

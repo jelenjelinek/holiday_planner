@@ -11,6 +11,7 @@ import type { BedHold, BedTaken, Kitchen, Me, MyRide, People, PersonId, RideLeg,
 import { kitchenByPerson, loadPeople, personIdOf, wishIn, wishOut, type PeopleIndex } from '../services/people';
 import { audit } from '../services/audit';
 import { bedHolds } from '../services/beds';
+import { fitsRoom, mayUseLadiesRoom, roomSleep } from '../../shared/rooms';
 import { buildKitchen } from '../services/kitchen';
 import { clearMenus, hasRequiredShifts, releaseEverything, saveParticipant, validateShifts } from '../services/participation';
 import { ensureTrip, places, registrationState } from '../services/trip';
@@ -137,10 +138,25 @@ async function holdsFor(db: Db, tripId: string) {
     db.select().from(t.rooms).where(eq(t.rooms.tripId, tripId)),
     db.select().from(t.bedAssignments).where(eq(t.bedAssignments.tripId, tripId)),
     db.select().from(t.roommateWishes).where(eq(t.roommateWishes.tripId, tripId)),
-    db.select({ email: t.participants.email, going: t.participants.going, ladiesRoom: t.participants.ladiesRoom }).from(t.participants).where(eq(t.participants.tripId, tripId)),
+    db.select({ email: t.participants.email, going: t.participants.going, ladiesRoom: t.participants.ladiesRoom, snores: t.participants.snores }).from(t.participants).where(eq(t.participants.tripId, tripId)),
   ]);
   return bedHolds(rooms, beds, wishes, people);
 }
+
+/** Who snores, by email (people who have not answered do not). */
+async function snorers(db: Db, tripId: string) {
+  const rows = await db.select({ email: t.participants.email }).from(t.participants).where(and(eq(t.participants.tripId, tripId), eq(t.participants.snores, true)));
+  const set = new Set(rows.map((r) => r.email));
+  return (email: string) => set.has(email);
+}
+
+/** Per room, how many sleepers snore and how many do not (no names): the bed picker's snoring / non-snoring marks. */
+attendee.get('/room-sleep', async (c) => {
+  const db = c.get('db');
+  const trip = await ensureTrip(db);
+  const [beds, snores] = await Promise.all([db.select().from(t.bedAssignments).where(eq(t.bedAssignments.tripId, trip.id)), snorers(db, trip.id)]);
+  return c.json(roomSleep(beds, snores));
+});
 
 /** My seats to Scuol and back, as far as the organisers have assigned them. */
 attendee.get('/me/ride', async (c) => {
@@ -409,11 +425,15 @@ attendee.put('/me/bed', zValidator('json', bedSchema), async (c) => {
   if (p?.going !== 'yes') return c.json({ error: 'not_going' }, 409);
   const room = (await db.select().from(t.rooms).where(and(eq(t.rooms.tripId, trip.id), eq(t.rooms.id, bed.roomId))))[0];
   if (!room || bed.bedIndex >= room.beds + room.extraBeds) return c.json({ error: 'bed_invalid' }, 400);
+  if (room.ladiesOnly && !mayUseLadiesRoom(p)) return c.json({ error: 'ladies_only' }, 409);
   const taken = await db.select().from(t.bedAssignments)
     .where(and(eq(t.bedAssignments.tripId, trip.id), eq(t.bedAssignments.roomId, bed.roomId), eq(t.bedAssignments.bedIndex, bed.bedIndex)));
   if (taken[0] && taken[0].email !== user.email) return c.json({ error: 'bed_taken' }, 409);
   const held = (await holdsFor(db, trip.id)).find((h) => h.roomId === bed.roomId && h.bedIndex === bed.bedIndex);
   if (held && held.forEmail !== user.email) return c.json({ error: 'bed_held' }, 409);
+  // Snorers and non-snorers sleep apart: the room's other sleepers decide (an empty room fits anyone).
+  const others = roomSleep(await db.select().from(t.bedAssignments).where(eq(t.bedAssignments.tripId, trip.id)), await snorers(db, trip.id), user.email);
+  if (!fitsRoom(others[bed.roomId], !!p.snores)) return c.json({ error: 'snore_mismatch' }, 409);
   try {
     await db.batch([clear, db.insert(t.bedAssignments).values({ tripId: trip.id, roomId: bed.roomId, bedIndex: bed.bedIndex, email: user.email })]);
   } catch {

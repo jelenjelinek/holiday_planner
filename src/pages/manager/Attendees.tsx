@@ -4,20 +4,29 @@ import { useTranslation } from 'react-i18next';
 import { withoutRestrictions } from '../../../shared/constants';
 import type { AttendeeRow, AttendeeStatus } from '../../../shared/types';
 import { useAttendees } from '../../api/hooks';
+import { ATTENDEE_COLUMNS, sortAttendees, type AttendeeColumn, type SortDir } from '../../lib/attendeeSort';
 
 const FILTERS = ['all', 'registered', 'inProgress', 'notGoing'] as const;
 type Filter = (typeof FILTERS)[number];
 const STATUS_BADGE: Record<AttendeeStatus, string> = { registered: 'success', inProgress: 'warning', notGoing: 'secondary' };
 
-/** Everyone who has started registering, alphabetical by surname, with their answers in short. */
+/** Column titles (i18n keys), in the order of ATTENDEE_COLUMNS. */
+const COLUMN_TITLE: Record<AttendeeColumn, string> = {
+  name: 'm.attName', status: 'm.attStatusCol', registeredOn: 'm.attRegisteredOn', days: 'm.attDays', from: 'm.attFrom',
+  travel: 'm.attTravel', room: 'm.attRoom', chef: 'm.attChef', kitchen: 'm.attKitchen', diet: 'm.attDiet',
+};
+
+/** Everyone who has started registering, by name (or by the column clicked), with their answers in short. */
 export function Attendees() {
   const { t, i18n } = useTranslation();
   const list = useAttendees();
   const [filter, setFilter] = useState<Filter>('all');
+  const [sort, setSort] = useState<{ col: AttendeeColumn; dir: SortDir }>({ col: 'name', dir: 'asc' });
   if (!list.data) return null;
+  const sortBy = (col: AttendeeColumn) => setSort((s) => ({ col, dir: s.col === col && s.dir === 'asc' ? 'desc' : 'asc' }));
   const rows = list.data;
   const count = (f: Filter) => (f === 'all' ? rows.length : rows.filter((r) => r.status === f).length);
-  const shown = filter === 'all' ? rows : rows.filter((r) => r.status === filter);
+  const shown = sortAttendees(filter === 'all' ? rows : rows.filter((r) => r.status === filter), sort.col, sort.dir, i18n.language);
   // A day not answered yet shows as "?" next to the one that is ("Sat – ?").
   const day = (v: string | null) => (v ? t(`m.daysShort.${v}`, { defaultValue: v }) : '?');
   // "27 Nov" / "27. 11." (en-GB: day before month, never the ambiguous 11/27).
@@ -42,8 +51,19 @@ export function Attendees() {
           <Table hover responsive className="mb-0 mgr-table attendee-table align-middle">
             <thead>
               <tr>
-                <th>{t('m.attName')}</th><th>{t('m.attStatusCol')}</th><th>{t('m.attRegisteredOn')}</th><th>{t('m.attDays')}</th><th>{t('m.attFrom')}</th>
-                <th>{t('m.attTravel')}</th><th>{t('m.attRoom')}</th><th>{t('m.attChef')}</th><th>{t('m.attKitchen')}</th><th>{t('m.attDiet')}</th>
+                {/* Every title sorts by its column (a button, so the keyboard works too); again reverses. */}
+                {ATTENDEE_COLUMNS.map((col) => {
+                  const on = sort.col === col;
+                  return (
+                    <th key={col} aria-sort={on ? (sort.dir === 'asc' ? 'ascending' : 'descending') : 'none'} className="text-nowrap">
+                      <button type="button" className="btn btn-link p-0 text-reset fw-semibold text-decoration-none" onClick={() => sortBy(col)}
+                        title={t(on && sort.dir === 'asc' ? 'm.sortDesc' : 'm.sortAsc')}>
+                        {t(COLUMN_TITLE[col])}
+                        <span aria-hidden="true" className={`ms-1${on ? '' : ' opacity-25'}`}>{on && sort.dir === 'desc' ? '▼' : '▲'}</span>
+                      </button>
+                    </th>
+                  );
+                })}
               </tr>
             </thead>
             <tbody>

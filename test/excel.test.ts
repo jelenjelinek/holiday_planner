@@ -103,7 +103,7 @@ async function seedTrip() {
   await call('/me/bed', { as: echo, method: 'PUT', body: { roomId: 'manader', bedIndex: 1 } });
   await call('/me/gear', { as: echo, method: 'PUT', body: { itemIds: ['g1'] } });
   await call('/manager/seats', { as: M, method: 'PUT', body: { direction: 'to', email: echo, vehicleId: 'v1', seatIndex: 2 } });
-  await call('/manager/shopping/menus/mon-d/lines/0', { as: M, method: 'PUT', body: { item: 'Beef', qty: 4, unit: 'kg', shop: 'CZ' } });
+  await call('/manager/shopping/menus/mon-d/text', { as: M, method: 'PUT', body: { text: 'Beef 4 kg (CZ)\nOnions 2 kg' } });
 }
 
 describe('the workbook', () => {
@@ -122,7 +122,9 @@ describe('the workbook', () => {
     expect(find('Transport', (r) => r[6] === 'Echo Example')).toEqual(['to Scuol', 'Cargo van', 'cargo', expect.any(String), 3, 'passenger', 'Echo Example', 'echo.example@maptiler.com']);
     expect(find('Transport', (r) => r[0] === 'back home' && r[6] === 'Echo Example')![5]).toBe('waiting for a seat');
     expect(find('Kitchen', (r) => r[0] === 'Mon · Dinner')).toEqual(expect.arrayContaining(['Goulash', '=SUM(A1) is text here', 20, 'Echo Example']));
-    expect(tab('Shopping').slice(1)).toEqual([['Mon · Dinner', 'Goulash', 'Echo Example', 'Beef', 4, 'kg', 'CZ']]);
+    // Per meal with a recipe: day, meal, chef, recipe, head count and the managers' shopping list (free text).
+    expect(tab('Shopping')[0]).toEqual(['Day', 'Meal', 'Chef', 'Recipe', 'Head count', 'Shopping list']);
+    expect(tab('Shopping').slice(1)).toEqual([['Mon', 'Dinner', 'Echo Example', 'Goulash', 1, 'Beef 4 kg (CZ)\nOnions 2 kg']]);
     expect(find('Gear', (r) => r[3] === 'echo.example@maptiler.com')![2]).toBe('Echo Example');
     // Only plain values: nothing the Sheets API cannot take.
     for (const x of tabs) for (const r of x.rows) for (const v of r) expect(['string', 'number']).toContain(typeof v);

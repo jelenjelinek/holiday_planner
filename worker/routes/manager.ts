@@ -4,10 +4,10 @@ import { Hono } from 'hono';
 import { chunkRows } from '../db/chunk';
 import * as t from '../db/schema';
 import type { AppEnv, Db } from '../env';
-import { employeeImportSchema, participantPatchSchema, recipeOf, recipeTitle, seatSchema, SHOPPING_LINES, SHOPPING_MAX_LINES, shoppingLineSchema, tripSettingsSchema, vehicleAreaSchema } from '../../shared/schema';
+import { employeeImportSchema, managerBedSchema, participantPatchSchema, recipeOf, recipeTitle, seatSchema, shoppingTextSchema, tripSettingsSchema, vehicleAreaSchema } from '../../shared/schema';
 import { groupStarts, ownStart, startGroup, startHubs } from '../../shared/startPlaces';
-import type { AttendeeRow, ChefInput, EmployeeRow, ExcelSyncResult, Kitchen, Overview, SeatArea, SeatPerson, ShoppingLine, ShoppingMenu, Transport, TransportPerson } from '../../shared/types';
-import { attendeeStatus, byMealTime, isEverybodyMeal, menuNeedsSync } from '../../shared/constants';
+import type { AttendeeRow, ChefInput, EmployeeRow, ExcelSyncResult, Kitchen, Overview, SeatArea, SeatPerson, ShoppingMenu, Transport, TransportPerson } from '../../shared/types';
+import { byMealTime, inviteStatus, isEverybodyMeal, menuNeedsSync, type InviteStatus } from '../../shared/constants';
 import { buildAttendees } from '../services/attendees';
 import { buildSeating, checkSeat, withoutSeat, type Direction } from '../services/seating';
 import { audit } from '../services/audit';
@@ -15,8 +15,9 @@ import { excelStatus, syncExcel } from '../services/excel';
 import { buildWorkbook, loadWorkbookData } from '../services/workbook';
 import { buildKitchen } from '../services/kitchen';
 import { kitchenByPerson, loadPeople } from '../services/people';
-import { buildShoppingList, eatersOf } from '../services/shopping';
+import { buildShoppingList, eatersOf, shoppingTextOf } from '../services/shopping';
 import { saveParticipant } from '../services/participation';
+import { fitsRoom, roomSleep } from '../../shared/rooms';
 import { ensureTrip, places } from '../services/trip';
 import { toParticipant } from './mappers';
 
@@ -38,15 +39,14 @@ manager.get('/overview', async (c) => {
   const kitchen = buildKitchen([], shifts, going.map((p) => p.email));
   const { nameOf } = await loadPeople(db, trip.id);
   const bedSet = new Set(beds.map((b) => b.email));
-  const byEmail = new Set(people.map((p) => p.email));
+  // The three invitation statuses, as on the Invitations page: everyone on the list, plus anyone else who answered.
+  const answers = new Map(people.map((p) => [p.email, p]));
+  const statuses = [...new Set([...emps.map((e) => e.email), ...answers.keys()])].map((e) => inviteStatus(answers.get(e)));
+  const n = (s: InviteStatus) => statuses.filter((x) => x === s).length;
   const o: Overview = {
-    invited: emps.length,
-    // Same status rule as the Attendees and Invitations pages.
-    registered: people.filter((p) => attendeeStatus(p) === 'registered').length,
-    inProgress: people.filter((p) => attendeeStatus(p) === 'inProgress').length,
-    notGoing: people.filter((p) => attendeeStatus(p) === 'notGoing').length,
-    notStarted: emps.filter((e) => !byEmail.has(e.email)).length,
-    going: going.length,
+    invited: n('invited'),
+    going: n('going'),
+    notGoing: n('notGoing'),
     missingShifts: kitchen.missing.length,
     withoutBed: going.filter((p) => !bedSet.has(p.email)).length,
     // Same rule as the seating plan: a seat each way, unless travelling on their own that way.
@@ -102,12 +102,13 @@ manager.get('/employees', async (c) => {
   ]);
   const byEmail = new Map(people.map((p) => [p.email, p]));
   const cs = new Intl.Collator('cs', { sensitivity: 'base' });
-  const rows: EmployeeRow[] = emps
-    .map((e) => {
-      const p = byEmail.get(e.email);
-      return { email: e.email, firstName: e.firstName, lastName: e.lastName, nickname: e.nickname, active: e.active, status: p ? attendeeStatus(p) : 'notStarted' as const };
-    })
-    .sort((a, b) => cs.compare(a.lastName, b.lastName) || cs.compare(a.firstName, b.firstName));
+  const listed = new Set(emps.map((e) => e.email));
+  const { nameOf } = await loadPeople(db, trip.id);
+  const rows: EmployeeRow[] = [
+    ...emps.map((e) => ({ email: e.email, firstName: e.firstName, lastName: e.lastName, nickname: e.nickname, active: e.active, onList: true, status: inviteStatus(byEmail.get(e.email)) })),
+    // People who answered without being on the list: shown (and counted on the Overview) too, at the end.
+    ...people.filter((p) => !listed.has(p.email)).map((p) => ({ email: p.email, firstName: '', lastName: '', nickname: nameOf(p.email), active: true, onList: false, status: inviteStatus(p) })),
+  ].sort((a, b) => Number(b.onList) - Number(a.onList) || cs.compare(a.lastName, b.lastName) || cs.compare(a.firstName, b.firstName) || cs.compare(a.email, b.email));
   return c.json(rows);
 });
 
@@ -190,54 +191,38 @@ manager.get('/shopping', async (c) => {
 });
 
 /**
- * Shopping per chef's menu: every meal whose chef has written a menu, in meal order, with SHOPPING_LINES lines or, when
- * rows were added, every line up to the last saved one (empty ones included, so the table keeps its shape).
+ * Shopping per meal: every meal whose chef has given a recipe (or, from before, a menu), in meal order, with the
+ * chef, the head count and the managers' shopping list as free text (see shoppingTextOf for the older lines).
  */
 manager.get('/shopping/menus', async (c) => {
   const db = c.get('db');
   const trip = await ensureTrip(db);
-  const [meals, shifts, lines, people] = await Promise.all([
+  const [meals, shifts, lines, participants, people] = await Promise.all([
     db.select().from(t.meals).where(eq(t.meals.tripId, trip.id)),
     db.select().from(t.shifts).where(and(eq(t.shifts.tripId, trip.id), eq(t.shifts.role, 'chef'))),
     db.select().from(t.shoppingLines).where(eq(t.shoppingLines.tripId, trip.id)),
+    db.select({ going: t.participants.going, arrive: t.participants.arrive, depart: t.participants.depart }).from(t.participants).where(eq(t.participants.tripId, trip.id)),
     loadPeople(db, trip.id),
   ]);
-  // The chef by the name everyone sees.
-  const chefName = people.nameOf;
-  // Every meal whose chef has given a recipe (or, from before, a menu), titled with its name.
   const body: ShoppingMenu[] = meals.filter((m) => recipeTitle(m)).sort(byMealTime).map((m) => {
     const chef = shifts.find((s) => s.mealId === m.id);
-    const mine = lines.filter((x) => x.mealId === m.id);
-    const length = Math.max(SHOPPING_LINES, ...mine.map((x) => x.line + 1));
     return {
-      mealId: m.id, day: m.day, slot: m.slot, menu: recipeTitle(m), chef: chef ? chefName(chef.email) : null,
-      lines: Array.from({ length }, (_, line): ShoppingLine => {
-        const l = mine.find((x) => x.line === line);
-        return { line, item: l?.item ?? '', qty: l?.qty ?? null, unit: l?.unit ?? '', shop: l?.shop ?? '' };
-      }),
+      mealId: m.id, day: m.day, slot: m.slot, menu: recipeTitle(m), chef: chef ? people.nameOf(chef.email) : null,
+      eaters: eatersOf(m, participants).length, ...shoppingTextOf(m, lines),
     };
   });
   return c.json(body);
 });
 
-/** Save one shopping line of a chef's menu (all fields empty: the line is cleared). */
-manager.put('/shopping/menus/:mealId/lines/:line', zValidator('json', shoppingLineSchema), async (c) => {
+/** Save a meal's shopping list (free text, up to SHOPPING_TEXT_MAX characters; empty clears it). Managers only. */
+manager.put('/shopping/menus/:mealId/text', zValidator('json', shoppingTextSchema), async (c) => {
   const db = c.get('db');
   const trip = await ensureTrip(db);
   const mealId = c.req.param('mealId');
-  const line = Number(c.req.param('line'));
-  if (!Number.isInteger(line) || line < 0 || line >= SHOPPING_MAX_LINES) return c.json({ error: 'line_invalid' }, 400);
-  const meal = (await db.select({ id: t.meals.id }).from(t.meals).where(and(eq(t.meals.tripId, trip.id), eq(t.meals.id, mealId))))[0];
-  if (!meal) return c.json({ error: 'line_invalid' }, 404);
-  const v = c.req.valid('json');
-  const key = and(eq(t.shoppingLines.tripId, trip.id), eq(t.shoppingLines.mealId, mealId), eq(t.shoppingLines.line, line));
-  if (!v.item && v.qty == null && !v.unit && !v.shop) await db.delete(t.shoppingLines).where(key);
-  else {
-    const set = { ...v, updatedAt: new Date().toISOString() };
-    await db.insert(t.shoppingLines).values({ tripId: trip.id, mealId, line, ...set })
-      .onConflictDoUpdate({ target: [t.shoppingLines.tripId, t.shoppingLines.mealId, t.shoppingLines.line], set });
-  }
-  await audit(db, c.get('user').email, 'shopping.line', 'meal', mealId, { line, ...v });
+  const { text } = c.req.valid('json');
+  const [row] = await db.update(t.meals).set({ shoppingText: text }).where(and(eq(t.meals.tripId, trip.id), eq(t.meals.id, mealId))).returning({ id: t.meals.id });
+  if (!row) return c.json({ error: 'meal_invalid' }, 404);
+  await audit(db, c.get('user').email, 'shopping.text', 'meal', mealId, { length: text.length });
   return c.json({ ok: true });
 });
 
@@ -392,6 +377,50 @@ manager.put('/seats', zValidator('json', seatSchema), async (c) => {
     }
   }
   await audit(db, c.get('user').email, 'seat.update', 'seat', move.email, move);
+  return c.json({ ok: true });
+});
+
+/**
+ * Accommodation: a manager places someone going in a free bed, moves them, or (bed null) takes them out of their bed.
+ * The organisers' override: a bed held for a wished roommate can be given away (the hold moves on), and snorers can go
+ * among non-snorers after a confirmation (409 snore_override first). Ladies-only rooms are the ladies' own: nobody is
+ * placed in, moved out of or removed from them here (409 ladies_room_self_managed).
+ */
+manager.put('/beds', zValidator('json', managerBedSchema), async (c) => {
+  const db = c.get('db');
+  const trip = await ensureTrip(db);
+  const { person, bed, confirm } = c.req.valid('json');
+  const people = await loadPeople(db, trip.id);
+  const email = person.includes('@') ? person.toLowerCase() : people.emailOf(person);
+  const p = email ? (await db.select().from(t.participants).where(and(eq(t.participants.tripId, trip.id), eq(t.participants.email, email))))[0] : undefined;
+  if (!email || p?.going !== 'yes') return c.json({ error: 'not_going' }, 409);
+  const [rooms, beds] = await Promise.all([
+    db.select().from(t.rooms).where(eq(t.rooms.tripId, trip.id)),
+    db.select().from(t.bedAssignments).where(eq(t.bedAssignments.tripId, trip.id)),
+  ]);
+  const ladies = (roomId: string) => !!rooms.find((r) => r.id === roomId)?.ladiesOnly;
+  const current = beds.find((b) => b.email === email);
+  if (current && ladies(current.roomId) && (!bed || bed.roomId !== current.roomId || bed.bedIndex !== current.bedIndex)) return c.json({ error: 'ladies_room_self_managed' }, 409);
+  const mine = and(eq(t.bedAssignments.tripId, trip.id), eq(t.bedAssignments.email, email));
+  if (bed) {
+    const room = rooms.find((r) => r.id === bed.roomId);
+    if (!room || bed.bedIndex >= room.beds + room.extraBeds) return c.json({ error: 'bed_invalid' }, 400);
+    if (room.ladiesOnly) return c.json({ error: 'ladies_room_self_managed' }, 409);
+    const other = beds.find((b) => b.roomId === bed.roomId && b.bedIndex === bed.bedIndex);
+    if (other && other.email !== email) return c.json({ error: 'bed_taken' }, 409);
+    const snorers = new Set((await db.select({ email: t.participants.email }).from(t.participants)
+      .where(and(eq(t.participants.tripId, trip.id), eq(t.participants.snores, true)))).map((r) => r.email));
+    const others = roomSleep(beds, (e) => snorers.has(e), email)[bed.roomId];
+    if (!fitsRoom(others, p.snores) && !confirm) return c.json({ error: 'snore_override', snores: p.snores }, 409);
+    try {
+      await db.batch([db.delete(t.bedAssignments).where(mine), db.insert(t.bedAssignments).values({ tripId: trip.id, roomId: bed.roomId, bedIndex: bed.bedIndex, email })]);
+    } catch {
+      return c.json({ error: 'bed_taken' }, 409); // taken a moment ago (primary key on the bed)
+    }
+  } else {
+    await db.delete(t.bedAssignments).where(mine);
+  }
+  await audit(db, c.get('user').email, 'bed.place', 'participant', email, { bed, confirm: !!confirm });
   return c.json({ ok: true });
 });
 

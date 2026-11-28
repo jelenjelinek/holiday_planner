@@ -39,10 +39,12 @@ describe('i18n', () => {
       // Wave 1
       'recipe_invalid', 'excel_off', 'excel_busy', 'excel_failed',
       // manager pages and sign-in
-      'seat_invalid', 'seat_taken', 'line_invalid', 'vehicle_invalid', 'owner_drives', 'own_travel', 'menu_invalid',
+      'seat_invalid', 'seat_taken', 'meal_invalid', 'vehicle_invalid', 'owner_drives', 'own_travel', 'menu_invalid',
       'import_empty', 'unauthenticated', 'forbidden',
       // after QA pass 1: a chef's recipe is required
       'recipe_required',
+      // Job 17: van driver needs a licence, snorers apart
+      'no_licence', 'snore_mismatch', 'ladies_only', 'ladies_room_self_managed', 'snore_override',
     ];
     expect(codes.filter((c) => !EN[`errors.${c}`])).toEqual([]);
     expect(codes.filter((c) => !CS[`errors.${c}`])).toEqual([]);

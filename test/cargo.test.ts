@@ -22,7 +22,7 @@ describe('the cargo van', () => {
     expect(vehicleArt('car')).toBe('car');
   });
   it('has seats 0–4 (driver + 4)', () => {
-    expect(checkSeat(move('a@example.com', 'v1', 0), going('a@example.com'), [cargo], [])).toBeNull();
+    expect(checkSeat(move('a@example.com', 'v1', 0), { ...going('a@example.com'), licence: true }, [cargo], [])).toBeNull();
     expect(checkSeat(move('a@example.com', 'v1', 4), going('a@example.com'), [cargo], [])).toBeNull();
     expect(checkSeat(move('a@example.com', 'v1', 5), going('a@example.com'), [cargo], [])).toBe('seat_invalid');
     const full = [0, 1, 2, 3, 4].map((i) => ({ direction: 'to', email: `p${i}@example.com`, vehicleId: 'v1', isDriver: i === 0, seatIndex: i }));

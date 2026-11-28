@@ -13,9 +13,10 @@ export function Overview() {
   const update = useUpdateTrip();
   const synced = useMenuSynced();
   if (!o.data || !trip.data) return null;
+  // The three invitation statuses (as on Invitations), then what is still missing among people coming.
   const stats = [
-    ['invited', o.data.invited], ['inProgress', o.data.inProgress], ['going', o.data.going], ['notGoing', o.data.notGoing],
-    ['notStarted', o.data.notStarted], ['missingShifts', o.data.missingShifts], ['withoutBed', o.data.withoutBed], ['withoutSeat', o.data.withoutSeat],
+    ['invited', o.data.invited], ['going', o.data.going], ['notGoing', o.data.notGoing],
+    ['missingShifts', o.data.missingShifts], ['withoutBed', o.data.withoutBed], ['withoutSeat', o.data.withoutSeat],
   ] as const;
   const fmt = (iso: string) => new Date(iso).toLocaleString(i18n.language, { dateStyle: 'medium', timeStyle: 'short' });
   return (
@@ -23,7 +24,7 @@ export function Overview() {
       <h1 className="h3">{t('m.nav.overview')}</h1>
       <Row className="g-3">
         {stats.map(([k, v]) => (
-          <Col md={3} key={k}><Card body className="sg-stat"><div className="stat">{v}</div><div className="stat-label">{t(`m.${k}`)}</div></Card></Col>
+          <Col md={4} key={k}><Card body className="sg-stat"><div className="stat">{v}</div><div className="stat-label">{t(`m.${k}`)}</div></Card></Col>
         ))}
       </Row>
       {o.data.menuChanges.length > 0 && (

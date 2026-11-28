@@ -134,6 +134,8 @@ export const meals = sqliteTable(
     recipeUrl: text('recipe_url'),
     recipeText: text('recipe_text'),
     recipeServings: integer('recipe_servings'),
+    // The managers' shopping list for the meal, free text (null: never saved; older shopping_lines then stand in).
+    shoppingText: text('shopping_text'),
     needCook: integer('need_cook').notNull(),
     needClean: integer('need_clean').notNull(),
     baseServings: integer('base_servings').notNull(),

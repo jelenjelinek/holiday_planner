@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { ACTIVITIES, ACTIVITY_OTHER_MAX, ARRIVE, DAYS, DIET_NONE, DIETS, DRINKS, GOING, MAX_RIDEMATES, MAX_ROOMMATES, SHIFT_ROLES, SHOPS, SKIPASS_DAYS, TRAVEL_MODES, MAX_CAR_SEATS } from './constants';
+import { ACTIVITIES, ACTIVITY_OTHER_MAX, ARRIVE, DAYS, DIET_NONE, DIETS, DRINKS, GOING, MAX_RIDEMATES, MAX_ROOMMATES, SHIFT_ROLES, SKIPASS_DAYS, TRAVEL_MODES, MAX_CAR_SEATS } from './constants';
 
 const email = z.string().trim().toLowerCase().email().max(200);
 
@@ -46,16 +46,10 @@ export const seatSchema = z.object({
 /** A manager parks a van in another departure area (a travel group key, e.g. 'praha'). */
 export const vehicleAreaSchema = z.object({ area: z.string().min(1).max(40) }).strict();
 
-/** Lines each chef's menu shows on the Shopping page at least; managers can add rows up to SHOPPING_MAX_LINES. */
-export const SHOPPING_LINES = 10;
-export const SHOPPING_MAX_LINES = 40;
-/** One shopping line for a chef's menu (all empty: the line is cleared). */
-export const shoppingLineSchema = z.object({
-  item: z.string().trim().max(100),
-  qty: z.number().min(0).max(100000).nullable(),
-  unit: z.string().trim().max(20),
-  shop: z.union([z.enum(SHOPS), z.literal('')]),
-}).strict();
+/** Longest shopping list a manager can write for one meal (free text). */
+export const SHOPPING_TEXT_MAX = 4000;
+/** A meal's shopping list, written or pasted by a manager (empty: cleared). */
+export const shoppingTextSchema = z.object({ text: z.string().max(SHOPPING_TEXT_MAX).transform((s) => s.trimEnd()) }).strict();
 
 /** Longest typed recipe and largest number of servings a chef can enter. */
 export const RECIPE_MAX_TEXT = 4000;
@@ -142,6 +136,11 @@ export const shiftsSchema = z.object({
 });
 
 export const bedSchema = z.object({ roomId: z.string().max(40), bedIndex: z.number().int().min(0).max(20) }).nullable();
+/**
+ * A manager places someone (person id, or email) in a bed, or (bed null) takes them out of theirs. `confirm`: go ahead
+ * although it puts a snorer among non-snorers or the other way round (the first try answers 409 snore_override).
+ */
+export const managerBedSchema = z.object({ person: z.string().min(1).max(320), bed: bedSchema, confirm: z.boolean().optional() }).strict();
 
 /**
  * Roommate or travel-companion wishes: person ids from People (a typed name that matched one colleague), or names as

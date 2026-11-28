@@ -1,5 +1,5 @@
 // Response shapes of the JSON API (API_BASE_PATH in constants.ts, /api/*).
-import type { ShiftRole, VehicleKind } from './constants';
+import type { InviteStatus, ShiftRole, VehicleKind } from './constants';
 import type { Recipe } from './schema';
 
 export type RegistrationState = 'scheduled' | 'open' | 'closed';
@@ -89,11 +89,11 @@ export interface Trip {
 export interface Shift { mealId: string; email: string; role: ShiftRole }
 
 /** One line of a chef's menu shopping table (empty lines have item '' and qty null). */
-export interface ShoppingLine { line: number; item: string; qty: number | null; unit: string; shop: string }
-/** A chef's menu with its shopping lines: SHOPPING_LINES, or up to the last saved line if that is further down. */
-export interface ShoppingMenu { mealId: string; day: string; slot: string; menu: string; chef: string | null; lines: ShoppingLine[] }
-/** A shopping line's values without its place in the table. */
-export type ShoppingLineValues = Omit<ShoppingLine, 'line'>;
+/**
+ * A meal with a recipe and the managers' shopping list for it (free text). `fromLines`: never saved as text yet, so
+ * the text is made from the older shopping lines (item, quantity, unit, shop), which saving then replaces.
+ */
+export interface ShoppingMenu { mealId: string; day: string; slot: string; menu: string; chef: string | null; eaters: number; text: string; fromLines: boolean }
 /**
  * What one chef gave during registration, for the Shopping page: the meal, the chef (name), the recipe (name, link
  * or typed text with servings; `name` is its title, also for older menus without a recipe) and the head count
@@ -104,12 +104,10 @@ export interface ChefInput { mealId: string; day: string; slot: string; chef: st
 export interface ShoppingRow { shop: string; item: string; unit: string; qty: number; mealIds: string[] }
 
 export interface Overview {
+  /** The three invitation statuses (see inviteStatus): invite list and anyone else who has answered. */
   invited: number;
-  registered: number;
-  inProgress: number;
-  notGoing: number;
-  notStarted: number;
   going: number;
+  notGoing: number;
   missingShifts: number;
   withoutBed: number;
   withoutSeat: number;
@@ -154,7 +152,8 @@ export interface ExcelStatus { enabled: boolean; sheetUrl: string | null; lastWr
 /** Result of pressing "Update my Excel": written, or nothing had changed since the last write. */
 export interface ExcelSyncResult extends ExcelStatus { outcome: 'written' | 'unchanged' }
 
-export interface EmployeeRow { email: string; firstName: string; lastName: string; nickname: string | null; active: boolean; status: AttendeeStatus | 'notStarted' }
+/** A row of the Invitations page: someone on the employee list, or (onList false) someone who answered without being on it. */
+export interface EmployeeRow { email: string; firstName: string; lastName: string; nickname: string | null; active: boolean; onList: boolean; status: InviteStatus }
 
 /** How many people going start in each pickup group (no names: attendees see counts only). */
 export interface StartGroupCount { key: string; name: string; count: number }

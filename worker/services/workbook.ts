@@ -3,7 +3,7 @@
 // building arrays stays well within the Workers CPU limits.
 import { eq } from 'drizzle-orm';
 import { byMealTime, isEverybodyMeal } from '../../shared/constants';
-import { recipeOf } from '../../shared/schema';
+import { recipeOf, recipeTitle } from '../../shared/schema';
 import type { SeatPerson } from '../../shared/types';
 import * as t from '../db/schema';
 import type { Db } from '../env';
@@ -12,6 +12,7 @@ import { buildAttendees } from './attendees';
 import { buildKitchen } from './kitchen';
 import { displayNames } from './people';
 import { buildSeating, DIRECTIONS } from './seating';
+import { eatersOf, shoppingTextOf } from './shopping';
 
 export type Cell = string | number;
 export interface Tab { title: string; rows: Cell[][] }
@@ -118,12 +119,13 @@ export function buildWorkbook(d: WorkbookData): Tab[] {
       names(s.chef), all ? 'everybody' : names(s.cooks), all ? '' : Math.max(0, m.needCook - 1), all ? 'everybody' : names(s.cleaners), all ? '' : m.needClean]);
   }
 
-  // The chefs' shopping lines, as on the Shopping page: filled lines only, menus in meal order.
-  const Shopping: Cell[][] = [['Meal', 'Menu', 'Chef', 'Item', 'Quantity', 'Unit', 'Shop']];
-  for (const m of meals) {
-    const lines = d.shoppingLines.filter((l) => l.mealId === m.id && (l.item || l.qty != null)).sort((a, b) => a.line - b.line);
+  // As on the Shopping page: every meal with a recipe, in meal order, with the managers' shopping list (free text).
+  const Shopping: Cell[][] = [['Day', 'Meal', 'Chef', 'Recipe', 'Head count', 'Shopping list']];
+  for (const m of meals.filter((x) => recipeTitle(x))) {
     const chef = d.shifts.find((s) => s.mealId === m.id && s.role === 'chef')?.email;
-    for (const l of lines) Shopping.push([meal(m), m.menu, chef ? nameOf(chef) : '', l.item, l.qty ?? '', l.unit, l.shop]);
+    const r = recipeOf(m);
+    Shopping.push([m.day, m.slot, chef ? nameOf(chef) : '', [recipeTitle(m), r?.kind === 'link' ? r.url : ''].filter(Boolean).join(' · '),
+      eatersOf(m, d.participants).length, shoppingTextOf(m, d.shoppingLines).text]);
   }
 
   const Gear: Cell[][] = [['Item', 'From', 'Carried by', 'Email'], ...[...d.gear].sort((a, b) => a.id.localeCompare(b.id, undefined, { numeric: true }))

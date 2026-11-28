@@ -1,16 +1,16 @@
 // Who sits where: vehicles (vans and own cars) with their numbered seats, and the rules for moving a person.
 // Seat 0 is the driver's; the others go front to back, left to right. A unique index (seat_once) keeps one person
 // per seat, so two managers moving people at the same moment cannot overfill a vehicle.
-import { isCompanyVan, type VehicleKind } from '../../shared/constants';
+import { canDrive, isCompanyVan, type VehicleKind } from '../../shared/constants';
 import type { SeatArea, SeatPerson, Seating, SeatingVehicle } from '../../shared/types';
 
-export type SeatError = 'not_going' | 'seat_invalid' | 'seat_taken' | 'owner_drives' | 'own_travel';
+export type SeatError = 'not_going' | 'seat_invalid' | 'seat_taken' | 'owner_drives' | 'own_travel' | 'no_licence';
 export type Direction = 'to' | 'back';
 export const DIRECTIONS: Direction[] = ['to', 'back'];
 
 interface VehicleIn { id: string; kind: VehicleKind; name: string; seats: number; ownerEmail: string | null; fromPlace: string; departTo: string; departBack: string }
 interface SeatIn { direction: string; email: string; vehicleId: string; isDriver: boolean; seatIndex: number | null }
-interface PersonIn { email: string; going: string | null; arrive: string | null; depart: string | null }
+interface PersonIn { email: string; going: string | null; arrive: string | null; depart: string | null; licence?: boolean | null; travelMode?: string | null }
 
 /** People travelling on their own that way ("own" arrival or departure) need no seat in that direction. */
 export const ownWay = (p: { arrive: string | null; depart: string | null }, d: Direction) => (d === 'to' ? p.arrive : p.depart) === 'own';
@@ -18,7 +18,7 @@ export const ownWay = (p: { arrive: string | null; depart: string | null }, d: D
 /**
  * Checks moving `email` to seat `seatIndex` of `vehicleId` (vehicleId null: out of any vehicle) for one direction.
  * Only people going and not travelling on their own that way; the vehicle and seat must exist and be free; an own
- * car is driven by its owner, who stays at its wheel.
+ * car is driven by its owner, who stays at its wheel; a van's driver seat needs a driving licence.
  */
 export function checkSeat(
   move: { direction: Direction; email: string; vehicleId: string | null; seatIndex: number | null },
@@ -33,6 +33,7 @@ export function checkSeat(
   const v = vehicles.find((x) => x.id === move.vehicleId);
   if (!v || move.seatIndex == null || move.seatIndex < 0 || move.seatIndex >= v.seats) return 'seat_invalid';
   if (v.kind === 'car' && (move.seatIndex === 0) !== (v.ownerEmail === move.email)) return 'owner_drives';
+  if (v.kind !== 'car' && move.seatIndex === 0 && !canDrive({ licence: person.licence ?? null, travelMode: person.travelMode ?? null })) return 'no_licence';
   // Passengers ride in an own car only when its owner drives it that way.
   if (v.kind === 'car' && v.ownerEmail !== move.email
     && !seats.some((s) => s.direction === move.direction && s.vehicleId === v.id && s.email === v.ownerEmail)) return 'owner_drives';

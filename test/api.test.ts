@@ -164,13 +164,13 @@ describe('questionnaire', () => {
     await call('/me/participant', { as: ATTENDEE, method: 'PATCH', body: { going: 'yes' } });
     expect((await call('/me/bed', { as: ATTENDEE, method: 'PUT', body: { roomId: 'manader', bedIndex: 0 } })).status).toBe(200);
   });
-  it('anyone coming can take a bed in a ladies-only room (the room is only marked as such)', async () => {
+  it('people who chose a ladies-only room take beds there, one each', async () => {
     await call('/manager/trip', { as: MANAGER, method: 'PATCH', body: { registrationOverride: 'open' } });
     const who = 'lady@maptiler.com';
-    await call('/me/participant', { as: who, method: 'PATCH', body: { going: 'yes' } });
+    await call('/me/participant', { as: who, method: 'PATCH', body: { going: 'yes', ladiesRoom: true } });
     expect((await call('/me/bed', { as: who, method: 'PUT', body: { roomId: 'lischana', bedIndex: 0 } })).status).toBe(200);
-    // Taken stays taken; the next bed is free for anyone.
-    await call('/me/participant', { as: 'other.lady@maptiler.com', method: 'PATCH', body: { going: 'yes' } });
+    // Taken stays taken; the next bed is free for the next one who chose it.
+    await call('/me/participant', { as: 'other.lady@maptiler.com', method: 'PATCH', body: { going: 'yes', ladiesRoom: true } });
     expect((await call('/me/bed', { as: 'other.lady@maptiler.com', method: 'PUT', body: { roomId: 'lischana', bedIndex: 0 } })).status).toBe(409);
     expect((await call('/me/bed', { as: 'other.lady@maptiler.com', method: 'PUT', body: { roomId: 'lischana', bedIndex: 1 } })).status).toBe(200);
   });
@@ -247,7 +247,10 @@ describe('employees import', () => {
     const r = await call('/manager/employees', { as: MANAGER, method: 'DELETE' });
     expect(r.status).toBe(200);
     expect(r.json.removed).toBeGreaterThan(0);
-    expect((await call('/manager/employees', { as: MANAGER })).json).toEqual([]);
+    // Nobody is on the list any more; people who answered still show, marked as not on it.
+    const rows = (await call('/manager/employees', { as: MANAGER })).json as { email: string; onList: boolean }[];
+    expect(rows.filter((x) => x.onList)).toEqual([]);
+    expect(rows.find((x) => x.email === 'c@maptiler.com')).toMatchObject({ onList: false, status: 'invited' });
     expect((await call('/me/participant', { as: 'c@maptiler.com' })).json).toMatchObject({ going: 'yes' });
     expect((await call('/manager/attendees', { as: MANAGER })).json.find((a: { email: string }) => a.email === 'c@maptiler.com')).toMatchObject({ invited: false });
   });
