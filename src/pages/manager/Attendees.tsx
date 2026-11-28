@@ -49,8 +49,8 @@ export function Attendees() {
             <tbody>
               {shown.map((r) => (
                 <tr key={r.email} className={r.status === 'notGoing' ? 'text-body-secondary' : undefined}>
-                  {/* One line per person: the email shows on hover over the name, the registration date next to the badge. */}
-                  <td className="text-nowrap" title={r.email}><Name r={r} /></td>
+                  {/* One line per person: the name everyone sees (no email for now), the registration date next to the badge. */}
+                  <td className="text-nowrap"><Name r={r} /></td>
                   <td><Badge bg={STATUS_BADGE[r.status]}>{t(`m.attStatus.${r.status}`)}</Badge></td>
                   {/* When the registration was submitted; the time shows on hover. */}
                   <td title={r.status === 'registered' && r.submittedAt ? t('m.attSubmittedOn', { date: new Date(r.submittedAt).toLocaleString(locale, { dateStyle: 'medium', timeStyle: 'short' }) }) : undefined}>
@@ -77,10 +77,9 @@ export function Attendees() {
   );
 }
 
-/** Surname first (the list is ordered by it); without a name on the invite list, the nickname or the start of the email. */
+/** The name everyone sees (nickname only; the list is ordered by it). */
 function Name({ r }: { r: AttendeeRow }) {
-  if (r.lastName || r.firstName) return <div><span className="fw-semibold">{r.lastName}</span> {r.firstName}</div>;
-  return <span className="fw-semibold">{r.nickname || r.email.split('@')[0]}</span>;
+  return <span className="fw-semibold">{r.name}</span>;
 }
 
 function Travel({ r }: { r: AttendeeRow }) {

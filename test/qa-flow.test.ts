@@ -13,6 +13,8 @@ const me = (as: string) => call('/me/participant', { as });
 const patch = (as: string, body: Record<string, unknown>) => call('/me/participant', { as, method: 'PATCH', body });
 const kitchenSlot = async (mealId: string) =>
   ((await call('/manager/kitchen', { as: MANAGER })).json.slots as { id: string }[]).find((s) => s.id === mealId) as Record<string, any>;
+/** A person's id as attendees see it (answers name people by id, never by email). */
+const idOf = async (email: string) => (await call('/me', { as: email })).json.id as string;
 const attendeeRow = async (email: string) =>
   ((await call('/manager/attendees', { as: MANAGER })).json as { email: string }[]).find((r) => r.email === email) as Record<string, any> | undefined;
 
@@ -68,10 +70,11 @@ describe('a whole attendee registration through the API', () => {
     // My Trip reads: my answers, my ride (no seat yet), my roommates; the managers see the registration
     expect((await me(WHO)).json).toMatchObject({ going: 'yes', arrive: 'Sat', diet: ['vegetarian'], submittedAt: submitted.json.submittedAt });
     expect((await call('/me/ride', { as: WHO })).status).toBe(200);
-    expect((await call('/me/roommates', { as: WHO })).json.emails).toEqual(['qa.flow.friend@maptiler.com']);
+    // The friend is neither on the list nor registered: the wish comes back as typed.
+    expect((await call('/me/roommates', { as: WHO })).json.people).toEqual(['qa.flow.friend@maptiler.com']);
     expect(await attendeeRow(WHO)).toMatchObject({ status: 'registered', chef: true, cook: true, clean: true, room: expect.any(String) });
     const kitchen = await call('/kitchen', { as: WHO });
-    expect(kitchen.json.slots.find((s: { id: string }) => s.id === 'sat-d').chef).toEqual([WHO]);
+    expect(kitchen.json.slots.find((s: { id: string }) => s.id === 'sat-d').chef).toEqual([await idOf(WHO)]);
   });
 
   it('dropping below the required shifts after submitting withdraws the registration', async () => {
@@ -92,15 +95,16 @@ describe('a whole attendee registration through the API', () => {
     expect(r.status).toBe(200);
     expect(r.json).toMatchObject({ going: null, submittedAt: null, step: 0, nickname: 'QA Chef' });
     expect((await call('/me/shifts', { as: WHO })).json).toEqual([]);
-    expect((await call('/me/roommates', { as: WHO })).json.emails).toEqual([]);
+    expect((await call('/me/roommates', { as: WHO })).json.people).toEqual([]);
     const slot = await kitchenSlot('sat-d');
     expect(slot.chef).toEqual([]);
     expect(slot.menu).toBe('');
     expect(recipeOf(slot)).toBeNull();
-    const beds = (await call('/beds', { as: WHO })).json as { email: string }[];
-    expect(beds.some((b) => b.email === WHO)).toBe(false);
-    const gear = (await call('/trip', { as: WHO })).json.gear as { id: string; carrierEmail: string | null }[];
-    expect(gear.find((g) => g.id === 'g1')?.carrierEmail).toBeNull();
+    const myId = await idOf(WHO);
+    const beds = (await call('/beds', { as: WHO })).json as { person: string }[];
+    expect(beds.some((b) => b.person === myId)).toBe(false);
+    const gear = (await call('/trip', { as: WHO })).json.gear as { id: string; carrier: string | null }[];
+    expect(gear.find((g) => g.id === 'g1')?.carrier).toBeNull();
     expect((await attendeeRow(WHO))?.status).toBe('inProgress');
 
     // someone else can now be the chef of that meal

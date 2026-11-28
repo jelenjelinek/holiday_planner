@@ -141,22 +141,28 @@ export const shiftsSchema = z.object({
 export const bedSchema = z.object({ roomId: z.string().max(40), bedIndex: z.number().int().min(0).max(20) }).nullable();
 
 /**
- * Roommate wishes, typed by the attendee: a colleague's email when the typed name matched exactly one person,
- * otherwise the name as written (kept for the organisers, not linked to a room).
+ * Roommate or travel-companion wishes: person ids from People (a typed name that matched one colleague), or names as
+ * typed (kept for the organisers, not linked). Older clients sent `emails`; emails are still accepted.
  */
-export const roommatesSchema = z.object({
-  emails: z.array(z.string().trim().min(1).max(80).transform((s) => (s.includes('@') ? s.toLowerCase() : s))).max(4),
-});
+const wishEntry = z.string().trim().min(1).max(80);
+export const roommatesSchema = z.union([
+  z.object({ people: z.array(wishEntry).max(4) }).strict(),
+  z.object({ emails: z.array(wishEntry).max(4) }).strict(),
+]).transform((v) => ('people' in v ? v.people : v.emails));
 
 export const gearSchema = z.object({ itemIds: z.array(z.string().max(40)).max(30) });
 
 export const employeeImportSchema = z.object({
   employees: z
-    .array(z.object({ email, firstName: z.string().trim().min(1).max(80), lastName: z.string().trim().max(80) }))
+    // nickname: from the file's Nickname column (blank: none). Left out (a file without that column): kept as it is.
+    .array(z.object({ email, firstName: z.string().trim().min(1).max(80), lastName: z.string().trim().max(80), nickname: z.string().trim().max(60).nullable().optional() }))
     .min(1)
     .max(2000),
 });
 export type EmployeeImport = z.infer<typeof employeeImportSchema>;
+
+/** A manager corrects one person's nickname on the employee list (empty: none, the app then uses the first name). */
+export const employeeNicknameSchema = z.object({ nickname: z.string().trim().max(60).nullable() }).strict();
 
 export const tripSettingsSchema = z
   .object({

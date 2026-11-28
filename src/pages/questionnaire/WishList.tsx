@@ -11,7 +11,7 @@ const fold = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCa
  * Colleagues someone would like to be with (roommates, travel companions): a text box with names suggested while
  * typing. Several names can be typed or pasted at once, separated by commas (or semicolons, or new lines): each
  * finished name becomes a chip as soon as its comma is typed, the last one on Enter or Add. An exact
- * (accent-insensitive) match is stored as that colleague's email; anything else as typed. Names past the limit are
+ * (accent-insensitive) match is stored as that colleague (their person id); anything else as typed. Names past the limit are
  * not added. While a change is saving, the list shown (and built on) is the one just sent, so names added in quick
  * succession do not overwrite each other.
  */
@@ -29,7 +29,7 @@ export function WishList({ id, label, hint, list, people, me, locked, max = 4, s
   const options = Object.entries(people).filter(([e]) => e !== me && !current.includes(e)).sort((a, b) => a[1].localeCompare(b[1]));
   const resolve = (typed: string) => {
     const n = fold(typed);
-    const hits = options.filter(([e, name]) => fold(name) === n || e === n);
+    const hits = options.filter(([, name]) => fold(name) === n);
     return hits.length === 1 ? hits[0]![0] : typed.trim();
   };
   /** Adds the given names (skipping empty and repeated ones); returns those that did not fit. */

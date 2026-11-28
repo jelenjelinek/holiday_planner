@@ -90,7 +90,7 @@ function ShiftPicker({ arrive, submitted, people, locked }: { arrive: string | n
     setConfirm({ reason: 'recipe', run: () => remove(() => setWithdrawn('recipe')) });
   };
   const review = t('q.steps.review');
-  const name = (e: string) => people[e] ?? e.split('@')[0];
+  const name = (id: string) => people[id] ?? '?';
   const days = [...new Set(slots.map((s) => s.day))];
   const error = setShifts.error ?? setMenu.error;
 

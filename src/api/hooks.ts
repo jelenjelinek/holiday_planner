@@ -1,12 +1,14 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { ParticipantPatch, Recipe } from '../../shared/schema';
 import type { ShiftRole } from '../../shared/constants';
-import type { ExcelStatus, ExcelSyncResult, AttendeeRow, Seating, ShoppingDraft, ShoppingLine, ShoppingMenu, ShoppingSuggestion, BedHold, BedTaken, MyRide, EmployeeRow, Kitchen, Me, Overview, Participant, People, StartGroupCount, Transport, TravelGroupCount, Trip } from '../../shared/types';
+import type { ExcelStatus, ExcelSyncResult, Wishes, AttendeeRow, Seating, ShoppingDraft, ShoppingLine, ShoppingMenu, ShoppingSuggestion, BedHold, BedTaken, MyRide, EmployeeRow, Kitchen, Me, Overview, Participant, People, StartGroupCount, Transport, TravelGroupCount, Trip } from '../../shared/types';
 import { api, ApiError } from './client';
 
 const noRetryOnAuth = (n: number, e: unknown) => !(e instanceof ApiError && [401, 403].includes(e.status)) && n < 2;
 
 export const useMe = () => useQuery({ queryKey: ['me'], queryFn: () => api<Me>('/me'), retry: noRetryOnAuth });
+/** My person id: how other answers (beds, crews, gear, holds) name me. */
+export const useMyId = () => useMe().data?.id;
 export const useTrip = () => useQuery({ queryKey: ['trip'], queryFn: () => api<Trip>('/trip') });
 export const useMyParticipant = () => useQuery({ queryKey: ['participant'], queryFn: () => api<Participant>('/me/participant') });
 
@@ -27,6 +29,8 @@ export function useSaveParticipant() {
       if (patch.going !== undefined) {
         for (const key of ['myShifts', 'kitchen', 'beds', 'bedHolds', 'myRide', 'startGroups', 'travelGroups', 'm']) void qc.invalidateQueries({ queryKey: [key] });
       }
+      // A new nickname is my name everywhere (header, people lists).
+      if (patch.nickname !== undefined) for (const key of ['me', 'people']) void qc.invalidateQueries({ queryKey: [key] });
     },
     onError: () => qc.invalidateQueries({ queryKey: ['participant'] }),
   });
@@ -95,10 +99,15 @@ export function useClearEmployees() {
   });
 }
 
+/** A manager corrects one person's nickname on the employee list. */
+export const useSetEmployeeNickname = () =>
+  useWrite(({ email, nickname }: { email: string; nickname: string | null }) =>
+    api(`/manager/employees/${encodeURIComponent(email)}`, { method: 'PATCH', body: { nickname } }), [['m'], ['people'], ['me']]);
+
 export function useImportEmployees() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (employees: { email: string; firstName: string; lastName: string }[]) =>
+    mutationFn: (employees: { email: string; firstName: string; lastName: string; nickname?: string | null }[]) =>
       api<{ imported: number; skipped: number; deactivated: number }>('/manager/employees/import', { method: 'POST', body: { employees } }),
     onSuccess: () => qc.invalidateQueries({ queryKey: ['m'] }),
   });
@@ -130,7 +139,7 @@ export const useBeds = () => useQuery({ queryKey: ['beds'], queryFn: () => api<B
 export const useMyRide = () => useQuery({ queryKey: ['myRide'], queryFn: () => api<MyRide>('/me/ride') });
 export const useBedHolds = () => useQuery({ queryKey: ['bedHolds'], queryFn: () => api<BedHold[]>('/bed-holds') });
 export const useMyShifts = () => useQuery({ queryKey: ['myShifts'], queryFn: () => api<{ mealId: string; role: ShiftRole }[]>('/me/shifts') });
-export const useMyRoommates = () => useQuery({ queryKey: ['roommates'], queryFn: () => api<{ emails: string[] }>('/me/roommates') });
+export const useMyRoommates = () => useQuery({ queryKey: ['roommates'], queryFn: () => api<Wishes>('/me/roommates') });
 
 /** Mutation that refreshes the given queries afterwards (also on error, so the screen shows the server's truth). */
 function useWrite<V, R>(fn: (v: V) => Promise<R>, refresh: string[][]) {
@@ -157,10 +166,10 @@ export const useSetShifts = () =>
   useWrite((shifts: { mealId: string; role: ShiftRole }[]) => api('/me/shifts', { method: 'PUT', body: { shifts } }), [['myShifts'], ['kitchen'], ['participant']]);
 export const useSetBed = () =>
   useWrite((bed: { roomId: string; bedIndex: number } | null) => api('/me/bed', { method: 'PUT', body: bed }), [['beds'], ['bedHolds']]);
-export const useMyRideMates = () => useQuery({ queryKey: ['rideMates'], queryFn: () => api<{ emails: string[] }>('/me/ridemates') });
+export const useMyRideMates = () => useQuery({ queryKey: ['rideMates'], queryFn: () => api<Wishes>('/me/ridemates') });
 export const useSetRideMates = () =>
-  useWrite((emails: string[]) => api('/me/ridemates', { method: 'PUT', body: { emails } }), [['rideMates'], ['m', 'seating']]);
+  useWrite((people: string[]) => api('/me/ridemates', { method: 'PUT', body: { people } }), [['rideMates'], ['m', 'seating']]);
 export const useSetRoommates = () =>
-  useWrite((emails: string[]) => api('/me/roommates', { method: 'PUT', body: { emails } }), [['roommates'], ['bedHolds']]);
+  useWrite((people: string[]) => api('/me/roommates', { method: 'PUT', body: { people } }), [['roommates'], ['bedHolds']]);
 export const useSetGear = () =>
   useWrite((itemIds: string[]) => api('/me/gear', { method: 'PUT', body: { itemIds } }), [['trip']]);

@@ -67,7 +67,7 @@ export function TravelStep({ p, trip, save, people, locked }: { p: Participant; 
       {/* Like roommate wishes: colleagues to share the car or van with; the organisers use it on the seating plan. */}
       {p.travelMode && (
         <WishList id="ridemate" label={t(p.travelMode === 'car' ? 'q.rideMatesCar' : 'q.rideMates', { count: maxMates })} hint={t('q.rideMateHint')}
-          list={rideMates.data?.emails ?? []} people={people} me={me.data?.email} locked={locked} max={maxMates}
+          list={rideMates.data?.people ?? []} people={people} me={me.data?.id} locked={locked} max={maxMates}
           saving={setRideMates.isPending} error={setRideMates.error} onChange={(l) => setRideMates.mutate(l)} />
       )}
     </Stack>

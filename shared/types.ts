@@ -3,9 +3,20 @@ import type { ShiftRole, VehicleKind } from './constants';
 
 export type RegistrationState = 'scheduled' | 'open' | 'closed';
 
+/**
+ * A person as attendees see them: an opaque id (never someone else's email), named through People. Managers' own
+ * endpoints use emails instead.
+ */
+export type PersonId = string;
+
 export interface Me {
   email: string;
+  /** Display name: the nickname from the employee list, else one's own nickname, first name or email before "@". */
   name: string;
+  /** My person id, as other answers name me. */
+  id: PersonId;
+  /** True when the employee list gives me a nickname (the questionnaire then does not ask for one). */
+  listNickname: boolean;
   picture?: string;
   isManager: boolean;
   onInviteList: boolean;
@@ -51,8 +62,8 @@ export interface Meal {
 
 /** A chef's menu change the managers still have to sync (ingredients are not regenerated automatically). */
 export interface MenuChange { mealId: string; day: string; slot: string; menu: string; changedBy: string; changedAt: string }
-export interface Vehicle { id: string; kind: VehicleKind; name: string; seats: number; ownerEmail: string | null; fromPlace: string; departTo: string; departBack: string }
-export interface GearItem { id: string; name: string; source: 'brno' | 'swiss'; carrierEmail: string | null }
+export interface Vehicle { id: string; kind: VehicleKind; name: string; seats: number; owner: PersonId | null; fromPlace: string; departTo: string; departBack: string }
+export interface GearItem { id: string; name: string; source: 'brno' | 'swiss'; carrier: PersonId | null }
 export interface Place { name: string; lon: number; lat: number }
 
 export interface Trip {
@@ -98,24 +109,29 @@ export interface Overview {
   menuChanges: MenuChange[];
 }
 
-export interface KitchenSlot extends Meal { chef: string[]; cooks: string[]; cleaners: string[] }
-export interface Kitchen { slots: KitchenSlot[]; missing: { email: string; needs: ('cook' | 'clean')[] }[] }
+/** A meal's crew as person ids (named through People). */
+export interface KitchenSlot extends Meal { chef: PersonId[]; cooks: PersonId[]; cleaners: PersonId[] }
+export interface Kitchen { slots: KitchenSlot[]; missing: { person: PersonId; needs: ('cook' | 'clean')[] }[] }
 
-/** Display names for everyone on the invite list or registered: email -> name (nickname if set). */
-export type People = Record<string, string>;
+/** Display names for everyone on the invite list or registered: person id -> name (see worker/services/people.ts). */
+export type People = Record<PersonId, string>;
+/** Wished roommates or travel companions: person ids, or names as typed. */
+export interface Wishes { people: string[] }
 
 /** My seat in one direction: the vehicle, when it leaves, who drives and who else rides (names). */
 export interface RideLeg { vehicleId: string; name: string; kind: VehicleKind; departs: string; isDriver: boolean; driver: string | null; others: string[] }
 export interface MyRide { to: RideLeg | null; back: RideLeg | null }
 
-export interface BedTaken { roomId: string; bedIndex: number; email: string }
-/** A free bed held for a wished roommate (forEmail) in the room of the person who wished for them (byEmail). */
-export interface BedHold { roomId: string; bedIndex: number; forEmail: string; byEmail: string }
+export interface BedTaken { roomId: string; bedIndex: number; person: PersonId }
+/** A free bed held for a wished roommate (forPerson) in the room of the person who wished for them (byPerson). */
+export interface BedHold { roomId: string; bedIndex: number; forPerson: PersonId; byPerson: PersonId }
 
 /** Where someone is in registering (managers' Attendees page). */
 export type AttendeeStatus = 'registered' | 'inProgress' | 'notGoing';
 /** One person registering, as the managers see them: answers in short plus kitchen shifts and bed. */
 export interface AttendeeRow {
+  /** Display name (managers' pages show only this for now). */
+  name: string;
   email: string; firstName: string; lastName: string; nickname: string | null; invited: boolean;
   status: AttendeeStatus; submittedAt: string | null; arrive: string | null; depart: string | null; homePlace: string | null;
   travelMode: 'ride' | 'car' | null; carSeats: number | null; vanDriver: boolean;
@@ -129,7 +145,7 @@ export interface ExcelStatus { enabled: boolean; sheetUrl: string | null; lastWr
 /** Result of pressing "Update my Excel": written, or nothing had changed since the last write. */
 export interface ExcelSyncResult extends ExcelStatus { outcome: 'written' | 'unchanged' }
 
-export interface EmployeeRow { email: string; firstName: string; lastName: string; active: boolean; status: AttendeeStatus | 'notStarted' }
+export interface EmployeeRow { email: string; firstName: string; lastName: string; nickname: string | null; active: boolean; status: AttendeeStatus | 'notStarted' }
 
 /** How many people going start in each pickup group (no names: attendees see counts only). */
 export interface StartGroupCount { key: string; name: string; count: number }

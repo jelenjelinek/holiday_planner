@@ -115,8 +115,8 @@ describe('the workbook', () => {
     const tab = (title: string) => tabs.find((x) => x.title === title)!.rows;
     const find = (title: string, pred: (r: (string | number)[]) => boolean) => tab(title).find(pred);
 
-    expect(tab('Attendees')[0]!.slice(0, 3)).toEqual(['Name', 'Email', 'Status']);
-    expect(find('Attendees', (r) => r[1] === 'eva.example@maptiler.com')).toEqual(expect.arrayContaining(['Eva Example', 'in progress', 'vegetarian', 'nuts', 'Manader', 'Mon · Dinner (chef), Tue · Dinner (clean)']));
+    expect(tab('Attendees')[0]!.slice(0, 4)).toEqual(['Name', 'Nickname', 'Email', 'Status']);
+    expect(find('Attendees', (r) => r[2] === 'eva.example@maptiler.com')).toEqual(expect.arrayContaining(['Eva Example', 'Eva', 'in progress', 'vegetarian', 'nuts', 'Manader', 'Mon · Dinner (chef), Tue · Dinner (clean)']));
     expect(find('Rooms', (r) => r[2] === 'Manader' && r[3] === 2)).toEqual(expect.arrayContaining(['Eva Example', 'eva.example@maptiler.com']));
     expect(find('Rooms', (r) => r[2] === 'Manader' && r[3] === 1)![6]).toBe('');
     expect(find('Transport', (r) => r[6] === 'Eva Example')).toEqual(['to Scuol', 'Cargo van', 'cargo', expect.any(String), 3, 'passenger', 'Eva Example', 'eva.example@maptiler.com']);
