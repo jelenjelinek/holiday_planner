@@ -90,7 +90,11 @@ body { background-color: $sg-plaster; background-image: $sg-grain; }
 .btn-primary, .btn-success, .btn-secondary, .btn-danger, .btn-check:checked + .btn {
   outline: 1px solid rgba($sg-lime, 0.35); outline-offset: -4px;
 }
-.btn-outline-primary, .btn-outline-secondary { background-color: $sg-lime; }
+// Outline buttons sit on lime. Set through Bootstrap's own variable (not `background`), so hover, focus, active and
+// pressed keep their filled background and the label stays readable.
+[class*='btn-outline-'] { --bs-btn-bg: #{$sg-lime}; }
+// A toggle marked as pressed looks like the active state.
+.btn[aria-pressed='true'] { color: var(--bs-btn-active-color); background-color: var(--bs-btn-active-bg); border-color: var(--bs-btn-active-border-color); }
 
 // ---------- App shell ----------
 .app-top { background: $sg-lime; border-bottom: 0; padding-top: 12px; padding-bottom: 28px; position: relative; }

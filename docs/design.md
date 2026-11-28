@@ -113,6 +113,7 @@ and `$p-purple`.
 | Painted corner stones (quoins) | `$sg-quoins` | login facade wall |
 | Window with larch shutters | `EngadinWindow` | login facade |
 | Arched door | `.sg-door` | the sign-in card is the lit front door |
+| Window with closing shutters and a house-number plate | `GroundWindow`, `ShutteredWindowArt`, `.sg-window-plate` | crossroads: the way into My trip after registering |
 | Scherenschnitt Alpaufzug: herdsmen with belled cows, Alpine ibexes (the emblem of Graubünden) | `AlpFrieze` | footer on every signed-in page |
 | Edelweiss | `Edelweiss` | empty states |
 | Baroque scroll surround, red shutters, bird on the crest | `BaroqueWindow` | house card on *My trip* |
@@ -136,8 +137,10 @@ quoined wall with two lit windows, the greeting plaque, the date line, a dentil 
 
 Both scenes draw the house of slide 1 of the presentation at night (`House.tsx`: `HouseArt`, `MainDoorArt`,
 `SideDoorArt`, positions in `HOUSE`). The art is a 1000 × 1000 SVG; plaque text and doors are HTML laid over it, sized
-with container query units so the scene scales with its column. It is 760px wide at most; set `--sg-house-max` on the
-scene for a larger one. Labels come in as props, so the scenes need no i18n of their own.
+with container query units so the scene scales with its column. The drawing is 1.17 times as tall as it is wide. On
+the crossroads the house fits the window under the app header (`--sg-crossroads-offset`, 128px), between 440 and
+760px wide, so both doors show without scrolling on 1280 × 720 and larger; the outro fits the window the same way.
+Set `--sg-house-max` on the scene for another size. Labels come in as props, so the scenes need no i18n of their own.
 
 The facade: three shuttered windows of one size (two upstairs, one in the middle of the wall left of the main door),
 the plaque between the upper windows, a lettered sign over each door saying who it is for (`mainSign`, `sideSign`), and the MapTiler mark scratched into the middle of the gable on the centre line under the apex, in
@@ -152,6 +155,17 @@ along the roof; and snow falling over the whole scene (`.sg-scene::after`, four 
 pass through). The drawing reaches above the house (`HOUSE.top`) for the sky and mountains. The scenery beside the
 house shows when the scene is wider than the house (for example a 760px house in the 1176px content column).
 
+**The ground-floor window** (`GroundWindow`, `ShutteredWindowArt`), left of the main door, has its shutters closed.
+Pass `windowLabel` and `onWindow` to `CrossroadsScene` (for example once the person has registered, to open My trip)
+and it becomes a real `<button>` named by `windowLabel`: a blue enamel house-number plate above it carries the label,
+the shutters swing open on their outer hinges on hover and keyboard focus and the panes glow, and click, Enter or
+Space calls `onWindow`. Without both props it stays a closed window, art only. With reduced motion the shutters just
+show open on hover and focus.
+
+```tsx
+<CrossroadsScene … windowLabel={submitted ? t('nav.myTrip') : undefined} onWindow={submitted ? () => navigate('/my-trip') : undefined} />
+```
+
 The doors carry no caption: the signs say who each door is for, `mainLabel` / `sideLabel` name the buttons (screen
 readers, tooltip), and hovering or focusing a door opens it and turns its sign blue. An optional `date` is carved
 over the main door like the facade's "A◎D◈1✺9✦7◎9" (`DateLine`).
@@ -165,7 +179,7 @@ over the main door like the facade's "A◎D◈1✺9✦7◎9" (`DateLine`).
 **Crossroads** (`CrossroadsScene` in `Crossroads.tsx`), after sign-in on every visit:
 
 ```tsx
-<CrossroadsScene title="Allegra!" sub="Scuol 2027" mainSign="Attendees" sideSign="Organisers" date="AD1979"
+<CrossroadsScene title="Allegra!" sub="Scuol 2027" mainSign="Registration" sideSign="Organisers" date="AD1979"
   mainLabel="Questionnaire" sideLabel="Event manager"
   sideLocked={!me.isManager} sideLockedHint="Only for the organisers" onMain={…} onSide={…} />
 ```
@@ -182,7 +196,7 @@ over the main door like the facade's "A◎D◈1✺9✦7◎9" (`DateLine`).
 **Outro** (`OutroScene` in `Outro.tsx`), after the registration is submitted:
 
 ```tsx
-<OutroScene title="See you in Scuol!" sub="Registered" mainSign="Attendees" sideSign="Organisers"
+<OutroScene title="See you in Scuol!" sub="Registered" mainSign="Registration" sideSign="Organisers"
   duration={3600} onDone={() => navigate('/my-trip')} />
 ```
 
@@ -207,7 +221,8 @@ from above.
 
 Every Vito on the plan has the same length. `seatRows(kind, seats)` takes all three kinds. `vehicleLayout(kind, seats, vanRows)` returns the rows, the outer size and
 the cabin box, and `VehicleBody` picks the drawing; the parking lot can use those two instead of branching on the kind.
-A cargo van uses the van's markup with the class `vehicle-cargo` instead of `vehicle-van`; its `.vehicle-luggage`
+A long vehicle name in the bay header (`.lot-bay-head`) wraps onto a second line instead of being cut off. A cargo
+van uses the van's markup with the class `vehicle-cargo` instead of `vehicle-van`; its `.vehicle-luggage`
 box (labelled "Cargo") stretches over the cargo area. The seats' cabin box always ends 18px before the back.
 
 ## Grouping
@@ -222,6 +237,49 @@ owner chose in round 2).
   `.status-pill` with `is-open`, `is-scheduled` or `is-closed`, `.status-note`), `.status-dates`
   (`dl > div > dt + dd`) and a `.status-timeline` bar showing where today sits between the dates (`--pos`), then
   `.status-actions` as a tinted footer (label, the three mode buttons, a note on what the current mode does).
+
+### Editable timeline (registration dates as a slider)
+
+Add `is-editable` to `.status-timeline` to make it a slider: two handles set "opens" and "closes", the purple range
+between them is the registration window, and today's marker stays put. The bar spans whatever window of dates the
+page chooses (for example a few weeks round the window); the page converts dates to percentages of the bar and
+back, and owns dragging, keyboard steps and saving. The theme only draws.
+
+```tsx
+<div className={`status-timeline is-editable${dragging ? ' is-dragging' : ''}`}
+  style={{ '--from': `${opensPct}%`, '--to': `${closesPct}%`, '--pos': `${todayPct}%` } as CSSProperties}>
+  <span className="status-timeline-range" />
+  <span className="status-timeline-today"><span className="status-timeline-today-label">{t('m.today')}</span></span>
+  <button type="button" role="slider" data-edge="opens" className={`status-handle${dragging === 'opens' ? ' is-dragging' : ''}`}
+    aria-label={t('m.opens')} aria-valuemin={min} aria-valuemax={max} aria-valuenow={value} aria-valuetext={fmt(opens)}
+    onPointerDown={…} onPointerMove={…} onPointerUp={…} onKeyDown={…}>
+    <span className="status-handle-label">{fmtShort(opens)}</span>
+  </button>
+  <button type="button" role="slider" data-edge="closes" className="status-handle" …>
+    <span className="status-handle-label">{fmtShort(closes)}</span>
+  </button>
+</div>
+```
+
+| Class / attribute | Role |
+|---|---|
+| `--from`, `--to`, `--pos` on `.status-timeline` | opens, closes and today, in % of the bar |
+| `.status-timeline-range` | the purple window between the handles |
+| `.status-timeline-today` (+ `-label`) | a fixed tick with "Today" above it |
+| `button.status-handle[role=slider][data-edge=opens\|closes]` | a 32px hit area placed at `--from` / `--to`; its knob is lime with a blue rim and grip lines; grab cursor |
+| `.status-handle-label` | the date under the handle |
+| `.is-dragging` on the handle (and the timeline) | knob enlarged on light blue, grabbing cursor, label blue and bold |
+| `:hover`, `:focus-visible`, `:disabled` / `aria-disabled` | knob grows; blue focus ring; grey and still |
+
+Keyboard (in the page): arrow keys move a handle by one step (an hour or a day), Page Up/Down by a larger step,
+Home/End to the bar's ends; keep `aria-valuenow` and `aria-valuetext` current. Without `is-editable` the timeline
+stays the read-only bar (fill from opens to today, `--pos` only).
+
+### Buttons on hover
+
+Outline buttons get their lime background through Bootstrap's `--bs-btn-bg`, never a plain `background`, so hover,
+focus, active and `aria-pressed="true"` keep their filled colours and the label stays readable. Do the same for any
+new button background.
 
 ## Rules
 

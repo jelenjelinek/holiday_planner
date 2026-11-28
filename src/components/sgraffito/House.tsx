@@ -21,9 +21,11 @@ export const HOUSE = {
   mainDoor: { x: 418, y: 564, w: 164, h: 296 },
   sideDoor: { x: 693, y: 646, w: 110, h: 214 },
   /** Lettered signs over the doors (who each door is for); the text is HTML. */
-  mainSign: { x: 404, y: 482, w: 192, h: 42 },
+  mainSign: { x: 376, y: 482, w: 248, h: 42 },
   /** The carved date over the main door, like "A◎D◈1✺9✦7◎9" on the real facade. */
   date: { x: 370, y: 434, w: 260, h: 32 },
+  /** The ground-floor window left of the main door with room for its plate above (see GroundWindow). */
+  groundWindow: { x: 126, y: 548, w: 192, h: 250 },
   sideSign: { x: 664, y: 564, w: 168, h: 38 },
 };
 
@@ -131,8 +133,7 @@ export function HouseArt({ sideLocked, signs, className }: { sideLocked?: boolea
       <path d="M378 860V628M366 860V628M622 860V628M634 860V628" strokeWidth={2.4} />
       <path d="M356 628H388V612H356ZM612 628H644V612H612Z" className="sg-o-lime" />
       <MainSurround />
-      {/* A third window, the size of the upper ones, in the middle of the wall left of the main door. */}
-      <g className="sg-win-3" transform="translate(126 596) scale(1.6)" strokeWidth={1.4}><WindowGlyph /></g>
+      {/* The ground-floor window left of the main door is drawn by GroundWindow, so its shutters can open. */}
       {signs && <><DoorSign {...HOUSE.mainSign} /><DoorSign {...HOUSE.sideSign} /></>}
       {/* Side door: stone surround and lantern; the lantern is out while the door is locked. */}
       <g className={sideLocked ? 'sg-side-frame sg-locked' : 'sg-side-frame'}>
@@ -253,6 +254,34 @@ export function SideDoorArt({ locked }: { locked?: boolean }) {
             <circle cx={99} cy={143} r={2.2} className="sg-o-stud" />
           </g>
         )}
+      </g>
+    </svg>
+  );
+}
+
+/**
+ * The ground-floor window (box HOUSE.groundWindow, the window in its lower 202 units): the same surround as the upper
+ * windows, but with its larch shutters closed over the panes. In an interactive window they swing open on hover and
+ * keyboard focus (_scenes.scss), each on its outer hinge.
+ */
+export function ShutteredWindowArt() {
+  const slats = (x0: number) => [6, 12, 18, 24, 30, 36, 42, 48].map((dy) => `M${x0 + 3} ${44 + dy}H${x0 + 23}`).join('');
+  return (
+    <svg viewBox="0 0 120 126" className="sg-window-art" aria-hidden fill="none" stroke="currentColor" strokeWidth={1.4} strokeLinejoin="round">
+      <path d="M14 22h92l6 -8H8Z" className="sg-o-lime" />
+      <path d="M22 14l38 -12 38 12" />
+      {range(11).map((i) => <rect key={i} x={13 + i * 8.6} y={23} width={5} height={5} fill="currentColor" stroke="none" />)}
+      <rect x={20} y={32} width={80} height={76} className="sg-o-lime" />
+      <rect x={34} y={44} width={52} height={52} className="sg-o-lamp sg-pane" />
+      <path d="M60 44v52M34 70h52" className="sg-o-bar" strokeWidth={4} />
+      <path d="M12 108h96l4 8H8Z" className="sg-o-lime" />
+      <g className="sg-shutter sg-shutter-l">
+        <rect x={34} y={42} width={26} height={58} className="sg-o-larch" />
+        <path d={slats(34)} className="sg-o-bar" strokeWidth={1} />
+      </g>
+      <g className="sg-shutter sg-shutter-r">
+        <rect x={60} y={42} width={26} height={58} className="sg-o-larch" />
+        <path d={slats(60)} className="sg-o-bar" strokeWidth={1} />
       </g>
     </svg>
   );
