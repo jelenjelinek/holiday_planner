@@ -1,32 +1,8 @@
-// Grouped blocks for pages that ask one main question or show one status (round 2 of the layout pass). Pages opt in
-// with these classes; see docs/design.md "Grouping". Imported by main.scss after Bootstrap.
+// Grouped blocks for pages that ask one main question or show one status (round 2 of the layout pass, the variants
+// the owner chose). Pages opt in with these classes; see docs/design.md "Grouping". Imported by main.scss after Bootstrap.
 
-// ---------- A main question with big answer cards (questionnaire: "Are you coming?") ----------
-.q-question { margin: 0; padding: 0 0 24px; border: 0; border-bottom: 1px solid $sg-border; }
-.q-question + * { margin-top: 24px; }
-.q-question-title { float: none; width: auto; margin: 0 0 4px; padding: 0; font: 500 20px/1.3 $mt-font-heading; color: $sg-graphite; }
-.q-question-hint { margin: 0 0 16px; font-size: 14px; color: $sg-slate; }
-.choice-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 300px)); gap: 12px; }
-.choice-card {
-  position: relative; display: grid; grid-template-columns: 22px 1fr; column-gap: 12px; row-gap: 2px; align-items: start;
-  min-height: 76px; padding: 16px 18px; cursor: pointer; background: $sg-lime;
-  border: 1px solid $sg-border; border-radius: $mt-radius-sm; box-shadow: $mt-shadow-sm;
-  transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
-}
-// The radio dot.
-.choice-card::before {
-  content: ''; grid-row: span 2; width: 20px; height: 20px; margin-top: 1px; border-radius: 50%;
-  border: 1.5px solid $mt-gray-500; background: $sg-lime; box-shadow: inset 0 0 0 4px $sg-lime;
-}
-.choice-card-title { font: 500 16px/1.3 $mt-font-heading; color: $sg-graphite; }
-.choice-card-hint { font-size: 13px; line-height: 1.4; color: $sg-slate; }
-.choice-card:hover { border-color: $sg-ink-dark; }
-.btn-check:checked + .choice-card { border-color: $sg-ink-dark; background: $p-blue-light; box-shadow: inset 0 0 0 1px $sg-ink-dark; }
-.btn-check:checked + .choice-card::before { border-color: $sg-ink-dark; background: $sg-ink-dark; }
-.btn-check:focus-visible + .choice-card { outline: 3px solid rgba($sg-ink-dark, 0.35); outline-offset: 2px; }
-.btn-check:disabled + .choice-card { opacity: 0.6; cursor: default; }
-
-// Variant B: the question and a larger toggle on one tinted line.
+// ---------- A main question on its own tinted line (questionnaire: "Are you coming?") ----------
+// The question and a larger toggle on one line, set apart from the questions that depend on it.
 .q-lead {
   display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap;
   padding: 16px 20px; background: $p-mist; border: 1px solid $sg-border; border-radius: $mt-radius-sm;
@@ -69,14 +45,3 @@
 }
 .status-actions-label { font-size: 13px; font-weight: 600; color: $sg-slate; }
 .status-actions .btn-group .btn-outline-primary { background: $sg-lime; }
-
-// Variant B: status, dates and actions side by side in three columns.
-.status-row { display: grid; grid-template-columns: minmax(200px, 1fr) minmax(260px, 1.2fr) auto; align-items: center; }
-.status-row > * { padding: 4px 24px; }
-.status-row > :first-child { padding-left: 0; }
-.status-row > :last-child { padding-right: 0; }
-.status-row > * + * { border-left: 1px solid $sg-border; }
-.status-row .status-dates { display: grid; gap: 6px; }
-.status-row .status-dates > div { display: grid; grid-template-columns: 64px 1fr; align-items: baseline; gap: 12px; }
-.status-row .status-dates dd { margin: 0; font-size: 16px; white-space: nowrap; }
-.status-row-actions { display: grid; gap: 8px; justify-items: start; }

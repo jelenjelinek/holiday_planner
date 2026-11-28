@@ -1,9 +1,7 @@
 // The MapTiler mark as sgraffito: the logo's shape (a rounded diamond with a pointed foot, cut into facets by a
 // 45° lattice) redrawn from its geometry as outlines, never in the logo's own colours. Facets are scratched with
-// hatching or left as lime, like a carved house sign. Used left of the main door on the house facade.
+// hatching or left as lime, like a carved house sign. Used in the middle of the gable on the house facade.
 import { useId } from 'react';
-import { Hollow } from './Baroque';
-import { leaf, polar, range, volute } from './geometry';
 
 // Lattice nodes of the mark (box 0–51.4 × 0–54.2), named row by row from the top.
 const A = '15.7 4.9', B = '35.65 4.9', C = '5.7 14.8', D = '25.67 14.75', E = '45.65 14.75', F = '15.67 24.6';
@@ -35,23 +33,9 @@ export function MapTilerMarkGlyph({ hatch }: { hatch?: string }) {
   );
 }
 
-const SCROLL_UP = volute([58, -50], [100, -62], [96, -20], 15, -90, 1);
-const SCROLL_DOWN = volute([58, 50], [100, 62], [96, 20], 15, 90, -1);
-
-/** A round sgraffito medallion with the mark, a dotted rim and scrolls with leaves at both sides; radius about 80. */
-export function MapTilerMedallion() {
+/** The mark alone as sgraffito, about 51 × 54 units around 0,0 times `scale`: outline, lattice and hatched facets. */
+export function MapTilerSgraffito({ scale = 1 }: { scale?: number }) {
   const id = useId().replace(/[^a-zA-Z0-9_-]/g, '');
-  const side = (
-    <g>
-      <Hollow d={SCROLL_UP} w={4.2} />
-      <Hollow d={SCROLL_DOWN} w={4.2} />
-      {[[78, -50, -35], [78, 50, 35], [103, -9, -12], [103, 9, 12]].map(([x, y, a]) => (
-        <path key={`${x}${y}`} d={leaf(22)} transform={`translate(${x} ${y}) rotate(${a})`} className="sg-o-lime" strokeWidth={1.3} />
-      ))}
-      <circle cx={96} cy={-20} r={2.4} fill="currentColor" stroke="none" />
-      <circle cx={96} cy={20} r={2.4} fill="currentColor" stroke="none" />
-    </g>
-  );
   return (
     <g>
       <defs>
@@ -59,17 +43,7 @@ export function MapTilerMedallion() {
           <path d="M0 0V2.2" strokeWidth={0.55} />
         </pattern>
       </defs>
-      {side}
-      <g transform="scale(-1 1)">{side}</g>
-      {/* Finial of three leaves on top, a drop underneath. */}
-      {[-30, 0, 30].map((a) => <path key={a} d={leaf(26)} transform={`translate(0 -80) rotate(${a - 90})`} className="sg-o-lime" strokeWidth={1.3} />)}
-      <path d="M0 80C8 92 6 102 0 108C-6 102 -8 92 0 80Z" className="sg-o-lime" strokeWidth={1.3} />
-      <circle r={80} className="sg-o-lime" strokeWidth={2.4} />
-      <circle r={74} strokeWidth={1.1} />
-      {range(48).map((i) => { const [x, y] = polar(77, i * 7.5); return <circle key={i} cx={x} cy={y} r={1.25} fill="currentColor" stroke="none" />; })}
-      <circle r={67} strokeWidth={1.8} />
-      <circle r={63} strokeWidth={0.8} />
-      <g transform="translate(0 2) scale(2.05)"><MapTilerMarkGlyph hatch={`${id}-hatch`} /></g>
+      <g transform={`scale(${scale})`}><MapTilerMarkGlyph hatch={`${id}-hatch`} /></g>
     </g>
   );
 }

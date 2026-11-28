@@ -262,7 +262,8 @@ body { min-width: 1200px; }
 .vehicle-art .glass { fill: var(--sg-glass, #{$sg-glass}); stroke: $sg-ink; stroke-width: 1.2; }
 .vehicle-art .lamp { fill: $sg-lamp; stroke: $sg-ink; stroke-width: 0.9; }
 .vehicle-art .tail { fill: $p-purple-light; stroke: $sg-ink; stroke-width: 0.9; }
-.vehicle-art .mirror { fill: $sg-ink; }
+.vehicle-art .mirror { fill: $p-white; stroke: $sg-ink; stroke-width: 1.2; }
+.vehicle-art .partition { fill: none; stroke: $mt-gray-500; stroke-width: 2; }
 .vehicle-art .bulkhead { fill: none; stroke: $sg-ink; stroke-width: 2.4; }
 .vehicle-art .rail { fill: none; stroke: $sg-ink; stroke-width: 1.2; stroke-linecap: round; }
 .vehicle-art .tie-rail { fill: none; stroke: $mt-gray-400; stroke-width: 3; stroke-linecap: round; }

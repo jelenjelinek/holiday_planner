@@ -231,8 +231,11 @@ export function FacadeGable({ className }: { className?: string }) {
   );
 }
 
-/** Gable geometry without its own <svg> (1000 × 240 from 0,0, the roof overhangs a little), for the house facade. */
-export function GableGlyph({ sunY = 96 }: { sunY?: number }) {
+/**
+ * Gable geometry without its own <svg> (1000 × 240 from 0,0, the roof overhangs a little), for the house facade.
+ * The sun wheel sits on the centre line at `sunY`; pass `emblem` to draw something else there instead.
+ */
+export function GableGlyph({ sunY = 96, emblem }: { sunY?: number; emblem?: ReactNode }) {
   const id = useId().replace(/:/g, '');
   const slope = 544.7, angle = 23.36; // apex (500,24) to eave (0,240)
   const band = (
@@ -260,8 +263,7 @@ export function GableGlyph({ sunY = 96 }: { sunY?: number }) {
       <path d="M-28 254L500 0L1028 254L1000 240L500 24L0 240Z" className="sg-o-larch" stroke="none" />
       <path d="M-14 247L500 12L1014 247" className="sg-o-bar" strokeWidth={1.2} />
       <g transform={`translate(500 ${sunY})`}>
-        <circle r={50} className="sg-o-wall" stroke="none" />
-        <SunGlyph teeth lit />
+        {emblem ?? <><circle r={50} className="sg-o-wall" stroke="none" /><SunGlyph teeth lit /></>}
       </g>
     </g>
   );

@@ -6,7 +6,7 @@ import { Svg, type OrnamentProps } from './Ornaments';
 import { bezierAt, leaf, range, volute } from './geometry';
 
 /** A scratched double line: a dark stroke with a lime core, the typical outline of baroque sgraffito. */
-export function Hollow({ d, w = 4, tone = 'ink' }: { d: string; w?: number; tone?: 'ink' | 'terra' | 'teal' }) {
+function Hollow({ d, w = 4, tone = 'ink' }: { d: string; w?: number; tone?: 'ink' | 'terra' | 'teal' }) {
   return (
     <>
       <path d={d} className={tone === 'ink' ? undefined : `sg-s-${tone}`} strokeWidth={w} strokeLinecap="round" />

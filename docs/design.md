@@ -103,7 +103,7 @@ and `$p-purple`.
 
 | Motif (on the facade) | Component / class | In the app |
 |---|---|---|
-| Sun wheel at the gable top | `SunRosette` | brand mark in the header, the current questionnaire step |
+| Sun wheel at the gable top (login page) | `SunRosette` | brand mark in the header, the current questionnaire step |
 | Six-petal rosette (hexafoil) beside the door | `Hexafoil`, `$sg-hexafoil` | questionnaire steps (filled when done), active manager nav item |
 | Whirl rosette beside the door | `WhirlRosette`, `$sg-whirl` | loading spinner (`SgSpinner`), stat card watermark |
 | Running wave band under the eaves | `.sg-band`, `$sg-wave` | header bottom edge, questionnaire progress bar (`.sg-progress`) |
@@ -123,7 +123,7 @@ and `$p-purple`.
 | SATOR square in an interlace with vines | `SatorKnot` | seal on the questionnaire's Review step |
 | Fluted pilasters with capitals | `.sg-door::before/::after` | either side of the login door |
 | The whole house front at night (slide 1 of the presentation) | `HouseArt`, `MainDoorArt`, `SideDoorArt` | crossroads and outro scenes |
-| The MapTiler mark as sgraffito: outline, hatched facets, dotted rim, scrolls | `MapTilerMarkGlyph`, `MapTilerMedallion` (`Logo.tsx`) | left of the main door on the house |
+| The MapTiler mark as sgraffito: outline, lattice, hatched facets | `MapTilerMarkGlyph`, `MapTilerSgraffito` (`Logo.tsx`) | middle of the gable on the house |
 
 Baroque ornaments (`src/components/sgraffito/Baroque.tsx`) are outlined with a dark stroke and a lime core, the
 double line typical of scratched scrollwork. Volutes, leaves and Bézier points come from `geometry.ts`.
@@ -138,10 +138,11 @@ Both scenes draw the house of slide 1 of the presentation at night (`House.tsx`:
 with container query units so the scene scales with its column. It is 760px wide at most; set `--sg-house-max` on the
 scene for a larger one. Labels come in as props, so the scenes need no i18n of their own.
 
-The facade: the plaque sits clear of both windows (60 units either side). Left of the door, the MapTiler mark as a
-sgraffito medallion: the logo's shape redrawn from its lattice as outlines, the outer facets hatched, in a dotted
-double ring with scrolls, leaves, a finial and a drop. Never in the logo's own colours. Both doors sit in stone
-surrounds (voussoirs, keystone, jamb blocks):
+The facade: three shuttered windows (two upstairs, a smaller one left of the main door), the plaque between the
+upper windows, and the MapTiler mark scratched into the middle of the gable on the centre line under the apex, in
+place of the sun wheel (`GableGlyph emblem`, `MapTilerSgraffito`): the logo's shape redrawn from its lattice as
+outlines with the outer facets hatched, never in the logo's own colours. Both doors sit in stone surrounds
+(voussoirs, keystone, jamb blocks), without pediments or cornices:
 
 - **Main door** (questionnaire / My trip): arched, a lamplit fanlight with radiating bars over a black transom, two
   larch-purple leaves with carved lozenge panels, rows of studs, curled strap hinges, a keyhole and a ring knocker.
@@ -185,27 +186,27 @@ from above.
 
 | Kind | Seats | Drawing | Size (2 + 3 + 3 / 2 + 3 / 2 + 2) |
 |---|---|---|---|
-| `van` | 2 + 3 + 3 | `VanBody`: Vito Tourer. Short sloping bonnet, swept headlights, grille, big windscreen with wipers, mirrors, sliding-door rail on the right, glazed tailgate, corner tail lights; all passenger vans share one length (`vanHeight`) | 170 × 346 px |
-| `cargo` | 2 + 3 | `CargoBody`: Vito crew-cab panel van. The same cab, a bulkhead behind the second row, a cargo floor with tie-down rails and rings, split rear doors with hinges (`cargoHeight`, `cargoArea`) | 170 × 374 px |
-| `car` | 2 + 2 | `CarBody`: Octavia liftback. Long creased bonnet, slim headlights, raked windscreen, long rear window, a big boot with a spoiler lip, wrap-round tail lights (`carHeight`) | 140 × 296 px |
+| `van` | 2 + 3 + 3 | `VanBody`: Vito Tourer. Short sloping bonnet, swept headlights, grille, big windscreen with wipers, small swept-back mirrors, a partition behind the front seats, sliding-door rail on the right, glazed tailgate, corner tail lights | 170 × 346 px |
+| `cargo` | 2 + 3 | `CargoBody`: Vito crew-cab panel van, as long as the passenger van. The same cab and partition, a bulkhead behind the second row, a cargo floor with tie-down rails and rings, split rear doors with hinges (`cargoHeight`, `cargoArea`) | 170 × 346 px |
+| `car` | 2 + 2 | `CarBody`: Octavia liftback. Long creased bonnet, slim headlights, small mirrors, raked windscreen, rear window and a short boot lid with a spoiler lip, wrap-round tail lights (`carHeight`) | 140 × 277 px |
 
-`seatRows(kind, seats)` takes all three kinds. `vehicleLayout(kind, seats, vanRows)` returns the rows, the outer size and
+Every Vito on the plan has the same length. `seatRows(kind, seats)` takes all three kinds. `vehicleLayout(kind, seats, vanRows)` returns the rows, the outer size and
 the cabin box, and `VehicleBody` picks the drawing; the parking lot can use those two instead of branching on the kind.
 A cargo van uses the van's markup with the class `vehicle-cargo` instead of `vehicle-van`; its `.vehicle-luggage`
 box (labelled "Cargo") stretches over the cargo area. The seats' cabin box always ends 18px before the back.
 
 ## Grouping
 
-Classes in `src/theme/_groups.scss` for a block that asks one main question or shows one status.
+Classes in `src/theme/_groups.scss` for a block that asks one main question or shows one status (the variants the
+owner chose in round 2).
 
-- **Main question with answer cards** (`.q-question` fieldset, `.q-question-title` legend, `.q-question-hint`,
-  `.choice-cards` holding `input.btn-check` + `label.choice-card` with `.choice-card-title` and `.choice-card-hint`):
-  big radio cards with a hint each, the rest of the step below a rule. Variant: `.q-lead`, the question and a larger
-  toggle (`.choice-group.choice-group-lg`) on one tinted line.
-- **Status, then dates, then actions** (`.status-card`): `.status-head` (title, `.status-pill` with `is-open`,
-  `is-scheduled` or `is-closed`, `.status-note`), `.status-dates` (`dl > div > dt + dd`) with an optional
-  `.status-timeline` (today as `--pos`), and `.status-actions` as a tinted footer (label, button group, note).
-  Variant: `.status-row`, the three parts side by side.
+- **Main question on its own line** (questionnaire, "Are you coming?"): `.q-lead` on the `Form.Group` holds the
+  label and a `.q-lead-hint` on the left and a larger toggle (`.choice-group.choice-group-lg`) on the right, on a
+  tinted panel above the questions that depend on it.
+- **Status, then dates, then actions** (Overview, registration): `.status-card` with `.status-head` (title,
+  `.status-pill` with `is-open`, `is-scheduled` or `is-closed`, `.status-note`), `.status-dates`
+  (`dl > div > dt + dd`) and a `.status-timeline` bar showing where today sits between the dates (`--pos`), then
+  `.status-actions` as a tinted footer (label, the three mode buttons, a note on what the current mode does).
 
 ## Rules
 

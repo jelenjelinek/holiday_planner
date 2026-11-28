@@ -1,10 +1,10 @@
 // The front of an Engadine house at night, after slide 1 of the presentation: larch gable with the sun wheel, a
-// dentil band under the eaves, quoins, two shuttered windows, the inscription plaque, the MapTiler mark as a
-// sgraffito medallion, the arched main door and the smaller side door with its lantern. Used by the crossroads and
+// dentil band under the eaves, the MapTiler mark scratched into the middle of the gable, quoins, three shuttered
+// windows, the inscription plaque, the arched main door and the smaller side door with its lantern. Used by the crossroads and
 // outro scenes. Drawn in a 1000 × 1000 box (facade 0–860, snow below); the scenes lay HTML (plaque text, door
 // buttons) over it at the positions in HOUSE. Colours come from the .sg-o-* / .sg-s-* classes, never from values here.
 import { useId, type ReactNode } from 'react';
-import { MapTilerMedallion } from './Logo';
+import { MapTilerSgraffito } from './Logo';
 import { GableGlyph, WindowGlyph } from './Ornaments';
 import { polar, range, volute } from './geometry';
 
@@ -84,7 +84,8 @@ export function HouseArt({ sideLocked, className }: { sideLocked?: boolean; clas
           <rect x={long ? 912 : 944} y={y} width={long ? 78 : 46} height={50} />
         </g>
       ))}
-      <GableGlyph sunY={120} />
+      {/* The MapTiler mark in the middle of the gable, on the centre line under the apex. */}
+      <GableGlyph sunY={160} emblem={<MapTilerSgraffito scale={2.3} />} />
       {/* Dentil band under the eaves. */}
       <rect x={0} y={252} width={1000} height={26} className="sg-o-lime" stroke="none" />
       {range(46).map((i) => <rect key={i} x={32 + i * 20.6} y={262} width={11} height={10} fill="currentColor" stroke="none" />)}
@@ -97,17 +98,14 @@ export function HouseArt({ sideLocked, className }: { sideLocked?: boolean; clas
       {range(14).map((i) => <rect key={i} x={365 + i * 20.5} y={310} width={10} height={9} fill="currentColor" stroke="none" />)}
       <path d="M480 304L500 282 520 304Z" className="sg-o-lime" />
       <circle cx={500} cy={296} r={3.4} fill="currentColor" stroke="none" />
-      {/* Main door: pediment with dentils, fluted pilasters with capitals, the stone arch. */}
-      <path d="M376 536L500 502 624 536Z" className="sg-o-lime" />
-      {range(12).map((i) => <rect key={i} x={386 + i * 20} y={540} width={10} height={9} fill="currentColor" stroke="none" />)}
+      {/* Main door: fluted pilasters with capitals, the stone arch. */}
       <path d="M378 860V628M366 860V628M622 860V628M634 860V628" strokeWidth={2.4} />
       <path d="M356 628H388V612H356ZM612 628H644V612H612Z" className="sg-o-lime" />
       <MainSurround />
-      <g transform="translate(222 700) scale(0.92)"><MapTilerMedallion /></g>
-      {/* Side door: cornice, stone surround and lantern; the lantern is out while the door is locked. */}
+      {/* A smaller window left of the main door. */}
+      <g className="sg-win-3" transform="translate(156 626) scale(1.1)" strokeWidth={1.8}><WindowGlyph /></g>
+      {/* Side door: stone surround and lantern; the lantern is out while the door is locked. */}
       <g className={sideLocked ? 'sg-side-frame sg-locked' : 'sg-side-frame'}>
-        <path d="M668 618H828L814 600H682Z" className="sg-o-lime" />
-        {range(7).map((i) => <rect key={i} x={690 + i * 18} y={604} width={8} height={7} fill="currentColor" stroke="none" />)}
         <SideSurround />
         <Lantern dark={sideLocked} />
       </g>
