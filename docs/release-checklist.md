@@ -98,9 +98,9 @@ Use a private browser window for each person, so the Access sessions don't mix.
     older than 48 hours go to the trash);
   - a second press right away says nothing has changed (or asks to wait a minute).
 - [ ] **Owner (optional, real data):** managers can register while registration is closed. If the owner registers
-  for the trip now: the questionnaire submits, the outro plays, then **My trip** opens. Back on the crossroads the
-  ground-floor **window** now opens (shutters swing open, "My trip" plate) and leads to My trip. Otherwise check the
-  window after registration opens.
+  for the trip now: after *Submit* the app goes straight to the **crossroads**, whose plaque reads **"See you in Scuol! /
+  Registered"**. The ground-floor **window** now has its "My trip" plate and its shutters swing open; it leads to
+  **My trip**. Otherwise check this after registration opens.
 - [ ] **Owner:** **Sign out**: the browser lands on `https://skiing.maptiler.dev/cdn-cgi/access/logout`; opening the app
   again asks to sign in through Access.
 - [ ] **Colleague:** Workers → `holiday-planner` → Observability / Logs: no errors, in particular no
