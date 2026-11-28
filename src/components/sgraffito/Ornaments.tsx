@@ -23,34 +23,44 @@ export function SunRosette(props: OrnamentProps) {
 
 /** Compass-drawn six-petal rosette (hexafoil), the oldest house-blessing sign on Engadine walls. */
 export function Hexafoil({ filled, ...props }: OrnamentProps & { filled?: boolean }) {
+  return <Svg {...props}><HexafoilGlyph filled={filled} /></Svg>;
+}
+
+/** Hexafoil geometry without its own <svg> (radius 46 around 0,0), for larger drawings such as the facade. */
+export function HexafoilGlyph({ filled }: { filled?: boolean }) {
   const R = 38;
   const petals = range(6).map((i) => {
     const [x, y] = polar(R, i * 60);
     return `M0 0A${R} ${R} 0 0 1 ${x} ${y}A${R} ${R} 0 0 1 0 0Z`;
   }).join('');
   return (
-    <Svg {...props}>
+    <g>
       <circle r={46} className="sg-o-lime" />
       <circle r={42} />
       <path d={petals} fill={filled ? 'currentColor' : 'none'} />
       <circle r={4} fill="currentColor" />
-    </Svg>
+    </g>
   );
 }
 
 /** Whirl rosette (Wirbelrad) from beside the door: twelve curved blades turning in a ring. */
 export function WhirlRosette(props: OrnamentProps) {
+  return <Svg {...props}><WhirlGlyph /></Svg>;
+}
+
+/** Whirl rosette geometry without its own <svg> (radius 46 around 0,0). */
+export function WhirlGlyph() {
   const blades = range(12).map((i) => {
     const [x, y] = polar(40, i * 30);
     return `M0 0A20 20 0 0 1 ${x} ${y}`;
   }).join('');
   return (
-    <Svg {...props}>
+    <g>
       <circle r={46} className="sg-o-lime" />
       <circle r={42} />
       <path d={blades} />
       <circle r={5} fill="currentColor" />
-    </Svg>
+    </g>
   );
 }
 
@@ -75,17 +85,26 @@ export function EngadinWindow({ size = 96, className }: { size?: number; classNa
   return (
     <svg width={size} height={size * 1.05} viewBox="0 0 120 126" className={`sg-ornament ${className ?? ''}`} aria-hidden
       fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinejoin="round">
+      <WindowGlyph />
+    </svg>
+  );
+}
+
+/** Window geometry without its own <svg> (120 × 126 from 0,0). `dark` leaves the panes unlit. */
+export function WindowGlyph({ dark }: { dark?: boolean }) {
+  return (
+    <g>
       <path d="M14 22h92l6 -8H8Z" className="sg-o-lime" />
       <path d="M22 14l38 -12 38 12" />
       {range(11).map((i) => <rect key={i} x={13 + i * 8.6} y={23} width={5} height={5} fill="currentColor" stroke="none" />)}
       <rect x={20} y={32} width={80} height={76} className="sg-o-lime" />
-      <rect x={34} y={44} width={52} height={52} className="sg-o-lamp" />
+      <rect x={34} y={44} width={52} height={52} className={dark ? 'sg-o-glass sg-pane' : 'sg-o-lamp sg-pane'} />
       <path d="M60 44v52M34 70h52" className="sg-o-bar" strokeWidth={4} />
       <rect x={4} y={42} width={28} height={58} className="sg-o-larch" />
       <rect x={88} y={42} width={28} height={58} className="sg-o-larch" />
       <path d="M11 48v46M18 48v46M25 48v46M95 48v46M102 48v46M109 48v46" className="sg-o-bar" strokeWidth={1} />
       <path d="M12 108h96l4 8H8Z" className="sg-o-lime" />
-    </svg>
+    </g>
   );
 }
 
@@ -205,6 +224,15 @@ export function AlpFrieze({ className }: { className?: string }) {
  * the sun wheel at the top. Drawn 1000 × 240 so it sits on a 1000px wide wall (login page).
  */
 export function FacadeGable({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 1000 240" className={`sg-gable ${className ?? ''}`} aria-hidden fill="none" stroke="currentColor" strokeWidth={1.6}>
+      <GableGlyph />
+    </svg>
+  );
+}
+
+/** Gable geometry without its own <svg> (1000 × 240 from 0,0, the roof overhangs a little), for the house facade. */
+export function GableGlyph({ sunY = 96 }: { sunY?: number }) {
   const id = useId().replace(/:/g, '');
   const slope = 544.7, angle = 23.36; // apex (500,24) to eave (0,240)
   const band = (
@@ -217,7 +245,7 @@ export function FacadeGable({ className }: { className?: string }) {
     </g>
   );
   return (
-    <svg viewBox="0 0 1000 240" className={`sg-gable ${className ?? ''}`} aria-hidden fill="none" stroke="currentColor" strokeWidth={1.6}>
+    <g>
       <defs>
         <pattern id={`${id}-wave`} width={24} height={18} patternUnits="userSpaceOnUse">
           <path d="M0 1.5H24M0 16.5H24M5 4.5A7 7 0 0 0 19 4.5" strokeWidth={1.4} />
@@ -231,16 +259,16 @@ export function FacadeGable({ className }: { className?: string }) {
       <g transform="translate(1000 0) scale(-1 1)">{band}</g>
       <path d="M-28 254L500 0L1028 254L1000 240L500 24L0 240Z" className="sg-o-larch" stroke="none" />
       <path d="M-14 247L500 12L1014 247" className="sg-o-bar" strokeWidth={1.2} />
-      <g transform="translate(500 96)">
+      <g transform={`translate(500 ${sunY})`}>
         <circle r={50} className="sg-o-wall" stroke="none" />
         <SunGlyph teeth lit />
       </g>
-    </svg>
+    </g>
   );
 }
 
-/** Sun wheel geometry without its own <svg>, shared by SunRosette and FacadeGable. */
-function SunGlyph({ teeth, lit }: { teeth?: boolean; lit?: boolean }) {
+/** Sun wheel geometry without its own <svg>, shared by SunRosette, FacadeGable and the house facade. */
+export function SunGlyph({ teeth, lit }: { teeth?: boolean; lit?: boolean }) {
   const rays = range(16).map((i) => {
     const a = i * 22.5;
     const [x1, y1] = polar(27, a - 11.25), [x2, y2] = polar(47, a), [x3, y3] = polar(27, a + 11.25);
