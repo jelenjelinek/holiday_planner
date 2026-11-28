@@ -2,6 +2,8 @@
 
 Developed by one person with Claude Code. Production only (no staging). The repo is **public**.
 
+Work is split across several sessions (HQ plus workstreams): see `docs/orchestration.md` for roles, file ownership and the plan.
+
 ## Commands
 - `npm run dev`: app + API at http://localhost:5173/holiday/ (Worker runs in workerd, local D1 in `.wrangler/`)
 - `npm run check`: `tsc -b` + `vitest run` + `vite build`. Run it before every commit.
