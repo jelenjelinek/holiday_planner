@@ -2,7 +2,7 @@
 // other, the door glows, then the scene fades out and `onDone` moves the app on (to My trip). A click or a key
 // skips it. With prefers-reduced-motion the house is shown still, for a shorter time.
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { HouseLettering } from './Crossroads';
+import { GroundWindow, HouseLettering } from './Crossroads';
 import { HOUSE, HouseArt, MainDoorArt, SideDoorArt, houseBox } from './House';
 
 export interface OutroSceneProps {
@@ -47,6 +47,7 @@ export function OutroScene({ onDone, duration = 3600, title, sub, mainSign, side
       <div className="sg-scene-house">
         <HouseArt signs={Boolean(mainSign || sideSign)} />
         <HouseLettering title={title} sub={sub} mainSign={mainSign} sideSign={sideSign} date={date} />
+        <GroundWindow />
         <div className="sg-door-still sg-door-main" style={houseBox(HOUSE.mainDoor)}><MainDoorArt /></div>
         <div className="sg-door-still sg-door-side" style={houseBox(HOUSE.sideDoor)}><SideDoorArt /></div>
       </div>
