@@ -143,8 +143,7 @@ export function Accommodation() {
                                   there, "free" (or a held bed) is a button that puts them in this bed. */}
                               {who ? (r.ladiesOnly ? nameOf(who) : bubble(nameOf(who), t('m.accTakeOutTitle', { name: nameOf(who) }), () => takeOut(who, nameOf(who))))
                                 : picked && !r.ladiesOnly ? (
-                                  <button type="button" className="btn btn-link link-primary link-underline-opacity-0 link-underline-opacity-100-hover p-0 align-baseline"
-                                    style={{ fontSize: 'inherit' }} disabled={place.isPending} aria-label={t('m.accPlaceHere', { name: picked.name })}
+                                  <button type="button" className="bed-free" disabled={place.isPending} aria-label={t('m.accPlaceHere', { name: picked.name })}
                                     onClick={() => send(picked.person, { roomId: r.id, bedIndex: i })}>
                                     {hold ? t('trip.heldFor', { name: nameOf(hold.forPerson) }) : t('q.bedFree')}
                                   </button>
