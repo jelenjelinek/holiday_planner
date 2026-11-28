@@ -24,8 +24,8 @@ export function TravelStep({ p, trip, save, people, locked }: { p: Participant; 
       <Choice label={t('q.travelMode')} value={p.travelMode} options={[['ride', t('q.modeRide')], ['car', t('q.modeCar')]]}
         onChange={(v) => save(v === 'car' ? { travelMode: 'car', licence: true, vanDriver: false } : { travelMode: 'ride' })} />
       {p.travelMode === 'car' && (
-        // The seats, then the roof box underneath (wide enough that the arrow never covers "1+3").
-        <div>
+        // The seats (wide enough that the arrow never covers "1+3") with the roof box right beside them.
+        <div className="d-flex align-items-end gap-4 flex-wrap">
           <Form.Group controlId="seats">
             <Form.Label className="fw-semibold">{t('q.carSeats')}</Form.Label>
             <Form.Select style={{ width: 110 }} value={p.carSeats ?? 4} onChange={(e) => save({ carSeats: Number(e.target.value) })}>
@@ -33,7 +33,7 @@ export function TravelStep({ p, trip, save, people, locked }: { p: Participant; 
               {Array.from({ length: MAX_CAR_SEATS - 1 }, (_, i) => i + 2).map((n) => <option key={n} value={n}>{`1+${n - 1}`}</option>)}
             </Form.Select>
           </Form.Group>
-          <Form.Check type="switch" id="roof" className="mt-2" label={t('q.roofBox')} checked={p.roofBox} onChange={(e) => save({ roofBox: e.target.checked })} />
+          <Form.Check type="switch" id="roof" className="mb-2" label={t('q.roofBox')} checked={p.roofBox} onChange={(e) => save({ roofBox: e.target.checked })} />
         </div>
       )}
 

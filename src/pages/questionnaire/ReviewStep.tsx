@@ -26,7 +26,7 @@ export function missingAnswers(p: Participant, opts: { hasCook: boolean; hasClea
 }
 
 export function ReviewStep({ p, trip, people }: { p: Participant; trip: Trip; people: People }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const shifts = useMyShifts();
   const myId = useMyId();
   const beds = useBeds();
@@ -37,6 +37,8 @@ export function ReviewStep({ p, trip, people }: { p: Participant; trip: Trip; pe
   const room = bed && trip.rooms.find((r) => r.id === bed.roomId);
   const miss = missingAnswers(p, { hasCook: my.some((s) => s.role !== 'clean'), hasClean: my.some((s) => s.role === 'clean'), hasBed: !!bed });
   const meal = (id: string) => trip.meals.find((m) => m.id === id);
+  const sortNames = (names: string[]) => [...names].sort((a, b) => a.localeCompare(b, i18n.language));
+  const mateNames = sortNames((mates.data?.people ?? []).map((e) => people[e] ?? e));
   // Meals I cook as chef that still need my recipe (required to submit).
   const noRecipe = p.going === 'yes' ? mealsMissingRecipe(my, trip.meals).sort(byMealTime) : [];
   const yesNo = (v: boolean | null) => (v == null ? '—' : v ? t('q.yes') : t('q.no'));
@@ -50,14 +52,15 @@ export function ReviewStep({ p, trip, people }: { p: Participant; trip: Trip; pe
       [t('q.home'), p.homePlace || '—'],
       [t('q.travelMode'), p.travelMode === 'car' ? t('q.modeCarWith', { count: (p.carSeats ?? 4) - 1 }) : p.travelMode === 'ride' ? t('q.modeRide') : '—'],
       [t('q.licence'), yesNo(p.travelMode === 'car' ? true : p.licence) + (p.vanDriver ? ` · ${t('q.vanDriver')}` : '')],
-      [t('q.rideMatesShort'), (rideMates.data?.people ?? []).map((e) => people[e] ?? e).join(', ') || '—'],
+      [t('q.rideMatesShort'), sortNames((rideMates.data?.people ?? []).map((e) => people[e] ?? e)).join(', ') || '—'],
       [t('q.diet'), [withoutRestrictions(p.diet) ? t('q.dietNone') : p.diet.filter((d) => d !== 'none').map((d) => t(`diets.${d}`)).join(', '), p.allergy].filter(Boolean).join(', ')],
       [t('q.drinks'), p.drinks.map((d) => t(`drinks.${d}`)).join(', ') || '—'],
       // One shift per line, in meal order.
       [t('q.shifts'), my.length ? [...my].sort((a, b) => { const ma = meal(a.mealId), mb = meal(b.mealId); return ma && mb ? byMealTime(ma, mb) : 0; })
         .map((s) => { const m = meal(s.mealId); return m ? <div key={s.mealId}>{`${t(`days.${m.day}`)} ${t(`slots.${m.slot}`, { defaultValue: m.slot })} · ${t(`q.${s.role}`)}`}</div> : null; }) : '—'],
-      [t('q.roommates'), (mates.data?.people ?? []).map((e) => people[e] ?? e).join(', ') || '—'],
-      [t('q.bed'), room ? `${room.name} · ${bed!.bedIndex + 1}` : '—'],
+      // One line for the stay: room and bed, then the colleagues I would like to share with (alphabetical).
+      [t('q.reviewStay'), [room ? `${room.name} · ${t('trip.bedN', { n: bed!.bedIndex + 1 })}` : t('q.reviewNoBed'),
+        mateNames.length ? t('q.reviewSharedWith', { names: mateNames.join(', ') }) : ''].filter(Boolean).join(', ')],
       [t('q.gearCarry'), trip.gear.filter((g) => !!myId && g.carrier === myId).map((g) => gearName(t, g)).join(', ') || '—'],
       [t('q.gearNote'), p.gearNote || '—'],
     ] as [string, ReactNode][]) : []),

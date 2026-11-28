@@ -81,7 +81,7 @@ export const cs: Strings = {
     bedHeldLegend: 'Zelené postele ve vašem pokoji jsou držené pro kolegy, se kterými chcete bydlet, dokud si postel nevyberou.',
     bedSavedForYou: '{{name}} s vámi chce bydlet, proto jsme vám vybrali postel v pokoji {{room}}. Můžete si zvolit jinou.',
     gear: 'Vezmete něco z kanceláře?', gearBrno: 'Z brněnské kanceláře', gearSwiss: 'Ze švýcarské kanceláře', gearTaken: 'veze {{name}}',
-    gearNote: 'Co si vezete pro sebe? (lyže, sáňky, deskovky…)', gearCarry: 'Vezu z kanceláře',
+    gearNote: 'Co si vezete pro sebe? (lyže, sáňky, deskovky…)', gearCarry: 'Vezu z brněnské kanceláře', reviewStay: 'Ubytování', reviewNoBed: 'zatím bez postele', reviewSharedWith: 'spolu s: {{names}}',
     reviewMissing: 'Ještě chybí', reviewAllDone: 'Vše hotovo. Odešlete registraci.',
   },
   days: { Sat: 'Sobota', Sun: 'Neděle', Mon: 'Pondělí', Tue: 'Úterý', Wed: 'Středa' },

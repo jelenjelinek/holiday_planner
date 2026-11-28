@@ -2,11 +2,8 @@ import { useEffect, useState } from 'react';
 import { Alert, Badge, Button, Card, Form, Modal, Stack } from 'react-bootstrap';
 import { Trans, useTranslation } from 'react-i18next';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router';
-import { OutroScene } from '../components/sgraffito/Outro';
 import { afterSubmit } from '../lib/doors';
 
-/** How long the outro stays before the house: long enough to take in the lit house (the owner found 3.6 s too quick). */
-const OUTRO_MS = 7000;
 import { ACTIVITIES, ARRIVE, byMealTime, GOING, KITCHEN_STEP, QUESTIONNAIRE_STEPS as STEPS, SKIPASS_DAYS } from '../../shared/constants';
 import { hasRequiredShifts, mealsMissingRecipe, type ParticipantPatch } from '../../shared/schema';
 import { useMe, useMyParticipant, useMyShifts, usePeople, useSaveParticipant, useStartOver, useSubmit, useTrip } from '../api/hooks';
@@ -31,13 +28,12 @@ export function Questionnaire() {
   const submit = useSubmit();
   const [justSubmitted, setJustSubmitted] = useState(false);
   const navigate = useNavigate();
-  // Coming: the outro scene plays, then the house (the crossroads), where the main door now leads to My trip (a click
-  // or Escape skips to the house). Not coming: glide up to the
+  // Coming: straight to the house (the crossroads), its plaque saying "See you in Scuol!", where the person decides
+  // where to go next (no scene in between, so nothing flashes). Not coming: glide up to the
   // "Thank you" banner that appears at the top (instantly if motion is reduced).
-  const [outro, setOutro] = useState(false);
   const submitAndShow = () => submit.mutate(undefined, {
     onSuccess: (p) => {
-      if (afterSubmit(p) === 'outro') return setOutro(true);
+      if (afterSubmit(p) === 'house') return navigate('/', { state: { registered: true } });
       setJustSubmitted(true);
       const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       requestAnimationFrame(() => requestAnimationFrame(() => window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' })));
@@ -90,10 +86,6 @@ export function Questionnaire() {
 
   return (
     <Stack gap={3}>
-      {outro && (
-        <OutroScene title={t('outro.title')} sub={t('outro.sub')} mainSign={t('crossroads.attendees')} sideSign={t('crossroads.organisers')}
-          duration={OUTRO_MS} onDone={() => { setOutro(false); navigate('/'); }} />
-      )}
       <Card body>
         <div className="d-flex justify-content-between align-items-center mb-2">
           <h1 className="h3 mb-0 sg-plain">{t('app.tagline')}</h1>

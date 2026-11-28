@@ -15,8 +15,8 @@ describe('the crossroads doors', () => {
 });
 
 describe('after submitting', () => {
-  it('people coming get the outro (then My trip); people not coming keep the banner', () => {
-    expect(afterSubmit({ going: 'yes' })).toBe('outro');
+  it('people coming go to the house; people not coming keep the banner', () => {
+    expect(afterSubmit({ going: 'yes' })).toBe('house');
     expect(afterSubmit({ going: 'no' })).toBe('banner');
   });
 });

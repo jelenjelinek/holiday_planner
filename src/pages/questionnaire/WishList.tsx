@@ -57,7 +57,8 @@ export function WishList({ id, label, hint, list, people, me, locked, max = 4, s
             </Dropdown.Menu>
           </Dropdown>
         )}
-        {current.map((e) => (
+        {/* Alphabetical by name, whatever order they were picked in. */}
+        {[...current].sort((a, b) => (people[a] ?? a).localeCompare(people[b] ?? b, i18n.language)).map((e) => (
           <Badge key={e} bg="light" text="dark" className="border d-inline-flex align-items-center gap-2 py-2 px-3 fw-normal">
             {people[e] ?? e}
             <CloseButton aria-label={`${people[e] ?? e} ×`} disabled={locked || saving} style={{ fontSize: 9 }} onClick={() => change(current.filter((x) => x !== e))} />

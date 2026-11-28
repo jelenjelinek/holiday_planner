@@ -11,7 +11,7 @@ export function doorTargets(me: { isManager: boolean }, participant: { submitted
 }
 
 /**
- * What follows a successful submit: the outro scene (then the house, whose main door leads to My trip) for people coming; people not coming stay on the
- * questionnaire with its "Thank you" banner (the outro says "See you in Scuol!").
+ * What follows a successful submit: the house (the crossroads, its plaque saying "See you in Scuol!") for people
+ * coming; people not coming stay on the questionnaire with its "Thank you" banner.
  */
-export const afterSubmit = (p: { going: string | null }) => (p.going === 'yes' ? 'outro' : 'banner');
+export const afterSubmit = (p: { going: string | null }) => (p.going === 'yes' ? 'house' : 'banner');
