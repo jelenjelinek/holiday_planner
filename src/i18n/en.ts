@@ -1,7 +1,7 @@
 // English strings. Keys must match src/i18n/cs.ts (checked by the type below).
 export const en = {
   app: { trip: 'MapTiler Ski Holiday {{year}}', tagline: 'Join the great winter adventure!' },
-  nav: { questionnaire: 'Questionnaire', myTrip: 'My trip', manager: 'Event manager', logout: 'Sign out' },
+  nav: { home: 'Home', questionnaire: 'Questionnaire', myTrip: 'My trip', manager: 'Event manager', logout: 'Sign out' },
   login: {
     endedTitle: 'You are signed out', endedLead: 'Your sign-in has ended. Sign in again with your MapTiler Google account to continue.', endedButton: 'Sign in again',
     title: 'MapTiler Ski Holiday {{year}}',
