@@ -26,7 +26,6 @@ export function MapTilerMarkGlyph({ hatch }: { hatch?: string }) {
       <path d={OUTLINE} className="sg-o-lime" strokeWidth={1.3} />
       {hatch && OUTER_FACETS.map((d) => <path key={d} d={d} fill={`url(#${hatch})`} stroke="none" />)}
       <path d={CENTRE} className="sg-o-wall" stroke="none" />
-      <path d="M25.67 21.2L27 24.6L25.67 28L24.34 24.6Z M22.3 24.6H29" strokeWidth={0.6} />
       <path d={LATTICE} strokeWidth={0.9} />
       <path d={OUTLINE} strokeWidth={1.3} />
     </g>

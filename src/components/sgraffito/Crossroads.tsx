@@ -17,16 +17,21 @@ export interface CrossroadsSceneProps {
   title?: ReactNode;
   /** Smaller second line on the plaque, e.g. the trip year. */
   sub?: ReactNode;
+  /** Sign over the main door saying who it is for, e.g. "Attendees". */
+  mainSign?: string;
+  /** Sign over the side door, e.g. "Organisers". */
+  sideSign?: string;
   /** Said by screen readers and shown on hover when the side door is locked, e.g. "Only for the organisers". */
   sideLockedHint?: string;
   className?: string;
 }
 
-export function CrossroadsScene({ mainLabel, sideLabel, sideLocked, onMain, onSide, title, sub, sideLockedHint, className }: CrossroadsSceneProps) {
+export function CrossroadsScene({ mainLabel, sideLabel, sideLocked, onMain, onSide, title, sub, mainSign, sideSign, sideLockedHint, className }: CrossroadsSceneProps) {
   return (
     <section className={`sg-scene sg-crossroads ${className ?? ''}`}>
       <div className="sg-scene-house">
-        <HouseArt sideLocked={sideLocked} />
+        <HouseArt sideLocked={sideLocked} signs={Boolean(mainSign || sideSign)} />
+        <DoorSigns main={mainSign} side={sideSign} sideLocked={sideLocked} />
         {(title || sub) && (
           <div className="sg-scene-plaque" style={houseBox(HOUSE.plaque)}>
             {title && <span className="sg-scene-plaque-main">{title}</span>}
@@ -49,6 +54,16 @@ export function CrossroadsScene({ mainLabel, sideLabel, sideLocked, onMain, onSi
         </button>
       </div>
     </section>
+  );
+}
+
+/** The lettering of the two door signs (the tablets are part of HouseArt). */
+export function DoorSigns({ main, side, sideLocked }: { main?: string; side?: string; sideLocked?: boolean }) {
+  return (
+    <>
+      {main && <div className="sg-scene-sign" style={houseBox(HOUSE.mainSign)}>{main}</div>}
+      {side && <div className={`sg-scene-sign sg-scene-sign-side${sideLocked ? ' sg-scene-sign-locked' : ''}`} style={houseBox(HOUSE.sideSign)}>{side}</div>}
+    </>
   );
 }
 

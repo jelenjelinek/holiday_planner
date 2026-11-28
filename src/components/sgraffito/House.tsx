@@ -1,6 +1,7 @@
 // The front of an Engadine house at night, after slide 1 of the presentation: larch gable with the sun wheel, a
 // dentil band under the eaves, the MapTiler mark scratched into the middle of the gable, quoins, three shuttered
-// windows, the inscription plaque, the arched main door and the smaller side door with its lantern. Used by the crossroads and
+// windows, the inscription plaque, the arched main door and the smaller side door with its lantern, each door with
+// a lettered sign saying who it is for. Used by the crossroads and
 // outro scenes. Drawn in a 1000 × 1000 box (facade 0–860, snow below); the scenes lay HTML (plaque text, door
 // buttons) over it at the positions in HOUSE. Colours come from the .sg-o-* / .sg-s-* classes, never from values here.
 import { useId, type ReactNode } from 'react';
@@ -14,6 +15,9 @@ export const HOUSE = {
   plaque: { x: 360, y: 332, w: 280, h: 84 },
   mainDoor: { x: 418, y: 564, w: 164, h: 296 },
   sideDoor: { x: 693, y: 646, w: 110, h: 214 },
+  /** Lettered signs over the doors (who each door is for); the text is HTML. */
+  mainSign: { x: 404, y: 462, w: 192, h: 44 },
+  sideSign: { x: 664, y: 564, w: 168, h: 38 },
 };
 
 /** CSS box (percentages of the drawing) for an element laid over the house. */
@@ -69,8 +73,23 @@ function Lantern({ dark }: { dark?: boolean }) {
   );
 }
 
-/** The house without its two door leaves (those are drawn by MainDoorArt and SideDoorArt). */
-export function HouseArt({ sideLocked, className }: { sideLocked?: boolean; className?: string }) {
+/** A small lettered tablet over a door: lime panel, scratched double frame, a dot at each end. */
+function DoorSign({ x, y, w, h }: { x: number; y: number; w: number; h: number }) {
+  return (
+    <g>
+      <rect x={x} y={y} width={w} height={h} className="sg-o-lime" strokeWidth={2.2} />
+      <rect x={x + 5} y={y + 5} width={w - 10} height={h - 10} strokeWidth={1} />
+      <circle cx={x + 13} cy={y + h / 2} r={2.6} fill="currentColor" stroke="none" />
+      <circle cx={x + w - 13} cy={y + h / 2} r={2.6} fill="currentColor" stroke="none" />
+    </g>
+  );
+}
+
+/**
+ * The house without its two door leaves (those are drawn by MainDoorArt and SideDoorArt). `signs` adds the empty
+ * tablets over the doors for the scene to letter.
+ */
+export function HouseArt({ sideLocked, signs, className }: { sideLocked?: boolean; signs?: boolean; className?: string }) {
   const quoins = range(10).map((i) => ({ y: 262 + i * 58, long: i % 2 === 0 }));
   return (
     <svg viewBox={`0 0 ${HOUSE.w} ${HOUSE.h}`} className={`sg-house-art ${className ?? ''}`} aria-hidden fill="none" stroke="currentColor" strokeWidth={2} strokeLinejoin="round">
@@ -102,8 +121,9 @@ export function HouseArt({ sideLocked, className }: { sideLocked?: boolean; clas
       <path d="M378 860V628M366 860V628M622 860V628M634 860V628" strokeWidth={2.4} />
       <path d="M356 628H388V612H356ZM612 628H644V612H612Z" className="sg-o-lime" />
       <MainSurround />
-      {/* A smaller window left of the main door. */}
-      <g className="sg-win-3" transform="translate(156 626) scale(1.1)" strokeWidth={1.8}><WindowGlyph /></g>
+      {/* A third window, the size of the upper ones, in the middle of the wall left of the main door. */}
+      <g className="sg-win-3" transform="translate(126 596) scale(1.6)" strokeWidth={1.4}><WindowGlyph /></g>
+      {signs && <><DoorSign {...HOUSE.mainSign} /><DoorSign {...HOUSE.sideSign} /></>}
       {/* Side door: stone surround and lantern; the lantern is out while the door is locked. */}
       <g className={sideLocked ? 'sg-side-frame sg-locked' : 'sg-side-frame'}>
         <SideSurround />

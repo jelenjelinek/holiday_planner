@@ -26,6 +26,13 @@
 }
 .sg-scene-plaque-main { font-size: 3.1cqw; }
 .sg-scene-plaque-sub { font-size: 1.5cqw; letter-spacing: 0.28em; text-transform: uppercase; color: $sg-ink; }
+// Lettering on the door signs: carved capitals, a little smaller on the side door; grey while it is locked.
+.sg-scene-sign {
+  position: absolute; display: grid; place-items: center; padding: 0 2.2cqw; box-sizing: border-box; pointer-events: none; white-space: nowrap;
+  color: $sg-graphite; font: 500 1.9cqw/1 $mt-font-heading; text-transform: uppercase; letter-spacing: 0.12em;
+}
+.sg-scene-sign-side { font-size: 1.35cqw; letter-spacing: 0.05em; }
+.sg-scene-sign-locked { color: $mt-gray-600; }
 
 // ---------- Doors ----------
 .sg-door-art { position: absolute; inset: 0; display: block; width: 100%; height: 100%; overflow: visible; color: $sg-ink; }

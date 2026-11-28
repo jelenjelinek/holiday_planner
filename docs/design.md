@@ -123,7 +123,7 @@ and `$p-purple`.
 | SATOR square in an interlace with vines | `SatorKnot` | seal on the questionnaire's Review step |
 | Fluted pilasters with capitals | `.sg-door::before/::after` | either side of the login door |
 | The whole house front at night (slide 1 of the presentation) | `HouseArt`, `MainDoorArt`, `SideDoorArt` | crossroads and outro scenes |
-| The MapTiler mark as sgraffito: outline, lattice, hatched facets | `MapTilerMarkGlyph`, `MapTilerSgraffito` (`Logo.tsx`) | middle of the gable on the house |
+| The MapTiler mark as sgraffito: outline, lattice, hatched facets, empty centre | `MapTilerMarkGlyph`, `MapTilerSgraffito` (`Logo.tsx`) | middle of the gable on the house |
 
 Baroque ornaments (`src/components/sgraffito/Baroque.tsx`) are outlined with a dark stroke and a lime core, the
 double line typical of scratched scrollwork. Volutes, leaves and Bézier points come from `geometry.ts`.
@@ -138,8 +138,8 @@ Both scenes draw the house of slide 1 of the presentation at night (`House.tsx`:
 with container query units so the scene scales with its column. It is 760px wide at most; set `--sg-house-max` on the
 scene for a larger one. Labels come in as props, so the scenes need no i18n of their own.
 
-The facade: three shuttered windows (two upstairs, a smaller one left of the main door), the plaque between the
-upper windows, and the MapTiler mark scratched into the middle of the gable on the centre line under the apex, in
+The facade: three shuttered windows of one size (two upstairs, one in the middle of the wall left of the main door),
+the plaque between the upper windows, a lettered sign over each door saying who it is for (`mainSign`, `sideSign`), and the MapTiler mark scratched into the middle of the gable on the centre line under the apex, in
 place of the sun wheel (`GableGlyph emblem`, `MapTilerSgraffito`): the logo's shape redrawn from its lattice as
 outlines with the outer facets hatched, never in the logo's own colours. Both doors sit in stone surrounds
 (voussoirs, keystone, jamb blocks), without pediments or cornices:
@@ -153,12 +153,14 @@ outlines with the outer facets hatched, never in the logo's own colours. Both do
 **Crossroads** (`CrossroadsScene` in `Crossroads.tsx`), after sign-in on every visit:
 
 ```tsx
-<CrossroadsScene title="Allegra!" sub="Scuol 2027" mainLabel="Questionnaire" sideLabel="Organisers"
+<CrossroadsScene title="Allegra!" sub="Scuol 2027" mainSign="Attendees" sideSign="Organisers"
+  mainLabel="Questionnaire" sideLabel="Event manager"
   sideLocked={!me.isManager} sideLockedHint="Only for the organisers" onMain={…} onSide={…} />
 ```
 
 - The arched **main door** leads to the questionnaire (or My trip once submitted); the planked **side door** to the
-  manager pages. Both are real `<button>`s with their caption on the snow below.
+  manager pages. Both are real `<button>`s with their caption on the snow below. The signs over the doors say who
+  each door is for; the captions say where it goes. The side door's sign turns grey while it is locked.
 - Hover and keyboard focus: the leaves swing open onto the lit hall, the door glows and the caption turns blue;
   focus also draws a light-blue ring round the caption.
 - `sideLocked`: grey frame, padlock, unlit window, greyed caption with a lock, `aria-disabled`, `cursor: not-allowed`,
@@ -168,7 +170,8 @@ outlines with the outer facets hatched, never in the logo's own colours. Both do
 **Outro** (`OutroScene` in `Outro.tsx`), after the registration is submitted:
 
 ```tsx
-<OutroScene title="See you in Scuol!" sub="Registered" duration={3600} onDone={() => navigate('/my-trip')} />
+<OutroScene title="See you in Scuol!" sub="Registered" mainSign="Attendees" sideSign="Organisers"
+  duration={3600} onDone={() => navigate('/my-trip')} />
 ```
 
 A fixed overlay over the page: the night fades in (0.6s), the house rises into place, the plaque text appears

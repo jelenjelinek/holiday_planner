@@ -2,6 +2,7 @@
 // other, the door glows, then the scene fades out and `onDone` moves the app on (to My trip). A click or a key
 // skips it. With prefers-reduced-motion the house is shown still, for a shorter time.
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { DoorSigns } from './Crossroads';
 import { HOUSE, HouseArt, MainDoorArt, SideDoorArt, houseBox } from './House';
 
 export interface OutroSceneProps {
@@ -12,11 +13,14 @@ export interface OutroSceneProps {
   /** Text on the plaque, e.g. "See you in Scuol!". Also announced to screen readers. */
   title?: ReactNode;
   sub?: ReactNode;
+  /** Door signs, as on the crossroads (e.g. "Attendees", "Organisers"). */
+  mainSign?: string;
+  sideSign?: string;
 }
 
 const FADE_OUT = 500;
 
-export function OutroScene({ onDone, duration = 3600, title, sub }: OutroSceneProps) {
+export function OutroScene({ onDone, duration = 3600, title, sub, mainSign, sideSign }: OutroSceneProps) {
   const [leaving, setLeaving] = useState(false);
   const done = useRef(false);
   const finish = useRef(onDone);
@@ -39,7 +43,8 @@ export function OutroScene({ onDone, duration = 3600, title, sub }: OutroScenePr
     <div className={`sg-scene sg-outro${leaving ? ' sg-outro-leaving' : ''}`} role="status" aria-live="polite" onClick={skip}
       style={{ ['--sg-outro-out' as string]: `${FADE_OUT}ms` }}>
       <div className="sg-scene-house">
-        <HouseArt />
+        <HouseArt signs={Boolean(mainSign || sideSign)} />
+        <DoorSigns main={mainSign} side={sideSign} />
         {(title || sub) && (
           <div className="sg-scene-plaque" style={houseBox(HOUSE.plaque)}>
             {title && <span className="sg-scene-plaque-main">{title}</span>}
