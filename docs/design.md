@@ -323,6 +323,14 @@ Outline buttons get their lime background through Bootstrap's `--bs-btn-bg`, nev
 focus, active and `aria-pressed="true"` keep their filled colours and the label stays readable. Do the same for any
 new button background.
 
+### Quiet inline actions (`.bed-free`)
+
+On Accommodation, while a manager is placing someone, each free bed offers a small "free" button. Give it
+`className="bed-free"` (on `<Button variant="link">` or a plain `<button>`, instead of `link-primary`): slate grey and
+not underlined at rest, like the bed text around it; on hover or keyboard focus it turns primary blue (`$sg-ink-dark`)
+with an underline, and keyboard focus also gets a 2px blue ring. The class resets padding, border and font, so drop
+`p-0` / `small` if they fight it; keep `ms-2` for the gap.
+
 ## Rules
 
 - Ornaments are SVG. Strokes use `currentColor`; lime, wall, larch and lamp fills use the `.sg-o-*` classes. No hex
