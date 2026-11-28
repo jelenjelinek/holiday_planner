@@ -3,24 +3,24 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import { SubmitTransition } from './sgraffito/SubmitTransition';
 
-const StartFade = createContext<() => void>(() => {});
+const StartFade = createContext<(label?: string) => void>(() => {});
 
 /**
- * After a registration is submitted: Design's SubmitTransition fades the page to the night, goes to the house (the
- * crossroads) at full darkness, then fades in. It lives above the routes so it outlasts the questionnaire, which is
- * gone once the house is shown.
+ * After a registration is submitted, or when a manager leaves with Exit: Design's SubmitTransition fades the page to
+ * the night, goes to the house (the crossroads) at full darkness, then fades in. It lives above the routes so it
+ * outlasts the page it started on, which is gone once the house is shown. The label is for screen readers.
  */
 export function SubmitFadeProvider({ children }: { children: ReactNode }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const [on, setOn] = useState(false);
+  const [label, setLabel] = useState<string | null>(null);
   return (
-    <StartFade.Provider value={() => setOn(true)}>
+    <StartFade.Provider value={(text) => setLabel(text ?? t('q.submittedButton'))}>
       {children}
-      {on && <SubmitTransition mark={false} label={t('q.submittedButton')} onMidpoint={() => navigate('/')} onDone={() => setOn(false)} />}
+      {label != null && <SubmitTransition mark={false} label={label} onMidpoint={() => navigate('/')} onDone={() => setLabel(null)} />}
     </StartFade.Provider>
   );
 }
 
-/** Starts the fade from the questionnaire to the house. */
+/** Starts the fade to the house (default label: the registration was submitted). */
 export const useSubmitFade = () => useContext(StartFade);

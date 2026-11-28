@@ -139,6 +139,7 @@ export const en = {
     attCar_one: 'Own car 1+{{count}}', attCar_few: 'Own car 1+{{count}}', attCar_other: 'Own car 1+{{count}}', attLift: 'Needs a lift', attVan: 'Van driver',
     attNoBed: 'no bed', attShiftCount_one: '{{count}} shift', attShiftCount_few: '{{count}} shifts', attShiftCount_other: '{{count}} shifts', attMissing: 'missing: {{what}}', attCooking: 'cooking', attCleaning: 'cleaning',
     daysShort: { Sat: 'Sat', Sun: 'Sun', Mon: 'Mon', Tue: 'Tue', Wed: 'Wed', own: 'own' },
+    exitFade: 'Back to the house',
     accLead: 'If you want to relocate someone, click their name and choose a new room.',
     accPickTitle: 'Place {{name}} in another bed', accPlacing: 'Placing {{name}}: choose a free bed, or take them out of theirs.', accTakeOut: 'Take out of bed', accPutHere: 'Put {{name}} here',
     accOverrideTitle: 'Place anyway?', accOverrideBody: 'The room then has snorers and non-snorers.', accOverrideYes: 'Place anyway',

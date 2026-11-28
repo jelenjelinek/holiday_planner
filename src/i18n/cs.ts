@@ -141,6 +141,7 @@ export const cs: Strings = {
     attCar_one: 'Vlastní auto 1+{{count}}', attCar_few: 'Vlastní auto 1+{{count}}', attCar_other: 'Vlastní auto 1+{{count}}', attLift: 'Potřebuje svézt', attVan: 'Řidič dodávky',
     attNoBed: 'bez postele', attShiftCount_one: '{{count}} služba', attShiftCount_few: '{{count}} služby', attShiftCount_other: '{{count}} služeb', attMissing: 'chybí: {{what}}', attCooking: 'vaření', attCleaning: 'úklid',
     daysShort: { Sat: 'So', Sun: 'Ne', Mon: 'Po', Tue: 'Út', Wed: 'St', own: 'vlastní' },
+    exitFade: 'Zpět k domu',
     accLead: 'Pokud chcete někoho přestěhovat, klikněte na jeho jméno a vyberte nový pokoj.',
     accPickTitle: 'Přesunout {{name}} na jinou postel', accPlacing: 'Umísťujete {{name}}: vyberte volnou postel, nebo ho/ji z postele vyjměte.', accTakeOut: 'Vyjmout z postele', accPutHere: 'Sem: {{name}}',
     accOverrideTitle: 'Přesto umístit?', accOverrideBody: 'V pokoji pak budou chrápající i nechrápající.', accOverrideYes: 'Přesto umístit',
