@@ -201,7 +201,9 @@ larger. The side door with its surround, sign and lantern stands a little right 
   (`src/lib/doors.ts`). Both are real `<button>`s named by `mainLabel` / `sideLabel`. The signs over the doors say who each
   door is for; the side door's sign turns grey while it is locked.
 - Hover and keyboard focus: the leaves swing open onto the lit hall, the door glows and its sign turns blue; focus
-  also draws a light-blue ring round the door.
+  also draws a light-blue ring round the door. Only the **door leaves** take the pointer (`.sg-door-hit`): the main
+  door's two leaves below the transom, the side door's leaf below the shoulders of its arch. The fanlight, the arch,
+  the stone surround and the signs are not interactive. The buttons keep their full box for focus and their names.
 - `sideLocked`: grey paint and iron, a heavy iron bar and big padlock across the door, unlit window and lantern, grey sign, `aria-disabled`, `cursor: not-allowed`,
   nothing moves and clicks do nothing. `sideLockedHint` is the tooltip and is read by screen readers. The door is only
   a picture: the server decides access.

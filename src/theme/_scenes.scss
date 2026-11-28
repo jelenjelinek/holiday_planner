@@ -109,10 +109,14 @@ $sg-flake-small: radial-gradient(circle, rgba($sg-snow, 0.75) 0 1.4px, transpare
 .sg-door-locked .sg-padlock .sg-s-iron { stroke: $sg-graphite; }
 .sg-door-art .sg-o-lamp { transition: fill 0.3s ease; }
 
+// The door button keeps its box (focus ring, keyboard) but ignores the pointer; only its .sg-door-hit child, laid over
+// the door leaves, takes it, so hover and clicks start on the leaves only. Hovering the child still counts as hovering
+// the button (:hover), and its clicks reach the button's onClick.
 .sg-door-btn {
-  position: absolute; padding: 0; border: 0; background: none; cursor: pointer; color: inherit;
+  position: absolute; padding: 0; border: 0; background: none; cursor: pointer; color: inherit; pointer-events: none;
   -webkit-tap-highlight-color: transparent;
 }
+.sg-door-hit { position: absolute; left: 0; right: 0; bottom: 0; z-index: 1; pointer-events: auto; }
 .sg-door-btn:focus { outline: none; }
 .sg-door-btn .sg-door-art { transition: filter 0.3s ease; }
 // Hover and keyboard focus: the leaves swing open onto the lit hall, the door glows and its sign turns blue.

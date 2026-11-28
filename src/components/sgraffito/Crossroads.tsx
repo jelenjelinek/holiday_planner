@@ -47,12 +47,16 @@ export function CrossroadsScene({ mainLabel, sideLabel, sideLocked, onMain, onSi
         {/* The doors carry no caption on the facade (the signs say who they are for); the labels name the buttons. */}
         <button type="button" className="sg-door-btn sg-door-main" style={houseBox(HOUSE.mainDoor)} onClick={onMain} aria-label={mainLabel} title={mainLabel}>
           <MainDoorArt />
+          {/* Only the two leaves take the pointer (not the fanlight, arch or surround). */}
+          <span className="sg-door-hit" style={{ top: `${(89 / 296) * 100}%` }} />
         </button>
         <button type="button" className={`sg-door-btn sg-door-side${sideLocked ? ' sg-door-locked' : ''}`} style={houseBox(HOUSE.sideDoor)}
           aria-label={sideLocked && sideLockedHint ? `${sideLabel}: ${sideLockedHint}` : sideLabel}
           aria-disabled={sideLocked || undefined} title={sideLocked ? sideLockedHint : sideLabel}
           onClick={sideLocked ? undefined : onSide}>
           <SideDoorArt locked={sideLocked} />
+          {/* Only the leaf takes the pointer, below the shoulders of its low arch. */}
+          <span className="sg-door-hit" style={{ top: `${(18 / 214) * 100}%` }} />
         </button>
       </div>
     </section>
