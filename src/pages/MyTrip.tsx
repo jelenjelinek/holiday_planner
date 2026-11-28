@@ -134,8 +134,8 @@ function RouteMap({ points, route, stops, direct, onExit }: {
         </p>
       )}
       {/* The card's bottom-left corner, below the map (never over its logo and attribution), like the other cards'
-          "Change in the questionnaire": Exit, back to the house with the same fade as on Review. */}
-      <div className="mt-auto pt-3"><Button size="sm" variant="outline-secondary" onClick={onExit}>{t('q.exit')}</Button></div>
+          "Change in the questionnaire": Exit, back to the house with the same fade as on Review, in the dark ink of the managers' Exit. */}
+      <div className="mt-auto pt-3"><Button variant="secondary" onClick={onExit}>{t('q.exit')}</Button></div>
       </Card.Body>
     </Card>
   );

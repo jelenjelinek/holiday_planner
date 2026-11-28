@@ -195,7 +195,7 @@ export function Questionnaire() {
           // back to the house (the same fade as the organisers' Exit).
           <div className="q-actions q-actions-review d-flex gap-2">
             <span className="btn btn-success pe-none" role="status">{t(notComing ? 'q.submittedNoButton' : 'q.submittedButton')}</span>
-            <Button variant="outline-secondary" onClick={() => startFade(t('m.exitFade'))}>{t('q.exit')}</Button>
+            <Button variant="secondary" onClick={() => startFade(t('m.exitFade'))}>{t('q.exit')}</Button>
           </div>
         ) : (
         <div className={`d-flex gap-2 q-actions${STEPS[current] === 'review' ? ' q-actions-review' : ''}`}>
