@@ -193,7 +193,7 @@ export function Questionnaire() {
           )}
         </fieldset>
         {current === steps.length - 1 && p.submittedAt ? (
-          // Submitted: the last step ends with a single confirmation instead of Back / Submit / Start over.
+          // Submitted: the last step ends with a single confirmation instead of Back / Submit / Erase my answers.
           <div className="q-actions q-actions-review"><span className="btn btn-success pe-none" role="status">{t(notComing ? 'q.submittedNoButton' : 'q.submittedButton')}</span></div>
         ) : (
         <div className={`d-flex gap-2 q-actions${STEPS[current] === 'review' ? ' q-actions-review' : ''}`}>
@@ -206,10 +206,13 @@ export function Questionnaire() {
               {noRecipe.length > 0 && !locked && <span id="q-submit-blocked" className="align-self-center small fw-semibold">{t('q.recipeNeeded', { meals: mealNames(t, noRecipe) })}</span>}
             </>}
           {current + 1 > lastStep && current < steps.length - 1 && <span id="q-next-blocked" className="align-self-center small fw-semibold">{t('q.shiftsNeeded')}</span>}
-          <span className="ms-auto align-self-center small" role="status">{save.isError ? <span className="text-danger">{errorText(t, save.error)}</span> : save.isSuccess && t('q.saved')}</span>
-          <Button variant="link" className={locked ? undefined : 'text-danger'} disabled={locked} onClick={() => setConfirmStartOver(true)}>
-            {t('q.startOver')}
-          </Button>
+          {/* Right side, one row of same-size buttons: the save status (not clickable), then Erase my answers. */}
+          <div className="ms-auto d-flex align-items-center gap-2" role="status" aria-live="polite">
+            {save.isError
+              ? <span className="small text-danger">{errorText(t, save.error)}</span>
+              : save.isSuccess && <span className="btn btn-outline-success pe-none">{t('q.saved')}</span>}
+            <Button variant="outline-danger" disabled={locked} onClick={() => setConfirmStartOver(true)}>{t('q.startOver')}</Button>
+          </div>
         </div>
         )}
         {submit.error && <Alert variant="warning" className="mt-3">{errorText(t, submit.error)}</Alert>}

@@ -29,7 +29,7 @@ export const en = {
     arrive: 'When do you arrive?', depart: 'When do you leave?', own: 'On my own',
     activities: 'What do you plan to do?', skipass: 'Do you want a skipass from MapTiler?', skipassDays: { 0: 'No', 1: '1 day', 2: '2 days' },
     todo: 'This step is part of the V1 scope and is next on the build list.',
-    back: 'Back', next: 'Next', submit: 'Submit registration', saved: 'Saved', startOver: 'Start over',
+    back: 'Back', next: 'Next', submit: 'Submit registration', saved: 'Saved', startOver: 'Erase my answers',
     startOverConfirm: 'Erase all your answers and start again?',
     startOverBody: 'Everything you have filled in so far is deleted: attendance, travel, food, kitchen shifts (and any recipe you added as chef), your bed, room and ride wishes and gear. The questionnaire starts again from the first step. This cannot be undone.',
     startOverYes: 'Erase and start over',

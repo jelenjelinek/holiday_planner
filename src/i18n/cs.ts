@@ -31,7 +31,7 @@ export const cs: Strings = {
     arrive: 'Kdy přijedete?', depart: 'Kdy odjíždíte?', own: 'Po své ose',
     activities: 'Co chcete dělat?', skipass: 'Chcete skipas od MapTileru?', skipassDays: { 0: 'Ne', 1: '1 den', 2: '2 dny' },
     todo: 'Tento krok patří do rozsahu V1 a je další na řadě.',
-    back: 'Zpět', next: 'Další', submit: 'Odeslat registraci', saved: 'Uloženo', startOver: 'Začít znovu',
+    back: 'Zpět', next: 'Další', submit: 'Odeslat registraci', saved: 'Uloženo', startOver: 'Smazat mé odpovědi',
     startOverConfirm: 'Smazat všechny odpovědi a začít znovu?',
     startOverBody: 'Smaže se vše, co jste zatím vyplnili: účast, cesta, jídlo, služby v kuchyni (i recept, který jste přidali jako šéfkuchař), vaše postel, přání ke spolubydlícím a spolucestujícím a vybavení. Dotazník začne znovu od prvního kroku. Tuto akci nelze vrátit.',
     startOverYes: 'Smazat a začít znovu',
