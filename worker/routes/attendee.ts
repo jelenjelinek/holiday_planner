@@ -3,7 +3,7 @@ import { and, eq, inArray, isNull, ne, or } from 'drizzle-orm';
 import { Hono } from 'hono';
 import * as t from '../db/schema';
 import type { AppEnv, Db } from '../env';
-import { bedSchema, gearSchema, menuSchema, participantPatchSchema, roommatesSchema, shiftsSchema } from '../../shared/schema';
+import { bedSchema, gearSchema, menuSchema, participantPatchSchema, recipeSchema, roommatesSchema, shiftsSchema } from '../../shared/schema';
 import { byMealTime, isEverybodyMeal, KITCHEN_STEP } from '../../shared/constants';
 import { travelGroups } from '../../shared/routes';
 import { groupStarts } from '../../shared/startPlaces';
@@ -291,27 +291,53 @@ attendee.put('/me/shifts', zValidator('json', shiftsSchema), async (c) => {
   return c.json(requested);
 });
 
+/**
+ * A meal the signed-in person may write the menu and recipe of: while registration is open (managers always), only
+ * the meal's chef (or a manager), and never the whole-house clean-up.
+ */
+async function chefsMeal(db: Db, user: { email: string; isManager: boolean }, mealId: string) {
+  const { trip, ok } = await editable(db, user.isManager);
+  if (!ok) return { error: 'registration_closed', status: 409 } as const;
+  const where = and(eq(t.meals.tripId, trip.id), eq(t.meals.id, mealId));
+  const [meal] = await db.select().from(t.meals).where(where);
+  if (!meal || isEverybodyMeal(meal)) return { error: 'not_found', status: 404 } as const;
+  if (!user.isManager) {
+    const chef = await db.select().from(t.shifts)
+      .where(and(eq(t.shifts.tripId, trip.id), eq(t.shifts.mealId, mealId), eq(t.shifts.email, user.email), eq(t.shifts.role, 'chef')));
+    if (!chef.length) return { error: 'not_chef', status: 403 } as const;
+  }
+  return { meal, where };
+}
+
 /** The chef of a meal (or a manager) writes its menu. */
 attendee.put('/meals/:id/menu', zValidator('json', menuSchema), async (c) => {
   const db = c.get('db');
   const user = c.get('user');
-  const { trip, ok } = await editable(db, user.isManager);
-  if (!ok) return c.json({ error: 'registration_closed' }, 409);
   const mealId = c.req.param('id');
-  const where = and(eq(t.meals.tripId, trip.id), eq(t.meals.id, mealId));
-  const [meal] = await db.select().from(t.meals).where(where);
-  if (!meal || isEverybodyMeal(meal)) return c.json({ error: 'not_found' }, 404);
-  if (!user.isManager) {
-    const chef = await db.select().from(t.shifts)
-      .where(and(eq(t.shifts.tripId, trip.id), eq(t.shifts.mealId, mealId), eq(t.shifts.email, user.email), eq(t.shifts.role, 'chef')));
-    if (!chef.length) return c.json({ error: 'not_chef' }, 403);
-  }
+  const found = await chefsMeal(db, user, mealId);
+  if ('error' in found) return c.json({ error: found.error }, found.status);
+  const { meal, where } = found;
   const { menu } = c.req.valid('json');
   if (menu === meal.menu) return c.json({ id: mealId, menu });
   const now = new Date().toISOString();
   // A manager's edit counts as synced; a chef's edit waits for the managers (ingredients are not regenerated).
   await db.update(t.meals).set(user.isManager ? { menu, menuSyncedAt: now } : { menu, menuChangedBy: user.email, menuChangedAt: now }).where(where);
   return c.json({ id: mealId, menu });
+});
+
+/** The chef of a meal (or a manager) adds its recipe: a link, or the recipe typed in with its servings. Null removes it. */
+attendee.put('/meals/:id/recipe', zValidator('json', recipeSchema, (r, c) => {
+  if (!r.success) return c.json({ error: 'recipe_invalid' }, 400);
+}), async (c) => {
+  const db = c.get('db');
+  const found = await chefsMeal(db, c.get('user'), c.req.param('id'));
+  if ('error' in found) return c.json({ error: found.error }, found.status);
+  const recipe = c.req.valid('json');
+  const set = recipe?.kind === 'link' ? { recipeUrl: recipe.url, recipeText: null, recipeServings: null }
+    : recipe?.kind === 'text' ? { recipeUrl: null, recipeText: recipe.text, recipeServings: recipe.servings }
+    : { recipeUrl: null, recipeText: null, recipeServings: null };
+  await db.update(t.meals).set(set).where(found.where);
+  return c.json(recipe);
 });
 
 attendee.put('/me/bed', zValidator('json', bedSchema), async (c) => {

@@ -7,6 +7,7 @@ import type { Participant, People } from '../../../shared/types';
 import { useKitchenCrews, useMyShifts, useSetMenu, useSetShifts } from '../../api/hooks';
 import { errorText } from '../../lib/errors';
 import { BlurText, toggle } from './fields';
+import { RecipeEditor } from './RecipeEditor';
 
 type Save = (patch: ParticipantPatch | ((cur: Participant) => ParticipantPatch)) => void;
 
@@ -117,6 +118,10 @@ function ShiftPicker({ arrive, people, locked }: { arrive: string | null; people
           })}
         </tbody>
       </Table>
+      {/* Chef step 1: a recipe for every meal I am the chef of. */}
+      {slots.filter((s) => roleAt(s.id) === 'chef').map((s) => (
+        <RecipeEditor key={s.id} slot={s} locked={locked} mealName={`${t(`days.${s.day}`)} · ${t(`slots.${s.slot}`, { defaultValue: s.slot })}`} />
+      ))}
     </div>
   );
 }

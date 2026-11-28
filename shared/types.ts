@@ -45,6 +45,8 @@ export interface Meal {
   needCook: number; needClean: number; baseServings: number; vegetarianOption: boolean; veganOption: boolean;
   /** The chef's menu (blank until written). A chef's change waits for a manager to sync the ingredients. */
   menu?: string; menuChangedBy?: string | null; menuChangedAt?: string | null; menuSyncedAt?: string | null;
+  /** The chef's recipe: a link, or typed text with the number of servings it makes (see recipeSchema). */
+  recipeUrl?: string | null; recipeText?: string | null; recipeServings?: number | null;
 }
 
 /** A chef's menu change the managers still have to sync (ingredients are not regenerated automatically). */

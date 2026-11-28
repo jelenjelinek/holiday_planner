@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import type { ParticipantPatch } from '../../shared/schema';
+import type { ParticipantPatch, Recipe } from '../../shared/schema';
 import type { ShiftRole } from '../../shared/constants';
 import type { AttendeeRow, Seating, ShoppingDraft, ShoppingLine, ShoppingMenu, ShoppingSuggestion, BedHold, BedTaken, MyRide, EmployeeRow, Kitchen, Me, Overview, Participant, People, StartGroupCount, Transport, TravelGroupCount, Trip } from '../../shared/types';
 import { api, ApiError } from './client';
@@ -138,6 +138,8 @@ export const useMenuSynced = () =>
   useWrite((mealId: string) => api(`/manager/meals/${mealId}/synced`, { method: 'POST' }), [['m', 'overview'], ['m', 'kitchen']]);
 export const useSetMenu = () =>
   useWrite(({ mealId, menu }: { mealId: string; menu: string }) => api(`/meals/${mealId}/menu`, { method: 'PUT', body: { menu } }), [['kitchen'], ['trip'], ['m', 'kitchen'], ['m', 'overview']]);
+export const useSetRecipe = () =>
+  useWrite(({ mealId, recipe }: { mealId: string; recipe: Recipe | null }) => api(`/meals/${mealId}/recipe`, { method: 'PUT', body: recipe }), [['kitchen'], ['trip'], ['m', 'kitchen']]);
 export const useSetShifts = () =>
   useWrite((shifts: { mealId: string; role: ShiftRole }[]) => api('/me/shifts', { method: 'PUT', body: { shifts } }), [['myShifts'], ['kitchen'], ['participant']]);
 export const useSetBed = () =>

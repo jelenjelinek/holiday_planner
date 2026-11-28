@@ -127,6 +127,10 @@ export const meals = sqliteTable(
     menuChangedBy: text('menu_changed_by'),
     menuChangedAt: text('menu_changed_at'),
     menuSyncedAt: text('menu_synced_at'),
+    // The chef's recipe, also the chef's own (cleared with the menu): a link, or a typed recipe with its servings.
+    recipeUrl: text('recipe_url'),
+    recipeText: text('recipe_text'),
+    recipeServings: integer('recipe_servings'),
     needCook: integer('need_cook').notNull(),
     needClean: integer('need_clean').notNull(),
     baseServings: integer('base_servings').notNull(),

@@ -14,6 +14,12 @@ export const en = {
   },
   reg: { scheduled: 'Registration opens soon', open: 'Registration is open', closed: 'Registration is closed' },
   q: {
+    recipeTitle: 'Your recipe: {{meal}}',
+    recipeHint: 'As the chef, add a link to your recipe or write it here with the number of servings it makes. The organisers plan the shopping from it.',
+    recipeLink: 'Link to a recipe', recipeWrite: 'Write the recipe', recipeUrl: 'Recipe link', recipeUrlInvalid: 'Enter a web address starting with https://',
+    recipeText: 'Recipe', recipeTextPlaceholder: 'Ingredients with amounts, then the steps', recipeTextMissing: 'Write the recipe.',
+    recipeServings: 'Servings', recipeServingsHint: 'How many people the recipe as written feeds.', recipeServingsInvalid: 'Enter a whole number from 1 to {{max}}.',
+    recipeSave: 'Save recipe', recipeRemove: 'Remove recipe', recipeSaved: 'Recipe saved', recipeMissing: 'No recipe yet',
     progress: '{{done}} of {{total}} steps',
     steps: { attend: 'Attendance', travel: 'Getting there', food: 'Food & kitchen', sleep: 'Sleeping', gear: 'Gear', review: 'Review' },
     going: 'Are you coming?', yes: 'Yes', maybe: 'Maybe', no: 'No',
@@ -84,6 +90,7 @@ export const en = {
   },
   m: {
     menuChanges: 'Menu changes from chefs', menuChangesHint: 'Ingredients are not regenerated. Go through each new menu with its chef, update the shopping, then mark it synced.',
+    recipe: 'Recipe', recipeOpen: 'Open recipe', recipeServes_one: 'Recipe for {{count}} serving', recipeServes_few: 'Recipe for {{count}} servings', recipeServes_other: 'Recipe for {{count}} servings',
     menuBy: 'by {{name}}, {{when}}', menuSynced: 'Ingredients synced', menuChanged: 'menu changed',
     seatTitle: 'Vehicles', seatTo: 'To Scuol', seatBack: 'Back home', seatWaiting: 'Waiting for a seat', seatNobody: 'Everyone has a seat.',
     seatSummary: '{{seated}} seated · {{waiting}} waiting · {{own}} on their own',
@@ -137,6 +144,7 @@ export const en = {
     satorWords: 'SATOR AREPO TENET OPERA ROTAS', satorReads: 'reads the same in every direction.', satorCheck: 'Check that your answers do too, then submit.',
   },
   errors: {
+    recipe_invalid: 'Add either a recipe link (https://…) or the recipe text with a whole number of servings.',
     menu_invalid: 'That menu does not exist any more. Reload the page.', suggest_off: 'Suggestions are not set up.', suggest_limit: 'Today\'s limit of suggestions is used up. Try again tomorrow.', suggest_busy: 'Claude is busy right now. Try again in a minute.', suggest_failed: 'Claude could not suggest ingredients for this menu. Try again, or fill it in by hand.',
     registration_closed: 'Registration is closed, so changes are not saved.',
     going_required: 'Answer "Are you coming?" first.',

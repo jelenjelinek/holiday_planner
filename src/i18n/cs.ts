@@ -16,6 +16,12 @@ export const cs: Strings = {
   },
   reg: { scheduled: 'Registrace se brzy otevře', open: 'Registrace je otevřená', closed: 'Registrace je uzavřená' },
   q: {
+    recipeTitle: 'Váš recept: {{meal}}',
+    recipeHint: 'Jako šéfkuchař přidejte odkaz na recept, nebo ho sem napište i s počtem porcí. Organizátoři podle něj naplánují nákup.',
+    recipeLink: 'Odkaz na recept', recipeWrite: 'Napsat recept', recipeUrl: 'Odkaz na recept', recipeUrlInvalid: 'Zadejte webovou adresu začínající https://',
+    recipeText: 'Recept', recipeTextPlaceholder: 'Suroviny s množstvím, pak postup', recipeTextMissing: 'Napište recept.',
+    recipeServings: 'Počet porcí', recipeServingsHint: 'Pro kolik lidí je recept, jak je napsaný.', recipeServingsInvalid: 'Zadejte celé číslo od 1 do {{max}}.',
+    recipeSave: 'Uložit recept', recipeRemove: 'Odebrat recept', recipeSaved: 'Recept uložen', recipeMissing: 'Zatím bez receptu',
     progress: '{{done}} z {{total}} kroků',
     steps: { attend: 'Účast', travel: 'Cesta', food: 'Jídlo a kuchyně', sleep: 'Spaní', gear: 'Vybavení', review: 'Kontrola' },
     going: 'Jedete?', yes: 'Ano', maybe: 'Možná', no: 'Ne',
@@ -86,6 +92,7 @@ export const cs: Strings = {
   },
   m: {
     menuChanges: 'Změny menu od šéfkuchařů', menuChangesHint: 'Suroviny se negenerují znovu. Projděte nové menu s šéfkuchařem, upravte nákup a pak označte jako vyřešené.',
+    recipe: 'Recept', recipeOpen: 'Otevřít recept', recipeServes_one: 'Recept na {{count}} porci', recipeServes_few: 'Recept na {{count}} porce', recipeServes_other: 'Recept na {{count}} porcí',
     menuBy: '{{name}}, {{when}}', menuSynced: 'Suroviny vyřešeny', menuChanged: 'změněné menu',
     seatTitle: 'Vozidla', seatTo: 'Do Scuolu', seatBack: 'Zpět domů', seatWaiting: 'Čekají na místo', seatNobody: 'Všichni mají místo.',
     seatSummary: 'usazeno: {{seated}} · čeká: {{waiting}} · po své ose: {{own}}',
@@ -139,6 +146,7 @@ export const cs: Strings = {
     satorWords: 'SATOR AREPO TENET OPERA ROTAS', satorReads: 'se čte stejně všemi směry.', satorCheck: 'Zkontrolujte, že vaše odpovědi sedí, a odešlete je.',
   },
   errors: {
+    recipe_invalid: 'Přidejte buď odkaz na recept (https://…), nebo text receptu s celým počtem porcí.',
     menu_invalid: 'Toto menu už neexistuje. Načtěte stránku znovu.', suggest_off: 'Návrhy nejsou nastavené.', suggest_limit: 'Dnešní limit návrhů je vyčerpaný. Zkuste to zítra.', suggest_busy: 'Claude je teď vytížený. Zkuste to za minutu.', suggest_failed: 'Claude k tomuto menu suroviny nenavrhl. Zkuste to znovu, nebo je vyplňte ručně.',
     registration_closed: 'Registrace je uzavřená, změny se neuloží.',
     going_required: 'Nejdřív odpovězte, jestli jedete.',
