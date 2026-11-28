@@ -20,9 +20,8 @@ export function AppShell({ me, children }: { me: Me; children: ReactNode }) {
             <SunRosette size={30} />
             {t('app.trip', { year: tripYear(trip.data?.startDate) })}
           </Navbar.Brand>
+          {/* The questionnaire and My trip open from the crossroads (doors and window); the brand goes home. */}
           <Nav className="me-auto">
-            <Nav.Link as={NavLink} to="/questionnaire">{t('nav.questionnaire')}</Nav.Link>
-            <Nav.Link as={NavLink} to="/my-trip">{t('nav.myTrip')}</Nav.Link>
             {me.isManager && <Nav.Link as={NavLink} to="/manager">{t('nav.manager')}</Nav.Link>}
           </Nav>
           <ButtonGroup size="sm" className="me-3" aria-label="Language">

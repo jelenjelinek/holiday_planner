@@ -166,6 +166,20 @@ describe('without its secrets', () => {
   });
 });
 
+describe('the workbook preview', () => {
+  it('shows managers the six tabs as JSON without Google (none configured here); attendees get 403', async () => {
+    await seedTrip();
+    const google = fakeGoogle();
+    const res = await call('/manager/excel/preview', { as: M });
+    expect(res.status).toBe(200);
+    const tabs = res.json.tabs as { title: string; rows: (string | number)[][] }[];
+    expect(tabs.map((x) => x.title)).toEqual([...TAB_TITLES]);
+    expect(tabs.find((x) => x.title === 'Attendees')!.rows.some((r) => r[2] === 'echo.example@maptiler.com')).toBe(true);
+    expect(google.calls).toEqual([]);
+    expect((await call('/manager/excel/preview', { as: 'echo.example@maptiler.com' })).status).toBe(403);
+  });
+});
+
 describe('syncing the sheet', () => {
   const t0 = new Date('2026-11-01T10:00:00Z');
   const at = (minutes: number) => new Date(t0.getTime() + minutes * 60_000);
