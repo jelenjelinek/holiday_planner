@@ -10,10 +10,16 @@
   display: flex; justify-content: center; padding: 40px 32px 0; overflow: hidden; position: relative;
   border-radius: $mt-radius; @include sg-night-sky;
 }
-.sg-scene-house { position: relative; width: 100%; max-width: 760px; container-type: inline-size; }
+// The house is 760px wide at most; set --sg-house-max on the scene (or an ancestor) for a larger one.
+.sg-scene-house { position: relative; width: 100%; max-width: var(--sg-house-max, 760px); container-type: inline-size; }
 .sg-house-art { display: block; width: 100%; height: auto; overflow: visible; color: $sg-ink; }
-.sg-side-frame .sg-frame { fill: $sg-larch; stroke: none; }
-.sg-side-frame.sg-locked .sg-frame { fill: $mt-gray-500; }
+// Door paint: larch (purple) main door with lighter raised panels, blue boarded side door, black iron, lime studs.
+.sg-o-iron { fill: $sg-graphite; }
+.sg-s-iron { stroke: $sg-graphite; }
+.sg-o-stud { fill: $sg-lime; }
+.sg-o-larch-light { fill: $p-purple-soft; stroke: $sg-larch-dark; }
+.sg-s-board { stroke: rgba($sg-lime, 0.55); }
+.sg-halo { opacity: 0.35; }
 .sg-scene-plaque {
   position: absolute; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.4cqw;
   color: $sg-graphite; font-family: $mt-font-heading; font-weight: 500; text-align: center; line-height: 1.1; pointer-events: none;
@@ -28,9 +34,15 @@
 .sg-leaf { transform-box: fill-box; transition: transform 0.45s ease; }
 .sg-leaf-l { transform-origin: left center; }
 .sg-leaf-r { transform-origin: right center; }
-.sg-side-leaf { fill: $sg-lime; }
-.sg-door-locked .sg-side-leaf { fill: $p-mist-2; }
+.sg-side-leaf { fill: $sg-shutter; stroke: $p-blue-dark; }
+// Locked side door: the paint and iron fade to grey; only the padlock stays dark.
+.sg-door-locked .sg-side-leaf { fill: $p-mist-2; stroke: $mt-gray-500; }
 .sg-door-locked .sg-door-art { color: $mt-gray-600; }
+.sg-door-locked .sg-s-board { stroke: rgba($mt-gray-600, 0.45); }
+.sg-door-locked .sg-o-iron { fill: $mt-gray-500; }
+.sg-door-locked .sg-s-iron { stroke: $mt-gray-500; }
+.sg-door-locked .sg-padlock .sg-o-iron { fill: $sg-graphite; }
+.sg-door-locked .sg-padlock .sg-s-iron { stroke: $sg-graphite; }
 .sg-door-art .sg-o-lamp { transition: fill 0.3s ease; }
 
 .sg-door-btn {

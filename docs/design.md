@@ -123,6 +123,7 @@ and `$p-purple`.
 | SATOR square in an interlace with vines | `SatorKnot` | seal on the questionnaire's Review step |
 | Fluted pilasters with capitals | `.sg-door::before/::after` | either side of the login door |
 | The whole house front at night (slide 1 of the presentation) | `HouseArt`, `MainDoorArt`, `SideDoorArt` | crossroads and outro scenes |
+| The MapTiler mark as sgraffito: outline, hatched facets, dotted rim, scrolls | `MapTilerMarkGlyph`, `MapTilerMedallion` (`Logo.tsx`) | left of the main door on the house |
 
 Baroque ornaments (`src/components/sgraffito/Baroque.tsx`) are outlined with a dark stroke and a lime core, the
 double line typical of scratched scrollwork. Volutes, leaves and Bézier points come from `geometry.ts`.
@@ -134,8 +135,19 @@ quoined wall with two lit windows, the greeting plaque, the date line, a dentil 
 
 Both scenes draw the house of slide 1 of the presentation at night (`House.tsx`: `HouseArt`, `MainDoorArt`,
 `SideDoorArt`, positions in `HOUSE`). The art is a 1000 × 1000 SVG; plaque text and doors are HTML laid over it, sized
-with container query units so the scene scales with its column (best at 760px, its maximum width). Labels come in as
-props, so the scenes need no i18n of their own.
+with container query units so the scene scales with its column. It is 760px wide at most; set `--sg-house-max` on the
+scene for a larger one. Labels come in as props, so the scenes need no i18n of their own.
+
+The facade: the plaque sits clear of both windows (60 units either side). Left of the door, the MapTiler mark as a
+sgraffito medallion: the logo's shape redrawn from its lattice as outlines, the outer facets hatched, in a dotted
+double ring with scrolls, leaves, a finial and a drop. Never in the logo's own colours. Both doors sit in stone
+surrounds (voussoirs, keystone, jamb blocks):
+
+- **Main door** (questionnaire / My trip): arched, a lamplit fanlight with radiating bars over a black transom, two
+  larch-purple leaves with carved lozenge panels, rows of studs, curled strap hinges, a keyhole and a ring knocker.
+- **Side door** (Organisers): a low segmental arch, a blue leaf with boards laid in a herringbone, a small window
+  with crossed iron bars and a rosette, strap hinges, a lock plate and ring pull, and a wrought-iron lantern beside
+  it. Locked: paint and iron go grey, the window and lantern are dark, a padlocked hasp crosses the lock plate.
 
 **Crossroads** (`CrossroadsScene` in `Crossroads.tsx`), after sign-in on every visit:
 
@@ -165,18 +177,35 @@ the lit house is shown still for at most 1.8s.
 
 ## Vehicles
 
-`src/pages/manager/VehicleArt.tsx`: top views, front at the top, fixed pixel sizes, seats laid over them as HTML.
+`src/pages/manager/VehicleArt.tsx`: top views, front at the top, fixed pixel sizes, seats laid over them as HTML. Drawn
+as cutaways like a seating plan (body shell, windscreen, mirrors, lights, door seams, the cabin floor open), after the
+real cars' top-view proportions: Mercedes Vito about 5.1 × 1.93 m, Škoda Octavia 4.7 × 1.83 m. Lengths are a little
+shorter than to scale because the seat grid is denser than real seats. No tyres: they are hidden under the body
+from above.
 
-| Kind | Seats | Drawing |
-|---|---|---|
-| `van` | 2 + 3 + 3 | `VanBody`: cab, sliding-door rail, luggage strip, rear doors; all passenger vans share one height (`vanHeight`) |
-| `cargo` | 2 + 3 | `CargoBody`: the same cab and width, a bulkhead behind the second row, a long cargo area with tie-down rails, split rear doors (`cargoHeight`, `cargoArea`) |
-| `car` | 2 + 2 | `CarBody`: length grows with its rows (`carHeight`) |
+| Kind | Seats | Drawing | Size (2 + 3 + 3 / 2 + 3 / 2 + 2) |
+|---|---|---|---|
+| `van` | 2 + 3 + 3 | `VanBody`: Vito Tourer. Short sloping bonnet, swept headlights, grille, big windscreen with wipers, mirrors, sliding-door rail on the right, glazed tailgate, corner tail lights; all passenger vans share one length (`vanHeight`) | 170 × 346 px |
+| `cargo` | 2 + 3 | `CargoBody`: Vito crew-cab panel van. The same cab, a bulkhead behind the second row, a cargo floor with tie-down rails and rings, split rear doors with hinges (`cargoHeight`, `cargoArea`) | 170 × 374 px |
+| `car` | 2 + 2 | `CarBody`: Octavia liftback. Long creased bonnet, slim headlights, raked windscreen, long rear window, a big boot with a spoiler lip, wrap-round tail lights (`carHeight`) | 140 × 296 px |
 
 `seatRows(kind, seats)` takes all three kinds. `vehicleLayout(kind, seats, vanRows)` returns the rows, the outer size and
 the cabin box, and `VehicleBody` picks the drawing; the parking lot can use those two instead of branching on the kind.
 A cargo van uses the van's markup with the class `vehicle-cargo` instead of `vehicle-van`; its `.vehicle-luggage`
-box (labelled "Cargo") stretches over the cargo area.
+box (labelled "Cargo") stretches over the cargo area. The seats' cabin box always ends 18px before the back.
+
+## Grouping
+
+Classes in `src/theme/_groups.scss` for a block that asks one main question or shows one status.
+
+- **Main question with answer cards** (`.q-question` fieldset, `.q-question-title` legend, `.q-question-hint`,
+  `.choice-cards` holding `input.btn-check` + `label.choice-card` with `.choice-card-title` and `.choice-card-hint`):
+  big radio cards with a hint each, the rest of the step below a rule. Variant: `.q-lead`, the question and a larger
+  toggle (`.choice-group.choice-group-lg`) on one tinted line.
+- **Status, then dates, then actions** (`.status-card`): `.status-head` (title, `.status-pill` with `is-open`,
+  `is-scheduled` or `is-closed`, `.status-note`), `.status-dates` (`dl > div > dt + dd`) with an optional
+  `.status-timeline` (today as `--pos`), and `.status-actions` as a tinted footer (label, button group, note).
+  Variant: `.status-row`, the three parts side by side.
 
 ## Rules
 
