@@ -3,10 +3,13 @@ import { afterSubmit, doorTargets } from '../src/lib/doors';
 import { timelinePos } from '../src/lib/registration';
 
 describe('the crossroads doors', () => {
-  it('main door: the questionnaire until submitted, then My trip', () => {
-    expect(doorTargets({ isManager: false }, undefined).main).toBe('/questionnaire');
-    expect(doorTargets({ isManager: false }, { submittedAt: null }).main).toBe('/questionnaire');
-    expect(doorTargets({ isManager: false }, { submittedAt: '2026-12-08T10:00:00Z' }).main).toBe('/my-trip');
+  it('main door: always the questionnaire; the window: My trip once submitted, nothing before', () => {
+    for (const p of [undefined, { submittedAt: null }, { submittedAt: '2026-12-08T10:00:00Z' }]) {
+      expect(doorTargets({ isManager: false }, p).main).toBe('/questionnaire');
+    }
+    expect(doorTargets({ isManager: false }, undefined).window).toBeNull();
+    expect(doorTargets({ isManager: false }, { submittedAt: null }).window).toBeNull();
+    expect(doorTargets({ isManager: false }, { submittedAt: '2026-12-08T10:00:00Z' }).window).toBe('/my-trip');
   });
   it('side door: the manager pages for managers; locked (no target) for attendees', () => {
     expect(doorTargets({ isManager: true }, undefined).side).toBe('/manager');
