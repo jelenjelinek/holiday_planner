@@ -1,6 +1,7 @@
 import { Fragment } from 'react';
 import { Alert } from 'react-bootstrap';
 import { useTranslation } from 'react-i18next';
+import { gearName } from '../../lib/seedText';
 import { withoutRestrictions } from '../../../shared/constants';
 import type { Participant, People, Trip } from '../../../shared/types';
 import { useBeds, useMyRideMates, useMyRoommates, useMyShifts } from '../../api/hooks';
@@ -49,7 +50,7 @@ export function ReviewStep({ p, trip, people }: { p: Participant; trip: Trip; pe
       [t('q.shifts'), my.map((s) => { const m = meal(s.mealId); return m ? `${t(`days.${m.day}`)} ${t(`slots.${m.slot}`, { defaultValue: m.slot })} · ${t(`q.${s.role}`)}` : ''; }).filter(Boolean).join('; ') || '—'],
       [t('q.roommates'), (mates.data?.emails ?? []).map((e) => people[e] ?? e).join(', ') || '—'],
       [t('q.bed'), room ? `${room.name} · ${bed!.bedIndex + 1}` : '—'],
-      [t('q.gearCarry'), trip.gear.filter((g) => g.carrierEmail === p.email).map((g) => g.name).join(', ') || '—'],
+      [t('q.gearCarry'), trip.gear.filter((g) => g.carrierEmail === p.email).map((g) => gearName(t, g)).join(', ') || '—'],
       [t('q.gearNote'), p.gearNote || '—'],
     ] as [string, string][]) : []),
   ];

@@ -1,6 +1,7 @@
 import { Fragment } from 'react';
 import { Card } from 'react-bootstrap';
 import { useTranslation } from 'react-i18next';
+import { gearName, vanName } from '../../lib/seedText';
 import { Link } from 'react-router';
 import { travelGroupOf } from '../../../shared/routes';
 import type { Participant, RideLeg, Trip } from '../../../shared/types';
@@ -29,7 +30,7 @@ export function TravelCard({ p, trip }: { p: Participant; trip: Trip }) {
     [t('trip.departure'), dayAnswer(t, p.depart)],
   ];
   // What I take along from the office (picked on the Gear step).
-  const carry = trip.gear.filter((g) => g.carrierEmail === p.email).map((g) => g.name);
+  const carry = trip.gear.filter((g) => g.carrierEmail === p.email).map((g) => gearName(t, g));
   if (carry.length) rows.push([t('trip.carry'), carry.join(', ')]);
   return (
     <Card body className="h-100">
@@ -53,7 +54,7 @@ function Leg({ title, leg }: { title: string; leg: RideLeg | null }) {
       <div className="fw-semibold">{title}</div>
       {leg ? (
         <>
-          <div>{leg.kind === 'car' ? t('trip.carName', { name: leg.name }) : leg.name}</div>
+          <div>{leg.kind === 'car' ? t('trip.carName', { name: leg.name }) : vanName(t, { id: leg.vehicleId, name: leg.name })}</div>
           <div className="small">{leg.isDriver ? t('trip.youDrive') : leg.driver ? t('trip.driver', { name: leg.driver }) : ''}</div>
           {leg.others.length > 0 && <div className="small">{t('trip.with', { names: leg.others.join(', ') })}</div>}
         </>

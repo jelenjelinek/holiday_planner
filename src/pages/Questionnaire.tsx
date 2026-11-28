@@ -115,12 +115,12 @@ export function Questionnaire() {
           {notComing ? (
             <>
               <Plaque sub={t('deco.notComingSub')}>{t('deco.notComing')}</Plaque>
-              <p className="sg-registered-text mb-0">{t('q.submittedNo')}</p>
+              <p className="sg-registered-text mb-0">{t(locked ? 'q.submittedNoLocked' : 'q.submittedNo')}</p>
             </>
           ) : (
             <>
               <Plaque sub={t('deco.registeredSub')}>{t('deco.registered')}</Plaque>
-              <p className="sg-registered-text mb-0"><Trans i18nKey="q.submitted" components={{ trip: <Link to="/my-trip" /> }} /></p>
+              <p className="sg-registered-text mb-0"><Trans i18nKey={locked ? 'q.submittedLocked' : 'q.submitted'} components={{ trip: <Link to="/my-trip" /> }} /></p>
             </>
           )}
           <DateLine text={`AD${new Date(p.submittedAt).getFullYear()}`} />
@@ -184,7 +184,7 @@ export function Questionnaire() {
             : <Button variant="success" disabled={locked || submit.isPending} onClick={submitAndShow}>{t(notComing ? 'q.submitNo' : 'q.submit')}</Button>}
           {current + 1 > lastStep && current < steps.length - 1 && <span id="q-next-blocked" className="align-self-center small fw-semibold">{t('q.shiftsNeeded')}</span>}
           <span className="ms-auto align-self-center small" role="status">{save.isError ? <span className="text-danger">{errorText(t, save.error)}</span> : save.isSuccess && t('q.saved')}</span>
-          <Button variant="link" className="text-danger" disabled={locked} onClick={() => setConfirmStartOver(true)}>
+          <Button variant="link" className={locked ? undefined : 'text-danger'} disabled={locked} onClick={() => setConfirmStartOver(true)}>
             {t('q.startOver')}
           </Button>
         </div>

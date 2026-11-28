@@ -1,13 +1,14 @@
 import { useEffect, useState } from 'react';
-import { Alert, Badge, Button, Form, Stack, Table } from 'react-bootstrap';
+import { Alert, Badge, Button, Form, Modal, Stack, Table } from 'react-bootstrap';
 import { useTranslation } from 'react-i18next';
 import { DIET_NONE, DIETS, withoutRestrictions, DRINKS, arrivalIndex, dayIndex, helpPlaces, isEverybodyMeal, type ShiftRole } from '../../../shared/constants';
-import type { ParticipantPatch } from '../../../shared/schema';
+import { hasRequiredShifts, type ParticipantPatch } from '../../../shared/schema';
 import type { Participant, People } from '../../../shared/types';
 import { useKitchenCrews, useMyShifts, useSetMenu, useSetShifts } from '../../api/hooks';
 import { errorText } from '../../lib/errors';
 import { BlurText, toggle } from './fields';
 import { RecipeEditor } from './RecipeEditor';
+import { dishText } from '../../lib/seedText';
 
 type Save = (patch: ParticipantPatch | ((cur: Participant) => ParticipantPatch)) => void;
 
@@ -42,17 +43,20 @@ export function FoodStep({ p, save, people, locked }: { p: Participant; save: Sa
           ))}
         </div>
       </Form.Group>
-      {p.going === 'yes' ? <ShiftPicker arrive={p.arrive} people={people} locked={locked} /> : <Alert variant="info" className="mb-0">{t('q.onlyIfGoing')}</Alert>}
+      {p.going === 'yes' ? <ShiftPicker arrive={p.arrive} submitted={!!p.submittedAt} people={people} locked={locked} /> : <Alert variant="info" className="mb-0">{t('q.onlyIfGoing')}</Alert>}
     </Stack>
   );
 }
 
-function ShiftPicker({ arrive, people, locked }: { arrive: string | null; people: People; locked: boolean }) {
+function ShiftPicker({ arrive, submitted, people, locked }: { arrive: string | null; submitted: boolean; people: People; locked: boolean }) {
   const { t } = useTranslation();
   const crews = useKitchenCrews();
   const mine = useMyShifts();
   const setShifts = useSetShifts();
   const setMenu = useSetMenu();
+  // Removing a required shift after submitting withdraws the registration (server rule): ask first, then say so.
+  const [confirm, setConfirm] = useState<{ mealId: string; role: ShiftRole }[] | null>(null);
+  const [withdrawn, setWithdrawn] = useState(false);
   if (!crews.data || !mine.data) return null;
   const slots = crews.data.slots;
   const everybody = new Set(slots.filter(isEverybodyMeal).map((s) => s.id));
@@ -61,10 +65,17 @@ function ShiftPicker({ arrive, people, locked }: { arrive: string | null; people
   const roleAt = (mealId: string) => my.find((s) => s.mealId === mealId)?.role;
   const cooking = my.filter((s) => s.role !== 'clean').length;
   const cleaning = my.filter((s) => s.role === 'clean').length;
+  const send = (next: { mealId: string; role: ShiftRole }[]) => {
+    const withdraws = submitted && hasRequiredShifts(my) && !hasRequiredShifts(next);
+    setShifts.mutate(next, { onSuccess: () => { if (withdraws) setWithdrawn(true); } });
+  };
   const choose = (mealId: string, role: ShiftRole) => {
     const rest = my.filter((s) => s.mealId !== mealId);
-    setShifts.mutate(roleAt(mealId) === role ? rest : [...rest, { mealId, role }]);
+    const next = roleAt(mealId) === role ? rest : [...rest, { mealId, role }];
+    if (submitted && hasRequiredShifts(my) && !hasRequiredShifts(next)) setConfirm(next);
+    else send(next);
   };
+  const review = t('q.steps.review');
   const name = (e: string) => people[e] ?? e.split('@')[0];
   const days = [...new Set(slots.map((s) => s.day))];
   const error = setShifts.error ?? setMenu.error;
@@ -78,6 +89,15 @@ function ShiftPicker({ arrive, people, locked }: { arrive: string | null; people
         <Badge bg={cooking && cleaning ? 'success' : 'warning'} className="me-2">{t('q.shiftsHave', { cook: cooking, clean: cleaning })}</Badge>
       </div>
       {error && <Alert variant="warning">{errorText(t, error)}</Alert>}
+      {withdrawn && !submitted && <Alert variant="warning" role="status">{t('q.withdrawn', { review })}</Alert>}
+      <Modal show={!!confirm} onHide={() => setConfirm(null)} centered>
+        <Modal.Header closeButton><Modal.Title as="h2" className="h5">{t('q.withdrawTitle')}</Modal.Title></Modal.Header>
+        <Modal.Body><p className="mb-0">{t('q.withdrawBody', { review })}</p></Modal.Body>
+        <Modal.Footer>
+          <Button variant="outline-secondary" onClick={() => setConfirm(null)}>{t('common.cancel')}</Button>
+          <Button variant="danger" onClick={() => { send(confirm!); setConfirm(null); }}>{t('q.withdrawYes')}</Button>
+        </Modal.Footer>
+      </Modal>
       <Table size="sm" className="align-middle shift-table">
         <tbody>
           {slots.map((s) => {
@@ -102,7 +122,7 @@ function ShiftPicker({ arrive, people, locked }: { arrive: string | null; people
                   {before && <div className="small"><em>{t('q.beforeArrival')}</em></div>}
                 </td>
                 <td className="small dish-cell">
-                  {all ? s.dish : (
+                  {all ? dishText(t, s) : (
                     <MenuBox menu={s.menu ?? ''} canEdit={mineHere === 'chef' && !locked} saving={setMenu.isPending}
                       onSave={(menu) => setMenu.mutate({ mealId: s.id, menu })} />
                   )}

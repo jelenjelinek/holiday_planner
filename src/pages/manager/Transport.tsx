@@ -1,7 +1,8 @@
 import { Badge, Card, Stack, Table } from 'react-bootstrap';
 import { useTranslation } from 'react-i18next';
 import type { TransportPerson } from '../../../shared/types';
-import { useTransport } from '../../api/hooks';
+import { useTransport, useTrip } from '../../api/hooks';
+import { vanName } from '../../lib/seedText';
 import { SeatingPlan } from './Seating';
 
 /**
@@ -46,6 +47,12 @@ export function Transport() {
 
 function People({ people }: { people: TransportPerson[] }) {
   const { t } = useTranslation();
+  const trip = useTrip();
+  // A rented van by its name in the UI language (the seat answer carries the stored name).
+  const van = (name: string) => {
+    const v = trip.data?.vehicles.find((x) => x.kind !== 'car' && x.name === name);
+    return v ? vanName(t, v) : name;
+  };
   return (
     // Same fixed columns in every group, so the groups line up under each other.
     <Table className="mb-0 mgr-table transport-people">
@@ -58,7 +65,7 @@ function People({ people }: { people: TransportPerson[] }) {
             <td>{m.homePlace || '—'}</td>
             <td>
               {m.travelMode === 'car' ? `${t('m.trCar')} · ${t('m.trSeats', { passengers: (m.carSeats ?? 4) - 1 })}${m.roofBox ? ` · ${t('m.trRoofBox')}` : ''}`
-                : m.rideTo ? t(m.rideTo.driver ? 'm.trDrives' : 'm.trSeatIn', { vehicle: m.rideTo.kind === 'car' ? t('trip.carName', { name: m.rideTo.name }) : m.rideTo.name })
+                : m.rideTo ? t(m.rideTo.driver ? 'm.trDrives' : 'm.trSeatIn', { vehicle: m.rideTo.kind === 'car' ? t('trip.carName', { name: van(m.rideTo.name) }) : van(m.rideTo.name) })
                 : m.travelMode === 'ride' ? t('m.trLift') : '—'}
             </td>
             <td>
