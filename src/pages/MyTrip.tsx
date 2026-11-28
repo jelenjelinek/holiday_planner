@@ -9,6 +9,7 @@ import type { MapPoint } from '../components/TripMap';
 import { BaroqueWindow, ScrollCorners } from '../components/sgraffito/Baroque';
 import { routeFrom, routingStops, type RouteStop } from '../../shared/routes';
 import { HOUSE } from '../lib/house';
+import { MAPTILER_OFFICE, viaOffice } from '../../shared/office';
 import { roadRoute, type RoadStop } from '../lib/roadRoute';
 import { startGroup } from '../../shared/startPlaces';
 import { RoomCard } from './mytrip/RoomCard';
@@ -48,12 +49,22 @@ export function MyTrip() {
   if (p.homeLon != null && p.homeLat != null) points.push({ lon: p.homeLon, lat: p.homeLat, label: p.homePlace ?? t('trip.home') });
   // The pickup group's town, when it is not where I start.
   const group = startGroup(p, trip.data.places);
-  if (group?.km && group.lon != null && group.lat != null) points.push({ lon: group.lon, lat: group.lat, label: t('trip.groupPoint', { name: group.name }), color: '#2e5be0' /* $p-blue */ });
+  const home = p.homeLon != null && p.homeLat != null ? { lon: p.homeLon, lat: p.homeLat } : undefined;
   // The road to Scuol from my travel group (main stops), starting at my own place when that is elsewhere.
-  const stops = (group && group.lon != null && group.lat != null ? routeFrom({ key: group.key, name: group.name, lon: group.lon, lat: group.lat }, trip.data.places) : [])
+  const direct = (group && group.lon != null && group.lat != null ? routeFrom({ key: group.key, name: group.name, lon: group.lon, lat: group.lat }, trip.data.places) : [])
     .map((s) => (s.key === 'scuol' ? { ...s, ...HOUSE } : s));
-  const route: [number, number][] = stops.map((s) => [s.lon, s.lat]);
-  if (route.length && p.homeLon != null && p.homeLat != null && (p.homeLon !== route[0]![0] || p.homeLat !== route[0]![1])) route.unshift([p.homeLon, p.homeLat]);
+  // A drive that comes near Brno goes through the MapTiler office (instead of the Brno stop).
+  const stops = viaOffice(direct, home);
+  const office = stops !== direct;
+  // The pickup town, unless the office has taken the place of the Brno stop.
+  if (group?.km && group.lon != null && group.lat != null && !(office && group.key === 'brno')) points.push({ lon: group.lon, lat: group.lat, label: t('trip.groupPoint', { name: group.name }), color: '#2e5be0' /* $p-blue */ });
+  if (office) points.push({ lon: MAPTILER_OFFICE.lon, lat: MAPTILER_OFFICE.lat, label: t('places.office'), color: '#2e5be0' /* $p-blue */ });
+  const withHome = (list: RouteStop[]) => {
+    const line: [number, number][] = list.map((s) => [s.lon, s.lat]);
+    if (line.length && home && (home.lon !== line[0]![0] || home.lat !== line[0]![1])) line.unshift([home.lon, home.lat]);
+    return line;
+  };
+  const route = withHome(stops);
 
   return (
     <Row className="g-3">
@@ -70,21 +81,34 @@ export function MyTrip() {
       <Col md={6}><TravelCard p={p} trip={trip.data} /></Col>
       <Col md={6}><RoomCard trip={trip.data} people={people.data ?? {}} /></Col>
       {/* The map shares its row with food & kitchen, so the kitchen duties are visible without scrolling far. */}
-      <Col md={7}><RouteMap points={points} route={route} stops={stops} /></Col>
+      <Col md={7}><RouteMap points={points} route={route} stops={stops} direct={office ? { route: withHome(direct), stops: direct } : undefined} /></Col>
       <Col md={5}><FoodCard p={p} trip={trip.data} people={people.data ?? {}} /></Col>
     </Row>
   );
 }
 
+/**
+ * Where to route on real roads: my own place (when the stops do not start there), then the pickup towns and meeting
+ * places only; towns we just pass stay on the motorway (no detour into the centre).
+ */
+const viaPoints = (route: [number, number][], stops: RouteStop[]): RoadStop[] => [
+  ...route.slice(0, route.length - stops.length).map(([lon, lat]) => ({ lon, lat })),
+  ...routingStops(stops).map(({ lon, lat, pass, heading }) => ({ lon, lat, pass, heading })),
+];
+
 /** The map with my road to Scuol, snapped to real roads; straight segments between the stops until then (or without a key). */
-function RouteMap({ points, route, stops }: { points: MapPoint[]; route: [number, number][]; stops: RouteStop[] }) {
+function RouteMap({ points, route, stops, direct }: {
+  points: MapPoint[]; route: [number, number][]; stops: RouteStop[];
+  /** The same drive without the office, when it goes through the office: to say how much the detour adds. */
+  direct?: { route: [number, number][]; stops: RouteStop[] };
+}) {
   const { t } = useTranslation();
-  // Route on real roads through pickup towns only; towns we just pass stay on the motorway (no detour into the centre).
-  const via: RoadStop[] = [
-    ...route.slice(0, route.length - stops.length).map(([lon, lat]) => ({ lon, lat })),
-    ...routingStops(stops).map(({ lon, lat, pass, heading }) => ({ lon, lat, pass, heading })),
-  ];
+  const via = viaPoints(route, stops);
+  const directVia = direct ? viaPoints(direct.route, direct.stops) : [];
   const road = useQuery({ queryKey: ['road', via], queryFn: ({ signal }) => roadRoute(via, signal), enabled: via.length > 1, staleTime: Infinity, retry: 1 });
+  const directRoad = useQuery({ queryKey: ['road', directVia], queryFn: ({ signal }) => roadRoute(directVia, signal), enabled: directVia.length > 1, staleTime: Infinity, retry: 1 });
+  const extra = road.data && directRoad.data
+    ? { km: Math.max(0, road.data.km - directRoad.data.km), minutes: Math.max(0, Math.round((road.data.hours - directRoad.data.hours) * 60)) } : null;
   const line = road.data?.line.length ? road.data.line : route;
   const stopName = (s: RouteStop) => t(`places.${s.key}`, { defaultValue: s.name });
   return (
@@ -101,6 +125,7 @@ function RouteMap({ points, route, stops }: { points: MapPoint[]; route: [number
         <p className="small mt-2 mb-0">
           <span className="fw-semibold">{t('trip.route')}:</span> {stops.map(stopName).join(' → ')}
           {road.data && <> · {t('trip.distance', { km: road.data.km, hours: Math.floor(road.data.hours), minutes: Math.round((road.data.hours % 1) * 60) })}</>}
+          {extra && <> ({t(extra.minutes > 0 ? 'trip.officeDetour' : 'trip.officeDetourKm', extra)})</>}
         </p>
       )}
     </Card>

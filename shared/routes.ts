@@ -31,8 +31,8 @@ export const MOTORWAY_VIA: Record<string, { lon: number; lat: number; heading: n
   plzen: { lon: 13.47531, lat: 49.72655, heading: 246 },
   nurnberg: { lon: 11.21639, lat: 49.24858, heading: 171 },
 };
-/** Meeting places that are not towns (an airport): kept as real stops when a group meets there. */
-export const MEETING_STOPS: ReadonlySet<string> = new Set(['zrh']);
+/** Meeting places that are not towns (an airport, the MapTiler office): kept as real stops when a group meets there. */
+export const MEETING_STOPS: ReadonlySet<string> = new Set(['zrh', 'office']);
 
 /** A point to route through: a stop, or (`pass`) a motorway point driven through without stopping. */
 export interface RoutingStop { key: string; lon: number; lat: number; pass?: true; heading?: number }
