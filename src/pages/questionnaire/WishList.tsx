@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import type { People } from '../../../shared/types';
 import { useInvited } from '../../api/hooks';
 import { errorText } from '../../lib/errors';
-import { andList } from '../../lib/names';
+import { andList, NAME_COLLATION } from '../../lib/names';
 
 const fold = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
 
@@ -20,7 +20,7 @@ export function WishList({ id, label, hint, list, people, me, locked, max = 4, s
   chosenBy?: string[]; chosenText?: (names: string, count: number) => string;
   saving: boolean; error: unknown; onChange: (list: string[]) => void;
 }) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const invited = useInvited();
   const [search, setSearch] = useState('');
   // The list just sent, until saving is over (the save hook refetches the list before it stops saving).
@@ -33,7 +33,7 @@ export function WishList({ id, label, hint, list, people, me, locked, max = 4, s
     .filter((p) => p !== me && !current.includes(p) && people[p])
     .map((p) => [p, people[p]!] as const)
     .filter(([, name]) => fold(name).includes(fold(search)))
-    .sort((a, b) => a[1].localeCompare(b[1], i18n.language));
+    .sort((a, b) => a[1].localeCompare(b[1], NAME_COLLATION));
   const pick = (p: string) => { if (!full) change([...current, p]); setSearch(''); };
 
   // One row: the picker button, then the chosen colleagues beside it; the hint below with some room.
@@ -41,7 +41,7 @@ export function WishList({ id, label, hint, list, people, me, locked, max = 4, s
     <Form.Group controlId={id}>
       <Form.Label className="fw-semibold">{label}</Form.Label>
       {chosenBy.length > 0 && chosenText && (
-        <Alert variant="info" className="py-2">{chosenText(andList(chosenBy.map((p) => people[p] ?? '?'), i18n.language), chosenBy.length)}</Alert>
+        <Alert variant="info" className="py-2">{chosenText(andList(chosenBy.map((p) => people[p] ?? '?')), chosenBy.length)}</Alert>
       )}
       <div className="d-flex flex-wrap align-items-center gap-3">
         {!full && (
@@ -59,7 +59,7 @@ export function WishList({ id, label, hint, list, people, me, locked, max = 4, s
           </Dropdown>
         )}
         {/* Alphabetical by name, whatever order they were picked in. */}
-        {[...current].sort((a, b) => (people[a] ?? a).localeCompare(people[b] ?? b, i18n.language)).map((e) => (
+        {[...current].sort((a, b) => (people[a] ?? a).localeCompare(people[b] ?? b, NAME_COLLATION)).map((e) => (
           <Badge key={e} bg="light" text="dark" className="border d-inline-flex align-items-center gap-2 py-2 px-3 fw-normal">
             {people[e] ?? e}
             <CloseButton aria-label={`${people[e] ?? e} ×`} disabled={locked || saving} style={{ fontSize: 9 }} onClick={() => change(current.filter((x) => x !== e))} />

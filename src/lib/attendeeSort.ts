@@ -34,6 +34,6 @@ export function sortValue(r: AttendeeRow, col: AttendeeColumn): string | number 
 }
 
 /** The rows sorted by a column (click again: reversed); unanswered values last either way, ties by name. */
-export function sortAttendees(rows: AttendeeRow[], col: AttendeeColumn, dir: SortDir, lang: string): AttendeeRow[] {
-  return sortRows(rows, (r) => sortValue(r, col), dir, lang, (r) => r.name);
+export function sortAttendees(rows: AttendeeRow[], col: AttendeeColumn, dir: SortDir): AttendeeRow[] {
+  return sortRows(rows, (r) => sortValue(r, col), dir, (r) => r.name);
 }

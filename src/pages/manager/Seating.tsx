@@ -7,6 +7,7 @@ import { errorText } from '../../lib/errors';
 import { canDrive, isCompanyVan } from '../../../shared/constants';
 import { vanName } from '../../lib/seedText';
 import { vehicleArt } from '../../lib/vehicles';
+import { NAME_COLLATION } from '../../lib/names';
 import { SEAT, VAN, VehicleBody, seatRows, vehicleLayout } from './VehicleArt';
 
 type Direction = 'to' | 'back';
@@ -20,7 +21,7 @@ const NO_AREA = '';
  * another area. To Scuol and back home are planned separately.
  */
 export function SeatingPlan() {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const [direction, setDirection] = useState<Direction>('to');
   const plan = useSeating(direction);
   const move = useMoveSeat();
@@ -55,7 +56,7 @@ export function SeatingPlan() {
   for (const p of data?.waiting ?? []) if (p.area) areaOf.set(p.area.key, p.area);
   for (const v of data?.vehicles ?? []) if (v.area) areaOf.set(v.area.key, v.area);
   const areaName = (a: SeatArea) => t(`places.${a.key}`, { defaultValue: a.name });
-  const keys = [...areaOf.keys()].sort((a, b) => areaName(areaOf.get(a)!).localeCompare(areaName(areaOf.get(b)!), i18n.language));
+  const keys = [...areaOf.keys()].sort((a, b) => areaName(areaOf.get(a)!).localeCompare(areaName(areaOf.get(b)!), NAME_COLLATION));
   // Every van (passenger or cargo) has the same size: long enough for the van with the most rows.
   const vanRows = Math.max(2, ...(data?.vehicles ?? []).filter((v) => isCompanyVan(v.kind)).map((v) => seatRows(vehicleArt(v.kind), v.seats).length));
   if (data && (data.waiting.some((p) => !p.area) || data.vehicles.some((v) => !v.area))) keys.push(NO_AREA);

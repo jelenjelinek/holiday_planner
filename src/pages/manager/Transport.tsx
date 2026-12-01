@@ -51,7 +51,7 @@ export function Transport() {
 
 /** One group's people; each table sorts on its own (clicking a title re-sorts only this group). */
 function People({ people }: { people: TransportPerson[] }) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const [sort, setSort] = useState<Sort>({ col: 'name', dir: 'asc' });
   const onSort = (col: Column) => setSort((s) => nextSort(s, col));
   const trip = useTrip();
@@ -66,7 +66,7 @@ function People({ people }: { people: TransportPerson[] }) {
       <colgroup><col style={{ width: '24%' }} /><col style={{ width: '22%' }} /><col style={{ width: '34%' }} /><col style={{ width: '20%' }} /></colgroup>
       <thead><tr>{COLUMNS.map(([col, label]) => <SortableTh key={col} label={t(label)} on={sort.col === col} dir={sort.dir} onSort={() => onSort(col)} />)}</tr></thead>
       <tbody>
-        {sortRows(people, (m) => transportSortValue(m, sort.col), sort.dir, i18n.language, (m) => m.name).map((m) => (
+        {sortRows(people, (m) => transportSortValue(m, sort.col), sort.dir, (m) => m.name).map((m) => (
           <tr key={m.email}>
             <td className="mgr-name">{m.name}</td>
             <td>{m.homePlace || '—'}</td>

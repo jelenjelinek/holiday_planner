@@ -1,4 +1,4 @@
-// English strings. Keys must match src/i18n/cs.ts (checked by the type below).
+// The app's strings (the UI is English only).
 export const en = {
   app: { trip: 'MapTiler Ski Holiday {{year}}', tagline: 'Join the great winter adventure!' },
   nav: { home: 'Home', questionnaire: 'Questionnaire', myTrip: 'My trip', manager: 'Event manager', logout: 'Sign out' },
@@ -214,6 +214,3 @@ export const en = {
   },
   common: { loading: 'Loading…', error: 'Something went wrong.', retry: 'Try again', cancel: 'Cancel', reload: 'Reload' },
 };
-
-type Shape<T> = { [K in keyof T]: T[K] extends string ? string : Shape<T[K]> };
-export type Strings = Shape<typeof en>;

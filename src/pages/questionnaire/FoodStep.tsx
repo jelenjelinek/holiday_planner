@@ -97,7 +97,7 @@ function ShiftPicker({ arrive, submitted, people, locked }: { arrive: string | n
     setConfirm({ reason: 'recipe', run: () => remove(() => setWithdrawn('recipe')) });
   };
   const review = t('q.steps.review');
-  // "once", "twice", "3 times" (cs "jednou", "dvakrát", "3krát").
+  // "once", "twice", "3 times".
   const times = (n: number) => (n === 2 ? t('q.timesTwice') : t('q.times', { count: n }));
   const name = (id: string) => people[id] ?? '?';
   const days = [...new Set(slots.map((s) => s.day))];
