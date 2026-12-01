@@ -44,7 +44,7 @@ export function ReviewStep({ p, trip, people }: { p: Participant; trip: Trip; pe
   // Meals I cook as chef that still need my recipe (required to submit).
   const noRecipe = p.going === 'yes' ? mealsMissingRecipe(my, trip.meals).sort(byMealOrder) : [];
   const yesNo = (v: boolean | null) => (v == null ? '—' : v ? t('q.yes') : t('q.no'));
-  const rows: [string, ReactNode][] = [
+  const rows: [ReactNode, ReactNode][] = [
     [t('q.going'), p.going ? t(`q.${p.going}`) : '—'],
     ...(p.going === 'yes' ? ([
       [t('q.arrive'), dayAnswer(t, p.arrive)],
@@ -64,7 +64,7 @@ export function ReviewStep({ p, trip, people }: { p: Participant; trip: Trip; pe
       [t('q.reviewStay'), [room ? room.name : t('q.reviewNoBed'),
         mateNames.length ? t('q.reviewSharedWith', { names: mateNames.join(', ') }) : ''].filter(Boolean).join(', ')],
       [t('q.gearCarry'), trip.gear.filter((g) => !!myId && g.carrier === myId).map((g) => gearName(t, g)).join(', ') || '—'],
-      [t('q.gearNote'), p.gearNote || '—'],
+      [<>{t('q.gearNote')} <span className="fw-normal">{t('q.gearNoteHint')}</span></>, p.gearNote || '—'],
     ] as [string, ReactNode][]) : []),
   ];
   return (
@@ -79,7 +79,7 @@ export function ReviewStep({ p, trip, people }: { p: Participant; trip: Trip; pe
         </Alert>
       )}
       <dl className="row mb-0 review-list">
-        {rows.map(([k, v]) => <Fragment key={k}><dt className="col-5">{k}</dt><dd className="col-7">{v}</dd></Fragment>)}
+        {rows.map(([k, v], i) => <Fragment key={i}><dt className="col-5">{k}</dt><dd className="col-7">{v}</dd></Fragment>)}
       </dl>
     </>
   );
