@@ -16,7 +16,7 @@ export interface Me {
   name: string;
   /** My person id, as other answers name me. */
   id: PersonId;
-  /** True when the employee list gives me a nickname (the questionnaire then does not ask for one). */
+  /** True when the employee list gives me a nickname. The questionnaire no longer asks for one; names come from the list. */
   listNickname: boolean;
   picture?: string;
   isManager: boolean;
