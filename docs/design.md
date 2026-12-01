@@ -43,6 +43,12 @@ would set in black (table cells, emphasised text, dark text on light badges and 
 
 Solid buttons and selected toggles carry a faint incised white line inside the edge; outline buttons sit on white.
 
+Hovering an outline button (any `outline-*` variant, including the questionnaire's answer toggles) keeps its white
+look, text and border and only adds a 1px incised line in the button's own colour, 4px inside the edge, the same line
+solid buttons carry in white. A hovered button never fills, so it can't be mistaken for the selected one in a toggle
+group. Pressed, selected (`.active`, `aria-pressed`, checked), open dropdowns and disabled buttons get no line, and the
+keyboard focus ring (a box-shadow) shows alongside it. The rule is in `src/theme/_sgraffito.scss`.
+
 ### Button sizes (from maptiler.com)
 
 Measured with computed styles on www.maptiler.com on 28 Nov 2026: the hero's "Create free account" (`btn-primary`)
