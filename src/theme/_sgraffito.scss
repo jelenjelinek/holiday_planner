@@ -226,7 +226,8 @@ h1.sg-plaque, h2.sg-plaque { margin-top: 18px; }
 .sg-house-lead { flex: 1; font-size: 13px; line-height: 1.5; max-width: 340px; }
 
 // ---------- Login: the facade at night ----------
-// The winter night sky with a few stars (login page, crossroads, outro).
+// The winter night sky: the plain gradient, and the same with a few stars (login page, crossroads, outro).
+$sg-night-gradient: linear-gradient(180deg, $sg-night-top 0%, $sg-night 70%);
 @mixin sg-night-sky {
   background:
     radial-gradient(1.5px 1.5px at 12% 18%, $sg-snow 50%, transparent 51%),
@@ -238,7 +239,7 @@ h1.sg-plaque, h2.sg-plaque { margin-top: 18px; }
     radial-gradient(1px 1px at 58% 4%, $sg-snow 50%, transparent 51%),
     radial-gradient(1px 1px at 6% 40%, $sg-snow 50%, transparent 51%),
     radial-gradient(1.5px 1.5px at 95% 36%, $sg-snow 50%, transparent 51%),
-    linear-gradient(180deg, $sg-night-top 0%, $sg-night 70%);
+    $sg-night-gradient;
 }
 .sg-night {
   min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; overflow: hidden;
