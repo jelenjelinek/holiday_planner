@@ -1,15 +1,14 @@
 import type { ReactNode } from 'react';
-import { Button, ButtonGroup, Container, Navbar } from 'react-bootstrap';
+import { Button, Container, Navbar } from 'react-bootstrap';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import type { Me } from '../../shared/types';
 import { logout, useTrip } from '../api/hooks';
 import { tripYear } from '../lib/tripYear';
-import { LANGS } from '../i18n';
 import { AlpFrieze, SunRosette } from './sgraffito/Ornaments';
 
 export function AppShell({ me, children }: { me: Me; children: ReactNode }) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const trip = useTrip();
   return (
     <>
@@ -22,13 +21,6 @@ export function AppShell({ me, children }: { me: Me; children: ReactNode }) {
           </Navbar.Brand>
           {/* Everything opens from the crossroads (the doors and the window; managers leave with Exit in their menu); the brand goes home. */}
           <div className="me-auto" />
-          <ButtonGroup size="sm" className="me-3" aria-label="Language">
-            {LANGS.map((l) => (
-              <Button key={l} variant={i18n.language === l ? 'primary' : 'outline-primary'} onClick={() => void i18n.changeLanguage(l)}>
-                {l.toUpperCase()}
-              </Button>
-            ))}
-          </ButtonGroup>
           <span className="small me-3">{me.name}</span>
           <Button size="sm" variant="outline-secondary" onClick={() => void logout(me.authMode === 'access')}>{t('nav.logout')}</Button>
         </Container>

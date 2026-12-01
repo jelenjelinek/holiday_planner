@@ -114,7 +114,7 @@ export function TripMap({ points, route }: { points: MapPoint[]; route?: [number
   routeRef.current = route;
   const pointsRef = useRef(points);
   pointsRef.current = points;
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const [styleId, setStyleId] = useState<StyleId>('winter');
   const controls = useRef<{ full: TripFullscreen; fit: FitRouteControl } | null>(null);
 
@@ -124,7 +124,7 @@ export function TripMap({ points, route }: { points: MapPoint[]; route?: [number
     const m = new MtMap({
       container: container.current,
       style: MapStyle.WINTER,
-      language: i18n.language === 'cs' ? Language.CZECH : Language.ENGLISH,
+      language: Language.ENGLISH,
       center: [HOUSE.lon, HOUSE.lat], // until the view fits the route
       zoom: 5,
       // Flat trip map: no globe sky. SDK 5.0.0's space background fails to compile its shader on some GPUs.
@@ -169,14 +169,7 @@ export function TripMap({ points, route }: { points: MapPoint[]; route?: [number
     if (map.current && loaded.current) drawRoute(map.current, route);
   }, [route]);
 
-  // Follow the CZ/EN switch for map labels and the map buttons' titles.
-  useEffect(() => {
-    map.current?.setLanguage(i18n.language === 'cs' ? Language.CZECH : Language.ENGLISH);
-    controls.current?.full.setTitles(t('trip.mapFullscreen'), t('trip.mapFullscreenExit'));
-    controls.current?.fit.setTitle(t('trip.mapFitRoute'));
-  }, [i18n.language, t]);
-
-  if (!KEY) return <div className="trip-map d-grid bg-light text-center small" style={{ placeItems: 'center' }}>{i18n.t('trip.mapNoKey')}</div>;
+  if (!KEY) return <div className="trip-map d-grid bg-light text-center small" style={{ placeItems: 'center' }}>{t('trip.mapNoKey')}</div>;
   return (
     <div ref={wrap} className="trip-map-wrap">
       <div ref={container} className="trip-map" />

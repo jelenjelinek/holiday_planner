@@ -22,7 +22,7 @@ Work is split across several sessions (HQ plus workstreams): see `docs/orchestra
 ## Rules
 - **No personal data in the repo.** No real names or emails in code, tests, fixtures, seeds, docs or commit messages. Use `@example.com` or obviously fake `@maptiler.com` addresses in tests. `*.xlsx`, `*.csv` and dumps stay out of git.
 - Managers come from the `MANAGER_EMAILS` secret; anyone with a verified `@maptiler.com` Google account may sign in.
-- Every user-facing string goes through i18n with both `en.ts` and `cs.ts` (the type check fails if Czech is missing a key).
+- The UI is English only. Every user-facing string goes through i18n (`t('…')`) with its text in `src/i18n/en.ts`. Names of people still sort the Czech way (Č after C, Ch after H): `NAME_COLLATION` in `src/lib/names.ts`, `'cs'` collators in `worker/`.
 - Desktop-only UI. Use react-bootstrap components and the theme tokens; no ad-hoc colours. MapTiler tokens (`src/theme/_maptiler-tokens.scss`) give type, radii and spacing; Bootstrap theme colours (`$primary`, `$success`, …) and all surfaces come from the palette in `src/theme/_engadin-tokens.scss`: five families only (white, very light grey, dark grey, blue, purple), raw values only as `$p-*`. Use the Bootstrap variants (`primary`, `outline-primary`, `success`, …) and role tokens, never raw hex values.
 - Engadin sgraffito ornaments (rosettes, wave bands, plaques, the login facade) live in `src/components/sgraffito/` and `src/theme/_sgraffito.scss`. See `docs/design.md`.
 - Writes need the `x-holiday-planner: 1` header (CSRF guard); `src/api/client.ts` adds it.

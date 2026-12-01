@@ -10,6 +10,7 @@ import type { Participant, People, Trip } from '../../../shared/types';
 import { useBeds, useMyId, useMyRideMates, useMyRoommates, useMyShifts } from '../../api/hooks';
 import { dayAnswer, skipassAnswer } from './fields';
 import { activitiesText } from '../../lib/activities';
+import { NAME_COLLATION } from '../../lib/names';
 
 /** Questions still unanswered, as i18n keys of the question text (empty = ready to submit). */
 export function missingAnswers(p: Participant, opts: { hasCook: boolean; hasClean: boolean; hasBed: boolean }): string[] {
@@ -27,7 +28,7 @@ export function missingAnswers(p: Participant, opts: { hasCook: boolean; hasClea
 }
 
 export function ReviewStep({ p, trip, people }: { p: Participant; trip: Trip; people: People }) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const shifts = useMyShifts();
   const myId = useMyId();
   const beds = useBeds();
@@ -38,7 +39,7 @@ export function ReviewStep({ p, trip, people }: { p: Participant; trip: Trip; pe
   const room = bed && trip.rooms.find((r) => r.id === bed.roomId);
   const miss = missingAnswers(p, { hasCook: my.some((s) => s.role !== 'clean'), hasClean: my.some((s) => s.role === 'clean'), hasBed: !!bed });
   const meal = (id: string) => trip.meals.find((m) => m.id === id);
-  const sortNames = (names: string[]) => [...names].sort((a, b) => a.localeCompare(b, i18n.language));
+  const sortNames = (names: string[]) => [...names].sort((a, b) => a.localeCompare(b, NAME_COLLATION));
   const mateNames = sortNames((mates.data?.people ?? []).map((e) => people[e] ?? e));
   // Meals I cook as chef that still need my recipe (required to submit).
   const noRecipe = p.going === 'yes' ? mealsMissingRecipe(my, trip.meals).sort(byMealTime) : [];

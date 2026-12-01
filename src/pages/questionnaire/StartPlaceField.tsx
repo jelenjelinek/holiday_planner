@@ -13,7 +13,7 @@ import { canGeocode, geocode, type FoundPlace } from '../../lib/geocode';
  * The answer is recognised and placed in a pickup group, shown right under the field.
  */
 export function StartPlaceField({ p, trip, save }: { p: Participant; trip: Trip; save: (patch: ParticipantPatch) => void }) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const id = useId();
   const [text, setText] = useState(p.homePlace ?? '');
   const [open, setOpen] = useState(false);
@@ -26,9 +26,9 @@ export function StartPlaceField({ p, trip, save }: { p: Participant; trip: Trip;
   useEffect(() => {
     if (!open || !canGeocode || text.trim().length < 2) { setFound([]); return; }
     const ctl = new AbortController();
-    const timer = setTimeout(() => { geocode(text, i18n.language, ctl.signal).then(setFound).catch(() => {}); }, 250);
+    const timer = setTimeout(() => { geocode(text, ctl.signal).then(setFound).catch(() => {}); }, 250);
     return () => { clearTimeout(timer); ctl.abort(); };
-  }, [text, open, i18n.language]);
+  }, [text, open]);
 
   const hubs: FoundPlace[] = suggestHubs(text, trip.places).map((h) => ({ name: h.name, label: h.name, lon: h.lon, lat: h.lat }));
   const options = [...hubs, ...found.filter((f) => !hubs.some((h) => h.name === f.name))].slice(0, 6);
@@ -47,7 +47,7 @@ export function StartPlaceField({ p, trip, save }: { p: Participant; trip: Trip;
     const hub = matchHub(q, trip.places);
     if (hub) return save({ homePlace: q, homeLon: hub.lon, homeLat: hub.lat });
     setBusy(true);
-    const [best] = await geocode(q, i18n.language, undefined, 1).catch(() => []);
+    const [best] = await geocode(q, undefined, 1).catch(() => []);
     setBusy(false);
     save(best ? { homePlace: q, homeLon: best.lon, homeLat: best.lat } : { homePlace: q, homeLon: null, homeLat: null });
   };

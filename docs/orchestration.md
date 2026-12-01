@@ -20,7 +20,7 @@ workstream's ground rules. It describes process only: no names, emails, links to
 | Area | Owner |
 |---|---|
 | `src/theme/`, `src/components/sgraffito/`, `src/pages/manager/VehicleArt.tsx`, `docs/design.md` | Design |
-| `src/i18n/en.ts`, `src/i18n/cs.ts` | Application (Design hands over the strings it needs) |
+| `src/i18n/en.ts` | Application (Design hands over the strings it needs) |
 | Everything else in `src/`, `worker/`, `shared/`, `migrations/`, `seed/` | Application |
 | `test/` | QA (Application adds tests for its own features too) |
 | `wrangler.jsonc`, `docs/cloudflare-setup.md` | Release (Application may change routes and bindings, in coordination) |
@@ -37,7 +37,7 @@ the same time.
 5. Design shows a mockup (an artifact or a screenshot) and gets the owner's approval before Application builds the
    screen.
 6. QA findings go to HQ, which turns them into jobs for the owning workstream.
-7. The rules in `CLAUDE.md` apply to every session (no personal data in the repo, i18n in both languages, theme
+7. The rules in `CLAUDE.md` apply to every session (no personal data in the repo, English UI strings through i18n, theme
    tokens only, D1 limits, additive migrations).
 
 Kept outside git, in the main checkout only: the presentation, reference images of vehicles, the invite list

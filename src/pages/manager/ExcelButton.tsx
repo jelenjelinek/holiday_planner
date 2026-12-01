@@ -8,12 +8,12 @@ import { errorText } from '../../lib/errors';
  * Disabled, with a short reason, until the Google Sheet connection is set up.
  */
 export function ExcelButton() {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const status = useExcelStatus();
   const sync = useSyncExcel();
   const s = sync.data ?? status.data;
   if (!s) return null;
-  const when = (iso: string) => new Date(iso).toLocaleString(i18n.language, { dateStyle: 'medium', timeStyle: 'short' });
+  const when = (iso: string) => new Date(iso).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' });
   return (
     <div className="mt-4 px-2">
       <Button size="sm" className="w-100" disabled={!s.enabled || sync.isPending} onClick={() => sync.mutate()}>

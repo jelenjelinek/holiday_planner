@@ -43,8 +43,8 @@ Retention: kept indefinitely. Safety nets: D1 Time Travel (point-in-time restore
 weekly cron that writes a JSON snapshot of all tables to the private R2 bucket. Backups never go to GitHub (public repo).
 
 ## Frontend
-React 19, react-router (at the root, `APP_BASE_PATH`), TanStack Query for API state, react-i18next (CZ/EN, choice stored in
-localStorage), react-bootstrap compiled with MapTiler's Bootstrap variables (`src/theme`). Fonts: Ubuntu (headings, buttons)
+React 19, react-router (at the root, `APP_BASE_PATH`), TanStack Query for API state, react-i18next (English only,
+strings in `src/i18n/en.ts`), react-bootstrap compiled with MapTiler's Bootstrap variables (`src/theme`). Fonts: Ubuntu (headings, buttons)
 and Open Sans (text), self-hosted with Czech glyphs. Maps: `@maptiler/sdk` (winter style), loaded lazily to keep the first
 page small. The employee .xlsx import is read in the browser (`read-excel-file`). "Update my Excel" writes the managers'
 workbook (Attendees, Rooms, Transport, Kitchen, Shopping, Gear) into the trip's Google Sheet from the Worker as plain

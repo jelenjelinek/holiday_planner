@@ -19,7 +19,7 @@ import { errorText } from '../lib/errors';
 import { DateLine, Hexafoil, Plaque, SunRosette } from '../components/sgraffito/Ornaments';
 
 export function Questionnaire() {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const user = useMe();
   const trip = useTrip();
   const me = useMyParticipant();
@@ -115,7 +115,7 @@ export function Questionnaire() {
       {locked && (
         <Alert variant="info">
           {trip.data.registration === 'scheduled'
-            ? t('q.lockedSoon', { date: new Date(trip.data.registrationOpens).toLocaleString(i18n.language, { dateStyle: 'long', timeStyle: 'short' }) })
+            ? t('q.lockedSoon', { date: new Date(trip.data.registrationOpens).toLocaleString('en-GB', { dateStyle: 'long', timeStyle: 'short' }) })
             : t('q.lockedClosed')}
         </Alert>
       )}

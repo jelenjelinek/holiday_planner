@@ -19,7 +19,7 @@ const COLUMN_TITLE: Record<AttendeeColumn, string> = {
 
 /** Everyone who has started registering, by name (or by the column clicked), with their answers in short. */
 export function Attendees() {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const list = useAttendees();
   const [filter, setFilter] = useState<Filter>('all');
   const [sort, setSort] = useState<{ col: AttendeeColumn; dir: SortDir }>({ col: 'name', dir: 'asc' });
@@ -27,12 +27,11 @@ export function Attendees() {
   const sortBy = (col: AttendeeColumn) => setSort((s) => ({ col, dir: s.col === col && s.dir === 'asc' ? 'desc' : 'asc' }));
   const rows = list.data;
   const count = (f: Filter) => (f === 'all' ? rows.length : rows.filter((r) => r.status === f).length);
-  const shown = sortAttendees(filter === 'all' ? rows : rows.filter((r) => r.status === filter), sort.col, sort.dir, i18n.language);
+  const shown = sortAttendees(filter === 'all' ? rows : rows.filter((r) => r.status === filter), sort.col, sort.dir);
   // A day not answered yet shows as "?" next to the one that is ("Sat – ?").
   const day = (v: string | null) => (v ? t(`m.daysShort.${v}`, { defaultValue: v }) : '?');
-  // "27 Nov" / "27. 11." (en-GB: day before month, never the ambiguous 11/27).
-  const locale = i18n.language === 'cs' ? 'cs' : 'en-GB';
-  const date = (iso: string) => new Date(iso).toLocaleDateString(locale, i18n.language === 'cs' ? { day: 'numeric', month: 'numeric' } : { day: 'numeric', month: 'short' });
+  // "27 Nov" (en-GB: day before month, never the ambiguous 11/27).
+  const date = (iso: string) => new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
 
   return (
     <Stack gap={3}>
@@ -63,7 +62,7 @@ export function Attendees() {
                   <td className="text-nowrap"><Name r={r} /></td>
                   <td><Badge bg={STATUS_BADGE[r.status]}>{t(`m.attStatus.${r.status}`)}</Badge></td>
                   {/* When the registration was submitted; the time shows on hover. */}
-                  <td title={r.status === 'registered' && r.submittedAt ? t('m.attSubmittedOn', { date: new Date(r.submittedAt).toLocaleString(locale, { dateStyle: 'medium', timeStyle: 'short' }) }) : undefined}>
+                  <td title={r.status === 'registered' && r.submittedAt ? t('m.attSubmittedOn', { date: new Date(r.submittedAt).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' }) }) : undefined}>
                     {r.status === 'registered' && r.submittedAt ? date(r.submittedAt) : <span className="text-body-secondary">—</span>}
                   </td>
                   {r.status === 'notGoing' ? <td colSpan={7} /> : (

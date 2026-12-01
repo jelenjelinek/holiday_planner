@@ -7,7 +7,7 @@ import { errorText } from '../../lib/errors';
 import { useMenuSynced, useOverview, useTrip, useUpdateTrip } from '../../api/hooks';
 
 export function Overview() {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const o = useOverview();
   const trip = useTrip();
   const update = useUpdateTrip();
@@ -18,7 +18,7 @@ export function Overview() {
     ['invited', o.data.invited], ['going', o.data.going], ['notGoing', o.data.notGoing],
     ['missingShifts', o.data.missingShifts], ['withoutBed', o.data.withoutBed], ['withoutSeat', o.data.withoutSeat],
   ] as const;
-  const fmt = (iso: string) => new Date(iso).toLocaleString(i18n.language, { dateStyle: 'medium', timeStyle: 'short' });
+  const fmt = (iso: string) => new Date(iso).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' });
   return (
     <Stack gap={3}>
       <h1 className="h3">{t('m.nav.overview')}</h1>
@@ -59,7 +59,7 @@ function RegistrationStatus({ trip, fmt, busy, error, onMode, onDates }: {
   trip: Trip; fmt: (iso: string) => string; busy: boolean; error: unknown; onMode: (mode: 'open' | 'closed' | null) => void;
   onDates: (dates: { registrationOpens: string; registrationCloses: string }, done: () => void) => void;
 }) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   // Dragging the handles changes a draft; nothing is saved until the manager confirms (or it is cancelled).
   const saved = { opens: Date.parse(trip.registrationOpens), closes: Date.parse(trip.registrationCloses) };
   const [draft, setDraft] = useState<{ opens: number; closes: number } | null>(null);
@@ -78,7 +78,7 @@ function RegistrationStatus({ trip, fmt, busy, error, onMode, onDates }: {
     return Math.round(Math.min(1, Math.max(0, (clientX - r.left) / r.width)) * days);
   };
   const moveTo = (edge: 'opens' | 'closes', day: number) => setDraft(dragTo(edge, Math.min(days, Math.max(0, day)), dates, span.min));
-  const fmtShort = (ms: number) => new Date(ms).toLocaleDateString(i18n.language, { day: 'numeric', month: 'short' });
+  const fmtShort = (ms: number) => new Date(ms).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
   const state = trip.registration;
   const mode = trip.registrationOverride ?? 'auto';
   // Until one is pressed, registration follows the dates. Pressing the one that is on again goes back to the dates.

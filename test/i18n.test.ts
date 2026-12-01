@@ -1,34 +1,18 @@
-// Both languages carry the same keys (the type check enforces this too) and the same {{placeholders}}, nothing is
-// left empty, and every error code the API sends to attendees and managers has a message.
+// The UI is English only: nothing is left empty, and every error code the API sends to attendees and managers has a
+// message.
 import { describe, expect, it } from 'vitest';
-import { cs } from '../src/i18n/cs';
 import { en } from '../src/i18n/en';
 
 type Tree = { [k: string]: string | Tree };
 const flatten = (tree: Tree, prefix = ''): Record<string, string> =>
   Object.fromEntries(Object.entries(tree).flatMap(([k, v]) =>
     typeof v === 'string' ? [[prefix + k, v]] : Object.entries(flatten(v, `${prefix}${k}.`))));
-const placeholders = (s: string) => [...s.matchAll(/\{\{\s*(\w+)\s*\}\}/g)].map((m) => m[1]).sort();
-const tags = (s: string) => [...s.matchAll(/<(\w+)>/g)].map((m) => m[1]).sort();
 
 const EN = flatten(en as unknown as Tree);
-const CS = flatten(cs as unknown as Tree);
 
 describe('i18n', () => {
-  it('has the same keys in English and Czech', () => {
-    expect(Object.keys(CS).sort()).toEqual(Object.keys(EN).sort());
-  });
-
-  it('uses the same {{placeholders}} and <tags> in both languages', () => {
-    const diff = Object.keys(EN).filter((k) =>
-      JSON.stringify(placeholders(EN[k]!)) !== JSON.stringify(placeholders(CS[k] ?? '')) ||
-      JSON.stringify(tags(EN[k]!)) !== JSON.stringify(tags(CS[k] ?? '')));
-    expect(diff).toEqual([]);
-  });
-
   it('leaves no string empty', () => {
     expect(Object.keys(EN).filter((k) => !EN[k]!.trim())).toEqual([]);
-    expect(Object.keys(CS).filter((k) => !CS[k]!.trim())).toEqual([]);
   });
 
   it('has a message for every error code a person can meet in the app', () => {
@@ -48,6 +32,5 @@ describe('i18n', () => {
       'van_driver_needs_licence',
     ];
     expect(codes.filter((c) => !EN[`errors.${c}`])).toEqual([]);
-    expect(codes.filter((c) => !CS[`errors.${c}`])).toEqual([]);
   });
 });

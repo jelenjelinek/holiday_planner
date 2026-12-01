@@ -7,11 +7,11 @@ export const canGeocode = !!KEY;
 export interface FoundPlace { name: string; label: string; lon: number; lat: number }
 
 /** Towns, villages and districts matching the text, biased towards Brno (most people start nearby). */
-export async function geocode(text: string, lang: string, signal?: AbortSignal, limit = 5): Promise<FoundPlace[]> {
+export async function geocode(text: string, signal?: AbortSignal, limit = 5): Promise<FoundPlace[]> {
   const q = text.trim();
   if (!KEY || q.length < 2) return [];
   const params = new URLSearchParams({
-    key: KEY, limit: String(limit), language: [...new Set([lang, 'en'])].join(','), proximity: '16.61,49.2',
+    key: KEY, limit: String(limit), language: 'en', proximity: '16.61,49.2',
     types: 'municipality,municipal_district,locality,neighbourhood,place,postal_code',
   });
   const r = await fetch(`https://api.maptiler.com/geocoding/${encodeURIComponent(q)}.json?${params}`, { signal });

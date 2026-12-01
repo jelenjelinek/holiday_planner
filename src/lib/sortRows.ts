@@ -1,12 +1,14 @@
+import { NAME_COLLATION } from './names';
+
 /** Sorting a manager table by one column. */
 export type SortDir = 'asc' | 'desc';
 
 /**
  * Rows sorted by a column's value (click again: reversed). A null value (not answered) goes last either way; ties
- * keep name order. Numbers compare as numbers, text by the language's collation.
+ * keep name order. Numbers compare as numbers, text by Czech collation (names are mostly Czech).
  */
-export function sortRows<T>(rows: T[], value: (r: T) => string | number | null, dir: SortDir, lang: string, name: (r: T) => string): T[] {
-  const coll = new Intl.Collator(lang, { sensitivity: 'base', numeric: true });
+export function sortRows<T>(rows: T[], value: (r: T) => string | number | null, dir: SortDir, name: (r: T) => string): T[] {
+  const coll = new Intl.Collator(NAME_COLLATION, { sensitivity: 'base', numeric: true });
   const cmp = (a: string | number, b: string | number) => (typeof a === 'number' && typeof b === 'number' ? a - b : coll.compare(String(a), String(b)));
   const sign = dir === 'asc' ? 1 : -1;
   return [...rows].sort((a, b) => {
