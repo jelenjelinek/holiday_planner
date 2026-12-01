@@ -88,11 +88,13 @@ Use a private browser window for each person, so the Access sessions don't mix.
   - The top bar has no *Event manager* link any more.
   - The manager menu has **Exit**, a dark button: it fades back to the house (the crossroads).
 - [ ] **Owner:** the trip was created on the first request (manager Overview shows the trip, rooms, vans and meals from
-  the template). Registration follows the template dates: **Opens soon**, opens **7 Dec 09:00**, closes
+  the template). Registration follows the template dates: **Opens soon**, opens **3 Dec 09:00**, closes
   **24 Dec 23:59**.
 - [ ] **Owner, right after the deploy:** Overview → **Close now**. The status shows **Closed** ("Closed now, whatever the
-  dates say"), so registration cannot open by itself on 7 Dec before the manager decides. (There is no "Follow dates"
-  button: pressing Close now again would return to the dates, so don't press it twice.)
+  dates say"), so registration cannot open by itself on 3 Dec before the manager decides. (There is no "Follow dates"
+  button: pressing Close now again would return to the dates, so don't press it twice.) If the deploy happens after
+  3 Dec 09:00, registration is already open when the first person arrives, so press Close now straight away if it
+  should not be open yet.
 - [ ] **Owner:** Employees → import the invite list from the local `.xlsx` (it stays on the owner's machine, never in
   git). The file has the columns **Name, Surname, Nickname, Email**. The preview says **"Rows ready to import: 78"**
   and lists no left-out rows; after *Import*, the list shows each person's nickname in bold before the name.
@@ -149,5 +151,5 @@ Use a private browser window for each person, so the Access sessions don't mix.
 ## 6. After
 - [ ] **Owner:** report the result to HQ (what passed, anything skipped).
 - [ ] **Manager (Wave 3, after the redeploy):** opens registration from the Overview: **Open now** opens it at once;
-  pressing **Close now** again instead returns to the dates (opens 7 Dec 09:00, closes 24 Dec 23:59; if 7 Dec has
+  pressing **Close now** again instead returns to the dates (opens 3 Dec 09:00, closes 24 Dec 23:59; if 3 Dec has
   passed, that means open).
