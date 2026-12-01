@@ -98,8 +98,9 @@ Use a private browser window for each person, so the Access sessions don't mix.
   and lists no left-out rows; after *Import*, the list shows each person's nickname in bold before the name.
 - [ ] **Owner:** Kitchen: the help and cleaning places per meal are **view only** ("taken / places", from the
   template); there is no way to edit them.
-- [ ] **Owner:** Shopping: each meal has a **free-text** shopping field (no item rows). A test word typed there is kept
-  after a reload; delete it again.
+- [ ] **Owner:** Shopping: the page loads and *What the chefs provided* lists the meals, on a fresh deploy each with
+  "no chef yet". A meal gets its **free-text** shopping field (no item rows) only once its chef has given a recipe, so a
+  fresh trip shows "No chef has given a recipe yet" and no field.
 - [ ] **Owner:** Accommodation: a manager can place a person in a normal room; a **ladies-only** room cannot be changed
   by the manager (its beds are the ladies' own). In the questionnaire's sleeping step the question
   **"Do you want to be in a ladies-only room?"** is shown.
