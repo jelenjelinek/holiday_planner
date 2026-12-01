@@ -180,10 +180,11 @@ $sg-flake-small: radial-gradient(circle, rgba($sg-snow, 0.75) 0 1.4px, transpare
 
 // ---------- After submitting: SubmitTransition ----------
 // The night fades in over the page (0–30% of the time), the MapTiler mark shows for a moment, and the night lifts
-// again (55–100%) onto the crossroads, whose sky is the same night, so nothing flashes.
+// again (55–100%) onto the crossroads, whose sky is the same night, so nothing flashes. The fade is the plain night
+// gradient without the stars: no white dots over the dark screen (the house brings its own stars when it shows).
 .sg-transition {
   position: fixed; inset: 0; z-index: $zindex-modal + 20; display: grid; place-items: center; cursor: pointer;
-  @include sg-night-sky;
+  background: $sg-night-gradient;
   animation: sg-transition-fade var(--sg-transition-time, 2s) both;
 }
 .sg-transition-mark {
