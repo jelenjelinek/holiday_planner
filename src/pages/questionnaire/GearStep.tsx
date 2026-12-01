@@ -37,7 +37,7 @@ export function GearStep({ p, trip, save, people, locked }: { p: Participant; tr
       ) : (
         <Alert variant="info" className="mb-0">{t('q.onlyIfGoing')}</Alert>
       )}
-      <BlurText id="gear-note" as="textarea" label={t('q.gearNote')} value={p.gearNote} onSave={(gearNote) => save({ gearNote })} />
+      <BlurText id="gear-note" as="textarea" label={t('q.gearNote')} hint={t('q.gearNoteHint')} value={p.gearNote} onSave={(gearNote) => save({ gearNote })} />
     </Stack>
   );
 }

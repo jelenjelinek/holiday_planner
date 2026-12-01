@@ -20,12 +20,13 @@ export function Choice({ label, value, options, onChange, large }: { label: stri
 }
 
 /** Text field that saves when the person leaves it (not on every keystroke). */
-export function BlurText({ label, value, placeholder, onSave, as, id }: { label: string; value: string; placeholder?: string; onSave: (v: string) => void; as?: 'textarea'; id: string }) {
+export function BlurText({ label, hint, value, placeholder, onSave, as, id }: { label: string; hint?: string; value: string; placeholder?: string; onSave: (v: string) => void; as?: 'textarea'; id: string }) {
   const [text, setText] = useState(value);
   useEffect(() => setText(value), [value]);
   return (
     <Form.Group controlId={id}>
-      <Form.Label className="fw-semibold">{label}</Form.Label>
+      {/* The question in bold; a hint after it in normal weight, still part of the field's name. */}
+      <Form.Label className="fw-semibold">{label}{hint && <> <span className="fw-normal">{hint}</span></>}</Form.Label>
       <Form.Control as={as} rows={as ? 2 : undefined} value={text} placeholder={placeholder} maxLength={as ? 300 : 200}
         onChange={(e) => setText(e.target.value)} onBlur={() => { if (text.trim() !== value) onSave(text.trim()); }} />
     </Form.Group>
