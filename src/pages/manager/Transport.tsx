@@ -8,6 +8,7 @@ import type { TransportPerson } from '../../../shared/types';
 import { useTransport, useTrip } from '../../api/hooks';
 import { vanName } from '../../lib/seedText';
 import { SeatingPlan } from './Seating';
+import { placeName } from '../../lib/placeName';
 
 /**
  * People going, grouped by where they start: who needs a lift, who brings a car (and seats), who can drive a van.
@@ -32,7 +33,7 @@ export function Transport() {
         return (
           <Card key={g.key} className="transport-group">
             <Card.Header>
-              <h2 className="h5">{t(`places.${g.key}`, { defaultValue: g.name })}</h2>
+              <h2 className="h5">{placeName(t, g)}</h2>
               <span className="small">{t('m.trSummary', { people: g.members.length, lift, cars: cars.length, seats: freeSeats, vans: vanDrivers })}</span>
             </Card.Header>
             <People people={g.members} />

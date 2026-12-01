@@ -9,6 +9,7 @@ import { vanName } from '../../lib/seedText';
 import { vehicleArt } from '../../lib/vehicles';
 import { NAME_COLLATION } from '../../lib/names';
 import { SEAT, VAN, VehicleBody, seatRows, vehicleLayout } from './VehicleArt';
+import { placeName } from '../../lib/placeName';
 
 type Direction = 'to' | 'back';
 const DRAG_TYPE = 'text/x-holiday-person';
@@ -55,7 +56,7 @@ export function SeatingPlan() {
   const areaOf = new Map<string, SeatArea>();
   for (const p of data?.waiting ?? []) if (p.area) areaOf.set(p.area.key, p.area);
   for (const v of data?.vehicles ?? []) if (v.area) areaOf.set(v.area.key, v.area);
-  const areaName = (a: SeatArea) => t(`places.${a.key}`, { defaultValue: a.name });
+  const areaName = (a: SeatArea) => placeName(t, a);
   const keys = [...areaOf.keys()].sort((a, b) => areaName(areaOf.get(a)!).localeCompare(areaName(areaOf.get(b)!), NAME_COLLATION));
   // Every van (passenger or cargo) has the same size: long enough for the van with the most rows.
   const vanRows = Math.max(2, ...(data?.vehicles ?? []).filter((v) => isCompanyVan(v.kind)).map((v) => seatRows(vehicleArt(v.kind), v.seats).length));
