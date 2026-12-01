@@ -4,7 +4,7 @@ import { Hono } from 'hono';
 import * as t from '../db/schema';
 import type { AppEnv, Db } from '../env';
 import { bedSchema, gearSchema, mealsMissingRecipe, menuSchema, participantPatchSchema, recipeSchema, ridematesSchema, roommatesSchema, shiftsSchema } from '../../shared/schema';
-import { byMealTime, isEverybodyMeal, KITCHEN_STEP } from '../../shared/constants';
+import { byMealOrder, isEverybodyMeal, KITCHEN_STEP } from '../../shared/constants';
 import { travelGroups } from '../../shared/routes';
 import { groupStarts } from '../../shared/startPlaces';
 import type { BedHold, BedTaken, Kitchen, Me, MyRide, People, PersonId, RideLeg, StartGroupCount, TravelGroupCount, Trip, WishedBy, Wishes } from '../../shared/types';
@@ -12,10 +12,16 @@ import { kitchenByPerson, loadPeople, personIdOf, wishIn, wishOut, type PeopleIn
 import { audit } from '../services/audit';
 import { bedHolds } from '../services/beds';
 import { fitsRoom, mayUseLadiesRoom, roomSleep } from '../../shared/rooms';
-import { buildKitchen } from '../services/kitchen';
+import { buildKitchen, mealOf } from '../services/kitchen';
 import { clearMenus, hasRequiredShifts, releaseEverything, saveParticipant, validateShifts, vanDriverError } from '../services/participation';
-import { ensureTrip, places, registrationState } from '../services/trip';
+import { ensureTrip, registrationState, tripPlaces } from '../services/trip';
 import { emptyParticipant, toParticipant } from './mappers';
+
+/** The answers that decide starting places (see withOwnCarStarts). */
+const startCols = {
+  going: t.participants.going, travelMode: t.participants.travelMode,
+  homePlace: t.participants.homePlace, homeLon: t.participants.homeLon, homeLat: t.participants.homeLat,
+};
 
 export const attendee = new Hono<AppEnv>();
 
@@ -59,18 +65,21 @@ attendee.get('/trip', async (c) => {
     db.select().from(t.gearItems).where(eq(t.gearItems.tripId, trip.id)),
     loadPeople(db, trip.id),
   ]);
+  const answers = await db.select(startCols).from(t.participants).where(eq(t.participants.tripId, trip.id));
   const body: Trip = {
     ...trip,
     registration: registrationState(trip),
     rooms: rooms.map(({ tripId: _, ...r }) => r),
     // People as ids, never emails: who changed a menu stays with the managers.
-    meals: meals.map(({ tripId: _, menuChangedBy: __, ...m }) => m).sort(byMealTime),
+    meals: meals.map(mealOf).map(({ menuChangedBy: _, ...m }) => m).sort(byMealOrder),
     // Own cars: the id and name come from the owner as everyone sees them (the stored ones hold the email).
-    vehicles: vehicles.map(({ tripId: _, note: __, ownerEmail, ...v }) => ({
+    // Departure times stay in D1 ('' for new trips) but are not shown: they change too often.
+    vehicles: vehicles.map(({ tripId: _, note: __, departTo: _to, departBack: _back, ownerEmail, ...v }) => ({
       ...v, ...(ownerEmail ? { id: carIdFor(people, ownerEmail), name: people.nameOf(ownerEmail) } : {}), owner: ownerEmail ? people.idOf(ownerEmail) : null,
     })),
     gear: gear.map(({ id, name, source, carrierEmail }) => ({ id, name, source, carrier: carrierEmail ? people.idOf(carrierEmail) : null })),
-    places,
+    // Known places plus own cars' departure places (name and rounded coordinates only, never whose).
+    places: tripPlaces(answers),
   };
   return c.json(body);
 });
@@ -95,9 +104,8 @@ attendee.get('/invited', async (c) => {
 attendee.get('/start-groups', async (c) => {
   const db = c.get('db');
   const trip = await ensureTrip(db);
-  const rows = await db.select({ going: t.participants.going, homePlace: t.participants.homePlace, homeLon: t.participants.homeLon, homeLat: t.participants.homeLat })
-    .from(t.participants).where(eq(t.participants.tripId, trip.id));
-  const groups = groupStarts(rows.filter((r) => r.going === 'yes'), places);
+  const rows = await db.select(startCols).from(t.participants).where(eq(t.participants.tripId, trip.id));
+  const groups = groupStarts(rows.filter((r) => r.going === 'yes'), tripPlaces(rows));
   return c.json(groups.map((g): StartGroupCount => ({ key: g.key, name: g.name, count: g.members.length })));
 });
 
@@ -105,9 +113,8 @@ attendee.get('/start-groups', async (c) => {
 attendee.get('/travel-groups', async (c) => {
   const db = c.get('db');
   const trip = await ensureTrip(db);
-  const rows = await db.select({ going: t.participants.going, homePlace: t.participants.homePlace, homeLon: t.participants.homeLon, homeLat: t.participants.homeLat })
-    .from(t.participants).where(eq(t.participants.tripId, trip.id));
-  const body: TravelGroupCount[] = travelGroups(rows.filter((r) => r.going === 'yes'), places);
+  const rows = await db.select(startCols).from(t.participants).where(eq(t.participants.tripId, trip.id));
+  const body: TravelGroupCount[] = travelGroups(rows.filter((r) => r.going === 'yes'), tripPlaces(rows));
   return c.json(body);
 });
 
@@ -120,7 +127,7 @@ attendee.get('/kitchen', async (c) => {
     db.select().from(t.shifts).where(eq(t.shifts.tripId, trip.id)),
     loadPeople(db, trip.id),
   ]);
-  const body: Kitchen = kitchenByPerson(buildKitchen(meals.map(({ tripId: _, menuChangedBy: __, ...m }) => m), shifts.map(({ mealId, email, role }) => ({ mealId, email, role })), []), people);
+  const body: Kitchen = kitchenByPerson(buildKitchen(meals.map(mealOf).map(({ menuChangedBy: _, ...m }) => m), shifts.map(({ mealId, email, role }) => ({ mealId, email, role })), []), people);
   return c.json(body);
 });
 
@@ -177,7 +184,7 @@ attendee.get('/me/ride', async (c) => {
     const driver = here.find((s) => s.isDriver);
     return {
       // An own car is named after its owner as everyone sees them.
-      vehicleId: v.ownerEmail ? carIdFor(people, v.ownerEmail) : v.id, name: v.kind === 'car' && v.ownerEmail ? nameOf(v.ownerEmail) : v.name, kind: v.kind, departs: direction === 'to' ? v.departTo : v.departBack, isDriver: mine.isDriver,
+      vehicleId: v.ownerEmail ? carIdFor(people, v.ownerEmail) : v.id, name: v.kind === 'car' && v.ownerEmail ? nameOf(v.ownerEmail) : v.name, kind: v.kind, isDriver: mine.isDriver,
       driver: driver ? nameOf(driver.email) : null, others: here.filter((s) => s.email !== me && !s.isDriver).map((s) => nameOf(s.email)),
     };
   };

@@ -121,6 +121,8 @@ export const meals = sqliteTable(
     id: text('id').notNull(), // e.g. "sun-d"
     day: text('day').notNull(),
     slot: text('slot').notNull(), // Breakfast | Lunch | Dinner | Clean
+    // Unused: the app keeps no meal times (they change too often). NOT NULL, so new trips write ''; kept to avoid a
+    // table-rebuild migration. Meals sort by day and slot (byMealOrder).
     time: text('time').notNull(),
     cleanTime: text('clean_time').notNull(),
     dish: text('dish').notNull(), // planned dish from the template (managers, shopping list)
@@ -183,6 +185,7 @@ export const vehicles = sqliteTable(
     seats: integer('seats').notNull(),
     ownerEmail: text('owner_email'),
     fromPlace: text('from_place').notNull(),
+    // Unused: no departure times in the app ('' for new trips); a van departs from its area (from_place).
     departTo: text('depart_to').notNull().default(''),
     departBack: text('depart_back').notNull().default(''),
     note: text('note').notNull().default(''),

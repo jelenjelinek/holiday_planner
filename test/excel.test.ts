@@ -119,8 +119,14 @@ describe('the workbook', () => {
     expect(find('Attendees', (r) => r[2] === 'echo.example@maptiler.com')).toEqual(expect.arrayContaining(['Echo Example', 'Echo', 'in progress', 'vegetarian', 'nuts', 'Manader', 'Mon · Dinner (chef), Tue · Dinner (clean)']));
     expect(find('Rooms', (r) => r[2] === 'Manader' && r[3] === 2)).toEqual(expect.arrayContaining(['Echo Example', 'echo.example@maptiler.com']));
     expect(find('Rooms', (r) => r[2] === 'Manader' && r[3] === 1)![6]).toBe('');
-    expect(find('Transport', (r) => r[6] === 'Echo Example')).toEqual(['to Scuol', 'Cargo van', 'cargo', expect.any(String), 3, 'passenger', 'Echo Example', 'echo.example@maptiler.com']);
+    // A vehicle departs from its area, without a time.
+    expect(tab('Transport')[0]).toEqual(['Direction', 'Vehicle', 'Kind', 'Departs from', 'Seat', 'Role', 'Name', 'Email']);
+    expect(find('Transport', (r) => r[6] === 'Echo Example')).toEqual(['to Scuol', 'Cargo van', 'cargo', 'Brno', 3, 'passenger', 'Echo Example', 'echo.example@maptiler.com']);
     expect(find('Transport', (r) => r[0] === 'back home' && r[6] === 'Echo Example')![5]).toBe('waiting for a seat');
+    // Meals by day, then breakfast, lunch, dinner and the clean-up; no meal times.
+    expect(tab('Kitchen')[0]!.slice(0, 3)).toEqual(['Meal', 'Menu', 'Recipe link']);
+    expect(tab('Kitchen').slice(1).map((r) => r[0])).toEqual(['Sat · Dinner', 'Sun · Breakfast', 'Sun · Dinner', 'Mon · Breakfast', 'Mon · Lunch',
+      'Mon · Dinner', 'Tue · Breakfast', 'Tue · Dinner', 'Wed · Breakfast', 'Wed · Clean']);
     expect(find('Kitchen', (r) => r[0] === 'Mon · Dinner')).toEqual(expect.arrayContaining(['Goulash', '=SUM(A1) is text here', 20, 'Echo Example']));
     // Per meal with a recipe: day, meal, chef, recipe, head count and the managers' shopping list (free text).
     expect(tab('Shopping')[0]).toEqual(['Day', 'Meal', 'Chef', 'Recipe', 'Head count', 'Shopping list']);

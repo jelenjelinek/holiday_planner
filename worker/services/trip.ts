@@ -5,6 +5,7 @@ import * as t from '../db/schema';
 import type { Db } from '../env';
 import type { VehicleKind } from '../../shared/constants';
 import type { RegistrationState } from '../../shared/types';
+import { withOwnCarStarts, type OwnCarAnswer, type Place } from '../../shared/startPlaces';
 
 /**
  * Current trip = the newest one. If the database is empty, create it from seed/trip-template.json.
@@ -24,8 +25,8 @@ export async function ensureTrip(db: Db) {
       registrationOpens: tp.registrationOpens, registrationCloses: tp.registrationCloses,
     }).onConflictDoNothing(),
     ...template.rooms.map((r) => db.insert(t.rooms).values({ tripId: id, ...r }).onConflictDoNothing()),
-    ...template.meals.map(({ ingredients: _i, ...m }) => db.insert(t.meals).values({ tripId: id, ...m }).onConflictDoNothing()),
-    ...template.vehicles.map((v) => db.insert(t.vehicles).values({ tripId: id, kind: v.kind as VehicleKind, fromPlace: v.from, id: v.id, name: v.name, seats: v.seats, departTo: v.departTo, departBack: v.departBack }).onConflictDoNothing()),
+    ...template.meals.map(({ ingredients: _i, ...m }) => db.insert(t.meals).values({ tripId: id, ...m, time: '', cleanTime: '' }).onConflictDoNothing()),
+    ...template.vehicles.map((v) => db.insert(t.vehicles).values({ tripId: id, kind: v.kind as VehicleKind, fromPlace: v.from, id: v.id, name: v.name, seats: v.seats }).onConflictDoNothing()),
     ...template.gear.map((g) => db.insert(t.gearItems).values({ tripId: id, id: g.id, name: g.name, source: g.source as 'brno' | 'swiss' }).onConflictDoNothing()),
     ...chunkRows(t.mealIngredients, ingredients).map((rows) => db.insert(t.mealIngredients).values(rows).onConflictDoNothing()),
     ...chunkRows(t.shoppingExtras, extras).map((rows) => db.insert(t.shoppingExtras).values(rows).onConflictDoNothing()),
@@ -43,4 +44,7 @@ export function registrationState(
   return 'open';
 }
 
-export const places = template.places as Record<string, { name: string; lon: number; lat: number }>;
+/** The template's places: the known starting places, the stops on the routes and Scuol. */
+export const places = template.places as Record<string, Place>;
+/** The trip's places with every own car's departure place added as a starting place (see withOwnCarStarts). */
+export const tripPlaces = (people: OwnCarAnswer[]) => withOwnCarStarts(places, people);

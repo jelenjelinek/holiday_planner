@@ -2,13 +2,14 @@
 // Seat 0 is the driver's; the others go front to back, left to right. A unique index (seat_once) keeps one person
 // per seat, so two managers moving people at the same moment cannot overfill a vehicle.
 import { canDrive, isCompanyVan, type VehicleKind } from '../../shared/constants';
+import { ownStart, startGroup, startHubs, type Place, type StartAnswer } from '../../shared/startPlaces';
 import type { SeatArea, SeatPerson, Seating, SeatingVehicle } from '../../shared/types';
 
 export type SeatError = 'not_going' | 'seat_invalid' | 'seat_taken' | 'owner_drives' | 'own_travel' | 'no_licence';
 export type Direction = 'to' | 'back';
 export const DIRECTIONS: Direction[] = ['to', 'back'];
 
-interface VehicleIn { id: string; kind: VehicleKind; name: string; seats: number; ownerEmail: string | null; fromPlace: string; departTo: string; departBack: string }
+interface VehicleIn { id: string; kind: VehicleKind; name: string; seats: number; ownerEmail: string | null; fromPlace: string }
 interface SeatIn { direction: string; email: string; vehicleId: string; isDriver: boolean; seatIndex: number | null }
 interface PersonIn { email: string; going: string | null; arrive: string | null; depart: string | null; licence?: boolean | null; travelMode?: string | null }
 
@@ -84,7 +85,6 @@ export function buildSeating(
         id: v.id, kind: v.kind, seats: v.seats, ownerEmail: v.ownerEmail, fromPlace: v.fromPlace,
         // An own car is named after its owner as everyone sees them (the vehicle row keeps a short name only).
         name: v.kind === 'car' && v.ownerEmail ? person(v.ownerEmail).name : v.name,
-        depart: direction === 'to' ? v.departTo : v.departBack,
         area: vehicleArea(v),
         slots, extra,
       };
@@ -97,6 +97,34 @@ export function buildSeating(
     onOwn: going.filter((p) => ownWay(p, direction)).length,
     areas,
   };
+}
+
+/** The departure area an answer (or a place) belongs to: its pickup group, the nearest starting place. */
+export function departureArea(a: StartAnswer, places: Record<string, Place>): SeatArea | null {
+  const g = startGroup(a, places);
+  return g ? { key: g.key, name: g.name } : null;
+}
+
+/** Departure areas a van can be parked in: the starting places (known and own-car ones), never a stop on the way. */
+export function seatAreas(places: Record<string, Place>): SeatArea[] {
+  return startHubs(places).map(([key, pl]) => ({ key, name: pl.name })).sort((a, b) => a.name.localeCompare(b.name, 'cs'));
+}
+
+/**
+ * Where a vehicle is parked. A van: the area it was moved to, or else the area of its start place; a van whose area
+ * is no longer a starting place (a removed town, a car's place gone) is in no area, so a manager parks it again.
+ * An own car: where its owner sets off (see ownStart).
+ */
+export function vehicleArea(
+  v: { kind: string; fromPlace: string; ownerEmail: string | null }, places: Record<string, Place>,
+  owner: (email: string) => StartAnswer | undefined,
+): SeatArea | null {
+  if (v.kind === 'car') { const o = v.ownerEmail ? owner(v.ownerEmail) : undefined; return o ? ownStart(o, places) : null; }
+  const chosen = seatAreas(places).find((a) => a.key === v.fromPlace);
+  if (chosen) return chosen;
+  const pl = places[v.fromPlace];
+  if (pl) return departureArea({ homePlace: pl.name, homeLon: pl.lon, homeLat: pl.lat }, places);
+  return null;
 }
 
 /** People going who still need a seat in at least one direction (the Overview count). */

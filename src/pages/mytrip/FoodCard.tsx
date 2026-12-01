@@ -30,7 +30,7 @@ export function FoodCard({ p, trip, people }: { p: Participant; trip: Trip; peop
     [t('trip.drinks'), p.drinks.map((d) => t(`drinks.${d}`)).join(', ') || '—'],
   ];
 
-  // Duties in meal order (the kitchen list is sorted by day and time); the shared clean-up comes in its place.
+  // Duties in meal order (the kitchen list is sorted by day and slot); the shared clean-up comes in its place.
   const slots = crews.data?.slots ?? [];
   const roleAt = new Map((mine.data ?? []).map((s) => [s.mealId, s.role]));
   // Only people who come have duties (shifts are freed on the server when someone stops going).

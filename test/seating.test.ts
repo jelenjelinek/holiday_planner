@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { buildSeating, checkSeat, withoutSeat } from '../worker/services/seating';
 import { call } from './helpers';
 
-const van = { id: 'v1', kind: 'van' as const, name: 'Van 1', seats: 8, ownerEmail: null, fromPlace: 'brno', departTo: 'Sat 08:00', departBack: 'Wed 10:00' };
-const car = { id: 'car:o@example.com', kind: 'car' as const, name: 'o', seats: 3, ownerEmail: 'o@example.com', fromPlace: 'Praha', departTo: '', departBack: '' };
+const van = { id: 'v1', kind: 'van' as const, name: 'Van 1', seats: 8, ownerEmail: null, fromPlace: 'brno' };
+const car = { id: 'car:o@example.com', kind: 'car' as const, name: 'o', seats: 3, ownerEmail: 'o@example.com', fromPlace: 'Praha' };
 const going = (email: string, extra = {}) => ({ email, going: 'yes', arrive: 'Sat', depart: 'Wed', ...extra });
 const seat = (email: string, vehicleId: string, seatIndex: number | null, direction = 'to') => ({ direction, email, vehicleId, isDriver: seatIndex === 0, seatIndex });
 const move = (email: string, vehicleId: string | null, seatIndex: number | null) => ({ direction: 'to' as const, email, vehicleId, seatIndex });
@@ -128,10 +128,12 @@ describe('seating API', () => {
     expect(p.vehicles.find((v: { id: string }) => v.id === 'v3').area).toMatchObject({ key: 'brno', name: 'Brno' });
     expect((await call('/manager/vehicles/v3', { as: M, method: 'PATCH', body: { area: 'praha' } })).status).toBe(200);
     p = await plan('to');
-    // The van is in the chosen area, and its departure text names the new place (time kept).
-    expect(p.vehicles.find((v: { id: string }) => v.id === 'v3')).toMatchObject({ area: { key: 'praha' }, depart: 'Sat 08:00 · Praha' });
-    // Only the departure towns are areas: never a stop on the way.
-    expect(p.areas.map((a: { key: string }) => a.key).sort()).toEqual(['aegeri', 'brno', 'cb', 'hk', 'jesenik', 'praha', 'zrh']);
+    // The van is in the chosen area; no departure times are kept.
+    const v3 = p.vehicles.find((v: { id: string }) => v.id === 'v3');
+    expect(v3.area).toMatchObject({ key: 'praha' });
+    expect(v3).not.toHaveProperty('depart');
+    // Only the starting places are areas: never a stop on the way.
+    expect(p.areas.map((a: { key: string }) => a.key).sort()).toEqual(['aegeri', 'brno', 'cb', 'jesenik', 'praha', 'zrh']);
     expect((await call('/manager/vehicles/v3', { as: M, method: 'PATCH', body: { area: 'nurnberg' } })).status).toBe(400);
     expect((await call('/manager/vehicles/v3', { as: M, method: 'PATCH', body: { area: 'jesenik' } })).status).toBe(200);
     expect((await plan('to')).vehicles.find((v: { id: string }) => v.id === 'v3').area).toMatchObject({ key: 'jesenik', name: 'Jeseník' });
@@ -150,6 +152,23 @@ describe('seating API', () => {
     await call('/me/participant', { as: driver, method: 'PATCH', body: { going: 'yes', arrive: 'Sat', depart: 'Wed', homePlace: 'Olomouc', homeLon: 17.25, homeLat: 49.59, travelMode: 'car', carSeats: 4 } });
     p = await plan('to');
     expect(p.vehicles.find((v: { ownerEmail: string | null }) => v.ownerEmail === driver).area).toEqual({ key: 'place:olomouc', name: 'Olomouc' });
+    // The car's place is a starting place now: an area for vans and a pickup area for people nearby.
+    expect(p.areas.map((a: { key: string }) => a.key)).toContain('place:olomouc');
+    expect((await call('/manager/vehicles/v3', { as: M, method: 'PATCH', body: { area: 'place:olomouc' } })).status).toBe(200);
+    const near = 'prostejov.rider@maptiler.com';
+    await call('/me/participant', { as: near, method: 'PATCH', body: { going: 'yes', arrive: 'Sat', depart: 'Wed', homePlace: 'Prostějov', homeLon: 17.11, homeLat: 49.47, travelMode: 'ride' } });
+    p = await plan('to');
+    expect(p.vehicles.find((v: { id: string }) => v.id === 'v3').area).toEqual({ key: 'place:olomouc', name: 'Olomouc' });
+    expect(p.waiting.find((x: { email: string }) => x.email === near).area).toEqual({ key: 'place:olomouc', name: 'Olomouc' });
+    // Attendees see the place (name and coordinates) as a starting place, never whose car it is.
+    const places = (await call('/trip', { as: near })).json.places;
+    expect(places['place:olomouc']).toEqual({ name: 'Olomouc', lon: 17.25, lat: 49.59 });
+    // When the driver no longer goes by car, the place goes, and a van parked there waits for a new area.
+    await call('/me/participant', { as: driver, method: 'PATCH', body: { travelMode: 'ride' } });
+    p = await plan('to');
+    expect(p.areas.map((a: { key: string }) => a.key)).not.toContain('place:olomouc');
+    expect(p.vehicles.find((v: { id: string }) => v.id === 'v3').area).toBeNull();
+    expect(p.waiting.find((x: { email: string }) => x.email === near).area).toMatchObject({ key: 'brno' });
   });
 
   it('stores travel companion wishes and shows them on the seating plan', async () => {

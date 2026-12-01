@@ -70,7 +70,7 @@ describe('a van driver needs a driving licence', () => {
   });
 
   it('still keeps a van\'s driver seat for licence holders only, whatever the van-driver flag says', () => {
-    const van = { id: 'v1', kind: 'van' as const, name: 'Van 1', seats: 8, ownerEmail: null, fromPlace: 'brno', departTo: '', departBack: '' };
+    const van = { id: 'v1', kind: 'van' as const, name: 'Van 1', seats: 8, ownerEmail: null, fromPlace: 'brno' };
     const move = { direction: 'to' as const, email: 'a@example.com', vehicleId: 'v1', seatIndex: 0 };
     const person = { email: 'a@example.com', going: 'yes', arrive: 'Sat', depart: 'Wed' };
     expect(checkSeat(move, { ...person, licence: false, travelMode: 'ride' }, [van], [])).toBe('no_licence');

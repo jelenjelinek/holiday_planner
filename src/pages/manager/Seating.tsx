@@ -15,7 +15,7 @@ const DRAG_TYPE = 'text/x-holiday-person';
 const NO_AREA = '';
 
 /**
- * The parking lot: one area per departure town (see DEPARTURES), each with the people from there still waiting
+ * The parking lot: one area per starting place (the DEPARTURES and own cars' places), each with the people from there still waiting
  * for a seat and the vans and cars parked there. Drag a person onto a seat (any area), or click a person and then a
  * free seat; "Move to waiting" or dropping on a waiting list takes them out. A van's "Departs from" moves it to
  * another area. To Scuol and back home are planned separately.

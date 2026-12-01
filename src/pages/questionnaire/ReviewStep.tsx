@@ -4,7 +4,7 @@ import { Alert } from 'react-bootstrap';
 import { useTranslation } from 'react-i18next';
 import { gearName } from '../../lib/seedText';
 import { Link } from 'react-router';
-import { byMealTime, withoutRestrictions } from '../../../shared/constants';
+import { byMealOrder, withoutRestrictions } from '../../../shared/constants';
 import { mealsMissingRecipe } from '../../../shared/schema';
 import type { Participant, People, Trip } from '../../../shared/types';
 import { useBeds, useMyId, useMyRideMates, useMyRoommates, useMyShifts } from '../../api/hooks';
@@ -42,7 +42,7 @@ export function ReviewStep({ p, trip, people }: { p: Participant; trip: Trip; pe
   const sortNames = (names: string[]) => [...names].sort((a, b) => a.localeCompare(b, NAME_COLLATION));
   const mateNames = sortNames((mates.data?.people ?? []).map((e) => people[e] ?? e));
   // Meals I cook as chef that still need my recipe (required to submit).
-  const noRecipe = p.going === 'yes' ? mealsMissingRecipe(my, trip.meals).sort(byMealTime) : [];
+  const noRecipe = p.going === 'yes' ? mealsMissingRecipe(my, trip.meals).sort(byMealOrder) : [];
   const yesNo = (v: boolean | null) => (v == null ? '—' : v ? t('q.yes') : t('q.no'));
   const rows: [string, ReactNode][] = [
     [t('q.going'), p.going ? t(`q.${p.going}`) : '—'],
@@ -58,7 +58,7 @@ export function ReviewStep({ p, trip, people }: { p: Participant; trip: Trip; pe
       [t('q.diet'), [withoutRestrictions(p.diet) ? t('q.dietNone') : p.diet.filter((d) => d !== 'none').map((d) => t(`diets.${d}`)).join(', '), p.allergy].filter(Boolean).join(', ')],
       [t('q.drinks'), p.drinks.map((d) => t(`drinks.${d}`)).join(', ') || '—'],
       // One shift per line, in meal order.
-      [t('q.shifts'), my.length ? [...my].sort((a, b) => { const ma = meal(a.mealId), mb = meal(b.mealId); return ma && mb ? byMealTime(ma, mb) : 0; })
+      [t('q.shifts'), my.length ? [...my].sort((a, b) => { const ma = meal(a.mealId), mb = meal(b.mealId); return ma && mb ? byMealOrder(ma, mb) : 0; })
         .map((s) => { const m = meal(s.mealId); return m ? <div key={s.mealId}>{`${t(`days.${m.day}`)} ${t(`slots.${m.slot}`, { defaultValue: m.slot })} · ${t(`q.${s.role}`)}`}</div> : null; }) : '—'],
       // One line for the stay: the room, then the colleagues I would like to share it with (alphabetical).
       [t('q.reviewStay'), [room ? room.name : t('q.reviewNoBed'),
