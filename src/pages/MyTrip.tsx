@@ -17,6 +17,7 @@ import { TravelCard } from './mytrip/TravelCard';
 import { FoodCard } from './mytrip/FoodCard';
 import { DateLine, Plaque } from '../components/sgraffito/Ornaments';
 import { useSubmitFade } from '../components/SubmitFade';
+import { placeName } from '../lib/placeName';
 
 // The map library is large; load it only when this page shows a map.
 const TripMap = lazy(() => import('../components/TripMap').then((m) => ({ default: m.TripMap })));
@@ -114,7 +115,7 @@ function RouteMap({ points, route, stops, direct, onExit }: {
   const extra = road.data && directRoad.data
     ? { km: Math.max(0, road.data.km - directRoad.data.km), minutes: Math.max(0, Math.round((road.data.hours - directRoad.data.hours) * 60)) } : null;
   const line = road.data?.line.length ? road.data.line : route;
-  const stopName = (s: RouteStop) => t(`places.${s.key}`, { defaultValue: s.name });
+  const stopName = (s: RouteStop) => placeName(t, s);
   return (
     <Card className="h-100">
       <Card.Body className="d-flex flex-column">
