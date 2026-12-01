@@ -17,6 +17,8 @@ it('two first requests at once create the trip exactly once', async () => {
 it('a trip created on deploy day stays closed: registration opens on its own only on the template date', async () => {
   const trip = (await call('/trip', { as: 'a@maptiler.com' })).json;
   expect(trip.registrationOpens).toBe(template.trip.registrationOpens);
+  // Registration opens on 3 Dec at 09:00 Prague time.
+  expect(template.trip.registrationOpens).toBe('2026-12-03T09:00:00+01:00');
   const firstDeploy = new Date('2026-12-01T15:00:00+01:00');
   expect(registrationState({ ...trip, registrationOverride: null }, firstDeploy)).toBe('scheduled');
   expect(new Date(template.trip.registrationOpens) > firstDeploy).toBe(true);
