@@ -6,9 +6,9 @@ import { vehicleArt } from '../src/lib/vehicles';
 import { buildSeating, checkSeat } from '../worker/services/seating';
 import { call } from './helpers';
 
-const cargo = { id: 'v1', kind: 'cargo' as const, name: 'Cargo van', seats: 5, ownerEmail: null, fromPlace: 'brno', departTo: '', departBack: '' };
+const cargo = { id: 'v1', kind: 'cargo' as const, name: 'Cargo van', seats: 5, ownerEmail: null, fromPlace: 'brno' };
 const van = { ...cargo, id: 'v2', kind: 'van' as const, name: 'Van 2', seats: 8 };
-const car = { id: 'car:o@example.com', kind: 'car' as const, name: 'o', seats: 4, ownerEmail: 'o@example.com', fromPlace: 'Praha', departTo: '', departBack: '' };
+const car = { id: 'car:o@example.com', kind: 'car' as const, name: 'o', seats: 4, ownerEmail: 'o@example.com', fromPlace: 'Praha' };
 const going = (email: string) => ({ email, going: 'yes', arrive: 'Sat', depart: 'Wed' });
 const move = (email: string, vehicleId: string, seatIndex: number) => ({ direction: 'to' as const, email, vehicleId, seatIndex });
 const name = (email: string) => ({ email, name: email.split('@')[0]!, area: null, travelMode: null, licence: null, vanDriver: false, rideWith: [] });

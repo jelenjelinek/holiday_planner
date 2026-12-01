@@ -5,20 +5,20 @@ import { chunkRows } from '../db/chunk';
 import * as t from '../db/schema';
 import type { AppEnv, Db } from '../env';
 import { employeeImportSchema, managerBedSchema, participantPatchSchema, recipeOf, recipeTitle, seatSchema, shoppingTextSchema, tripSettingsSchema, vehicleAreaSchema } from '../../shared/schema';
-import { groupStarts, ownStart, startGroup, startHubs } from '../../shared/startPlaces';
-import type { AttendeeRow, ChefInput, EmployeeRow, ExcelSyncResult, Kitchen, Overview, SeatArea, SeatPerson, ShoppingMenu, Transport, TransportPerson } from '../../shared/types';
-import { byMealTime, inviteStatus, isVanDriver, isEverybodyMeal, menuNeedsSync, type InviteStatus } from '../../shared/constants';
+import { groupStarts, startGroup } from '../../shared/startPlaces';
+import type { AttendeeRow, ChefInput, EmployeeRow, ExcelSyncResult, Kitchen, Overview, SeatPerson, ShoppingMenu, Transport, TransportPerson } from '../../shared/types';
+import { byMealOrder, inviteStatus, isVanDriver, isEverybodyMeal, menuNeedsSync, type InviteStatus } from '../../shared/constants';
 import { buildAttendees } from '../services/attendees';
-import { buildSeating, checkSeat, withoutSeat, type Direction } from '../services/seating';
+import { buildSeating, checkSeat, departureArea, seatAreas, vehicleArea, withoutSeat, type Direction } from '../services/seating';
 import { audit } from '../services/audit';
 import { excelStatus, syncExcel } from '../services/excel';
 import { buildWorkbook, loadWorkbookData } from '../services/workbook';
-import { buildKitchen } from '../services/kitchen';
+import { buildKitchen, mealOf } from '../services/kitchen';
 import { kitchenByPerson, loadPeople } from '../services/people';
 import { buildShoppingList, eatersOf, shoppingTextOf } from '../services/shopping';
 import { saveParticipant, vanDriverError } from '../services/participation';
 import { fitsRoom, roomSleep } from '../../shared/rooms';
-import { ensureTrip, places } from '../services/trip';
+import { ensureTrip, tripPlaces } from '../services/trip';
 import { toParticipant } from './mappers';
 
 export const manager = new Hono<AppEnv>();
@@ -51,7 +51,7 @@ manager.get('/overview', async (c) => {
     withoutBed: going.filter((p) => !bedSet.has(p.email)).length,
     // Same rule as the seating plan: a seat each way, unless travelling on their own that way.
     withoutSeat: withoutSeat(going, seats, vehicleIds),
-    menuChanges: meals.filter(menuNeedsSync).sort(byMealTime).map((m) => ({
+    menuChanges: meals.filter(menuNeedsSync).sort(byMealOrder).map((m) => ({
       mealId: m.id, day: m.day, slot: m.slot, menu: m.menu, changedBy: nameOf(m.menuChangedBy ?? ''), changedAt: m.menuChangedAt!,
     })),
   };
@@ -174,7 +174,7 @@ manager.get('/kitchen', async (c) => {
   ]);
   // People as person ids, named through /people like the attendees' kitchen.
   const body: Kitchen = kitchenByPerson(buildKitchen(
-    meals.map(({ tripId: _, ...m }) => m),
+    meals.map(mealOf),
     shifts.map(({ mealId, email, role }) => ({ mealId, email, role })),
     people.filter((p) => p.going === 'yes').map((p) => p.email),
   ), index);
@@ -207,7 +207,7 @@ manager.get('/shopping/menus', async (c) => {
     db.select({ going: t.participants.going, arrive: t.participants.arrive, depart: t.participants.depart }).from(t.participants).where(eq(t.participants.tripId, trip.id)),
     loadPeople(db, trip.id),
   ]);
-  const body: ShoppingMenu[] = meals.filter((m) => recipeTitle(m)).sort(byMealTime).map((m) => {
+  const body: ShoppingMenu[] = meals.filter((m) => recipeTitle(m)).sort(byMealOrder).map((m) => {
     const chef = shifts.find((s) => s.mealId === m.id);
     return {
       mealId: m.id, day: m.day, slot: m.slot, menu: recipeTitle(m), chef: chef ? people.nameOf(chef.email) : null,
@@ -243,7 +243,7 @@ manager.get('/shopping/chefs', async (c) => {
     db.select({ going: t.participants.going, arrive: t.participants.arrive, depart: t.participants.depart }).from(t.participants).where(eq(t.participants.tripId, trip.id)),
     loadPeople(db, trip.id),
   ]);
-  const body: ChefInput[] = meals.filter((m) => !isEverybodyMeal(m)).sort(byMealTime).map((m) => {
+  const body: ChefInput[] = meals.filter((m) => !isEverybodyMeal(m)).sort(byMealOrder).map((m) => {
     const chef = chefs.find((s) => s.mealId === m.id);
     return {
       mealId: m.id, day: m.day, slot: m.slot, chef: chef ? people.nameOf(chef.email) : null,
@@ -275,6 +275,7 @@ manager.get('/transport', async (c) => {
     email: p.email, name: nameOf(p.email), homePlace: p.homePlace, travelMode: p.travelMode,
     carSeats: p.carSeats, roofBox: p.roofBox, licence: p.licence, vanDriver: isVanDriver(p), rideTo: rideTo(p.email),
   });
+  const places = tripPlaces(people);
   const body: Transport = {
     groups: groupStarts(people, places).map(({ km: _km, members, ...g }) => ({ ...g, members: members.map(person) })),
     noStart: people.filter((p) => !startGroup(p, places)).map(person),
@@ -292,44 +293,22 @@ async function seatingData(db: Db, tripId: string) {
     loadPeople(db, tripId),
   ]);
   const nameOf = index.nameOf;
+  // Starting places include the own cars' departure places, so a car from Olomouc makes an Olomouc area.
+  const places = tripPlaces(people);
   const person = (email: string): SeatPerson => {
     const p = people.find((x) => x.email === email);
     return {
       email, name: nameOf(email),
-      // The parking-lot area: the departure town (see DEPARTURES), or the typed place when it is not on the map.
-      area: p ? departureArea(p) : null,
+      // The parking-lot area: the nearest starting place, or the typed place when it is not on the map.
+      area: p ? departureArea(p, places) : null,
       travelMode: p?.travelMode ?? null, licence: p?.licence ?? null, vanDriver: p ? isVanDriver(p) : false,
       // Wishes are emails of colleagues, or names as typed.
       rideWith: wishes.filter((w) => w.email === email).map((w) => nameOf(w.wishEmail)),
     };
   };
-  // A van is parked where it departs from: an area it was moved to, or else the area of its start town. An own car
-  // parks where its owner sets off: their departure town, or their own town when that is not one (Olomouc).
-  const ownerStart = (email: string) => {
-    const o = people.find((x) => x.email === email);
-    return o ? ownStart(o, places) : null;
-  };
-  const areas = seatAreas();
-  const vehicleArea = (v: { kind: string; fromPlace: string; ownerEmail: string | null }): SeatArea | null => {
-    if (v.kind === 'car') return v.ownerEmail ? ownerStart(v.ownerEmail) : null;
-    const chosen = areas.find((a) => a.key === v.fromPlace);
-    if (chosen) return chosen;
-    const pl = places[v.fromPlace];
-    if (!pl) return v.fromPlace ? { key: `place:${v.fromPlace}`, name: v.fromPlace } : null;
-    return departureArea({ homePlace: pl.name, homeLon: pl.lon, homeLat: pl.lat });
-  };
-  return { vehicles, seats, people, person, vehicleArea };
-}
-
-/** The departure town an answer (or a place) belongs to: the nearest of the DEPARTURES. */
-function departureArea(a: { homePlace: string | null; homeLon: number | null; homeLat: number | null }): SeatArea | null {
-  const g = startGroup(a, places);
-  return g ? { key: g.key, name: g.name } : null;
-}
-
-/** Departure areas a van can be parked in: the departure towns only (DEPARTURES), never a stop on the way. */
-function seatAreas(): SeatArea[] {
-  return startHubs(places).map(([key, pl]) => ({ key, name: pl.name })).sort((a, b) => a.name.localeCompare(b.name, 'cs'));
+  const areaOf = (v: { kind: string; fromPlace: string; ownerEmail: string | null }) =>
+    vehicleArea(v, places, (email) => people.find((x) => x.email === email));
+  return { vehicles, seats, people, person, vehicleArea: areaOf, areas: seatAreas(places) };
 }
 
 /** Seating plan for one direction (?direction=to|back): vehicles with driver and passengers, and who still waits for a seat. */
@@ -337,8 +316,8 @@ manager.get('/seating', async (c) => {
   const db = c.get('db');
   const trip = await ensureTrip(db);
   const direction: Direction = c.req.query('direction') === 'back' ? 'back' : 'to';
-  const { vehicles, seats, people, person, vehicleArea } = await seatingData(db, trip.id);
-  return c.json(buildSeating(direction, vehicles, seats, people, person, vehicleArea, seatAreas()));
+  const { vehicles, seats, people, person, vehicleArea, areas } = await seatingData(db, trip.id);
+  return c.json(buildSeating(direction, vehicles, seats, people, person, vehicleArea, areas));
 });
 
 /** Park a van in another departure area: its start town is the area's town. */
@@ -347,13 +326,12 @@ manager.patch('/vehicles/:id', zValidator('json', vehicleAreaSchema), async (c) 
   const trip = await ensureTrip(db);
   const id = c.req.param('id');
   const { area } = c.req.valid('json');
-  const target = seatAreas().find((a) => a.key === area);
+  const people = await db.select().from(t.participants).where(eq(t.participants.tripId, trip.id));
+  const target = seatAreas(tripPlaces(people)).find((a) => a.key === area);
   if (!target) return c.json({ error: 'vehicle_invalid' }, 400);
   const van = (await db.select().from(t.vehicles).where(and(eq(t.vehicles.tripId, trip.id), eq(t.vehicles.id, id), ne(t.vehicles.kind, 'car'))))[0];
   if (!van) return c.json({ error: 'vehicle_invalid' }, 404);
-  // The departure text names the place: keep the time, put in the new area ("Sat 08:00 · Brno office" -> "Sat 08:00 · Praha").
-  const departTo = `${van.departTo.split(' · ')[0] || ''} · ${target.name}`.replace(/^ · /, '');
-  await db.update(t.vehicles).set({ fromPlace: area, departTo }).where(and(eq(t.vehicles.tripId, trip.id), eq(t.vehicles.id, id)));
+  await db.update(t.vehicles).set({ fromPlace: area }).where(and(eq(t.vehicles.tripId, trip.id), eq(t.vehicles.id, id)));
   await audit(db, c.get('user').email, 'vehicle.area', 'vehicle', id, { area });
   return c.json({ ok: true });
 });

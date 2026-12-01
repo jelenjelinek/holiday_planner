@@ -1,7 +1,7 @@
 // The routes the group drives to Scuol, as main stops (drawn as a straight-segment path, not turn-by-turn).
 // Brno and the south-east go via Vienna, Linz, Salzburg and Innsbruck; Prague via Plzeň and Nuremberg; Switzerland
-// via Chur. A departure town joins its route at the nearest stop (Jeseník at Brno, Hradec Králové at Prague,
-// Budějovice at Linz).
+// via Chur. A starting place joins its route at the nearest stop (Jeseník at Brno, Budějovice at Linz, Unterägeri at
+// Zürich).
 import { km, startGroup, type Place, type StartAnswer } from './startPlaces';
 
 /** Stops that are not start towns or template places. */
@@ -31,8 +31,11 @@ export const MOTORWAY_VIA: Record<string, { lon: number; lat: number; heading: n
   plzen: { lon: 13.47531, lat: 49.72655, heading: 246 },
   nurnberg: { lon: 11.21639, lat: 49.24858, heading: 171 },
 };
-/** Meeting places that are not towns (an airport, the MapTiler office): kept as real stops when a group meets there. */
-export const MEETING_STOPS: ReadonlySet<string> = new Set(['zrh', 'office']);
+/**
+ * Meeting places that are not towns (the MapTiler office): kept as real stops when a group meets there. Zürich is the
+ * city now (it was the airport), so a route only passes it, like any other town.
+ */
+export const MEETING_STOPS: ReadonlySet<string> = new Set(['office']);
 
 /** A point to route through: a stop, or (`pass`) a motorway point driven through without stopping. */
 export interface RoutingStop { key: string; lon: number; lat: number; pass?: true; heading?: number }
@@ -50,7 +53,7 @@ export function routingStops(stops: RouteStop[]): RoutingStop[] {
   });
 }
 
-const ROUTE_OF: Record<string, keyof typeof ROUTES> = { praha: 'praha', plzen: 'praha', hk: 'praha', zrh: 'swiss', aegeri: 'swiss' };
+const ROUTE_OF: Record<string, keyof typeof ROUTES> = { praha: 'praha', plzen: 'praha', zrh: 'swiss', aegeri: 'swiss' };
 
 export interface RouteStop extends Place { key: string }
 

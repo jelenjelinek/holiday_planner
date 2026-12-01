@@ -5,7 +5,7 @@ import { Link, useLocation, useSearchParams } from 'react-router';
 import { afterSubmit } from '../lib/doors';
 import { useSubmitFade } from '../components/SubmitFade';
 
-import { ACTIVITIES, ARRIVE, byMealTime, GOING, KITCHEN_STEP, QUESTIONNAIRE_STEPS as STEPS, SKIPASS_DAYS } from '../../shared/constants';
+import { ACTIVITIES, ARRIVE, byMealOrder, GOING, KITCHEN_STEP, QUESTIONNAIRE_STEPS as STEPS, SKIPASS_DAYS } from '../../shared/constants';
 import { hasRequiredShifts, mealsMissingRecipe, type ParticipantPatch } from '../../shared/schema';
 import { useMe, useMyParticipant, useMyShifts, usePeople, useSaveParticipant, useStartOver, useSubmit, useTrip } from '../api/hooks';
 import { BlurText, Choice, dayAnswer, skipassAnswer } from './questionnaire/fields';
@@ -78,7 +78,7 @@ export function Questionnaire() {
   const kitchenBlocked = !locked && p.going === 'yes' && !hasRequiredShifts(shifts.data ?? []);
   const lastStep = kitchenBlocked ? KITCHEN_STEP : steps.length - 1;
   // A chef submits only with a recipe for each meal they cook as chef (the API enforces it too).
-  const noRecipe = p.going === 'yes' ? mealsMissingRecipe(shifts.data ?? [], trip.data.meals).sort(byMealTime) : [];
+  const noRecipe = p.going === 'yes' ? mealsMissingRecipe(shifts.data ?? [], trip.data.meals).sort(byMealOrder) : [];
   const current = notComing ? 0 : Math.min(step ?? p.step, lastStep, steps.length - 1);
   const set = (patch: ParticipantPatch) => save.save(patch);
   // Moving between steps is remembered on the server only when the person can edit (no failing saves when locked).

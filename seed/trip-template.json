@@ -138,8 +138,6 @@
       "id": "sat-d",
       "day": "Sat",
       "slot": "Dinner",
-      "time": "19:30",
-      "cleanTime": "21:00",
       "dish": "Soup & salad, chicken wraps with a roasted-veg alternative",
       "needCook": 5,
       "needClean": 5,
@@ -237,8 +235,6 @@
       "id": "sun-b",
       "day": "Sun",
       "slot": "Breakfast",
-      "time": "08:00",
-      "cleanTime": "09:30",
       "dish": "General breakfast: pastry, muesli, spreads",
       "needCook": 5,
       "needClean": 5,
@@ -318,8 +314,6 @@
       "id": "sun-d",
       "day": "Sun",
       "slot": "Dinner",
-      "time": "19:00",
-      "cleanTime": "20:30",
       "dish": "Turkey Thai red curry with jasmine rice (veggie version)",
       "needCook": 9,
       "needClean": 9,
@@ -417,8 +411,6 @@
       "id": "mon-b",
       "day": "Mon",
       "slot": "Breakfast",
-      "time": "08:00",
-      "cleanTime": "09:30",
       "dish": "General breakfast: pastry, muesli, spreads",
       "needCook": 5,
       "needClean": 5,
@@ -498,8 +490,6 @@
       "id": "mon-l",
       "day": "Mon",
       "slot": "Lunch",
-      "time": "13:00",
-      "cleanTime": "14:00",
       "dish": "Sausages and broth with noodles, for whoever is back from the slopes",
       "needCook": 4,
       "needClean": 4,
@@ -555,8 +545,6 @@
       "id": "mon-d",
       "day": "Mon",
       "slot": "Dinner",
-      "time": "19:00",
-      "cleanTime": "20:30",
       "dish": "Turkey goulash with bread, vegan version",
       "needCook": 9,
       "needClean": 9,
@@ -642,8 +630,6 @@
       "id": "tue-b",
       "day": "Tue",
       "slot": "Breakfast",
-      "time": "08:00",
-      "cleanTime": "09:30",
       "dish": "Scrambled eggs, English-breakfast style",
       "needCook": 5,
       "needClean": 5,
@@ -699,8 +685,6 @@
       "id": "tue-d",
       "day": "Tue",
       "slot": "Dinner",
-      "time": "19:00",
-      "cleanTime": "20:30",
       "dish": "Lasagne, vegan lasagne too",
       "needCook": 9,
       "needClean": 9,
@@ -786,8 +770,6 @@
       "id": "wed-b",
       "day": "Wed",
       "slot": "Breakfast",
-      "time": "08:00",
-      "cleanTime": "09:00",
       "dish": "Leftovers breakfast before departure",
       "needCook": 5,
       "needClean": 5,
@@ -813,8 +795,6 @@
       "id": "wed-c",
       "day": "Wed",
       "slot": "Clean",
-      "time": "09:00",
-      "cleanTime": "09:00",
       "dish": "Whole house: rooms, bathrooms, kitchen, bins",
       "needCook": 0,
       "needClean": 10,
@@ -830,27 +810,21 @@
       "kind": "cargo",
       "name": "Cargo van",
       "seats": 5,
-      "from": "brno",
-      "departTo": "Sat 08:00 · Brno office",
-      "departBack": "Wed 10:00 · Scuol"
+      "from": "brno"
     },
     {
       "id": "v2",
       "kind": "van",
       "name": "Van 2",
       "seats": 8,
-      "from": "brno",
-      "departTo": "Sat 08:00 · Brno office",
-      "departBack": "Wed 10:00 · Scuol"
+      "from": "brno"
     },
     {
       "id": "v3",
       "kind": "van",
       "name": "Van 3",
       "seats": 8,
-      "from": "brno",
-      "departTo": "Sat 08:00 · Brno office",
-      "departBack": "Wed 10:00 · Scuol"
+      "from": "brno"
     }
   ],
   "gear": [
@@ -1034,11 +1008,6 @@
       "lon": 14.42,
       "lat": 50.08
     },
-    "hk": {
-      "name": "Hradec Králové",
-      "lon": 15.83,
-      "lat": 50.21
-    },
     "jesenik": {
       "name": "Jeseník",
       "lon": 17.2,
@@ -1090,9 +1059,9 @@
       "lat": 46.8
     },
     "zrh": {
-      "name": "Zürich Airport",
-      "lon": 8.56,
-      "lat": 47.45
+      "name": "Zürich",
+      "lon": 8.54,
+      "lat": 47.38
     },
     "aegeri": {
       "name": "Unterägeri",

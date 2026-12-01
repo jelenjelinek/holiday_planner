@@ -30,6 +30,10 @@ export function useSaveParticipant() {
       if (patch.going !== undefined) {
         for (const key of ['myShifts', 'kitchen', 'beds', 'bedHolds', 'myRide', 'startGroups', 'travelGroups', 'm']) void qc.invalidateQueries({ queryKey: [key] });
       }
+      // An own car's departure place is a starting place for everyone (trip.places), and groups count people.
+      else if (['travelMode', 'homePlace', 'homeLon', 'homeLat'].some((k) => k in patch)) {
+        for (const key of ['trip', 'startGroups', 'travelGroups']) void qc.invalidateQueries({ queryKey: [key] });
+      }
       // A new nickname is my name everywhere (header, people lists).
       if (patch.nickname !== undefined) for (const key of ['me', 'people']) void qc.invalidateQueries({ queryKey: [key] });
     },

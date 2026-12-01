@@ -2,16 +2,17 @@
 // Shopping, Gear), built from the database. No spreadsheet library: the Google Sheets API takes rows of values, and
 // building arrays stays well within the Workers CPU limits.
 import { eq } from 'drizzle-orm';
-import { byMealTime, isEverybodyMeal } from '../../shared/constants';
+import { byMealOrder, isEverybodyMeal } from '../../shared/constants';
 import { recipeOf, recipeTitle } from '../../shared/schema';
 import type { SeatPerson } from '../../shared/types';
 import * as t from '../db/schema';
 import type { Db } from '../env';
 import { toParticipant } from '../routes/mappers';
 import { buildAttendees } from './attendees';
-import { buildKitchen } from './kitchen';
+import { buildKitchen, mealOf } from './kitchen';
 import { displayNames } from './people';
-import { buildSeating, DIRECTIONS } from './seating';
+import { buildSeating, DIRECTIONS, vehicleArea } from './seating';
+import { tripPlaces } from './trip';
 import { eatersOf, shoppingTextOf } from './shopping';
 
 export type Cell = string | number;
@@ -52,7 +53,6 @@ export async function loadWorkbookData(db: Db, tripId: string): Promise<Workbook
   return { participants, employees, shifts, beds, rooms, meals, vehicles, seats, gear, shoppingLines };
 }
 
-const SLOT_ORDER: Record<string, number> = { Breakfast: 0, Lunch: 1, Dinner: 2, Clean: 3 };
 const yesNo = (v: boolean | null | undefined) => (v == null ? '' : v ? 'yes' : 'no');
 const list = (v: string[]) => v.join(', ');
 const STATUS = { registered: 'registered', inProgress: 'in progress', notGoing: 'not going' } as const;
@@ -69,12 +69,12 @@ export function buildWorkbook(d: WorkbookData): Tab[] {
   };
   const names = (emails: string[]) => list(emails.map(nameOf));
   const meal = (m: { day: string; slot: string }) => `${m.day} · ${m.slot}`;
-  const meals = [...d.meals].sort((a, b) => byMealTime(a, b) || (SLOT_ORDER[a.slot] ?? 9) - (SLOT_ORDER[b.slot] ?? 9));
+  const meals = [...d.meals].sort(byMealOrder);
 
   const attendees = buildAttendees(d.participants.map(toParticipant), d.employees, d.shifts, d.beds, d.rooms);
   const shiftsOf = (email: string) => d.shifts.filter((s) => s.email === email)
     .map((s) => ({ s, m: d.meals.find((m) => m.id === s.mealId) }))
-    .filter((x) => x.m).sort((a, b) => byMealTime(a.m!, b.m!)).map(({ s, m }) => `${meal(m!)} (${s.role})`);
+    .filter((x) => x.m).sort((a, b) => byMealOrder(a.m!, b.m!)).map(({ s, m }) => `${meal(m!)} (${s.role})`);
   const byEmail = new Map(d.participants.map((p) => [p.email, p]));
   const Attendees: Cell[][] = [
     ['Name', 'Nickname', 'Email', 'Status', 'Arrives', 'Leaves', 'Activities', 'Ski pass days', 'Starts from', 'Travel', 'Car seats',
@@ -96,26 +96,29 @@ export function buildWorkbook(d: WorkbookData): Tab[] {
   }
 
   // Seating per direction: every seat of every vehicle (empty ones too), then who still has no seat that way.
+  // A vehicle departs from its parking area on the seating plan (no times: they change too often to keep here).
   const person = (email: string): SeatPerson => ({ email, name: nameOf(email), area: null, travelMode: null, licence: null, vanDriver: false, rideWith: [] });
-  const Transport: Cell[][] = [['Direction', 'Vehicle', 'Kind', 'Departs', 'Seat', 'Role', 'Name', 'Email']];
+  const places = tripPlaces(d.participants);
+  const areaOf = (v: { kind: string; fromPlace: string; ownerEmail: string | null }) => vehicleArea(v, places, (email) => byEmail.get(email));
+  const Transport: Cell[][] = [['Direction', 'Vehicle', 'Kind', 'Departs from', 'Seat', 'Role', 'Name', 'Email']];
   for (const dir of DIRECTIONS) {
-    const plan = buildSeating(dir, d.vehicles, d.seats, d.participants, person);
+    const plan = buildSeating(dir, d.vehicles, d.seats, d.participants, person, areaOf);
     const label = dir === 'to' ? 'to Scuol' : 'back home';
     for (const v of plan.vehicles) {
       const vehicle = v.kind === 'car' ? `Car of ${v.name}` : v.name;
-      v.slots.forEach((p, i) => Transport.push([label, vehicle, v.kind, v.depart, i + 1, i === 0 ? 'driver' : 'passenger', p?.name ?? '', p?.email ?? '']));
-      for (const p of v.extra) Transport.push([label, vehicle, v.kind, v.depart, '', 'over capacity', p.name, p.email]);
+      v.slots.forEach((p, i) => Transport.push([label, vehicle, v.kind, v.area?.name ?? '', i + 1, i === 0 ? 'driver' : 'passenger', p?.name ?? '', p?.email ?? '']));
+      for (const p of v.extra) Transport.push([label, vehicle, v.kind, v.area?.name ?? '', '', 'over capacity', p.name, p.email]);
     }
     for (const p of plan.waiting) Transport.push([label, '', '', '', '', 'waiting for a seat', p.name, p.email]);
   }
 
-  const kitchen = buildKitchen(d.meals.map(({ tripId: _, ...m }) => m), d.shifts, []);
-  const Kitchen: Cell[][] = [['Meal', 'Time', 'Menu', 'Recipe link', 'Recipe', 'Recipe servings', 'Chef', 'Help', 'Help needed', 'Cleaning', 'Cleaning needed']];
+  const kitchen = buildKitchen(d.meals.map(mealOf), d.shifts, []);
+  const Kitchen: Cell[][] = [['Meal', 'Menu', 'Recipe link', 'Recipe', 'Recipe servings', 'Chef', 'Help', 'Help needed', 'Cleaning', 'Cleaning needed']];
   for (const m of meals) {
     const s = kitchen.slots.find((x) => x.id === m.id)!;
     const all = isEverybodyMeal(m);
     const r = recipeOf(m);
-    Kitchen.push([meal(m), m.time, all ? m.dish : m.menu, r?.kind === 'link' ? r.url : '', r?.kind === 'text' ? r.text : '', r?.kind === 'text' ? r.servings ?? '' : '',
+    Kitchen.push([meal(m), all ? m.dish : m.menu, r?.kind === 'link' ? r.url : '', r?.kind === 'text' ? r.text : '', r?.kind === 'text' ? r.servings ?? '' : '',
       names(s.chef), all ? 'everybody' : names(s.cooks), all ? '' : Math.max(0, m.needCook - 1), all ? 'everybody' : names(s.cleaners), all ? '' : m.needClean]);
   }
 

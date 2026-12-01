@@ -53,7 +53,7 @@ export interface Participant {
 
 export interface Room { id: string; name: string; building: string; floor: string; beds: number; extraBeds: number; ladiesOnly: boolean }
 export interface Meal {
-  id: string; day: string; slot: string; time: string; cleanTime: string; dish: string;
+  id: string; day: string; slot: string; dish: string;
   needCook: number; needClean: number; baseServings: number; vegetarianOption: boolean; veganOption: boolean;
   /** The chef's menu (blank until written). A chef's change waits for a manager to sync the ingredients. */
   menu?: string; menuChangedBy?: string | null; menuChangedAt?: string | null; menuSyncedAt?: string | null;
@@ -63,7 +63,7 @@ export interface Meal {
 
 /** A chef's menu change the managers still have to sync (ingredients are not regenerated automatically). */
 export interface MenuChange { mealId: string; day: string; slot: string; menu: string; changedBy: string; changedAt: string }
-export interface Vehicle { id: string; kind: VehicleKind; name: string; seats: number; owner: PersonId | null; fromPlace: string; departTo: string; departBack: string }
+export interface Vehicle { id: string; kind: VehicleKind; name: string; seats: number; owner: PersonId | null; fromPlace: string }
 export interface GearItem { id: string; name: string; source: 'brno' | 'swiss'; carrier: PersonId | null }
 export interface Place { name: string; lon: number; lat: number }
 
@@ -123,8 +123,8 @@ export interface Wishes { people: string[] }
 /** Colleagues who picked me as a roommate or as a travel companion (person ids, named through People). */
 export interface WishedBy { roommates: PersonId[]; ride: PersonId[] }
 
-/** My seat in one direction: the vehicle, when it leaves, who drives and who else rides (names). */
-export interface RideLeg { vehicleId: string; name: string; kind: VehicleKind; departs: string; isDriver: boolean; driver: string | null; others: string[] }
+/** My seat in one direction: the vehicle, who drives and who else rides (names). */
+export interface RideLeg { vehicleId: string; name: string; kind: VehicleKind; isDriver: boolean; driver: string | null; others: string[] }
 export interface MyRide { to: RideLeg | null; back: RideLeg | null }
 
 export interface BedTaken { roomId: string; bedIndex: number; person: PersonId }
@@ -175,8 +175,8 @@ export interface SeatArea { key: string; name: string }
 export interface SeatPerson { email: string; name: string; area: SeatArea | null; travelMode: 'ride' | 'car' | null; licence: boolean | null; vanDriver: boolean; rideWith: string[] }
 /** A vehicle on the seating plan: slots[0] is the driver's seat, then front to back; extra = people beyond its size. */
 export interface SeatingVehicle {
-  id: string; kind: VehicleKind; name: string; seats: number; ownerEmail: string | null; fromPlace: string; depart: string;
-  /** Where it is parked: a van's departure town, an own car's owner's travel group. */
+  id: string; kind: VehicleKind; name: string; seats: number; ownerEmail: string | null; fromPlace: string;
+  /** Where it is parked: a van's starting place, an own car's owner's starting place. */
   area: SeatArea | null;
   slots: (SeatPerson | null)[]; extra: SeatPerson[];
 }

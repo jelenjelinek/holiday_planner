@@ -15,9 +15,13 @@ export const DAYS = ['Sat', 'Sun', 'Mon', 'Tue', 'Wed'] as const;
 export type Day = (typeof DAYS)[number];
 export const dayIndex = (d: string) => DAYS.indexOf(d as Day);
 
-/** Meals in the order they happen: by day, then time. */
-export const byMealTime = (a: { day: string; time: string }, b: { day: string; time: string }) =>
-  dayIndex(a.day) - dayIndex(b.day) || a.time.localeCompare(b.time);
+/** A day's meal slots in the order they happen (the whole-house clean-up last). */
+export const MEAL_SLOTS = ['Breakfast', 'Lunch', 'Dinner', 'Clean'] as const;
+const slotIndex = (s: string) => { const i = MEAL_SLOTS.indexOf(s as (typeof MEAL_SLOTS)[number]); return i < 0 ? MEAL_SLOTS.length : i; };
+
+/** Meals in the order they happen: by day, then slot. The app keeps no meal times (they change too often). */
+export const byMealOrder = (a: { day: string; slot: string }, b: { day: string; slot: string }) =>
+  dayIndex(a.day) - dayIndex(b.day) || slotIndex(a.slot) - slotIndex(b.slot);
 
 /** Answers to "Are you coming?". Older registrations may still hold "maybe", which is no longer offered. */
 export const GOING = ['yes', 'no'] as const;
